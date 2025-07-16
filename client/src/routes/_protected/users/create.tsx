@@ -1,0 +1,104 @@
+import { useEffect } from 'react'
+import { toast } from 'sonner'
+import { useForm } from 'react-hook-form'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { useMutation } from '@tanstack/react-query'
+import { zodResolver } from '@hookform/resolvers/zod'
+import type { UserCreateFormType } from '@/schemas/user-form'
+import { PERMISSIONS, ROLE_PERMISSIONS } from '@/lib/roles'
+import { UserForm } from '@/components/users/user-form'
+import { createUser } from '@/api/users'
+import { userCreateFormSchema } from '@/schemas/user-form'
+import { removeKeys } from '@/lib/utils'
+import { Form } from '@/components/ui/form'
+import { FormFooter } from '@/components/common/form-footer'
+
+export const Route = createFileRoute('/_protected/users/create')({
+  beforeLoad: ({ context }) => {
+    if (!context.auth.hasPermission(PERMISSIONS.ADD_USER)) {
+      throw redirect({ to: '/unauthorized' })
+    }
+  },
+  loader: () => {
+    const tableState = JSON.parse(
+      window.localStorage.getItem('tableState') ?? '{}',
+    )
+    return {
+      crumbs: [
+        {
+          pathname: '/users',
+          label: 'Users',
+          ...(tableState?.pathname === '/users' && tableState.search
+            ? { search: tableState.search }
+            : {}),
+        },
+        { pathname: '/users/create', label: 'Create user' },
+      ],
+    }
+  },
+  component: UserCreatePage,
+})
+
+const initialValues = {
+  email: '',
+  firstName: '',
+  lastName: '',
+  address: '',
+  phone: '',
+  role: '',
+  permissions: [],
+  avatar: '',
+  isActive: true,
+  password: '',
+  confirmPassword: '',
+}
+
+export function UserCreatePage() {
+  const navigate = useNavigate()
+
+  const form = useForm<UserCreateFormType>({
+    resolver: zodResolver(userCreateFormSchema),
+    defaultValues: initialValues,
+  })
+
+  const userIsActive = form.watch('isActive')
+  const userRole = form.watch('role')
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: createUser,
+    onSuccess: (data) => {
+      form.reset()
+      toast.success('User added successfully')
+      if (data.id !== undefined) {
+        navigate({ to: '/users/$userId', params: { userId: String(data.id) } })
+      } else {
+        toast.error('User ID is missing in response.')
+      }
+    },
+    onError: (err) => {
+      toast.error(`Failed to add user. ${err.message}`)
+    },
+  })
+
+  const handleSubmit = form.handleSubmit((values: UserCreateFormType) => {
+    const userData = removeKeys(values, ['confirmPassword'])
+    mutate(userData)
+  })
+
+  useEffect(() => {
+    const permissions = ROLE_PERMISSIONS[userRole] ?? []
+    form.setValue('permissions', permissions)
+  }, [userRole])
+
+  return (
+    <div className="max-w-md mx-auto flex flex-col gap-4">
+      <h3 className="text-2xl font-semibold мб-4">Create user</h3>
+      <Form {...form}>
+        <form onSubmit={handleSubmit} className="space-y-6 mb-6">
+          <UserForm userIsActive={userIsActive} />
+          <FormFooter form={form} isLoading={isPending} />
+        </form>
+      </Form>
+    </div>
+  )
+}

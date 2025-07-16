@@ -1,0 +1,17 @@
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { usersQueryOptions } from '@/api/users'
+import { PERMISSIONS } from '@/lib/roles'
+import { UsersScreen } from '@/components/users/users-screen'
+
+export const Route = createFileRoute('/_protected/users/')({
+  beforeLoad: ({ context: { auth } }) => {
+    if (!auth.hasPermission(PERMISSIONS.VIEW_USERS)) {
+      throw redirect({ to: '/unauthorized' })
+    }
+  },
+  loader: ({ context: { queryClient }, location: { search } }) => {
+    queryClient.ensureQueryData(usersQueryOptions(search))
+    return { crumbs: [{ pathname: '/users', label: 'Users' }] }
+  },
+  component: UsersScreen,
+})

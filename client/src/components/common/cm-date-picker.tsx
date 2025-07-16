@@ -1,0 +1,75 @@
+// read the docs https://daypicker.dev/
+import { useFormContext } from 'react-hook-form'
+import { CalendarIcon } from 'lucide-react'
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '../ui/form'
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
+import { Button } from '../ui/button'
+import { Calendar } from '../ui/calendar'
+import type { DayPicker } from 'react-day-picker'
+import { cn, formatDate } from '@/lib/utils'
+
+type CMDatePickerProps = React.ComponentProps<typeof DayPicker> & {
+  inputName: string
+  label: string
+  className?: string
+  placeholder?: string
+}
+
+export function CMDatePicker({
+  inputName,
+  label,
+  className,
+  placeholder = 'Pick date',
+  ...props
+}: CMDatePickerProps) {
+  const form = useFormContext()
+
+  return (
+    <FormField
+      control={form.control}
+      name={inputName}
+      render={({ field }) => (
+        <FormItem className={cn('flex flex-col w-full', className)}>
+          <FormLabel className="text-base">{label}</FormLabel>
+          <Popover>
+            <PopoverTrigger asChild>
+              <FormControl>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    'w-[240px] pl-3 text-left font-normal',
+                    !field.value && 'text-muted-foreground',
+                  )}
+                >
+                  {field.value ? (
+                    formatDate(field.value)
+                  ) : (
+                    <span>{placeholder}</span>
+                  )}
+                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                </Button>
+              </FormControl>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0">
+              <Calendar
+                mode="single"
+                month={field.value ? new Date(field.value) : undefined}
+                selected={field.value}
+                onSelect={field.onChange}
+                captionLayout="dropdown"
+                {...props}
+              />
+            </PopoverContent>
+          </Popover>
+          <FormMessage className="-mt-2" />
+        </FormItem>
+      )}
+    />
+  )
+}

@@ -1,0 +1,131 @@
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { Button } from '../ui/button'
+import type { ColumnDef, Row } from '@tanstack/react-table'
+import type { BrandsList } from '@/types/brand'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { useAuth } from '@/context/auth-context'
+import { PERMISSIONS } from '@/lib/roles'
+import { cn } from '@/lib/utils'
+
+function ColumnNameDesktop({ row }: { row: Row<BrandsList> }) {
+  const { hasPermission } = useAuth()
+  const { id, name } = row.original
+
+  if (hasPermission(PERMISSIONS.EDIT_BRAND)) {
+    return (
+      <Link
+        to="/brands/$brandId"
+        params={{ brandId: id.toString() }}
+        className="leading-3.5 underline"
+      >
+        {name}
+      </Link>
+    )
+  }
+  return <div className="leading-3.5">{name}</div>
+}
+
+function ColumnNameMobile({ row }: { row: Row<BrandsList> }) {
+  const [expand, setExpand] = useState(false)
+  const { url, createdAt, updatedAt } = row.original
+
+  return (
+    <div className="flex flex-col">
+      <div className="flex justify-between items-center">
+        <ColumnNameDesktop row={row} />
+        <Button
+          variant="ghost"
+          type="button"
+          onClick={() => setExpand(!expand)}
+        >
+          <ChevronDown
+            className={cn('h-4 w-4', expand ? 'rotate-180' : 'rotate-0')}
+          />
+        </Button>
+      </div>
+      <div
+        className={cn(
+          'grid-cols-[80px_1fr] gap-1 text-sm text-neutral-500 py-2',
+          expand ? 'grid' : 'hidden',
+        )}
+      >
+        <div className="font-medium">URL:</div>
+        <div className="overflow-hidden text-ellipsis">{url}</div>
+        <div className="font-medium">Created at:</div>
+        <div>
+          {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}
+        </div>
+        <div className="font-medium">Updtaed at:</div>
+        <div>
+          {updatedAt instanceof Date ? updatedAt.toLocaleString() : updatedAt}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function useBrandsTableColumns(): {
+  columns: Array<ColumnDef<BrandsList>>
+} {
+  const isMobile = useIsMobile()
+
+  const baseColumns: Array<ColumnDef<BrandsList>> = [
+    {
+      accessorKey: 'id',
+      header: () => <div className="pl-1">Id</div>,
+      cell: ({ row }) => <div className="pl-1">{row.getValue('id')}</div>,
+      enableHiding: false,
+      meta: {
+        headerClassName: 'w-11',
+        cellClassName: 'w-11 align-top pt-3.5',
+        columnName: 'Id',
+      },
+    },
+    {
+      accessorKey: 'firstName',
+      header: () => 'Name',
+
+      cell: ({ row }) => {
+        if (isMobile) {
+          return <ColumnNameMobile row={row} />
+        }
+        return <ColumnNameDesktop row={row} />
+      },
+      enableHiding: false,
+      meta: {
+        columnName: 'Name',
+      },
+    },
+  ]
+
+  const desktopColumns: Array<ColumnDef<BrandsList>> = [
+    {
+      accessorKey: 'url',
+      header: 'URL',
+      cell: ({ row }) => <div>{row.getValue('url')}</div>,
+      meta: {
+        columnName: 'URL',
+      },
+    },
+    {
+      accessorKey: 'createdAt',
+      header: 'Created At',
+      cell: ({ row }) => <div>{row.getValue('createdAt')}</div>,
+      meta: {
+        columnName: 'Created At',
+      },
+    },
+    {
+      accessorKey: 'updatedAt',
+      header: 'Updated At',
+      cell: ({ row }) => <div>{row.getValue('updatedAt')}</div>,
+      meta: {
+        columnName: 'Updated At',
+      },
+    },
+  ]
+
+  return { columns: [...baseColumns, ...(!isMobile ? desktopColumns : [])] }
+}

@@ -1,0 +1,84 @@
+import { useEffect, useRef } from 'react'
+import { useParams } from '@tanstack/react-router'
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import type { UserEditFormType } from '@/schemas/user-form'
+import { ROLE_PERMISSIONS } from '@/lib/roles'
+import { editUser, userQueryOptions } from '@/api/users'
+import { UserForm } from '@/components/users/user-form'
+import { userEditFormSchema } from '@/schemas/user-form'
+import { Form } from '@/components/ui/form'
+import { FormFooter } from '@/components/common/form-footer'
+import { useAuth } from '@/context/auth-context'
+
+export function UserScreen() {
+  const { userId } = useParams({ strict: false })
+  const { currentUser, updateCurrentUser } = useAuth()
+  const queryClient = useQueryClient()
+  const userQuery = useSuspenseQuery(userQueryOptions(Number(userId)))
+  const { data: user } = userQuery
+
+  const form = useForm<UserEditFormType>({
+    resolver: zodResolver(userEditFormSchema),
+    defaultValues: user,
+  })
+
+  const userIsActive = form.watch('isActive')
+  const userRole = form.watch('role')
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: editUser,
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(
+        userQueryOptions(Number(userId)).queryKey,
+        updatedUser,
+      )
+      if (currentUser?.id === updatedUser.id) {
+        updateCurrentUser(updatedUser)
+      }
+
+      queryClient.invalidateQueries({
+        queryKey: ['users'],
+        type: 'all',
+      })
+
+      form.reset(updatedUser)
+      toast.success('User updated successfully')
+    },
+    onError: (err) => {
+      toast.error(`Failed to update user. ${err.message}`)
+    },
+  })
+
+  const handleSubmit = form.handleSubmit((values: UserEditFormType) => {
+    mutate({ ...values, id: Number(userId) })
+  })
+
+  const didMount = useRef(false)
+  useEffect(() => {
+    if (!didMount.current) {
+      didMount.current = true
+      return
+    }
+    const permissions = ROLE_PERMISSIONS[userRole] ?? []
+    form.setValue('permissions', permissions)
+  }, [userRole])
+
+  return (
+    <div className="max-w-lg mx-auto flex flex-col gap-4">
+      <h3 className="text-2xl font-semibold мб-4">Edit user</h3>
+      <Form {...form}>
+        <form onSubmit={handleSubmit} className="space-y-6 mb-6">
+          <UserForm isEditMode={true} userIsActive={userIsActive} />
+          <FormFooter form={form} isLoading={isPending} />
+        </form>
+      </Form>
+    </div>
+  )
+}

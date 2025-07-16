@@ -1,0 +1,44 @@
+import { ErrorBoundary } from 'react-error-boundary'
+import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import { FallbackComponent } from '@/components/fallback-component'
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { AppSidebar } from '@/components/sidebar/app-sidebar'
+import { AppHeader } from '@/components/app-header'
+import { Breadcrumbs } from '@/components/breadcrumbs'
+import { NotFound } from '@/components/not-found'
+
+export const Route = createFileRoute('/_protected')({
+  beforeLoad: ({ context }) => {
+    const { auth } = context
+    if (!auth.currentUser) {
+      throw redirect({
+        to: '/login',
+        search: {
+          redirect: location.href,
+        },
+      })
+    }
+  },
+  loader: () => ({ crumbs: [{ pathname: '/', label: 'Home' }] }),
+  component: ProtectedLayout,
+  notFoundComponent: NotFound,
+})
+
+function ProtectedLayout() {
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <AppHeader />
+
+        <Breadcrumbs className="bg-background sticky z-10 top-15 h-10 flex shrink-0 items-center px-3 md:hidden" />
+
+        <ErrorBoundary FallbackComponent={FallbackComponent}>
+          <div className="p-4">
+            <Outlet />
+          </div>
+        </ErrorBoundary>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}

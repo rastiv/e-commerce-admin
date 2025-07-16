@@ -1,0 +1,17 @@
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { PERMISSIONS } from '@/lib/roles'
+import { brandsQueryOptions } from '@/api/brands'
+import { BrandsScreen } from '@/components/brands/brands-screen'
+
+export const Route = createFileRoute('/_protected/brands/')({
+  beforeLoad: ({ context: { auth } }) => {
+    if (!auth.hasPermission(PERMISSIONS.VIEW_BRANDS)) {
+      throw redirect({ to: '/unauthorized' })
+    }
+  },
+  loader: ({ context: { queryClient }, location: { search } }) => {
+    queryClient.ensureQueryData(brandsQueryOptions(search))
+    return { crumbs: [{ pathname: '/brands', label: 'Brands' }] }
+  },
+  component: BrandsScreen,
+})

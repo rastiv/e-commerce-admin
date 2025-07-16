@@ -1,0 +1,81 @@
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Button } from '../ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
+import type { ColumnDef } from '@tanstack/react-table'
+import type { BrandsList } from '@/types/brand'
+import { useAuth } from '@/context/auth-context'
+import { PERMISSIONS } from '@/lib/roles'
+
+export function useBrandsTableActions(
+  onDelete: (brandId: number, name: string) => void,
+) {
+  const { hasPermission } = useAuth()
+
+  const actions: ColumnDef<BrandsList> | null =
+    hasPermission(PERMISSIONS.EDIT_BRAND) &&
+    hasPermission(PERMISSIONS.DELETE_BRAND)
+      ? {
+          id: 'actions',
+          enableHiding: false,
+          enableResizing: false,
+          cell: ({ row }) => {
+            const { id, name } = row.original
+
+            return (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+                    size="icon"
+                  >
+                    <Ellipsis />
+                    <span className="sr-only">Open menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {hasPermission(PERMISSIONS.EDIT_BRAND) && (
+                    <>
+                      <Link
+                        to="/brands/$brandId"
+                        params={{ brandId: id.toString() }}
+                      >
+                        <DropdownMenuItem>
+                          <Pencil />
+                          Edit brand
+                        </DropdownMenuItem>
+                      </Link>
+                      {hasPermission(PERMISSIONS.DELETE_BRAND) && (
+                        <DropdownMenuSeparator />
+                      )}
+                    </>
+                  )}
+                  {hasPermission(PERMISSIONS.DELETE_BRAND) && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => onDelete(id, name)}
+                    >
+                      <Trash2 />
+                      Delete
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )
+          },
+          meta: {
+            headerClassName: 'w-12',
+            cellClassName: 'w-12 align-top pt-2.5',
+          },
+        }
+      : null
+
+  return { actions }
+}

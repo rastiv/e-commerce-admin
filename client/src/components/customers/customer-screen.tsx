@@ -1,0 +1,86 @@
+import { useParams } from '@tanstack/react-router'
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { CustomerForm } from './customer-form'
+import type { CustomerEditFormType } from '@/schemas/customer-form'
+import { customerEditFormSchema } from '@/schemas/customer-form'
+import { Form } from '@/components/ui/form'
+import { FormFooter } from '@/components/common/form-footer'
+import { customerQueryOptions, editCustomer } from '@/api/customers'
+
+export function CustomerScreen() {
+  const { customerId } = useParams({ strict: false })
+  const queryClient = useQueryClient()
+  const customerQuery = useSuspenseQuery(
+    customerQueryOptions(Number(customerId)),
+  )
+  const { data: customer } = customerQuery
+  const formattedCustomer = {
+    ...customer,
+    birthDate: customer.birthDate ? new Date(customer.birthDate) : undefined,
+  }
+
+  const form = useForm<CustomerEditFormType>({
+    resolver: zodResolver(customerEditFormSchema),
+    defaultValues: formattedCustomer,
+  })
+
+  const customerIsActive = form.watch('isActive')
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: editCustomer,
+    onSuccess: (updatedCustomer) => {
+      queryClient.setQueryData(
+        customerQueryOptions(Number(customerId)).queryKey,
+        updatedCustomer,
+      )
+
+      queryClient.invalidateQueries({
+        queryKey: ['customers'],
+        type: 'all',
+      })
+
+      form.reset({
+        ...updatedCustomer,
+        birthDate: updatedCustomer.birthDate
+          ? new Date(updatedCustomer.birthDate)
+          : undefined,
+      })
+      toast.success('Customer updated successfully')
+    },
+    onError: (err) => {
+      toast.error(`Failed to update customer. ${err.message}`)
+    },
+  })
+
+  const handleSubmit = form.handleSubmit((values: CustomerEditFormType) => {
+    const formattedValues = {
+      ...values,
+      // birthDate: values.birthDate
+      //   ? values.birthDate instanceof Date
+      //     ? values.birthDate.toISOString().split('T')[0]
+      //     : values.birthDate
+      //   : undefined,
+      id: Number(customerId),
+    }
+    return mutate(formattedValues)
+  })
+
+  return (
+    <div className="max-w-lg mx-auto flex flex-col gap-4">
+      <h3 className="text-2xl font-semibold мб-4">Edit customer</h3>
+      <Form {...form}>
+        <form onSubmit={handleSubmit} className="space-y-6 mb-6">
+          <CustomerForm isEditMode={true} customerIsActive={customerIsActive} />
+          <FormFooter form={form} isLoading={isPending} />
+        </form>
+      </Form>
+    </div>
+  )
+}
