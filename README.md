@@ -23,7 +23,8 @@ npm run dev
 ```
 
 The server will be accessible from port 3001
-`http://localhost:3001`. If you want to change the port open `package.json` and change the number to `-p [new_number]`
+`http://localhost:3001`. If you want to change the port open `package.json` and change the number to `-p [new_number]`.
+If you do it, you need to change `VITE_API_URL=[new_path_to_backend]` set in `.env.development` file.
 
 ### Installing and starting the frontend:
 
@@ -39,7 +40,7 @@ cd client
 npm install
 ```
 
-3. run poject
+3. run project
 
 ```bash
 npm run dev
@@ -51,7 +52,7 @@ Open in you browser `http://localhost:3000`. If you want to change the port open
 
 To access the panel functionalities, role based access control has been implemented.
 
-There are 3 types of users:
+There are 4 types of user roles:
 
 1. Administrator
 2. Manager
