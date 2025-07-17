@@ -1,12 +1,12 @@
 {
   "name": "e-commerce-data-server",
   "version": "1.0.0",
-  "description": "Dev e-commerce data server",
+  "description": "E-commerce data server",
   "main": "index.js",
   "scripts": {
     "dev": "json-server-auth db.json -r routes.json -p 3001"
   },
-  "author": "",
+  "author": "Raycho Ivanov",
   "license": "ISC",
   "devDependencies": {
     "json-server": "^0.17.4",
