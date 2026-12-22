@@ -48,7 +48,7 @@ Replace this section when stage 2 changes the setup.
 - **Users:** one seeded user for each of the 4 roles: administrator, manager, employee, guest.
 - **Data:** a large, realistic seeded data set.
 - **Public demo:** visitors can change data. A cron job restores the initial state.
-- **Languages:** English (default) and Bulgarian, supported from the start.
+- **Languages:** English (default) and Bulgarian, supported from the start. This covers the interface and the catalog content: product and category names and descriptions are stored in both languages.
 - **Releases:** no elaborate deploy process before 1.0.0. After that, CI/CD through GitHub, triggered by a tag.
 
 ## Target architecture
@@ -111,11 +111,23 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 
 ## Internationalization
 
+### Interface
+
 - Every user-facing string goes through translations, with `en` and `bg` added in the same change. No hardcoded text in components.
 - Use `react-i18next`, with one JSON file per language and feature _(proposed)_.
 - The API returns stable error codes, and the client translates them. Zod messages are translation keys _(proposed)_.
 - Format dates, numbers and currency with `Intl` and the active language.
 - Remember the user's choice, and fall back to English.
+
+### Catalog content
+
+- Products and categories have a name and a description in English and Bulgarian. Brands, customers and orders are not translated.
+- Store them as column pairs: `name_en`, `name_bg`, `description_en`, `description_bg`. With two fixed languages this needs no joins and no extra rows, so the seed estimate and the daily write budget stay the same. A separate translations table would add two rows per product and category _(proposed)_.
+- The English name is required. If a Bulgarian value is empty, show the English one _(proposed)_.
+- Edit forms show both languages. Lists show, sort and search in the active language _(proposed)_.
+- SQLite's `LIKE` and `lower()` ignore case only for ASCII, so "Обувки" and "обувки" do not match. Store a lowercased search column, filled in by the API and the seed script, and lowercase the search term in the API _(proposed)_.
+- Order items keep a copy of the product name in both languages, so old orders survive product changes _(proposed)_.
+- The seed script writes real text in both languages.
 
 ## Stages
 
@@ -141,8 +153,8 @@ Each stage ends with a working app, a passing build, and an updated README and C
 
 ### 3. Catalog
 
-- [ ] Categories, as a tree
-- [ ] Products, with search, filters and stock
+- [ ] Categories, as a tree, with content in `en` and `bg`
+- [ ] Products, with content in `en` and `bg`, search, filters and stock
 - [ ] Image upload to R2
 
 ### 4. Sales
@@ -160,7 +172,6 @@ Each stage ends with a working app, a passing build, and an updated README and C
 
 ## Open questions
 
-- Does Bulgarian cover only the interface, or also catalog content such as product and category names? This affects the schema, so decide before stage 3. Suggestion: start with the interface only.
 - What happens to the "Languages" page? With two fixed languages it may not be needed.
 - Which subdomain will be used?
 
