@@ -1,0 +1,186 @@
+# CLAUDE.md
+
+E-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
+
+**Status:** planning is done, no stage has started. Update the checkboxes under [Stages](#stages) as work lands.
+
+Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed. Confirm them before building on them, then remove the mark.
+
+## Current state
+
+- `client/`: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with zod.
+- `server/`: JSON Server with `json-server-auth`, data in `server/db.json`. To be replaced.
+- Working: login, profile, users, customers, brands.
+- Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
+
+Known problems:
+
+- `npm run build` fails in `tsc` with 3 errors: `birthDate` type in `routes/_protected/customers/create.tsx`, and missing Node types in `vite.config.ts` (2 errors).
+- `npm run lint` crashes inside `eslint-plugin-import-x`.
+- There are no tests, so `npm test` exits with an error.
+- Permissions are enforced only in the UI. The API lets any user change their own role.
+- The access token is kept in `localStorage`.
+- `server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
+- Dependencies are outdated and have known vulnerabilities.
+- Generated files under `client/.tanstack/tmp/` are committed.
+
+### Commands (today)
+
+Run each in its own terminal, after `npm install` in both folders:
+
+```bash
+cd server && npm run dev   # API on http://localhost:3001
+cd client && npm run dev   # app on http://localhost:3000
+```
+
+In `client/`: `npm run build`, `npm run lint`, `npm test`. `npm run check` rewrites files with Prettier and ESLint.
+
+Replace this section when stage 2 changes the setup.
+
+## Decisions
+
+- **Hosting:** Cloudflare, free plan, on a subdomain of the owner's domain.
+- **Local first:** everything must run locally before anything is deployed.
+- **Backend:** Hono replaces JSON Server.
+- **Database:** Cloudflare D1 (SQLite).
+- **Files:** Cloudflare R2 for images and other uploads.
+- **Frontend:** keep the existing app and upgrade its dependencies. No redesign.
+- **Users:** one seeded user for each of the 4 roles: administrator, manager, employee, guest.
+- **Data:** a large, realistic seeded data set.
+- **Public demo:** visitors can change data. A cron job restores the initial state.
+- **Languages:** English (default) and Bulgarian, supported from the start. This covers the interface and the catalog content: product and category names and descriptions are stored in both languages.
+- **Releases:** no elaborate deploy process before 1.0.0. After that, CI/CD through GitHub, triggered by a tag.
+
+## Target architecture
+
+- **One Worker** serves both the API under `/api/*` and the built React app as static assets, on one origin, so there is no CORS _(proposed)_. Use `not_found_handling = "single-page-application"` and `run_worker_first = ["/api/*"]` ([docs](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)).
+- **Local development** uses Wrangler or the Cloudflare Vite plugin, which simulate D1 and R2. No Cloudflare account is needed.
+- **Runtime:** production runs on the Workers runtime, not Node.js. Node is only for tooling. Check that a library works on Workers before adding it.
+- **Drizzle** for the schema, queries and migrations _(proposed)_.
+- **Shared code:** zod schemas, roles and permissions live in one place that both the client and the API import _(proposed)_.
+
+Proposed layout:
+
+```text
+client/    React app
+server/    Hono Worker: routes, middleware, db schema, migrations, seed, cron
+shared/    zod schemas, roles, permissions, API types
+```
+
+### Free plan limits that shape the design
+
+Checked in December 2026. Check again before relying on them.
+
+| Resource | Limit | Consequence |
+| --- | --- | --- |
+| Worker CPU | 10 ms per request **and per cron run** | Password hashing and the restore job need care |
+| Worker requests | 100,000 per day | Static assets are free and do not count |
+| D1 queries | 50 per Worker invocation | Avoid N+1 queries, use `batch()` |
+| D1 bound parameters | 100 per query | Split up multi-row inserts |
+| D1 writes | 100,000 rows per day | Indexed columns and deletes count too, which caps the seed size |
+| D1 reads | 5 million rows per day | Index filtered and sorted columns, always paginate |
+| D1 size | 500 MB per database | Plenty |
+| R2 | 10 GB, 1M class A and 10M class B operations per month | Usage above this is billed, so limit uploads |
+
+Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [D1 limits](https://developers.cloudflare.com/d1/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
+
+## Authentication and RBAC
+
+- **The server enforces permissions.** Every API route except login declares the permission it needs. Hiding a button in the UI is only a convenience.
+- Start from the permissions and role mapping in `client/src/lib/roles.ts`. Move them to shared code and keep a single definition.
+- Derive permissions from the role on the server. Never accept a permission list from the client. Today each user record stores its own copy _(proposed)_.
+- Keep the session in an `HttpOnly`, `Secure`, `SameSite` cookie backed by a sessions table in D1. Nothing sensitive goes in `localStorage` _(proposed)_.
+- Return 401 when not signed in and 403 when the permission is missing.
+- Never return password hashes from the API.
+- One-click login for each role on the login page _(proposed)_.
+- A page showing the role and permission matrix _(proposed)_.
+- The 4 seeded accounts cannot be deleted, deactivated, or have their email, password or role changed. Otherwise one visitor could lock everyone out until the next restore _(proposed)_.
+
+**Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits, so measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
+
+## Demo data and restore
+
+- A deterministic seed script creates linked products, categories, brands, customers, discounts and orders covering about a year, so the dashboard looks alive _(proposed)_.
+- All personal data is fake. Use `example.com` emails for customers.
+- The cron job restores the database every night _(proposed: shortly after 00:00 UTC, when the daily limits reset)_.
+- Restore inside SQL: keep a read-only copy of the seed in separate tables, then `DELETE` and `INSERT ... SELECT` in one `batch()`. This keeps the work in D1 and out of the Worker's 10 ms _(proposed)_.
+- During the restore, shift order dates relative to today so the charts never go stale _(proposed)_.
+- One restore should use less than half of the daily write limit. Start with about 8,000 rows in total, and measure with `meta.rows_written` _(proposed)_.
+- The restore also removes visitor uploads from R2 and keeps the seed images. Store them under separate prefixes, such as `uploads/` and `seed/` _(proposed)_.
+- Validate uploads on the server by size and type. Allow JPEG, PNG and WebP for images, and never SVG, which can carry scripts _(proposed)_.
+
+## Internationalization
+
+### Interface
+
+- Every user-facing string goes through translations, with `en` and `bg` added in the same change. No hardcoded text in components.
+- Use `react-i18next`, with one JSON file per language and feature _(proposed)_.
+- The API returns stable error codes, and the client translates them. Zod messages are translation keys _(proposed)_.
+- Format dates, numbers and currency with `Intl` and the active language.
+- Remember the user's choice, and fall back to English.
+
+### Catalog content
+
+- Products and categories have a name and a description in English and Bulgarian. Brands, customers and orders are not translated.
+- Store them as column pairs: `name_en`, `name_bg`, `description_en`, `description_bg`. With two fixed languages this needs no joins and no extra rows, so the seed estimate and the daily write budget stay the same. A separate translations table would add two rows per product and category _(proposed)_.
+- The English name is required. If a Bulgarian value is empty, show the English one _(proposed)_.
+- Edit forms show both languages. Lists show, sort and search in the active language _(proposed)_.
+- SQLite's `LIKE` and `lower()` ignore case only for ASCII, so "Обувки" and "обувки" do not match. Store a lowercased search column, filled in by the API and the seed script, and lowercase the search term in the API _(proposed)_.
+- Order items keep a copy of the product name in both languages, so old orders survive product changes _(proposed)_.
+- The seed script writes real text in both languages.
+
+## Stages
+
+Each stage ends with a working app, a passing build, and an updated README and CLAUDE.md.
+
+### 1. Foundation
+
+- [ ] Fix the build and lint errors
+- [ ] Upgrade client dependencies, major versions one at a time
+- [ ] Stop tracking `client/.tanstack/tmp/` and ignore it
+- [ ] Set up i18n and move the existing screens to `en` and `bg`
+- [ ] Get the test runner working with a first test
+
+### 2. Backend, login and RBAC (local)
+
+- [ ] Hono Worker with local D1, first schema and migrations
+- [ ] Login, logout and session; permission middleware
+- [ ] Users, customers and brands moved to the new API
+- [ ] Seed script with the 4 users; restore job, runnable locally
+- [ ] Tests for every role against every protected route
+- [ ] Remove JSON Server and `db.json`
+- [ ] Trial deploy to Cloudflare to measure login and restore CPU time _(proposed)_
+
+### 3. Catalog
+
+- [ ] Categories, as a tree, with content in `en` and `bg`
+- [ ] Products, with content in `en` and `bg`, search, filters and stock
+- [ ] Image upload to R2
+
+### 4. Sales
+
+- [ ] Orders, with items and status changes
+- [ ] Discounts
+- [ ] Dashboard: sales chart, best customers, best-selling products
+
+### 5. Release 1.0.0
+
+- [ ] Full seed data set and nightly cron in production
+- [ ] Rate limits on login and uploads _(proposed)_
+- [ ] Deploy to the subdomain
+- [ ] Tag `v1.0.0`, then set up tag-triggered CI/CD in GitHub
+
+## Open questions
+
+- What happens to the "Languages" page? With two fixed languages it may not be needed.
+- Which subdomain will be used?
+
+## Working rules
+
+- Branch from `master`, named `<type>/<short-description>`, for example `feature/products-crud`. Types: `feature`, `bugfix`, `test`, `doc`, `refactor`, `chore`.
+- Keep a branch to one topic, and merge it through a pull request _(proposed)_.
+- Before 1.0.0, deploy by hand with Wrangler. Do not add deploy pipelines.
+- Never commit secrets. Local ones go in `.dev.vars` (add it to `.gitignore`), production ones in `wrangler secret`.
+- Change the database only through migrations, never by editing one that has been applied.
+- Do not edit `client/src/routeTree.gen.ts`, it is generated.
+- Style: Prettier without semicolons, with single quotes. Import from `client/src` with the `@/` alias.
