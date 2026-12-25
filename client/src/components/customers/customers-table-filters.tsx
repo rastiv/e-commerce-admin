@@ -10,12 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { Table } from '@tanstack/react-table'
 import type { CustomersList } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
 
 type CustomersTableFiltersProps = {
-  table: Table<CustomersList>
+  table: Table<AppTableFeatures, CustomersList>
   search: CustomersPageSearchType
   onChangeSearch: (filters: CustomersPageSearchType) => void
 }

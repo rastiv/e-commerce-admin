@@ -1,13 +1,10 @@
 import { useState } from 'react'
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from '@tanstack/react-table'
+import { flexRender, useTable } from '@tanstack/react-table'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { appTableFeatures } from '@/lib/table-features'
 import {
   Table,
   TableBody,
@@ -25,7 +22,12 @@ import {
 } from '../ui/dropdown-menu'
 import { TablePagination } from './table-pagination'
 import { TableSortGroup } from './table-sort-group'
-import type { ColumnDef, VisibilityState } from '@tanstack/react-table'
+import type { AppTableFeatures } from '@/lib/table-features'
+import type {
+  ColumnDef,
+  ColumnVisibilityState,
+  RowData,
+} from '@tanstack/react-table'
 
 type Search = {
   _page?: number
@@ -35,12 +37,12 @@ type Search = {
   [key: string]: any
 }
 
-type DataTableProps<TData> = {
+type DataTableProps<TData extends RowData> = {
   data: Array<TData>
   tableName: string
   total: number
   routerKey: string
-  columns: Array<ColumnDef<TData>>
+  columns: Array<ColumnDef<AppTableFeatures, TData>>
   filterComponent?: React.ComponentType<any>
   filterComponentProps?: Record<string, any>
   sortableColumns?: Record<string, string>
@@ -48,7 +50,7 @@ type DataTableProps<TData> = {
   emptyText?: string
 }
 
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
   data,
   tableName,
   total = 0,
@@ -64,9 +66,8 @@ export function DataTable<TData>({
     (acc, column) => ({ ...acc, [column]: false }),
     {},
   )
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
-    formattedHiddenColumns ?? {},
-  )
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>(formattedHiddenColumns ?? {})
 
   const { set: setExcludedColumns } = useExcludedTableColumns(tableName)
 
@@ -78,10 +79,10 @@ export function DataTable<TData>({
     navigate({ to: routerKey, search: newSearch })
   }
 
-  const table = useReactTable({
-    data: data,
+  const table = useTable({
+    features: appTableFeatures,
+    data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     state: { columnVisibility },
   })
@@ -89,19 +90,11 @@ export function DataTable<TData>({
   const selectableColumns = table
     .getAllColumns()
     .filter((column) => column.getCanHide())
+    // Keep the column object as is: in TanStack Table 9 its methods live on
+    // the prototype, so a spread copy would lose getIsVisible and the rest
     .map((column) => ({
-      ...column,
-      name:
-        columns.find((c) => {
-          // Type guard to check if column has accessorKey
-          if ('accessorKey' in c && typeof c.accessorKey === 'string') {
-            return c.accessorKey === column.id
-          }
-          return c.id === column.id
-        })?.meta?.columnName ||
-        column.columnDef.id ||
-        column.id ||
-        'Unknown',
+      column,
+      name: column.columnDef.meta?.columnName || column.id,
     }))
 
   return (
@@ -143,7 +136,7 @@ export function DataTable<TData>({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {selectableColumns.map((column) => {
+                {selectableColumns.map(({ column, name }) => {
                   return (
                     <DropdownMenuCheckboxItem
                       key={column.id}
@@ -153,7 +146,7 @@ export function DataTable<TData>({
                         column.toggleVisibility(!!value)
                       }}
                     >
-                      {column.name}
+                      {name}
                     </DropdownMenuCheckboxItem>
                   )
                 })}
@@ -192,10 +185,7 @@ export function DataTable<TData>({
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                >
+                <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}

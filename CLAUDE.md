@@ -32,7 +32,7 @@ cd server && npm run dev   # API on http://localhost:3001
 cd client && npm run dev   # app on http://localhost:3000
 ```
 
-In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `npm run check` rewrites files with Prettier and ESLint.
+In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `src/test/setup.ts` cleans up the DOM after each test and stubs browser APIs that jsdom lacks, such as `matchMedia`. Tables register their TanStack Table features and the typed column `meta` once, in `src/lib/table-features.ts`. `npm run check` rewrites files with Prettier and ESLint.
 
 Replace this section when stage 2 changes the setup.
 
@@ -149,7 +149,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] jsdom 31, the test environment (`chore/jsdom-31`)
   - [x] Remove `web-vitals` and `src/reportWebVitals.ts`: nothing imports them (`chore/remove-web-vitals`)
   - [x] Replace the Tailwind 3 plugin `tailwindcss-animate` with `tw-animate-css`, as shadcn/ui now recommends (`chore/tw-animate-css`)
-  - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
+  - [x] TanStack Table 9, used in 10 files (`chore/react-table-9`)
   - [x] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
   - [x] lucide-react 1.x (`chore/lucide-1`)
   - [x] react-day-picker 10 (`chore/day-picker-10`)

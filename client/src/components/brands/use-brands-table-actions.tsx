@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { BrandsList } from '@/types/brand'
 
@@ -18,13 +19,12 @@ export function useBrandsTableActions(
 ) {
   const { hasPermission } = useAuth()
 
-  const actions: ColumnDef<BrandsList> | null =
+  const actions: ColumnDef<AppTableFeatures, BrandsList> | null =
     hasPermission(PERMISSIONS.EDIT_BRAND) &&
     hasPermission(PERMISSIONS.DELETE_BRAND)
       ? {
           id: 'actions',
           enableHiding: false,
-          enableResizing: false,
           cell: ({ row }) => {
             const { id, name } = row.original
 

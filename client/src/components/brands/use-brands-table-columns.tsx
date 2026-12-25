@@ -7,9 +7,14 @@ import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import type { BrandsList } from '@/types/brand'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef, Row } from '@tanstack/react-table'
 
-function ColumnNameDesktop({ row }: { row: Row<BrandsList> }) {
+function ColumnNameDesktop({
+  row,
+}: {
+  row: Row<AppTableFeatures, BrandsList>
+}) {
   const { hasPermission } = useAuth()
   const { id, name } = row.original
 
@@ -27,7 +32,7 @@ function ColumnNameDesktop({ row }: { row: Row<BrandsList> }) {
   return <div className="leading-3.5">{name}</div>
 }
 
-function ColumnNameMobile({ row }: { row: Row<BrandsList> }) {
+function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, BrandsList> }) {
   const [expand, setExpand] = useState(false)
   const { url, createdAt, updatedAt } = row.original
 
@@ -67,11 +72,11 @@ function ColumnNameMobile({ row }: { row: Row<BrandsList> }) {
 }
 
 export function useBrandsTableColumns(): {
-  columns: Array<ColumnDef<BrandsList>>
+  columns: Array<ColumnDef<AppTableFeatures, BrandsList>>
 } {
   const isMobile = useIsMobile()
 
-  const baseColumns: Array<ColumnDef<BrandsList>> = [
+  const baseColumns: Array<ColumnDef<AppTableFeatures, BrandsList>> = [
     {
       accessorKey: 'id',
       header: () => <div className="pl-1">Id</div>,
@@ -100,7 +105,7 @@ export function useBrandsTableColumns(): {
     },
   ]
 
-  const desktopColumns: Array<ColumnDef<BrandsList>> = [
+  const desktopColumns: Array<ColumnDef<AppTableFeatures, BrandsList>> = [
     {
       accessorKey: 'url',
       header: 'URL',

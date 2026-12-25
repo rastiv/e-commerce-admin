@@ -25,6 +25,7 @@ export default defineConfig({
   test: {
     // Most client tests will render React components
     environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
     env: {
       // East of Greenwich, where converting a local date through UTC moves
       // it to the previous day. Date tests depend on it.

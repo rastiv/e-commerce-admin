@@ -9,9 +9,14 @@ import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
 import type { CustomersList } from '@/types/customers'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef, Row } from '@tanstack/react-table'
 
-function ColumnNameDesktop({ row }: { row: Row<CustomersList> }) {
+function ColumnNameDesktop({
+  row,
+}: {
+  row: Row<AppTableFeatures, CustomersList>
+}) {
   const { hasPermission } = useAuth()
   const { id, firstName, lastName, email } = row.original
 
@@ -34,7 +39,11 @@ function ColumnNameDesktop({ row }: { row: Row<CustomersList> }) {
   )
 }
 
-function ColumnNameMobile({ row }: { row: Row<CustomersList> }) {
+function ColumnNameMobile({
+  row,
+}: {
+  row: Row<AppTableFeatures, CustomersList>
+}) {
   const [expand, setExpand] = useState(false)
   const {
     email,
@@ -94,11 +103,11 @@ function ColumnNameMobile({ row }: { row: Row<CustomersList> }) {
 }
 
 export function useCustomersTableColumns(): {
-  columns: Array<ColumnDef<CustomersList>>
+  columns: Array<ColumnDef<AppTableFeatures, CustomersList>>
 } {
   const isMobile = useIsMobile()
 
-  const baseColumns: Array<ColumnDef<CustomersList>> = [
+  const baseColumns: Array<ColumnDef<AppTableFeatures, CustomersList>> = [
     {
       accessorKey: 'id',
       header: () => <div className="pl-1">Id</div>,
@@ -126,7 +135,7 @@ export function useCustomersTableColumns(): {
     },
   ]
 
-  const desktopColumns: Array<ColumnDef<CustomersList>> = [
+  const desktopColumns: Array<ColumnDef<AppTableFeatures, CustomersList>> = [
     {
       accessorKey: 'isActive',
       header: 'Status',
