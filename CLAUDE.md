@@ -33,6 +33,8 @@ cd client && npm run dev   # app on http://localhost:3000
 
 In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `src/test/setup.ts` cleans up the DOM after each test and stubs browser APIs that jsdom lacks, such as `matchMedia`. Tables register their TanStack Table features and the typed column `meta` once, in `src/lib/table-features.ts`. `npm run check` rewrites files with Prettier and ESLint.
 
+The build puts the libraries loaded at startup in two chunks, `react` and `vendor`, apart from the app code (`codeSplitting` in `vite.config.ts`). A change to the app code then leaves the library chunks, and the browser's cached copies of them, unchanged. The groups use the `$initial` tag, so a library that loads later with a page, such as zod or react-hook-form, stays in its lazy chunk. If Vite warns again about a chunk over 500 kB, find its contents before you split it further, and do not raise `chunkSizeWarningLimit`.
+
 Replace this section when stage 2 changes the setup.
 
 ## Decisions
@@ -169,7 +171,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Customers (`feature/i18n-customers`)
   - [x] Brands (`feature/i18n-brands`)
   - [x] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
-- [ ] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it (`chore/bundle-split`)
+- [x] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it. The startup code is now `react` 213 kB, `vendor` 284 kB and the app 39 kB, minified. The total stayed at 537 kB (`chore/bundle-split`)
 - [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)
 
 ### 2. Backend, login and RBAC (local)
