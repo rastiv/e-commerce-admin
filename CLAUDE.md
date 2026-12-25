@@ -113,10 +113,13 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 ### Interface
 
 - Every user-facing string goes through translations, with `en` and `bg` added in the same change. No hardcoded text in components.
-- Use `react-i18next`, with one JSON file per language and feature _(proposed)_.
+- Use `react-i18next`, set up in `client/src/lib/i18n.ts`. Translations live in `client/src/locales/<language>/<namespace>.json`, one file per language and feature _(proposed)_. `common` holds the strings shared across screens.
+- Both languages are bundled with the app, not loaded over the network: there is no extra request and no flash of untranslated text.
+- Keys are typed from the English files (`client/src/types/i18next.d.ts`), so a misspelled key is a type error. `i18n.test.ts` checks that every language has the same keys and no empty texts.
 - The API returns stable error codes, and the client translates them. Zod messages are translation keys _(proposed)_.
 - Format dates, numbers and currency with `Intl` and the active language.
-- Remember the user's choice, and fall back to English.
+- A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
+- The language switcher sits in the header and on the login page. Languages are named in themselves (English, Български), and those names are not translated.
 
 ### Catalog content
 
@@ -155,7 +158,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] react-day-picker 10 (`chore/day-picker-10`)
   - [x] TypeScript, last. Reached 6.0.3, not 7: typescript-eslint does not support 7 yet, so 7 moved to [Open questions](#open-questions). The Cloudflare tooling showed no TypeScript problem. The code already passes `tsc` 7.1.2 (`chore/typescript-7`)
 - [ ] Set up i18n and move the existing screens to `en` and `bg`:
-  - [ ] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
+  - [x] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
   - [ ] Layout, sidebar, header, login, not found and unauthorized (`feature/i18n-shell`)
   - [ ] Users and profile, with zod messages as translation keys (`feature/i18n-users`)
   - [ ] Customers (`feature/i18n-customers`)

@@ -12,6 +12,7 @@ import { Form } from '@/components/ui/form'
 import { loginFormSchema } from '@/schemas/login-form'
 import { LogoIcon, LogoText } from '@/components/common/logo'
 import { CMInput } from '@/components/common/cm-input'
+import { LanguageSwitcher } from '@/components/common/language-switcher'
 import type { LoginFormType } from '@/schemas/login-form'
 
 export const Route = createFileRoute('/login')({
@@ -60,7 +61,8 @@ function LoginPage() {
   }, [])
 
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+    <div className="bg-muted relative flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+      <LanguageSwitcher className="absolute top-4 right-4" />
       <div className="w-full max-w-sm md:max-w-3xl">
         <div className="flex flex-col gap-6">
           <Card className="overflow-hidden p-0">
