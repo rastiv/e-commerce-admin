@@ -9,50 +9,45 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProtectedUnauthorizedRouteImport } from './routes/_protected/unauthorized'
-import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
-import { Route as ProtectedNotFoundRouteImport } from './routes/_protected/not-found'
+import { Route as ProtectedRouteImport } from './routes/_protected'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
-import { Route as ProtectedUsersIndexRouteImport } from './routes/_protected/users/index'
-import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
-import { Route as ProtectedOrdersIndexRouteImport } from './routes/_protected/orders/index'
-import { Route as ProtectedLanguagesIndexRouteImport } from './routes/_protected/languages/index'
-import { Route as ProtectedDiscountsIndexRouteImport } from './routes/_protected/discounts/index'
-import { Route as ProtectedCustomersIndexRouteImport } from './routes/_protected/customers/index'
-import { Route as ProtectedCategoriesIndexRouteImport } from './routes/_protected/categories/index'
+import { Route as ProtectedNotFoundRouteImport } from './routes/_protected/not-found'
+import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
+import { Route as ProtectedUnauthorizedRouteImport } from './routes/_protected/unauthorized'
 import { Route as ProtectedBrandsIndexRouteImport } from './routes/_protected/brands/index'
-import { Route as ProtectedUsersCreateRouteImport } from './routes/_protected/users/create'
-import { Route as ProtectedUsersUserIdRouteImport } from './routes/_protected/users/$userId'
-import { Route as ProtectedCustomersCreateRouteImport } from './routes/_protected/customers/create'
-import { Route as ProtectedCustomersCustomerIdRouteImport } from './routes/_protected/customers/$customerId'
-import { Route as ProtectedBrandsCreateRouteImport } from './routes/_protected/brands/create'
 import { Route as ProtectedBrandsBrandIdRouteImport } from './routes/_protected/brands/$brandId'
+import { Route as ProtectedBrandsCreateRouteImport } from './routes/_protected/brands/create'
+import { Route as ProtectedCategoriesIndexRouteImport } from './routes/_protected/categories/index'
+import { Route as ProtectedCustomersIndexRouteImport } from './routes/_protected/customers/index'
+import { Route as ProtectedCustomersCustomerIdRouteImport } from './routes/_protected/customers/$customerId'
+import { Route as ProtectedCustomersCreateRouteImport } from './routes/_protected/customers/create'
+import { Route as ProtectedDiscountsIndexRouteImport } from './routes/_protected/discounts/index'
+import { Route as ProtectedLanguagesIndexRouteImport } from './routes/_protected/languages/index'
+import { Route as ProtectedOrdersIndexRouteImport } from './routes/_protected/orders/index'
+import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
+import { Route as ProtectedUsersIndexRouteImport } from './routes/_protected/users/index'
+import { Route as ProtectedUsersUserIdRouteImport } from './routes/_protected/users/$userId'
+import { Route as ProtectedUsersCreateRouteImport } from './routes/_protected/users/create'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedUnauthorizedRoute = ProtectedUnauthorizedRouteImport.update({
-  id: '/unauthorized',
-  path: '/unauthorized',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedProfileRoute = ProtectedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedNotFoundRoute = ProtectedNotFoundRouteImport.update({
@@ -60,39 +55,29 @@ const ProtectedNotFoundRoute = ProtectedNotFoundRouteImport.update({
   path: '/not-found',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const ProtectedProfileRoute = ProtectedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedUsersIndexRoute = ProtectedUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
+const ProtectedUnauthorizedRoute = ProtectedUnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedProductsIndexRoute = ProtectedProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
+const ProtectedBrandsIndexRoute = ProtectedBrandsIndexRouteImport.update({
+  id: '/brands/',
+  path: '/brands/',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedOrdersIndexRoute = ProtectedOrdersIndexRouteImport.update({
-  id: '/orders/',
-  path: '/orders/',
+const ProtectedBrandsBrandIdRoute = ProtectedBrandsBrandIdRouteImport.update({
+  id: '/brands/$brandId',
+  path: '/brands/$brandId',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedLanguagesIndexRoute = ProtectedLanguagesIndexRouteImport.update({
-  id: '/languages/',
-  path: '/languages/',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedDiscountsIndexRoute = ProtectedDiscountsIndexRouteImport.update({
-  id: '/discounts/',
-  path: '/discounts/',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedCustomersIndexRoute = ProtectedCustomersIndexRouteImport.update({
-  id: '/customers/',
-  path: '/customers/',
+const ProtectedBrandsCreateRoute = ProtectedBrandsCreateRouteImport.update({
+  id: '/brands/create',
+  path: '/brands/create',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedCategoriesIndexRoute =
@@ -101,14 +86,46 @@ const ProtectedCategoriesIndexRoute =
     path: '/categories/',
     getParentRoute: () => ProtectedRoute,
   } as any)
-const ProtectedBrandsIndexRoute = ProtectedBrandsIndexRouteImport.update({
-  id: '/brands/',
-  path: '/brands/',
+const ProtectedCustomersIndexRoute = ProtectedCustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedUsersCreateRoute = ProtectedUsersCreateRouteImport.update({
-  id: '/users/create',
-  path: '/users/create',
+const ProtectedCustomersCustomerIdRoute =
+  ProtectedCustomersCustomerIdRouteImport.update({
+    id: '/customers/$customerId',
+    path: '/customers/$customerId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedCustomersCreateRoute =
+  ProtectedCustomersCreateRouteImport.update({
+    id: '/customers/create',
+    path: '/customers/create',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedDiscountsIndexRoute = ProtectedDiscountsIndexRouteImport.update({
+  id: '/discounts/',
+  path: '/discounts/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedLanguagesIndexRoute = ProtectedLanguagesIndexRouteImport.update({
+  id: '/languages/',
+  path: '/languages/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedOrdersIndexRoute = ProtectedOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedProductsIndexRoute = ProtectedProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedUsersIndexRoute = ProtectedUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedUsersUserIdRoute = ProtectedUsersUserIdRouteImport.update({
@@ -116,26 +133,9 @@ const ProtectedUsersUserIdRoute = ProtectedUsersUserIdRouteImport.update({
   path: '/users/$userId',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedCustomersCreateRoute =
-  ProtectedCustomersCreateRouteImport.update({
-    id: '/customers/create',
-    path: '/customers/create',
-    getParentRoute: () => ProtectedRoute,
-  } as any)
-const ProtectedCustomersCustomerIdRoute =
-  ProtectedCustomersCustomerIdRouteImport.update({
-    id: '/customers/$customerId',
-    path: '/customers/$customerId',
-    getParentRoute: () => ProtectedRoute,
-  } as any)
-const ProtectedBrandsCreateRoute = ProtectedBrandsCreateRouteImport.update({
-  id: '/brands/create',
-  path: '/brands/create',
-  getParentRoute: () => ProtectedRoute,
-} as any)
-const ProtectedBrandsBrandIdRoute = ProtectedBrandsBrandIdRouteImport.update({
-  id: '/brands/$brandId',
-  path: '/brands/$brandId',
+const ProtectedUsersCreateRoute = ProtectedUsersCreateRouteImport.update({
+  id: '/users/create',
+  path: '/users/create',
   getParentRoute: () => ProtectedRoute,
 } as any)
 
@@ -152,14 +152,14 @@ export interface FileRoutesByFullPath {
   '/customers/create': typeof ProtectedCustomersCreateRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
   '/users/create': typeof ProtectedUsersCreateRoute
-  '/brands': typeof ProtectedBrandsIndexRoute
-  '/categories': typeof ProtectedCategoriesIndexRoute
-  '/customers': typeof ProtectedCustomersIndexRoute
-  '/discounts': typeof ProtectedDiscountsIndexRoute
-  '/languages': typeof ProtectedLanguagesIndexRoute
-  '/orders': typeof ProtectedOrdersIndexRoute
-  '/products': typeof ProtectedProductsIndexRoute
-  '/users': typeof ProtectedUsersIndexRoute
+  '/brands/': typeof ProtectedBrandsIndexRoute
+  '/categories/': typeof ProtectedCategoriesIndexRoute
+  '/customers/': typeof ProtectedCustomersIndexRoute
+  '/discounts/': typeof ProtectedDiscountsIndexRoute
+  '/languages/': typeof ProtectedLanguagesIndexRoute
+  '/orders/': typeof ProtectedOrdersIndexRoute
+  '/products/': typeof ProtectedProductsIndexRoute
+  '/users/': typeof ProtectedUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -222,14 +222,14 @@ export interface FileRouteTypes {
     | '/customers/create'
     | '/users/$userId'
     | '/users/create'
-    | '/brands'
-    | '/categories'
-    | '/customers'
-    | '/discounts'
-    | '/languages'
-    | '/orders'
-    | '/products'
-    | '/users'
+    | '/brands/'
+    | '/categories/'
+    | '/customers/'
+    | '/discounts/'
+    | '/languages/'
+    | '/orders/'
+    | '/products/'
+    | '/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -285,20 +285,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_protected': {
-      id: '/_protected'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof ProtectedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -306,18 +292,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_protected/unauthorized': {
-      id: '/_protected/unauthorized'
-      path: '/unauthorized'
-      fullPath: '/unauthorized'
-      preLoaderRoute: typeof ProtectedUnauthorizedRouteImport
-      parentRoute: typeof ProtectedRoute
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ProtectedRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_protected/profile': {
-      id: '/_protected/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProtectedProfileRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_protected/dashboard': {
+      id: '/_protected/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof ProtectedDashboardRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/not-found': {
@@ -327,95 +320,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedNotFoundRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/dashboard': {
-      id: '/_protected/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof ProtectedDashboardRouteImport
+    '/_protected/profile': {
+      id: '/_protected/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProtectedProfileRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/users/': {
-      id: '/_protected/users/'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof ProtectedUsersIndexRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/products/': {
-      id: '/_protected/products/'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof ProtectedProductsIndexRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/orders/': {
-      id: '/_protected/orders/'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof ProtectedOrdersIndexRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/languages/': {
-      id: '/_protected/languages/'
-      path: '/languages'
-      fullPath: '/languages'
-      preLoaderRoute: typeof ProtectedLanguagesIndexRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/discounts/': {
-      id: '/_protected/discounts/'
-      path: '/discounts'
-      fullPath: '/discounts'
-      preLoaderRoute: typeof ProtectedDiscountsIndexRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/customers/': {
-      id: '/_protected/customers/'
-      path: '/customers'
-      fullPath: '/customers'
-      preLoaderRoute: typeof ProtectedCustomersIndexRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/categories/': {
-      id: '/_protected/categories/'
-      path: '/categories'
-      fullPath: '/categories'
-      preLoaderRoute: typeof ProtectedCategoriesIndexRouteImport
+    '/_protected/unauthorized': {
+      id: '/_protected/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof ProtectedUnauthorizedRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/brands/': {
       id: '/_protected/brands/'
       path: '/brands'
-      fullPath: '/brands'
+      fullPath: '/brands/'
       preLoaderRoute: typeof ProtectedBrandsIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/users/create': {
-      id: '/_protected/users/create'
-      path: '/users/create'
-      fullPath: '/users/create'
-      preLoaderRoute: typeof ProtectedUsersCreateRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/users/$userId': {
-      id: '/_protected/users/$userId'
-      path: '/users/$userId'
-      fullPath: '/users/$userId'
-      preLoaderRoute: typeof ProtectedUsersUserIdRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/customers/create': {
-      id: '/_protected/customers/create'
-      path: '/customers/create'
-      fullPath: '/customers/create'
-      preLoaderRoute: typeof ProtectedCustomersCreateRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
-    '/_protected/customers/$customerId': {
-      id: '/_protected/customers/$customerId'
-      path: '/customers/$customerId'
-      fullPath: '/customers/$customerId'
-      preLoaderRoute: typeof ProtectedCustomersCustomerIdRouteImport
+    '/_protected/brands/$brandId': {
+      id: '/_protected/brands/$brandId'
+      path: '/brands/$brandId'
+      fullPath: '/brands/$brandId'
+      preLoaderRoute: typeof ProtectedBrandsBrandIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/brands/create': {
@@ -425,11 +355,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedBrandsCreateRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/brands/$brandId': {
-      id: '/_protected/brands/$brandId'
-      path: '/brands/$brandId'
-      fullPath: '/brands/$brandId'
-      preLoaderRoute: typeof ProtectedBrandsBrandIdRouteImport
+    '/_protected/categories/': {
+      id: '/_protected/categories/'
+      path: '/categories'
+      fullPath: '/categories/'
+      preLoaderRoute: typeof ProtectedCategoriesIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/customers/': {
+      id: '/_protected/customers/'
+      path: '/customers'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof ProtectedCustomersIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/customers/$customerId': {
+      id: '/_protected/customers/$customerId'
+      path: '/customers/$customerId'
+      fullPath: '/customers/$customerId'
+      preLoaderRoute: typeof ProtectedCustomersCustomerIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/customers/create': {
+      id: '/_protected/customers/create'
+      path: '/customers/create'
+      fullPath: '/customers/create'
+      preLoaderRoute: typeof ProtectedCustomersCreateRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/discounts/': {
+      id: '/_protected/discounts/'
+      path: '/discounts'
+      fullPath: '/discounts/'
+      preLoaderRoute: typeof ProtectedDiscountsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/languages/': {
+      id: '/_protected/languages/'
+      path: '/languages'
+      fullPath: '/languages/'
+      preLoaderRoute: typeof ProtectedLanguagesIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/orders/': {
+      id: '/_protected/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof ProtectedOrdersIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/products/': {
+      id: '/_protected/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof ProtectedProductsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/users/': {
+      id: '/_protected/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof ProtectedUsersIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/users/$userId': {
+      id: '/_protected/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/users/$userId'
+      preLoaderRoute: typeof ProtectedUsersUserIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/users/create': {
+      id: '/_protected/users/create'
+      path: '/users/create'
+      fullPath: '/users/create'
+      preLoaderRoute: typeof ProtectedUsersCreateRouteImport
       parentRoute: typeof ProtectedRoute
     }
   }

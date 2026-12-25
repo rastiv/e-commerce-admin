@@ -49,7 +49,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   const checkCredential = () =>
     Boolean(
       localStorage.getItem(keyAccessToken) &&
-        localStorage.getItem(keyCurrentUser),
+      localStorage.getItem(keyCurrentUser),
     )
 
   const updateCurrentUser = (user: User) => {

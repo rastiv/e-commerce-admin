@@ -2,16 +2,25 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent, CardTitle } from './ui/card'
+import type { FallbackProps } from 'react-error-boundary'
 
-type FallbackComponentProps = {
-  error: { message: string; status: number }
-  resetErrorBoundary: () => void
+// Anything can be thrown, so read the message and the status defensively
+function getErrorDetails(error: unknown) {
+  if (typeof error === 'object' && error !== null) {
+    const { message, status } = error as { message?: unknown; status?: unknown }
+    return {
+      message: typeof message === 'string' ? message : 'Unknown error',
+      status: typeof status === 'number' ? status : undefined,
+    }
+  }
+  return { message: String(error), status: undefined }
 }
 
 export const FallbackComponent = ({
-  error,
+  error: thrown,
   resetErrorBoundary,
-}: FallbackComponentProps) => {
+}: FallbackProps) => {
+  const error = getErrorDetails(thrown)
   return (
     <div className="max-w-md mx-auto flex justify-center mt-12">
       <Card className="bg-card-gradient min-w-[90%] sm:min-w-sm rounded-md">
