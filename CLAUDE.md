@@ -152,7 +152,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
   - [x] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
   - [x] lucide-react 1.x (`chore/lucide-1`)
-  - [ ] react-day-picker 10 (`chore/day-picker-10`)
+  - [x] react-day-picker 10 (`chore/day-picker-10`)
   - [ ] TypeScript 7, last. The owner has heard that the Cloudflare tooling has problems with it: check that, and typescript-eslint support. If either is not ready, stay on the latest 5.x and move this item to [Open questions](#open-questions) (`chore/typescript-7`)
 - [ ] Set up i18n and move the existing screens to `en` and `bg`:
   - [ ] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
