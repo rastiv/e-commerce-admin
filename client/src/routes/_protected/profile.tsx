@@ -45,7 +45,7 @@ function ProfilePage() {
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold мб-4">Profile</h3>
+      <h3 className="text-2xl font-semibold">Profile</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <ProfileForm />

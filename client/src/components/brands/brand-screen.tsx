@@ -58,7 +58,7 @@ export function BrandScreen() {
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold мб-4">Edit brand</h3>
+      <h3 className="text-2xl font-semibold">Edit brand</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <BrandForm />
