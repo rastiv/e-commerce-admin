@@ -121,7 +121,8 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions), `customers` and `brands`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
 - Roles, permissions, avatars and genders are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`).
 - Countries are stored as ISO 3166-1 codes, listed in `client/src/lib/countries.ts`. Their names come from `Intl.DisplayNames` in the active language, so they need no translation files, and the country list is sorted with `Intl.Collator`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
-- Format dates, numbers and currency with `Intl` and the active language.
+- Format dates, numbers and currency with `useFormat()` from `client/src/hooks/use-format.ts`, built on `Intl` in `client/src/lib/format.ts`. Format when rendering. Do not format in a query function or a loader, because their results are cached and would stay in the old language. The API sends timestamps as ISO 8601 strings, and the types say so. English uses the `en-GB` locale (day first, 24-hour time, weeks from Monday). Dates show in the medium style, such as `25 Dec 2026, 23:14` and `25.12.2026 г., 23:14`. Money is in euros (`CURRENCY`). A count in a translation uses `{{count, number}}`.
+- The date picker (`components/ui/calendar.tsx`) takes its react-day-picker locale from the active language: `enGB` or `bg`. That locale also translates its hidden texts.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
 - The language switcher sits in the header and on the login page. Languages are named in themselves (English, Български), and those names are not translated.
 
@@ -161,13 +162,13 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] lucide-react 1.x (`chore/lucide-1`)
   - [x] react-day-picker 10 (`chore/day-picker-10`)
   - [x] TypeScript, last. Reached 6.0.3, not 7: typescript-eslint does not support 7 yet, so 7 moved to [Open questions](#open-questions). The Cloudflare tooling showed no TypeScript problem. The code already passes `tsc` 7.1.2 (`chore/typescript-7`)
-- [ ] Set up i18n and move the existing screens to `en` and `bg`:
+- [x] Set up i18n and move the existing screens to `en` and `bg`:
   - [x] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
   - [x] Layout, sidebar, header, login, not found and unauthorized, plus the dashboard and the placeholder pages. The login form now only requires a value (`feature/i18n-shell`)
   - [x] Users and profile, with zod messages as translation keys, plus the shared table, form and dialog components (`feature/i18n-users`)
   - [x] Customers (`feature/i18n-customers`)
   - [x] Brands (`feature/i18n-brands`)
-  - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
+  - [x] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
 - [ ] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it (`chore/bundle-split`)
 - [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)
 
@@ -216,5 +217,5 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - Never commit secrets. Local ones go in `.dev.vars` (add it to `.gitignore`), production ones in `wrangler secret`.
 - Change the database only through migrations, never by editing one that has been applied.
 - Do not edit `client/src/routeTree.gen.ts`, it is generated.
-- Dates without a time, such as a birth date, travel and are stored as `'YYYY-MM-DD'` strings. Convert them with `toISODate` and `parseISODate` from `client/src/lib/utils.ts`. Never use `toISOString()` or `new Date('YYYY-MM-DD')` for them: both go through UTC and shift the day.
+- Dates without a time, such as a birth date, travel and are stored as `'YYYY-MM-DD'` strings. Convert them with `toISODate` and `parseISODate` from `client/src/lib/utils.ts`, and show them with `formatISODate` from `useFormat()`. Never use `toISOString()` or `new Date('YYYY-MM-DD')` for them: both go through UTC and shift the day.
 - Style: Prettier without semicolons, with single quotes. Import from `client/src` with the `@/` alias.

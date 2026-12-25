@@ -10,8 +10,8 @@ export type Customer = {
   phone?: string
   gender?: 'male' | 'female'
   birthDate?: string // 'YYYY-MM-DD'
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string // ISO 8601 timestamp
+  updatedAt: string // ISO 8601 timestamp
   isActive: boolean
 }
 

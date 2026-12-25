@@ -5,10 +5,19 @@ import {
   ChevronRightIcon,
 } from 'lucide-react'
 import { DayPicker, getDefaultClassNames } from 'react-day-picker'
+import { bg, enGB } from 'react-day-picker/locale'
 
 import { cn } from '@/lib/utils'
+import { intlLocales } from '@/lib/format'
+import { useLanguage } from '@/hooks/use-language'
 import { Button, buttonVariants } from '@/components/ui/button'
 import type { DayButton } from 'react-day-picker'
+import type { Language } from '@/lib/i18n'
+
+// The calendar follows the app language: month and day names, the first
+// day of the week, and its hidden texts for screen readers. English uses
+// the British locale, as the rest of the app does (see lib/format.ts).
+const dayPickerLocales = { en: enGB, bg } satisfies Record<Language, object>
 
 function Calendar({
   className,
@@ -18,11 +27,13 @@ function Calendar({
   buttonVariant = 'ghost',
   formatters,
   components,
+  locale,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>['variant']
 }) {
   const defaultClassNames = getDefaultClassNames()
+  const language = useLanguage()
 
   return (
     <DayPicker
@@ -34,9 +45,10 @@ function Calendar({
         className,
       )}
       captionLayout={captionLayout}
+      locale={locale ?? dayPickerLocales[language]}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString('default', { month: 'short' }),
+          date.toLocaleString(intlLocales[language], { month: 'short' }),
         ...formatters,
       }}
       classNames={{

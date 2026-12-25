@@ -81,8 +81,8 @@
     "search": "Search...",
     "resetFilters": "Reset filters",
     "openMenu": "Open menu",
-    "items_one": "{{count}} item",
-    "items_other": "{{count}} items"
+    "items_one": "{{count, number}} item",
+    "items_other": "{{count, number}} items"
   },
   "form": {
     "goBack": "Go back",
