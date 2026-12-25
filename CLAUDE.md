@@ -19,7 +19,6 @@ Known problems:
 - The access token is kept in `localStorage`.
 - `server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`. `npm audit` reports no vulnerabilities.
-- The login form requires at least 7 characters for the password, while its message says 8. A login form should probably only require a value, since the password rules belong to the forms that set a password.
 
 ### Commands (today)
 
@@ -116,7 +115,10 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - Use `react-i18next`, set up in `client/src/lib/i18n.ts`. Translations live in `client/src/locales/<language>/<namespace>.json`, one file per language and feature _(proposed)_. `common` holds the strings shared across screens.
 - Both languages are bundled with the app, not loaded over the network: there is no extra request and no flash of untranslated text.
 - Keys are typed from the English files (`client/src/types/i18next.d.ts`), so a misspelled key is a type error. `i18n.test.ts` checks that every language has the same keys and no empty texts.
-- The API returns stable error codes, and the client translates them. Zod messages are translation keys _(proposed)_.
+- The API returns stable error codes, and the client translates them _(proposed)_.
+- Zod messages are translation keys in the `common` namespace, written with `translationKey('validation.email')` so a misspelled key is a type error. `FormMessage` translates them, so an error on screen follows a change of language. A message that is not a key, such as a Zod default, is shown as it is.
+- Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
+- Namespaces so far: `common` (navigation, errors, validation, hidden texts for screen readers), `auth` (login) and `dashboard`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
 - Format dates, numbers and currency with `Intl` and the active language.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
 - The language switcher sits in the header and on the login page. Languages are named in themselves (English, Български), and those names are not translated.
@@ -159,11 +161,12 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] TypeScript, last. Reached 6.0.3, not 7: typescript-eslint does not support 7 yet, so 7 moved to [Open questions](#open-questions). The Cloudflare tooling showed no TypeScript problem. The code already passes `tsc` 7.1.2 (`chore/typescript-7`)
 - [ ] Set up i18n and move the existing screens to `en` and `bg`:
   - [x] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
-  - [ ] Layout, sidebar, header, login, not found and unauthorized (`feature/i18n-shell`)
+  - [x] Layout, sidebar, header, login, not found and unauthorized, plus the dashboard and the placeholder pages. The login form now only requires a value (`feature/i18n-shell`)
   - [ ] Users and profile, with zod messages as translation keys (`feature/i18n-users`)
   - [ ] Customers (`feature/i18n-customers`)
   - [ ] Brands (`feature/i18n-brands`)
   - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
+- [ ] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it (`chore/bundle-split`)
 - [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)
 
 ### 2. Backend, login and RBAC (local)

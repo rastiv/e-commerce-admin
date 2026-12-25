@@ -9,11 +9,16 @@ import { profileFormSchema } from '@/schemas/user-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { ProfileForm } from '@/components/users/profile-form'
+import { translationKey } from '@/lib/i18n'
 import type { ProfileFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/profile')({
   loader: () => {
-    return { crumbs: [{ pathname: '/profile', label: 'Profile' }] }
+    return {
+      crumbs: [
+        { pathname: '/profile', labelKey: translationKey('nav.profile') },
+      ],
+    }
   },
   component: ProfilePage,
 })

@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { customersQueryOptions } from '@/api/customers'
 import { CustomersScreen } from '@/components/customers/customers-screen'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected/customers/')({
   beforeLoad: ({ context: { auth } }) => {
@@ -11,7 +12,11 @@ export const Route = createFileRoute('/_protected/customers/')({
   },
   loader: ({ context: { queryClient }, location: { search } }) => {
     queryClient.ensureQueryData(customersQueryOptions(search))
-    return { crumbs: [{ pathname: '/customers', label: 'Customers' }] }
+    return {
+      crumbs: [
+        { pathname: '/customers', labelKey: translationKey('nav.customers') },
+      ],
+    }
   },
   component: CustomersScreen,
 })

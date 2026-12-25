@@ -1,4 +1,5 @@
 import { Link, useMatches } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -7,18 +8,30 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from './ui/breadcrumb'
+import type { CommonKey } from '@/lib/i18n'
+
+// A route loader returns its crumbs. A fixed label is a translation key,
+// translated on render, so it follows a change of language. A label from
+// the data, such as a user's name, is shown as it is.
+export type Crumb = {
+  pathname: string
+  search?: Record<string, unknown>
+} & (
+  { labelKey: CommonKey; label?: never } | { label: string; labelKey?: never }
+)
 
 type BreadcrumbsProps = {
   className?: string
 }
 
 export function Breadcrumbs({ className = '' }: BreadcrumbsProps) {
+  const { t } = useTranslation()
   const matches = useMatches()
 
-  const crumbs = matches
-    .filter((match) => match.loaderData)
-    .map((item: any) => item.loaderData.crumbs)
-    .flat()
+  const crumbs = matches.flatMap(
+    (match) =>
+      (match.loaderData as { crumbs?: Array<Crumb> } | undefined)?.crumbs ?? [],
+  )
 
   return (
     <Breadcrumb className={className}>
@@ -32,14 +45,14 @@ export function Breadcrumbs({ className = '' }: BreadcrumbsProps) {
                   className="max-w-20 truncate md:max-w-none"
                 >
                   <Link to={item.pathname} search={item.search ?? {}}>
-                    {item.label}
+                    {item.labelKey ? t(item.labelKey) : item.label}
                   </Link>
                 </BreadcrumbLink>
                 <BreadcrumbSeparator />
               </>
             ) : (
               <BreadcrumbPage className="max-w-20 truncate md:max-w-none">
-                {item.label}
+                {item.labelKey ? t(item.labelKey) : item.label}
               </BreadcrumbPage>
             )}
           </BreadcrumbItem>

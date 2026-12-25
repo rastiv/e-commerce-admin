@@ -1,0 +1,15 @@
+{
+  "welcome": "Welcome back,",
+  "salesChart": {
+    "title": "Sales chart",
+    "description": "Sales data will be displayed here."
+  },
+  "bestSellingProducts": {
+    "title": "Best selling products",
+    "description": "List of best selling products"
+  },
+  "bestCustomers": {
+    "title": "Best customers",
+    "description": "List of best customers"
+  }
+}

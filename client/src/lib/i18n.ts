@@ -2,7 +2,12 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 import enCommon from '@/locales/en/common.json'
+import enAuth from '@/locales/en/auth.json'
+import enDashboard from '@/locales/en/dashboard.json'
 import bgCommon from '@/locales/bg/common.json'
+import bgAuth from '@/locales/bg/auth.json'
+import bgDashboard from '@/locales/bg/dashboard.json'
+import type { ParseKeys } from 'i18next'
 
 // Each language is named in itself, so a visitor can find their own
 // language whatever the interface is showing. These are not translated.
@@ -18,9 +23,19 @@ export const defaultNS = 'common'
 // Both languages are bundled: with two languages the text is small, and
 // bundling avoids a request and a flash of untranslated text on switch
 export const resources = {
-  en: { common: enCommon },
-  bg: { common: bgCommon },
+  en: { common: enCommon, auth: enAuth, dashboard: enDashboard },
+  bg: { common: bgCommon, auth: bgAuth, dashboard: bgDashboard },
 } as const
+
+// A key in the common namespace, such as 'nav.users'
+export type CommonKey = ParseKeys<typeof defaultNS>
+
+// Marks a translation key that is kept as data and translated later,
+// such as a Zod message or a breadcrumb label. The type check catches a
+// misspelled key here, where it is written.
+export function translationKey<TKey extends CommonKey>(key: TKey): TKey {
+  return key
+}
 
 export const LANGUAGE_STORAGE_KEY = 'language'
 
@@ -45,7 +60,7 @@ void i18n
   .init({
     resources,
     defaultNS,
-    ns: [defaultNS],
+    ns: Object.keys(resources.en),
     // A regional code such as bg-BG is not in this list, so it resolves
     // to its base language, bg
     supportedLngs: languages.map(({ code }) => code),

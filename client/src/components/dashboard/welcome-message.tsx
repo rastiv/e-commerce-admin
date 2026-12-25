@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 
 export function DashboardMessage() {
+  const { t } = useTranslation('dashboard')
   const { currentUser } = useAuth()
 
   return (
@@ -46,7 +48,7 @@ export function DashboardMessage() {
       </svg>
 
       <div className="flex flex-col md:flex-row gap-1 justify-center items-center">
-        <h1 className="text-2xl md:text-3xl">Welcome back,</h1>
+        <h1 className="text-2xl md:text-3xl">{t('welcome')}</h1>
         <h1 className="text-2xl md:text-3xl font-semibold">{`${currentUser?.firstName} ${currentUser?.lastName}`}</h1>
       </div>
     </div>

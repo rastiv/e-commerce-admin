@@ -8,5 +8,54 @@
     "profile": "Your profile",
     "changePassword": "Change password",
     "logOut": "Log out"
+  },
+  "nav": {
+    "home": "Home",
+    "users": "Users",
+    "customers": "Customers",
+    "brands": "Brands",
+    "categories": "Categories",
+    "products": "Products",
+    "orders": "Orders",
+    "discounts": "Discounts",
+    "languages": "Languages",
+    "profile": "Profile",
+    "unauthorized": "Unauthorized",
+    "notFound": "Page not found"
+  },
+  "sidebar": {
+    "version": "Version: {{version}}"
+  },
+  "notFound": {
+    "description": "Page not found",
+    "backToDashboard": "Go back to Dashboard",
+    "backToLogin": "Go back to Login"
+  },
+  "unauthorized": {
+    "title": "Unauthorized",
+    "description": "You don't have permission to access this page!",
+    "backToDashboard": "Go back to Dashboard"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "unknown": "Unknown error",
+    "toLogin": "Go to Login page",
+    "reload": "Reload page"
+  },
+  "underConstruction": {
+    "title": "Under construction",
+    "description": "This page is currently under development."
+  },
+  "validation": {
+    "email": "Invalid email address",
+    "required": "This field is required"
+  },
+  "a11y": {
+    "toggleSidebar": "Toggle sidebar",
+    "sidebarTitle": "Sidebar",
+    "sidebarDescription": "Displays the mobile sidebar.",
+    "close": "Close",
+    "breadcrumb": "Breadcrumb",
+    "more": "More"
   }
 }

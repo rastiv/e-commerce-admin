@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { customerQueryOptions } from '@/api/customers'
 import { CustomerScreen } from '@/components/customers/customer-screen'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected/customers/$customerId')({
   beforeLoad: ({ context }) => {
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/_protected/customers/$customerId')({
       crumbs: [
         {
           pathname: '/customers',
-          label: 'Customers',
+          labelKey: translationKey('nav.customers'),
           ...(tableState?.pathname === '/customers' && tableState.search
             ? { search: tableState.search }
             : {}),

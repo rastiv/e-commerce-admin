@@ -10,6 +10,7 @@ import { FormFooter } from '@/components/common/form-footer'
 import { CustomerForm } from '@/components/customers/customer-form'
 import { removeKeys, toISODate } from '@/lib/utils'
 import { createCustomer } from '@/api/customers'
+import { translationKey } from '@/lib/i18n'
 import type { CustomerCreateFormType } from '@/schemas/customer-form'
 
 export const Route = createFileRoute('/_protected/customers/create')({
@@ -26,7 +27,7 @@ export const Route = createFileRoute('/_protected/customers/create')({
       crumbs: [
         {
           pathname: '/customers',
-          label: 'Customers',
+          labelKey: translationKey('nav.customers'),
           ...(tableState?.pathname === '/customers' && tableState.search
             ? { search: tableState.search }
             : {}),

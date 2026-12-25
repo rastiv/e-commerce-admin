@@ -11,71 +11,79 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
+import type { CommonKey } from '@/lib/i18n'
+import type { LucideIcon } from 'lucide-react'
+
+type SidebarItem = {
+  titleKey: CommonKey
+  to: string
+  icon: LucideIcon
+}
 
 export function useSidebarData() {
   const { hasPermission } = useAuth()
 
-  const sidebarData = []
+  const sidebarData: Array<SidebarItem> = []
 
   hasPermission(PERMISSIONS.VIEW_DASHBOARD) &&
     sidebarData.push({
-      title: 'Home',
+      titleKey: 'nav.home',
       to: '/dashboard',
       icon: House,
     })
 
   hasPermission(PERMISSIONS.VIEW_USERS) &&
     sidebarData.push({
-      title: 'Users',
+      titleKey: 'nav.users',
       to: '/users',
       icon: UsersRound,
     })
 
   hasPermission(PERMISSIONS.VIEW_CUSTOMERS) &&
     sidebarData.push({
-      title: 'Customers',
+      titleKey: 'nav.customers',
       to: '/customers',
       icon: Users,
     })
 
   hasPermission(PERMISSIONS.VIEW_BRANDS) &&
     sidebarData.push({
-      title: 'Brands',
+      titleKey: 'nav.brands',
       to: '/brands',
       icon: Tag,
     })
 
   hasPermission(PERMISSIONS.VIEW_CATEGORIES) &&
     sidebarData.push({
-      title: 'Categories',
+      titleKey: 'nav.categories',
       to: '/categories',
       icon: ListTree,
     })
 
   hasPermission(PERMISSIONS.VIEW_PRODUCTS) &&
     sidebarData.push({
-      title: 'Products',
+      titleKey: 'nav.products',
       to: '/products',
       icon: Tags,
     })
 
   hasPermission(PERMISSIONS.VIEW_ORDERS) &&
     sidebarData.push({
-      title: 'Orders',
+      titleKey: 'nav.orders',
       to: '/orders',
       icon: ShoppingCart,
     })
 
   hasPermission(PERMISSIONS.VIEW_DISCOUNTS) &&
     sidebarData.push({
-      title: 'Discounts',
+      titleKey: 'nav.discounts',
       to: '/discounts',
       icon: SquarePercent,
     })
 
   hasPermission(PERMISSIONS.VIEW_LANGUAGES) &&
     sidebarData.push({
-      title: 'Languages',
+      titleKey: 'nav.languages',
       to: '/languages',
       icon: Languages,
     })

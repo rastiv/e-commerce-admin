@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import {
   Card,
@@ -9,7 +10,9 @@ import {
 } from '@/components/ui/card'
 
 export function NotFound() {
+  const { t } = useTranslation()
   const { currentUser, accessToken } = useAuth()
+  const isSignedIn = Boolean(currentUser && accessToken)
 
   return (
     <div className="flex justify-center mt-12">
@@ -18,14 +21,16 @@ export function NotFound() {
           <div className="space-y-4">
             <CardTitle className="text-xl text-center">404</CardTitle>
             <CardDescription className="text-red-500 text-center">
-              Page not found
+              {t('notFound.description')}
             </CardDescription>
             <Link
-              to={currentUser && accessToken ? '/dashboard' : '/login'}
+              to={isSignedIn ? '/dashboard' : '/login'}
               className="text-blue-600 flex gap-2 items-center justify-center"
             >
-              <ArrowLeft size={16} /> Go back to{' '}
-              {currentUser && accessToken ? 'Dasboard' : 'Login'}
+              <ArrowLeft size={16} />
+              {isSignedIn
+                ? t('notFound.backToDashboard')
+                : t('notFound.backToLogin')}
             </Link>
           </div>
         </CardContent>

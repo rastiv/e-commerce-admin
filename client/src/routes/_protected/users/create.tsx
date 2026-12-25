@@ -11,6 +11,7 @@ import { userCreateFormSchema } from '@/schemas/user-form'
 import { removeKeys } from '@/lib/utils'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
+import { translationKey } from '@/lib/i18n'
 import type { UserCreateFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/users/create')({
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/_protected/users/create')({
       crumbs: [
         {
           pathname: '/users',
-          label: 'Users',
+          labelKey: translationKey('nav.users'),
           ...(tableState?.pathname === '/users' && tableState.search
             ? { search: tableState.search }
             : {}),

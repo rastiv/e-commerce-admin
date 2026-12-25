@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { brandsQueryOptions } from '@/api/brands'
 import { BrandsScreen } from '@/components/brands/brands-screen'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected/brands/')({
   beforeLoad: ({ context: { auth } }) => {
@@ -11,7 +12,9 @@ export const Route = createFileRoute('/_protected/brands/')({
   },
   loader: ({ context: { queryClient }, location: { search } }) => {
     queryClient.ensureQueryData(brandsQueryOptions(search))
-    return { crumbs: [{ pathname: '/brands', label: 'Brands' }] }
+    return {
+      crumbs: [{ pathname: '/brands', labelKey: translationKey('nav.brands') }],
+    }
   },
   component: BrandsScreen,
 })
