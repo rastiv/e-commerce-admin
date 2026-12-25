@@ -5,10 +5,8 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { Language } from '@/lib/i18n'
@@ -33,9 +31,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <span className="uppercase">{current}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40">
-        <DropdownMenuLabel>{t('language.change')}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup
           value={current}
           onValueChange={(code) => void setLanguage(code as Language)}
