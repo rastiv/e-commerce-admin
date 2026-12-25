@@ -22,6 +22,8 @@ Known problems:
 
 ### Commands (today)
 
+The client needs Node 24.15 or later (or 22.22.2 or later), as set in `client/package.json` `engines`. jsdom 31 sets the floor.
+
 Run each in its own terminal, after `npm install` in both folders:
 
 ```bash
@@ -143,7 +145,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
   - [x] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
   - [x] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
-  - [ ] jsdom 31, the test environment (`chore/jsdom-31`)
+  - [x] jsdom 31, the test environment (`chore/jsdom-31`)
   - [ ] Remove `web-vitals` and `src/reportWebVitals.ts`: nothing imports them (`chore/remove-web-vitals`)
   - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
   - [ ] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
