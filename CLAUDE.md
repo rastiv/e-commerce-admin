@@ -135,11 +135,27 @@ Each stage ends with a working app, a passing build, and an updated README and C
 
 ### 1. Foundation
 
-- [ ] Fix the build and lint errors
-- [ ] Upgrade client dependencies, major versions one at a time
-- [ ] Stop tracking `client/.tanstack/tmp/` and ignore it
-- [ ] Set up i18n and move the existing screens to `en` and `bg`
-- [ ] Get the test runner working with a first test
+Do the steps in this order, each in its own branch and pull request (branch names in brackets). The test runner comes before the upgrades, so the upgrades have a safety net. After each upgrade, check build, lint, tests, and login, users, customers and brands by hand.
+
+- [ ] Stop tracking `client/.tanstack/tmp/` and ignore it (`chore/ignore-tanstack-tmp`)
+- [ ] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
+- [ ] Fix the lint crash, probably by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
+- [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
+- [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
+  - [ ] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
+  - [ ] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
+  - [ ] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
+  - [ ] lucide-react 1.x (`chore/lucide-1`)
+  - [ ] react-day-picker 10 (`chore/day-picker-10`)
+  - [ ] TypeScript 7, last. The owner has heard that the Cloudflare tooling has problems with it: check that, and typescript-eslint support. If either is not ready, stay on the latest 5.x and move this item to [Open questions](#open-questions) (`chore/typescript-7`)
+- [ ] Set up i18n and move the existing screens to `en` and `bg`:
+  - [ ] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
+  - [ ] Layout, sidebar, header, login, not found and unauthorized (`feature/i18n-shell`)
+  - [ ] Users and profile, with zod messages as translation keys (`feature/i18n-users`)
+  - [ ] Customers (`feature/i18n-customers`)
+  - [ ] Brands (`feature/i18n-brands`)
+  - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
+- [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)
 
 ### 2. Backend, login and RBAC (local)
 
@@ -177,8 +193,8 @@ Each stage ends with a working app, a passing build, and an updated README and C
 
 ## Working rules
 
-- Branch from `master`, named `<type>/<short-description>`, for example `feature/products-crud`. Types: `feature`, `bugfix`, `test`, `doc`, `refactor`, `chore`.
-- Keep a branch to one topic, and merge it through a pull request _(proposed)_.
+- Branch from `main`, named `<type>/<short-description>`, for example `feature/products-crud`. Types: `feature`, `bugfix`, `test`, `doc`, `refactor`, `chore`.
+- Keep a branch to one step of a stage, and merge it through a pull request. Small pull requests are slower but easier to follow and to revert.
 - Before 1.0.0, deploy by hand with Wrangler. Do not add deploy pipelines.
 - Never commit secrets. Local ones go in `.dev.vars` (add it to `.gitignore`), production ones in `wrangler secret`.
 - Change the database only through migrations, never by editing one that has been applied.
