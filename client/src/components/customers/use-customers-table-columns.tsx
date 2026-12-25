@@ -1,15 +1,15 @@
 import { Ban, Check, ChevronDown } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Badge } from '../ui/badge'
-import { Button } from '../ui/button'
-import type { ColumnDef, Row } from '@tanstack/react-table'
-import type { CustomersList } from '@/types/customers'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { COUNTIRES } from '@/lib/countries'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { Button } from '../ui/button'
+import { Badge } from '../ui/badge'
+import type { CustomersList } from '@/types/customers'
+import type { ColumnDef, Row } from '@tanstack/react-table'
 
 function ColumnNameDesktop({ row }: { row: Row<CustomersList> }) {
   const { hasPermission } = useAuth()

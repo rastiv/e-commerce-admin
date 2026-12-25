@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import type { BrandsPageSearchType } from '@/types/search'
-import { useDebounce } from '@/hooks/use-debounce'
 
 type BrandsTableFiltersProps = {
   search: BrandsPageSearchType

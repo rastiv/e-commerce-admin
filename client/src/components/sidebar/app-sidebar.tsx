@@ -1,5 +1,3 @@
-import { Logo } from '../common/logo'
-import { SidebarItems } from './sidebar-items'
 import {
   Sidebar,
   SidebarContent,
@@ -8,6 +6,8 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
+import { Logo } from '../common/logo'
+import { SidebarItems } from './sidebar-items'
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (

@@ -1,8 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { Brand, BrandForm, BrandsList } from '@/types/brand'
-import type { BrandsPageSearchType } from '@/types/search'
 import axiosInstance from '@/lib/axios-instance'
 import { formatDatetime, removeKeys } from '@/lib/utils'
+import type { Brand, BrandForm, BrandsList } from '@/types/brand'
+import type { BrandsPageSearchType } from '@/types/search'
 
 export const getBrands = async (
   params: BrandsPageSearchType,
@@ -35,7 +35,7 @@ export const brandsQueryOptions = (search: BrandsPageSearchType) =>
 
 export const getBrand = async (brandId: number): Promise<BrandForm> => {
   const brand = await axiosInstance.get<Brand>(`/brands/${brandId}`)
-  return removeKeys(brand.data, ['createdAt', 'updatedAt']) as BrandForm
+  return removeKeys(brand.data, ['createdAt', 'updatedAt'])
 }
 
 export const brandQueryOptions = (brandId: number) =>

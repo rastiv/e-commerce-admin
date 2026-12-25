@@ -1,10 +1,10 @@
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-import type { QueryClient } from '@tanstack/react-query'
-import type { AuthContextType } from '@/context/auth-context'
 import { Toaster } from '@/components/ui/sonner'
 import { NotFound } from '@/components/not-found'
+import type { QueryClient } from '@tanstack/react-query'
+import type { AuthContextType } from '@/context/auth-context'
 
 type MyRouterContext = {
   queryClient: QueryClient

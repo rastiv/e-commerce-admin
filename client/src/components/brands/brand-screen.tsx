@@ -7,12 +7,12 @@ import {
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BrandForm } from './brand-form'
-import type { BrandFormType } from '@/schemas/brand-form'
 import { brandFormSchema } from '@/schemas/brand-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { brandQueryOptions, editBrand } from '@/api/brands'
+import { BrandForm } from './brand-form'
+import type { BrandFormType } from '@/schemas/brand-form'
 
 export function BrandScreen() {
   const { brandId } = useParams({ strict: false })

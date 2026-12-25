@@ -15,7 +15,8 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 
 Known problems:
 
-- `npm run lint` crashes inside `eslint-plugin-import-x`.
+- 21 files in `client/src` are not formatted with Prettier, most of them shadcn/ui components. `npm run check` would rewrite them all.
+- `npm run lint` shows 7 `no-shadow` warnings in the shadcn/ui files `calendar.tsx` and `sidebar.tsx`.
 - There are no tests, so `npm test` exits with an error.
 - Permissions are enforced only in the UI. The API lets any user change their own role.
 - The access token is kept in `localStorage`.
@@ -31,7 +32,7 @@ cd server && npm run dev   # API on http://localhost:3001
 cd client && npm run dev   # app on http://localhost:3000
 ```
 
-In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `npm run check` rewrites files with Prettier and ESLint.
+In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. `npm run check` rewrites files with Prettier and ESLint.
 
 Replace this section when stage 2 changes the setup.
 
@@ -139,7 +140,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Use LF line endings everywhere with `.gitattributes`. On Windows git checks files out with CRLF, while Prettier and the router generator write LF (`chore/line-endings`)
 - [x] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
 - [x] Remove the dead `мб-4` class, typed in Cyrillic, from 7 form headings. The container's `gap-4` already spaces them, so the look does not change (`bugfix/heading-margin`)
-- [ ] Fix the lint crash, probably by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
+- [x] Fix the lint crash by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
 - [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
   - [ ] Minor and patch versions, then `npm audit` (`chore/deps-minor`)

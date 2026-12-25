@@ -1,8 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { ProfileForm, User, UserForm, UsersList } from '@/types/user'
-import type { UsersPageSearchType } from '@/types/search'
 import axiosInstance from '@/lib/axios-instance'
 import { formatDatetime, removeKeys } from '@/lib/utils'
+import type { ProfileForm, User, UserForm, UsersList } from '@/types/user'
+import type { UsersPageSearchType } from '@/types/search'
 
 export const getUsers = async (
   params: UsersPageSearchType,
@@ -47,7 +47,7 @@ export const getUser = async (userId: number): Promise<UserForm> => {
     'createdAt',
     'updatedAt',
     'isDefault',
-  ]) as UserForm
+  ])
 }
 
 export const userQueryOptions = (userId: number) =>

@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { Loader2Icon } from 'lucide-react'
-import type { LoginFormType } from '@/schemas/login-form'
 import { useAuth } from '@/context/auth-context'
 import { login } from '@/api/auth'
 import { Card, CardContent } from '@/components/ui/card'
@@ -13,6 +12,7 @@ import { Form } from '@/components/ui/form'
 import { loginFormSchema } from '@/schemas/login-form'
 import { LogoIcon, LogoText } from '@/components/common/logo'
 import { CMInput } from '@/components/common/cm-input'
+import type { LoginFormType } from '@/schemas/login-form'
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,

@@ -1,6 +1,7 @@
 // read the docs https://daypicker.dev/
 import { useFormContext } from 'react-hook-form'
 import { CalendarIcon } from 'lucide-react'
+import { cn, formatDate } from '@/lib/utils'
 import {
   FormControl,
   FormField,
@@ -12,7 +13,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Button } from '../ui/button'
 import { Calendar } from '../ui/calendar'
 import type { DayPicker } from 'react-day-picker'
-import { cn, formatDate } from '@/lib/utils'
 
 type CMDatePickerProps = React.ComponentProps<typeof DayPicker> & {
   inputName: string

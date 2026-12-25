@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useTheme } from '@/context/theme-context'
+import { useAuth } from '@/context/auth-context'
 import { Logo } from './common/logo'
 import { SidebarTrigger } from './ui/sidebar'
 import { Button } from './ui/button'
@@ -24,8 +26,6 @@ import {
 import { Separator } from './ui/separator'
 import { Breadcrumbs } from './breadcrumbs'
 import { useChangePasswordDialog } from './users/use-change-password-dialog'
-import { useTheme } from '@/context/theme-context'
-import { useAuth } from '@/context/auth-context'
 
 export function AppHeader() {
   const [isLoading, setIsLoading] = useState<boolean>(false)

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { ROLES } from '@/lib/roles'
+import { capitalize } from '@/lib/utils'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import {
@@ -12,9 +15,6 @@ import {
 import type { Table } from '@tanstack/react-table'
 import type { UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
-import { ROLES } from '@/lib/roles'
-import { capitalize } from '@/lib/utils'
-import { useDebounce } from '@/hooks/use-debounce'
 
 const rolesData = Object.values(ROLES).map((value) => ({
   value,

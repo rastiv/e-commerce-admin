@@ -1,4 +1,6 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   Select,
   SelectContent,
@@ -6,8 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 
 type SortingValues = {
   sort: string

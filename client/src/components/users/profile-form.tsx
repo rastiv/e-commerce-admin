@@ -1,7 +1,7 @@
+import { capitalize } from '@/lib/utils'
 import { avatars } from '../common/avatar'
 import { CMInput } from '../common/cm-input'
 import { CMAvatarPicker } from '../common/cm-avatar-picker'
-import { capitalize } from '@/lib/utils'
 
 const avatarsData = Object.keys(avatars).map((key) => ({
   value: key,
