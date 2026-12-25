@@ -151,7 +151,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Replace the Tailwind 3 plugin `tailwindcss-animate` with `tw-animate-css`, as shadcn/ui now recommends (`chore/tw-animate-css`)
   - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
   - [x] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
-  - [ ] lucide-react 1.x (`chore/lucide-1`)
+  - [x] lucide-react 1.x (`chore/lucide-1`)
   - [ ] react-day-picker 10 (`chore/day-picker-10`)
   - [ ] TypeScript 7, last. The owner has heard that the Cloudflare tooling has problems with it: check that, and typescript-eslint support. If either is not ready, stay on the latest 5.x and move this item to [Open questions](#open-questions) (`chore/typescript-7`)
 - [ ] Set up i18n and move the existing screens to `en` and `bg`:

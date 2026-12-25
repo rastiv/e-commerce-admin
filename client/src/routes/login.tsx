@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
-import { Loader2Icon } from 'lucide-react'
+import { LoaderCircleIcon } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
 import { login } from '@/api/auth'
 import { Card, CardContent } from '@/components/ui/card'
@@ -94,7 +94,9 @@ function LoginPage() {
                         className="w-full"
                         disabled={isLoading}
                       >
-                        {isLoading && <Loader2Icon className="animate-spin" />}
+                        {isLoading && (
+                          <LoaderCircleIcon className="animate-spin" />
+                        )}
                         Login
                       </Button>
                     </div>

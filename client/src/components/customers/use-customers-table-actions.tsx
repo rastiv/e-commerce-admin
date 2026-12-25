@@ -1,4 +1,4 @@
-import { Ellipsis, KeyRound, Pencil, Trash2 } from 'lucide-react'
+import { Ellipsis, KeyRound, Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
@@ -68,7 +68,7 @@ export function useCustomerTableActions(
                       variant="destructive"
                       onClick={() => onDelete(id, `${firstName} ${lastName}`)}
                     >
-                      <Trash2 />
+                      <Trash />
                       Delete
                     </DropdownMenuItem>
                   )}

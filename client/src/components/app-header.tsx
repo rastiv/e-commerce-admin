@@ -2,7 +2,7 @@ import {
   ChevronsUpDown,
   CircleUserRound,
   KeyRound,
-  Loader2Icon,
+  LoaderCircleIcon,
   LogOut,
   Moon,
   Sun,
@@ -72,7 +72,7 @@ export function AppHeader() {
                 </span>
               </div>
               {isLoading ? (
-                <Loader2Icon className="animate-spin" />
+                <LoaderCircleIcon className="animate-spin" />
               ) : (
                 <ChevronsUpDown className="ml-auto size-4 hidden md:block" />
               )}

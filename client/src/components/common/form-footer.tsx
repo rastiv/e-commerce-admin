@@ -1,5 +1,5 @@
 import { useLocation, useRouter } from '@tanstack/react-router'
-import { ArrowLeft, Check, Loader2Icon, RefreshCcw } from 'lucide-react'
+import { ArrowLeft, Check, LoaderCircleIcon, RefreshCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 
@@ -58,7 +58,11 @@ export function FormFooter({
           Discard
         </Button>
         <Button type="submit" disabled={isLoading || !isChanged}>
-          {isLoading ? <Loader2Icon className="animate-spin" /> : <Check />}{' '}
+          {isLoading ? (
+            <LoaderCircleIcon className="animate-spin" />
+          ) : (
+            <Check />
+          )}{' '}
           {isEditMode ? 'Update' : 'Save'}
         </Button>
       </div>
