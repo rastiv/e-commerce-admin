@@ -88,9 +88,10 @@ The full mapping of roles to permissions is in [`client/src/lib/roles.ts`](clien
 
 1. **Foundation** (done): fix the build and lint, add tests, upgrade the dependencies, add English and Bulgarian.
 2. **Backend, login and RBAC**: a Hono API on Cloudflare Workers with a D1 database, sessions in cookies, and permissions checked on the server, with tests for every role.
-3. **Catalog**: categories and products with content in both languages, and image uploads to R2.
-4. **Sales**: orders, discounts and a dashboard with real figures.
-5. **Release 1.0.0**: a public demo with seeded data that a nightly job restores.
+3. **Base UI**: move the UI components from Radix UI to [Base UI](https://base-ui.com), before the catalog adds new screens.
+4. **Catalog**: categories and products with content in both languages, and image uploads to R2.
+5. **Sales**: orders, discounts and a dashboard with real figures.
+6. **Release 1.0.0**: a public demo with seeded data that a nightly job restores.
 
 ## Screenshots
 
