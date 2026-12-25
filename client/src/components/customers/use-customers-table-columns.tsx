@@ -79,9 +79,7 @@ function ColumnNameMobile({ row }: { row: Row<CustomersList> }) {
         <div className="font-medium">City:</div>
         <div className="capitalize">{city}</div>
         <div className="font-medium">Birth date:</div>
-        <div className="capitalize">
-          {birthDate instanceof Date ? birthDate.toLocaleString() : birthDate}
-        </div>
+        <div className="capitalize">{birthDate}</div>
         <div className="font-medium">Created at:</div>
         <div>
           {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}

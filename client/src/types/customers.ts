@@ -9,7 +9,7 @@ export type Customer = {
   address?: string
   phone?: string
   gender?: 'male' | 'female'
-  birthDate?: Date
+  birthDate?: string // 'YYYY-MM-DD'
   createdAt: Date
   updatedAt: Date
   isActive: boolean

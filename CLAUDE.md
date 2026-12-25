@@ -15,7 +15,6 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 
 Known problems:
 
-- `npm run build` fails in `tsc` with 3 errors: `birthDate` type in `routes/_protected/customers/create.tsx`, and missing Node types in `vite.config.ts` (2 errors).
 - `npm run lint` crashes inside `eslint-plugin-import-x`.
 - There are no tests, so `npm test` exits with an error.
 - Permissions are enforced only in the UI. The API lets any user change their own role.
@@ -32,7 +31,7 @@ cd server && npm run dev   # API on http://localhost:3001
 cd client && npm run dev   # app on http://localhost:3000
 ```
 
-In `client/`: `npm run build`, `npm run lint`, `npm test`. `npm run check` rewrites files with Prettier and ESLint.
+In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `npm run check` rewrites files with Prettier and ESLint.
 
 Replace this section when stage 2 changes the setup.
 
@@ -138,7 +137,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 
 - [x] Stop tracking `client/.tanstack/` and ignore it (`chore/ignore-tanstack-tmp`)
 - [x] Use LF line endings everywhere with `.gitattributes`. On Windows git checks files out with CRLF, while Prettier and the router generator write LF (`chore/line-endings`)
-- [ ] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
+- [x] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
 - [ ] Fix the lint crash, probably by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
 - [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
@@ -199,4 +198,5 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - Never commit secrets. Local ones go in `.dev.vars` (add it to `.gitignore`), production ones in `wrangler secret`.
 - Change the database only through migrations, never by editing one that has been applied.
 - Do not edit `client/src/routeTree.gen.ts`, it is generated.
+- Dates without a time, such as a birth date, travel and are stored as `'YYYY-MM-DD'` strings. Convert them with `toISODate` and `parseISODate` from `client/src/lib/utils.ts`. Never use `toISOString()` or `new Date('YYYY-MM-DD')` for them: both go through UTC and shift the day.
 - Style: Prettier without semicolons, with single quotes. Import from `client/src` with the `@/` alias.

@@ -9,7 +9,7 @@ import { customerCreateFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { CustomerForm } from '@/components/customers/customer-form'
-import { removeKeys } from '@/lib/utils'
+import { removeKeys, toISODate } from '@/lib/utils'
 import { createCustomer } from '@/api/customers'
 
 export const Route = createFileRoute('/_protected/customers/create')({
@@ -87,9 +87,7 @@ function CustomerCreatePage() {
     const formattedCustomerData = {
       ...customerData,
       birthDate: customerData.birthDate
-        ? customerData.birthDate instanceof Date
-          ? customerData.birthDate.toISOString().split('T')[0]
-          : customerData.birthDate
+        ? toISODate(customerData.birthDate)
         : undefined,
     }
     mutate(formattedCustomerData)
