@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { deleteUser, usersQueryOptions } from '@/api/users'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useAuth } from '@/context/auth-context'
@@ -18,6 +19,7 @@ import type { UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
 
 export function UsersScreen() {
+  const { t } = useTranslation(['users', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -37,7 +39,7 @@ export function UsersScreen() {
     navigate({ to: '/login' })
   }
   if (error) {
-    toast.error(`Something went wrong. ${error.message}`)
+    toast.error(t('toast.loadFailed', { message: error.message }))
   }
 
   const { mutate } = useMutation({
@@ -62,14 +64,14 @@ export function UsersScreen() {
       return { previousUsers }
     },
     onSuccess: () => {
-      toast.success('User deleted successfully')
+      toast.success(t('toast.deleted'))
     },
     onError: (err, _variables, context) => {
       queryClient.setQueryData(
         usersQueryOptions(search).queryKey,
         context?.previousUsers,
       )
-      toast.error(`Failed to delete user. ${err.message}`)
+      toast.error(t('toast.deleteFailed', { message: err.message }))
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -80,15 +82,15 @@ export function UsersScreen() {
 
   const handleDelete = async (userId: number, name: string) => {
     const confirmed = await confirm({
-      title: 'Delete user',
+      title: t('delete.title'),
       description: (
         <>
-          Are you sure you want to delete
+          {t('delete.description')}
           <strong className="block font-semibold">{name}</strong>
         </>
       ),
-      cancelText: 'Cancel',
-      confirmText: 'Delete',
+      cancelText: t('common:dialog.cancel'),
+      confirmText: t('common:dialog.delete'),
       variant: 'destructive',
     })
     if (confirmed) {
@@ -111,11 +113,11 @@ export function UsersScreen() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-2xl font-semibold">Users</h3>
+        <h3 className="text-2xl font-semibold">{t('title')}</h3>
         {hasPermission(PERMISSIONS.ADD_USER) && (
           <Link to="/users/create">
             <Button>
-              <Plus className="h-4 w-4" /> Create user
+              <Plus className="h-4 w-4" /> {t('create')}
             </Button>
           </Link>
         )}
@@ -128,16 +130,16 @@ export function UsersScreen() {
         routerKey="/users"
         columns={allColumns}
         sortableColumns={{
-          id: 'Id',
-          name: 'Name',
-          email: 'Email',
-          role: 'Role',
-          status: 'Status',
-          createdAt: 'Created At',
-          updatedAt: 'Updated At',
+          id: t('columns.id'),
+          name: t('columns.name'),
+          email: t('columns.email'),
+          role: t('columns.role'),
+          status: t('columns.status'),
+          createdAt: t('columns.createdAt'),
+          updatedAt: t('columns.updatedAt'),
         }}
         hiddenColumns={getExcludedColumns()}
-        emptyText="No users available"
+        emptyText={t('empty')}
         filterComponent={UsersTableFilters}
       />
 

@@ -1,0 +1,97 @@
+{
+  "title": "Потребители",
+  "create": "Нов потребител",
+  "edit": "Редакция на потребител",
+  "empty": "Няма потребители",
+  "columns": {
+    "id": "ID",
+    "name": "Име",
+    "email": "Имейл",
+    "role": "Роля",
+    "status": "Статус",
+    "createdAt": "Създаден",
+    "updatedAt": "Обновен"
+  },
+  "status": {
+    "enabled": "Активен",
+    "disabled": "Неактивен"
+  },
+  "fields": {
+    "role": "Роля",
+    "selectRole": "Изберете роля",
+    "permissions": "Права",
+    "selectPermissions": "Изберете права",
+    "status": "Статус на потребителя",
+    "switchOff": "Изключете, за да деактивирате потребителя",
+    "switchOn": "Включете, за да активирате потребителя"
+  },
+  "actions": {
+    "edit": "Редактирай",
+    "changePassword": "Смени паролата",
+    "delete": "Изтрий"
+  },
+  "changePassword": {
+    "title": "Смяна на паролата",
+    "description": "Смяна на паролата на потребител",
+    "sendEmailDescription": "Изпраща новата парола на потребителя по имейл"
+  },
+  "delete": {
+    "title": "Изтриване на потребител",
+    "description": "Сигурни ли сте, че искате да изтриете"
+  },
+  "toast": {
+    "created": "Потребителят е добавен",
+    "createFailed": "Потребителят не беше добавен. {{message}}",
+    "idMissing": "Отговорът не съдържа ID на потребителя.",
+    "updated": "Потребителят е обновен",
+    "updateFailed": "Потребителят не беше обновен. {{message}}",
+    "deleted": "Потребителят е изтрит",
+    "deleteFailed": "Потребителят не беше изтрит. {{message}}",
+    "passwordChanged": "Паролата е сменена",
+    "passwordChangeFailed": "Паролата не беше сменена. {{message}}",
+    "profileUpdated": "Профилът е обновен",
+    "profileUpdateFailed": "Профилът не беше обновен. {{message}}",
+    "loadFailed": "Нещо се обърка. {{message}}"
+  },
+  "roles": {
+    "administrator": "Администратор",
+    "manager": "Мениджър",
+    "employee": "Служител",
+    "guest": "Гост"
+  },
+  "permissions": {
+    "view_dashboard": "Преглед на таблото",
+    "view_products": "Преглед на продукти",
+    "add_product": "Добавяне на продукт",
+    "edit_product": "Редактиране на продукт",
+    "delete_product": "Изтриване на продукт",
+    "view_orders": "Преглед на поръчки",
+    "add_order": "Добавяне на поръчка",
+    "edit_order": "Редактиране на поръчка",
+    "delete_order": "Изтриване на поръчка",
+    "view_users": "Преглед на потребители",
+    "add_user": "Добавяне на потребител",
+    "edit_user": "Редактиране на потребител",
+    "delete_user": "Изтриване на потребител",
+    "view_customers": "Преглед на клиенти",
+    "add_customer": "Добавяне на клиент",
+    "edit_customer": "Редактиране на клиент",
+    "delete_customer": "Изтриване на клиент",
+    "view_categories": "Преглед на категории",
+    "add_category": "Добавяне на категория",
+    "edit_category": "Редактиране на категория",
+    "delete_category": "Изтриване на категория",
+    "view_brands": "Преглед на марки",
+    "add_brand": "Добавяне на марка",
+    "edit_brand": "Редактиране на марка",
+    "delete_brand": "Изтриване на марка",
+    "view_languages": "Преглед на езици",
+    "add_language": "Добавяне на език",
+    "edit_language": "Редактиране на език",
+    "delete_language": "Изтриване на език",
+    "view_discounts": "Преглед на отстъпки",
+    "add_discount": "Добавяне на отстъпка",
+    "edit_discount": "Редактиране на отстъпка",
+    "delete_discount": "Изтриване на отстъпка"
+  }
+}

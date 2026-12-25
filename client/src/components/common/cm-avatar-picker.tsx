@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form'
 import { ChevronsUpDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import {
   FormControl,
@@ -33,8 +34,9 @@ export function CMAvatarPicker({
   data,
   className,
   disabled = false,
-  placeholder = 'Select avatar...',
+  placeholder,
 }: CMAvatarPickerProps) {
+  const { t } = useTranslation()
   const form = useFormContext()
 
   return (
@@ -59,7 +61,7 @@ export function CMAvatarPicker({
                     </div>
                   ) : (
                     <span className="text-sm text-muted-foreground">
-                      {placeholder}
+                      {placeholder ?? t('form.selectAvatar')}
                     </span>
                   )}
                   <ChevronsUpDown className="opacity-50" />

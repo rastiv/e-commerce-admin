@@ -1,4 +1,5 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -29,6 +30,7 @@ export function TableSortGroup({
   width = 'w-32',
   className = '',
 }: TableSortGroupProps) {
+  const { t } = useTranslation()
   return (
     <div className={cn('flex items-center', className)}>
       <Select
@@ -46,7 +48,7 @@ export function TableSortGroup({
             width,
           )}
         >
-          <SelectValue placeholder="Select column" />
+          <SelectValue placeholder={t('table.sortColumn')} />
         </SelectTrigger>
         <SelectContent>
           {Object.entries(sortableColumns).map(([columnId, displayName]) => (
@@ -67,7 +69,11 @@ export function TableSortGroup({
           })
         }}
         className="h-full border-l-0 rounded-tl-none rounded-bl-none"
-        title={values.order === 'asc' ? 'Sort Ascending' : 'Sort Descending'}
+        title={
+          values.order === 'asc'
+            ? t('table.sortAscending')
+            : t('table.sortDescending')
+        }
       >
         {values.order === 'asc' ? (
           <ArrowDownWideNarrow />

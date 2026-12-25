@@ -48,7 +48,14 @@
   },
   "validation": {
     "email": "Invalid email address",
-    "required": "This field is required"
+    "required": "This field is required",
+    "nameTooShort": "Must be at least 2 characters",
+    "passwordTooShort": "Must be at least 8 characters",
+    "passwordUppercase": "Enter at least one upper case letter",
+    "passwordLowercase": "Enter at least one lower case letter",
+    "passwordDigit": "Enter at least one digit",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "roleRequired": "Select user role"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -57,5 +64,81 @@
     "close": "Close",
     "breadcrumb": "Breadcrumb",
     "more": "More"
+  },
+  "table": {
+    "columns": "Columns",
+    "empty": "No data available",
+    "rowsPerPage": "Rows per page",
+    "page": "Page {{page}} of {{pages}}",
+    "firstPage": "Go to first page",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "lastPage": "Go to last page",
+    "sortColumn": "Select column",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "search": "Search...",
+    "resetFilters": "Reset filters",
+    "openMenu": "Open menu",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items"
+  },
+  "form": {
+    "goBack": "Go back",
+    "discard": "Discard",
+    "save": "Save",
+    "update": "Update",
+    "select": "Select",
+    "search": "Search...",
+    "notFound": "No item found",
+    "selectAvatar": "Select avatar...",
+    "pickDate": "Pick date"
+  },
+  "dialog": {
+    "confirmTitle": "Are you sure?",
+    "yes": "Yes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "saveChanges": "Save changes"
+  },
+  "fields": {
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "address": "Address",
+    "phone": "Phone number",
+    "avatar": "Avatar",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "sendEmail": "Send email"
+  },
+  "avatars": {
+    "office-man": "Office man",
+    "office-lady": "Office lady",
+    "helmet-worker": "Helmet worker",
+    "office-girl": "Office girl",
+    "office-boy": "Office boy",
+    "accountant-lady": "Accountant lady",
+    "hipster-man": "Hipster man",
+    "breaking-bad": "Breaking Bad",
+    "charlie-chaplin": "Charlie Chaplin",
+    "old-man": "Old man",
+    "brunette-girl": "Brunette girl",
+    "donald-trump": "Donald Trump",
+    "albert-einstein": "Albert Einstein",
+    "santa-clous": "Santa Claus",
+    "indian-lady": "Indian lady",
+    "old-lady": "Old lady",
+    "lazibones-sloth": "Lazybones sloth",
+    "marilyn-monroe": "Marilyn Monroe",
+    "indian-kid": "Indian kid",
+    "harley-quinn": "Harley Quinn",
+    "cofee-cup": "Coffee cup",
+    "japanese-geisha": "Japanese geisha",
+    "indian-man": "Indian man",
+    "batman-comics": "Batman"
+  },
+  "crumbs": {
+    "createUser": "Create user"
   }
 }

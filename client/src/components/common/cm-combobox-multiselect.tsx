@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form'
 import { Check, ChevronsUpDown, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import {
   FormControl,
@@ -42,10 +43,11 @@ export function CMComboboxMultiselect({
   data,
   className,
   disabled = false,
-  placeholder = 'Select',
-  textSearch = 'Search...',
-  textNotFound = 'No item found',
+  placeholder,
+  textSearch,
+  textNotFound,
 }: CMComboboxMultiselectProps) {
+  const { t } = useTranslation()
   const form = useFormContext()
 
   const handleRemoveItem = (
@@ -92,7 +94,7 @@ export function CMComboboxMultiselect({
                       ))}
                     {!field.value.length && (
                       <span className="text-sm text-muted-foreground ml-2">
-                        {placeholder}
+                        {placeholder ?? t('form.select')}
                       </span>
                     )}
                   </div>
@@ -104,9 +106,14 @@ export function CMComboboxMultiselect({
             </PopoverTrigger>
             <PopoverContent className="w-[200px] p-0">
               <Command>
-                <CommandInput placeholder={textSearch} className="h-9" />
+                <CommandInput
+                  placeholder={textSearch ?? t('form.search')}
+                  className="h-9"
+                />
                 <CommandList>
-                  <CommandEmpty>{textNotFound}</CommandEmpty>
+                  <CommandEmpty>
+                    {textNotFound ?? t('form.notFound')}
+                  </CommandEmpty>
                   <CommandGroup>
                     {data.map((item) => (
                       <CommandItem

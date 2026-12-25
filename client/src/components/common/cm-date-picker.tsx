@@ -1,6 +1,7 @@
 // read the docs https://daypicker.dev/
 import { useFormContext } from 'react-hook-form'
 import { CalendarIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn, formatDate } from '@/lib/utils'
 import {
   FormControl,
@@ -25,9 +26,10 @@ export function CMDatePicker({
   inputName,
   label,
   className,
-  placeholder = 'Pick date',
+  placeholder,
   ...props
 }: CMDatePickerProps) {
+  const { t } = useTranslation()
   const form = useFormContext()
 
   return (
@@ -50,7 +52,7 @@ export function CMDatePicker({
                   {field.value ? (
                     formatDate(field.value)
                   ) : (
-                    <span>{placeholder}</span>
+                    <span>{placeholder ?? t('form.pickDate')}</span>
                   )}
                   <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                 </Button>

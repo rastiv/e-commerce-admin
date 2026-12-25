@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { avatars } from '@/components/common/avatar'
+import { PERMISSIONS, ROLES } from './roles'
 import i18n, {
   LANGUAGE_STORAGE_KEY,
   languages,
@@ -50,6 +52,29 @@ describe('translation files', () => {
       (path) => valueAt(resources[code], path) === '',
     )
     expect(empty).toEqual([])
+  })
+})
+
+// Roles, permissions and avatars are stored as ids and shown by a label
+describe('labels for stored ids', () => {
+  const english = resources.en
+
+  it('every role has a label', () => {
+    expect(Object.keys(english.users.roles).sort()).toEqual(
+      Object.values(ROLES).sort(),
+    )
+  })
+
+  it('every permission has a label', () => {
+    expect(Object.keys(english.users.permissions).sort()).toEqual(
+      Object.values(PERMISSIONS).sort(),
+    )
+  })
+
+  it('every avatar has a label', () => {
+    expect(Object.keys(english.common.avatars).sort()).toEqual(
+      Object.keys(avatars).sort(),
+    )
   })
 })
 
