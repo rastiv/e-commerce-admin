@@ -142,7 +142,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Get the test runner working with first tests, for the role permission matrix and the date helpers (`test/vitest-setup`)
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
   - [x] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
-  - [ ] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
+  - [x] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
   - [ ] jsdom 31, the test environment (`chore/jsdom-31`)
   - [ ] Remove `web-vitals` and `src/reportWebVitals.ts`: nothing imports them (`chore/remove-web-vitals`)
   - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
