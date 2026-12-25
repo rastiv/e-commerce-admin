@@ -137,6 +137,7 @@ Each stage ends with a working app, a passing build, and an updated README and C
 Do the steps in this order, each in its own branch and pull request (branch names in brackets). The test runner comes before the upgrades, so the upgrades have a safety net. After each upgrade, check build, lint, tests, and login, users, customers and brands by hand.
 
 - [x] Stop tracking `client/.tanstack/` and ignore it (`chore/ignore-tanstack-tmp`)
+- [ ] Use LF line endings everywhere with `.gitattributes`. On Windows git checks files out with CRLF, while Prettier and the router generator write LF (`chore/line-endings`)
 - [ ] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
 - [ ] Fix the lint crash, probably by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
 - [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
