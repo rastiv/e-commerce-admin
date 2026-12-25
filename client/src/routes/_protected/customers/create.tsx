@@ -95,7 +95,7 @@ function CustomerCreatePage() {
 
   return (
     <div className="max-w-md mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold мб-4">Create customer</h3>
+      <h3 className="text-2xl font-semibold">Create customer</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <CustomerForm customerIsActive={customerIsActive} />

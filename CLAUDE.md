@@ -138,6 +138,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Stop tracking `client/.tanstack/` and ignore it (`chore/ignore-tanstack-tmp`)
 - [x] Use LF line endings everywhere with `.gitattributes`. On Windows git checks files out with CRLF, while Prettier and the router generator write LF (`chore/line-endings`)
 - [x] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
+- [x] Remove the dead `мб-4` class, typed in Cyrillic, from 7 form headings. The container's `gap-4` already spaces them, so the look does not change (`bugfix/heading-margin`)
 - [ ] Fix the lint crash, probably by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
 - [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
