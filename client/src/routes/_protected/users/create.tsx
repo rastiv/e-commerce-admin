@@ -53,7 +53,7 @@ const initialValues = {
   confirmPassword: '',
 }
 
-export function UserCreatePage() {
+function UserCreatePage() {
   const navigate = useNavigate()
 
   const form = useForm<UserCreateFormType>({
