@@ -18,7 +18,8 @@ Known problems:
 - Permissions are enforced only in the UI. The API lets any user change their own role.
 - The access token is kept in `localStorage`.
 - `server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
-- Dependencies are outdated and have known vulnerabilities.
+- Some client dependencies are still a major version behind; see the upgrade steps under stage 1. `npm audit` reports no vulnerabilities.
+- The login form requires at least 7 characters for the password, while its message says 8. A login form should probably only require a value, since the password rules belong to the forms that set a password.
 
 ### Commands (today)
 
@@ -149,7 +150,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Remove `web-vitals` and `src/reportWebVitals.ts`: nothing imports them (`chore/remove-web-vitals`)
   - [x] Replace the Tailwind 3 plugin `tailwindcss-animate` with `tw-animate-css`, as shadcn/ui now recommends (`chore/tw-animate-css`)
   - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
-  - [ ] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
+  - [x] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
   - [ ] lucide-react 1.x (`chore/lucide-1`)
   - [ ] react-day-picker 10 (`chore/day-picker-10`)
   - [ ] TypeScript 7, last. The owner has heard that the Cloudflare tooling has problems with it: check that, and typescript-eslint support. If either is not ready, stay on the latest 5.x and move this item to [Open questions](#open-questions) (`chore/typescript-7`)

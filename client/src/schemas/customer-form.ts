@@ -1,7 +1,7 @@
-import z from 'zod'
+import * as z from 'zod'
 
 export const customerBaseSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.email('Invalid email address'),
   firstName: z.string().min(2, 'Must be at least 2 characters'),
   lastName: z.string().min(2, 'Must be at least 2 characters'),
   country: z.string().min(2, 'Must select country'),
@@ -15,13 +15,13 @@ export const customerBaseSchema = z.object({
     .string()
     .min(8, 'Must be at least 8 characters')
     .refine((password) => /[A-Z]/.test(password), {
-      message: 'Enter at least one upper case letter',
+      error: 'Enter at least one upper case letter',
     })
     .refine((password) => /[a-z]/.test(password), {
-      message: 'Enter at least one lower case letter',
+      error: 'Enter at least one lower case letter',
     })
     .refine((password) => /[0-9]/.test(password), {
-      message: 'Enter at least one digit',
+      error: 'Enter at least one digit',
     }),
   confirmPassword: z.string(),
 })
@@ -29,7 +29,7 @@ export const customerBaseSchema = z.object({
 export const customerCreateFormSchema = customerBaseSchema.refine(
   (data) => data.password === data.confirmPassword,
   {
-    message: 'Passwords do NOT match',
+    error: 'Passwords do NOT match',
     path: ['confirmPassword'],
   },
 )
@@ -48,7 +48,7 @@ export const changePasswordFormSchema = customerBaseSchema
   })
   .extend({ sendEmail: z.boolean().optional() })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do NOT match',
+    error: 'Passwords do NOT match',
     path: ['confirmPassword'],
   })
 export type ChangePasswordFormType = z.infer<typeof changePasswordFormSchema>
