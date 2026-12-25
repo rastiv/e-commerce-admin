@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { PERMISSIONS } from '@/lib/roles'
 import { brandFormSchema } from '@/schemas/brand-form'
 import { createBrand } from '@/api/brands'
@@ -31,7 +32,10 @@ export const Route = createFileRoute('/_protected/brands/create')({
             ? { search: tableState.search }
             : {}),
         },
-        { pathname: '/brands/create', label: 'Create brand' },
+        {
+          pathname: '/brands/create',
+          labelKey: translationKey('crumbs.createBrand'),
+        },
       ],
     }
   },
@@ -39,6 +43,7 @@ export const Route = createFileRoute('/_protected/brands/create')({
 })
 
 function BrandCreatePage() {
+  const { t } = useTranslation('brands')
   const navigate = useNavigate()
 
   const initialValues = {
@@ -56,18 +61,18 @@ function BrandCreatePage() {
     mutationFn: createBrand,
     onSuccess: (data) => {
       form.reset()
-      toast.success('Brand added successfully')
+      toast.success(t('toast.created'))
       if (data.id !== undefined) {
         navigate({
           to: '/brands/$brandId',
           params: { brandId: String(data.id) },
         })
       } else {
-        toast.error('Brand ID is missing in response.')
+        toast.error(t('toast.idMissing'))
       }
     },
     onError: (err) => {
-      toast.error(`Failed to add brand. ${err.message}`)
+      toast.error(t('toast.createFailed', { message: err.message }))
     },
   })
 
@@ -77,7 +82,7 @@ function BrandCreatePage() {
 
   return (
     <div className="max-w-md mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold">Create brand</h3>
+      <h3 className="text-2xl font-semibold">{t('create')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <BrandForm />

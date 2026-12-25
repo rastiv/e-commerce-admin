@@ -70,7 +70,7 @@ describe('loginFormSchema', () => {
 describe('brandFormSchema', () => {
   it('needs a name of at least 2 characters', () => {
     expect(errorsOf(brandFormSchema, { name: 'A' })).toEqual({
-      name: ['Must be at least 2 characters'],
+      name: ['validation.nameTooShort'],
     })
     expect(errorsOf(brandFormSchema, { name: 'Acme' })).toEqual({})
   })

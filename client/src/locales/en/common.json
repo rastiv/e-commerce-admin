@@ -141,7 +141,8 @@
   },
   "crumbs": {
     "createUser": "Create user",
-    "createCustomer": "Create customer"
+    "createCustomer": "Create customer",
+    "createBrand": "Create brand"
   },
   "genders": {
     "male": "Male",

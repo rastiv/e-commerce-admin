@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
@@ -17,6 +18,7 @@ import type { BrandsList } from '@/types/brand'
 import type { BrandsPageSearchType } from '@/types/search'
 
 export function BrandsScreen() {
+  const { t } = useTranslation(['brands', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -39,7 +41,7 @@ export function BrandsScreen() {
     navigate({ to: '/login' })
   }
   if (error) {
-    toast.error(`Something went wrong. ${error.message}`)
+    toast.error(t('toast.loadFailed', { message: error.message }))
   }
 
   const { mutate } = useMutation({
@@ -64,14 +66,14 @@ export function BrandsScreen() {
       return { previousBrands }
     },
     onSuccess: () => {
-      toast.success('Brand deleted successfully')
+      toast.success(t('toast.deleted'))
     },
     onError: (err, _variables, context) => {
       queryClient.setQueryData(
         brandsQueryOptions(search).queryKey,
         context?.previousBrands,
       )
-      toast.error(`Failed to delete brand. ${err.message}`)
+      toast.error(t('toast.deleteFailed', { message: err.message }))
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -82,15 +84,15 @@ export function BrandsScreen() {
 
   const handleDelete = async (brandId: number, name: string) => {
     const confirmed = await confirm({
-      title: 'Delete brand',
+      title: t('delete.title'),
       description: (
         <>
-          Are you sure you want to delete
+          {t('delete.description')}
           <strong className="block font-semibold">{name}</strong>
         </>
       ),
-      cancelText: 'Cancel',
-      confirmText: 'Delete',
+      cancelText: t('common:dialog.cancel'),
+      confirmText: t('common:dialog.delete'),
       variant: 'destructive',
     })
     if (confirmed) {
@@ -109,11 +111,11 @@ export function BrandsScreen() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-2xl font-semibold">Brands</h3>
-        {hasPermission(PERMISSIONS.ADD_CUSTOMER) && (
+        <h3 className="text-2xl font-semibold">{t('title')}</h3>
+        {hasPermission(PERMISSIONS.ADD_BRAND) && (
           <Link to="/brands/create">
             <Button>
-              <Plus className="h-4 w-4" /> Create brand
+              <Plus className="h-4 w-4" /> {t('create')}
             </Button>
           </Link>
         )}
@@ -126,14 +128,14 @@ export function BrandsScreen() {
         routerKey="/brands"
         columns={allColumns}
         sortableColumns={{
-          id: 'Id',
-          name: 'Name',
-          url: 'URL',
-          createdAt: 'Created At',
-          updatedAt: 'Updated At',
+          id: t('columns.id'),
+          name: t('columns.name'),
+          url: t('columns.url'),
+          createdAt: t('columns.createdAt'),
+          updatedAt: t('columns.updatedAt'),
         }}
         hiddenColumns={getExcludedColumns()}
-        emptyText="No brands available"
+        emptyText={t('empty')}
         filterComponent={BrandsTableFilters}
       />
 

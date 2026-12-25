@@ -141,7 +141,8 @@
   },
   "crumbs": {
     "createUser": "Нов потребител",
-    "createCustomer": "Нов клиент"
+    "createCustomer": "Нов клиент",
+    "createBrand": "Нова марка"
   },
   "genders": {
     "male": "Мъж",

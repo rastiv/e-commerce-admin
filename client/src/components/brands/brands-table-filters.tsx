@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useDebounce } from '@/hooks/use-debounce'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -14,6 +15,7 @@ export function BrandsTableFilters({
   search,
   onChangeSearch,
 }: BrandsTableFiltersProps) {
+  const { t } = useTranslation()
   const [q, setQ] = useState(search.q || '')
   const debouncedSearch = useDebounce(q)
 
@@ -27,7 +29,7 @@ export function BrandsTableFilters({
   return (
     <div className="flex items-center w-full md:w-auto">
       <Input
-        placeholder="Search..."
+        placeholder={t('table.search')}
         value={q}
         onChange={(event) => setQ(event.target.value)}
         className="flex-1 border-r-0 rounded-tr-none rounded-br-none md:w-[140px]"
@@ -38,7 +40,7 @@ export function BrandsTableFilters({
         size="sm"
         onClick={() => {}}
         className="h-9 rounded-tl-none rounded-bl-none disabled:opacity-100"
-        title="Reset filters"
+        title={t('table.resetFilters')}
         disabled={!hasFilters}
         onClickCapture={() => {
           const updatedSearch = { ...search }

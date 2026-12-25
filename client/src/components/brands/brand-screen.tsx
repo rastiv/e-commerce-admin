@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { brandFormSchema } from '@/schemas/brand-form'
@@ -15,6 +16,7 @@ import { BrandForm } from './brand-form'
 import type { BrandFormType } from '@/schemas/brand-form'
 
 export function BrandScreen() {
+  const { t } = useTranslation('brands')
   const { brandId } = useParams({ strict: false })
   const queryClient = useQueryClient()
   const brandQuery = useSuspenseQuery(brandQueryOptions(Number(brandId)))
@@ -41,10 +43,10 @@ export function BrandScreen() {
       form.reset({
         ...updatedBrand,
       })
-      toast.success('Brand updated successfully')
+      toast.success(t('toast.updated'))
     },
     onError: (err) => {
-      toast.error(`Failed to update brand. ${err.message}`)
+      toast.error(t('toast.updateFailed', { message: err.message }))
     },
   })
 
@@ -58,7 +60,7 @@ export function BrandScreen() {
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold">Edit brand</h3>
+      <h3 className="text-2xl font-semibold">{t('edit')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <BrandForm />

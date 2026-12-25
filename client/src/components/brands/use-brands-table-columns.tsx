@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
@@ -33,6 +34,7 @@ function ColumnNameDesktop({
 }
 
 function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, BrandsList> }) {
+  const { t } = useTranslation('brands')
   const [expand, setExpand] = useState(false)
   const { url, createdAt, updatedAt } = row.original
 
@@ -56,13 +58,13 @@ function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, BrandsList> }) {
           expand ? 'grid' : 'hidden',
         )}
       >
-        <div className="font-medium">URL:</div>
+        <div className="font-medium">{t('columns.url')}:</div>
         <div className="overflow-hidden text-ellipsis">{url}</div>
-        <div className="font-medium">Created at:</div>
+        <div className="font-medium">{t('columns.createdAt')}:</div>
         <div>
           {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}
         </div>
-        <div className="font-medium">Updtaed at:</div>
+        <div className="font-medium">{t('columns.updatedAt')}:</div>
         <div>
           {updatedAt instanceof Date ? updatedAt.toLocaleString() : updatedAt}
         </div>
@@ -74,24 +76,24 @@ function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, BrandsList> }) {
 export function useBrandsTableColumns(): {
   columns: Array<ColumnDef<AppTableFeatures, BrandsList>>
 } {
+  const { t } = useTranslation('brands')
   const isMobile = useIsMobile()
 
   const baseColumns: Array<ColumnDef<AppTableFeatures, BrandsList>> = [
     {
       accessorKey: 'id',
-      header: () => <div className="pl-1">Id</div>,
+      header: () => <div className="pl-1">{t('columns.id')}</div>,
       cell: ({ row }) => <div className="pl-1">{row.getValue('id')}</div>,
       enableHiding: false,
       meta: {
         headerClassName: 'w-11',
         cellClassName: 'w-11 align-top pt-3.5',
-        columnName: 'Id',
+        columnName: t('columns.id'),
       },
     },
     {
-      accessorKey: 'firstName',
-      header: () => 'Name',
-
+      accessorKey: 'name',
+      header: t('columns.name'),
       cell: ({ row }) => {
         if (isMobile) {
           return <ColumnNameMobile row={row} />
@@ -100,7 +102,7 @@ export function useBrandsTableColumns(): {
       },
       enableHiding: false,
       meta: {
-        columnName: 'Name',
+        columnName: t('columns.name'),
       },
     },
   ]
@@ -108,26 +110,26 @@ export function useBrandsTableColumns(): {
   const desktopColumns: Array<ColumnDef<AppTableFeatures, BrandsList>> = [
     {
       accessorKey: 'url',
-      header: 'URL',
+      header: t('columns.url'),
       cell: ({ row }) => <div>{row.getValue('url')}</div>,
       meta: {
-        columnName: 'URL',
+        columnName: t('columns.url'),
       },
     },
     {
       accessorKey: 'createdAt',
-      header: 'Created At',
+      header: t('columns.createdAt'),
       cell: ({ row }) => <div>{row.getValue('createdAt')}</div>,
       meta: {
-        columnName: 'Created At',
+        columnName: t('columns.createdAt'),
       },
     },
     {
       accessorKey: 'updatedAt',
-      header: 'Updated At',
+      header: t('columns.updatedAt'),
       cell: ({ row }) => <div>{row.getValue('updatedAt')}</div>,
       meta: {
-        columnName: 'Updated At',
+        columnName: t('columns.updatedAt'),
       },
     },
   ]
