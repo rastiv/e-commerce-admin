@@ -147,6 +147,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
   - [x] jsdom 31, the test environment (`chore/jsdom-31`)
   - [x] Remove `web-vitals` and `src/reportWebVitals.ts`: nothing imports them (`chore/remove-web-vitals`)
+  - [x] Replace the Tailwind 3 plugin `tailwindcss-animate` with `tw-animate-css`, as shadcn/ui now recommends (`chore/tw-animate-css`)
   - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
   - [ ] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
   - [ ] lucide-react 1.x (`chore/lucide-1`)
