@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Card,
   CardContent,
@@ -7,11 +8,14 @@ import {
 } from '../ui/card'
 
 export function BestSellingProducts() {
+  const { t } = useTranslation('dashboard')
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Best selling products</CardTitle>
-        <CardDescription>list of best selling products</CardDescription>
+        <CardTitle>{t('bestSellingProducts.title')}</CardTitle>
+        <CardDescription>
+          {t('bestSellingProducts.description')}
+        </CardDescription>
       </CardHeader>
       <CardContent className="min-h-24"></CardContent>
     </Card>

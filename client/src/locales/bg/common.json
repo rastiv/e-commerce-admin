@@ -8,5 +8,54 @@
     "profile": "Моят профил",
     "changePassword": "Смяна на паролата",
     "logOut": "Изход"
+  },
+  "nav": {
+    "home": "Начало",
+    "users": "Потребители",
+    "customers": "Клиенти",
+    "brands": "Марки",
+    "categories": "Категории",
+    "products": "Продукти",
+    "orders": "Поръчки",
+    "discounts": "Отстъпки",
+    "languages": "Езици",
+    "profile": "Профил",
+    "unauthorized": "Без достъп",
+    "notFound": "Страницата не е намерена"
+  },
+  "sidebar": {
+    "version": "Версия: {{version}}"
+  },
+  "notFound": {
+    "description": "Страницата не е намерена",
+    "backToDashboard": "Обратно към таблото",
+    "backToLogin": "Обратно към входа"
+  },
+  "unauthorized": {
+    "title": "Без достъп",
+    "description": "Нямате права за достъп до тази страница!",
+    "backToDashboard": "Обратно към таблото"
+  },
+  "error": {
+    "title": "Нещо се обърка",
+    "unknown": "Неизвестна грешка",
+    "toLogin": "Към страницата за вход",
+    "reload": "Презареди страницата"
+  },
+  "underConstruction": {
+    "title": "В процес на разработка",
+    "description": "Тази страница все още се разработва."
+  },
+  "validation": {
+    "email": "Невалиден имейл адрес",
+    "required": "Полето е задължително"
+  },
+  "a11y": {
+    "toggleSidebar": "Покажи или скрий страничното меню",
+    "sidebarTitle": "Странично меню",
+    "sidebarDescription": "Показва страничното меню на мобилно устройство.",
+    "close": "Затвори",
+    "breadcrumb": "Навигационна пътека",
+    "more": "Още"
   }
 }

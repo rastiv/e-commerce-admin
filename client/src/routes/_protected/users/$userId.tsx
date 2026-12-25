@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { userQueryOptions } from '@/api/users'
 import { UserScreen } from '@/components/users/user-screen'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected/users/$userId')({
   beforeLoad: ({ context }) => {
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/_protected/users/$userId')({
       crumbs: [
         {
           pathname: '/users',
-          label: 'Users',
+          labelKey: translationKey('nav.users'),
           ...(tableState?.pathname === '/users' && tableState.search
             ? { search: tableState.search }
             : {}),

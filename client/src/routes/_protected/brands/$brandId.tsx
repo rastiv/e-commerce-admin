@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { brandQueryOptions } from '@/api/brands'
 import { BrandScreen } from '@/components/brands/brand-screen'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected/brands/$brandId')({
   beforeLoad: ({ context }) => {
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/_protected/brands/$brandId')({
       crumbs: [
         {
           pathname: '/brands',
-          label: 'Brands',
+          labelKey: translationKey('nav.brands'),
           ...(tableState?.pathname === '/brands' && tableState.search
             ? { search: tableState.search }
             : {}),

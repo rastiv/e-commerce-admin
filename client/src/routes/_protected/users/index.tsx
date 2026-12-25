@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { usersQueryOptions } from '@/api/users'
 import { PERMISSIONS } from '@/lib/roles'
 import { UsersScreen } from '@/components/users/users-screen'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected/users/')({
   beforeLoad: ({ context: { auth } }) => {
@@ -11,7 +12,9 @@ export const Route = createFileRoute('/_protected/users/')({
   },
   loader: ({ context: { queryClient }, location: { search } }) => {
     queryClient.ensureQueryData(usersQueryOptions(search))
-    return { crumbs: [{ pathname: '/users', label: 'Users' }] }
+    return {
+      crumbs: [{ pathname: '/users', labelKey: translationKey('nav.users') }],
+    }
   },
   component: UsersScreen,
 })

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { LoaderCircleIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { login } from '@/api/auth'
 import { Card, CardContent } from '@/components/ui/card'
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/login')({
 })
 
 function LoginPage() {
+  const { t } = useTranslation(['auth', 'common'])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const { login: authLogin, checkCredential } = useAuth()
   const navigate = useNavigate()
@@ -38,18 +40,18 @@ function LoginPage() {
       const auth = await login(values.email, values.password)
       if (auth) {
         if (!auth.user.isActive) {
-          toast.error('Your account is not active. Please contact support.')
+          toast.error(t('login.inactive'))
         } else {
           authLogin(auth)
           navigate({ to: '/dashboard' })
         }
       } else {
-        toast.error('Login failed. Please check your credentials.')
+        toast.error(t('login.failed'))
         form.reset()
       }
       setIsLoading(false)
     } catch (err: any) {
-      toast('Somethin went wrong', {
+      toast(t('common:error.title'), {
         description: err.message,
       })
       setIsLoading(false)
@@ -81,13 +83,13 @@ function LoginPage() {
                         <LogoText className="font-semibold text-3xl" />
                       </h1>
                       <p className="text-muted-foreground text-balance">
-                        Login to your account
+                        {t('login.title')}
                       </p>
                     </div>
                     <div className="space-y-6">
-                      <CMInput label="Email" inputName="email" />
+                      <CMInput label={t('login.email')} inputName="email" />
                       <CMInput
-                        label="Password"
+                        label={t('login.password')}
                         inputName="password"
                         type="password"
                       />
@@ -99,7 +101,7 @@ function LoginPage() {
                         {isLoading && (
                           <LoaderCircleIcon className="animate-spin" />
                         )}
-                        Login
+                        {t('login.submit')}
                       </Button>
                     </div>
                   </div>

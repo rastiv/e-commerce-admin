@@ -8,6 +8,7 @@ import {
   useFormContext,
   useFormState,
 } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
@@ -135,7 +136,15 @@ function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
 
 function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error.message ?? '') : props.children
+  const { t, i18n } = useTranslation()
+  const message = String(error?.message ?? '')
+  // Schemas carry translation keys. A message that is not a key, such as
+  // a Zod default, is shown as it is.
+  const body = error
+    ? i18n.exists(message)
+      ? t(message as never)
+      : message
+    : props.children
 
   if (!body) {
     return null

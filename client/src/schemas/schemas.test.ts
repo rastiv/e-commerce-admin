@@ -47,19 +47,23 @@ const validUser = {
 }
 
 describe('loginFormSchema', () => {
-  it('accepts an email and a password', () => {
+  // The messages are translation keys, which the form translates
+  it('accepts an email and a password of any length', () => {
     expect(
-      errorsOf(loginFormSchema, {
-        email: 'a@example.com',
-        password: 'abcdefg',
-      }),
+      errorsOf(loginFormSchema, { email: 'a@example.com', password: 'a' }),
     ).toEqual({})
   })
 
   it('rejects an invalid email', () => {
     expect(
       errorsOf(loginFormSchema, { email: 'not-an-email', password: 'abcdefg' }),
-    ).toEqual({ email: ['Invalid email address'] })
+    ).toEqual({ email: ['validation.email'] })
+  })
+
+  it('needs a password', () => {
+    expect(
+      errorsOf(loginFormSchema, { email: 'a@example.com', password: '' }),
+    ).toEqual({ password: ['validation.required'] })
   })
 })
 

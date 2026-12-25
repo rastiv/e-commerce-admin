@@ -1,5 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
+import { translationKey } from '@/lib/i18n'
+import { UnderConstruction } from '@/components/common/under-construction'
 
 export const Route = createFileRoute('/_protected/orders/')({
   beforeLoad: ({ context }) => {
@@ -8,21 +10,13 @@ export const Route = createFileRoute('/_protected/orders/')({
     }
   },
   loader: () => {
-    return { crumbs: [{ pathname: '/orders', label: 'Orders' }] }
+    return {
+      crumbs: [{ pathname: '/orders', labelKey: translationKey('nav.orders') }],
+    }
   },
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  return (
-    <div className="w-full">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-2xl font-semibold">Orders</h3>
-      </div>
-      <div className="font-semibold text-teal-600">UNDER CONSTRUCTION</div>
-      <div className="text-sm text-muted-foreground">
-        This page is currently under development.
-      </div>
-    </div>
-  )
+  return <UnderConstruction titleKey="nav.orders" />
 }

@@ -9,6 +9,7 @@ import { createBrand } from '@/api/brands'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { BrandForm } from '@/components/brands/brand-form'
+import { translationKey } from '@/lib/i18n'
 import type { BrandFormType } from '@/schemas/brand-form'
 
 export const Route = createFileRoute('/_protected/brands/create')({
@@ -25,7 +26,7 @@ export const Route = createFileRoute('/_protected/brands/create')({
       crumbs: [
         {
           pathname: '/brands',
-          label: 'Brand',
+          labelKey: translationKey('nav.brands'),
           ...(tableState?.pathname === '/brands' && tableState.search
             ? { search: tableState.search }
             : {}),

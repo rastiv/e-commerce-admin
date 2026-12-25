@@ -6,6 +6,7 @@ import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import { AppHeader } from '@/components/app-header'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { NotFound } from '@/components/not-found'
+import { translationKey } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_protected')({
   beforeLoad: ({ context }) => {
@@ -19,7 +20,9 @@ export const Route = createFileRoute('/_protected')({
       })
     }
   },
-  loader: () => ({ crumbs: [{ pathname: '/', label: 'Home' }] }),
+  loader: () => ({
+    crumbs: [{ pathname: '/', labelKey: translationKey('nav.home') }],
+  }),
   component: ProtectedLayout,
   notFoundComponent: NotFound,
 })
