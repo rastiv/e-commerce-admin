@@ -7,6 +7,7 @@ import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useLabels } from '@/hooks/use-labels'
+import { useFormat } from '@/hooks/use-format'
 import { Avatar } from '../common/avatar'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -43,6 +44,7 @@ function ColumnNameDesktop({ row }: { row: Row<AppTableFeatures, UsersList> }) {
 function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, UsersList> }) {
   const { t } = useTranslation('users')
   const { roleLabel } = useLabels()
+  const { formatDateTime } = useFormat()
   const [expand, setExpand] = useState(false)
   const { email, role, isActive, createdAt, updatedAt } = row.original
 
@@ -78,13 +80,9 @@ function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, UsersList> }) {
           <div className="text-red-500">{t('status.disabled')}</div>
         )}
         <div className="font-medium">{t('columns.createdAt')}:</div>
-        <div>
-          {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}
-        </div>
+        <div>{formatDateTime(createdAt)}</div>
         <div className="font-medium">{t('columns.updatedAt')}:</div>
-        <div>
-          {updatedAt instanceof Date ? updatedAt.toLocaleString() : updatedAt}
-        </div>
+        <div>{formatDateTime(updatedAt)}</div>
       </div>
     </div>
   )
@@ -95,6 +93,7 @@ export function useUsersTableColumns(): {
 } {
   const { t } = useTranslation('users')
   const { roleLabel } = useLabels()
+  const { formatDateTime } = useFormat()
   const isMobile = useIsMobile()
 
   const baseColumns: Array<ColumnDef<AppTableFeatures, UsersList>> = [
@@ -156,7 +155,7 @@ export function useUsersTableColumns(): {
     {
       accessorKey: 'createdAt',
       header: t('columns.createdAt'),
-      cell: ({ row }) => <div>{row.getValue('createdAt')}</div>,
+      cell: ({ row }) => <div>{formatDateTime(row.original.createdAt)}</div>,
       meta: {
         columnName: t('columns.createdAt'),
       },
@@ -164,7 +163,7 @@ export function useUsersTableColumns(): {
     {
       accessorKey: 'updatedAt',
       header: t('columns.updatedAt'),
-      cell: ({ row }) => <div>{row.getValue('updatedAt')}</div>,
+      cell: ({ row }) => <div>{formatDateTime(row.original.updatedAt)}</div>,
       meta: {
         columnName: t('columns.updatedAt'),
       },

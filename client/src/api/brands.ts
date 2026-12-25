@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import axiosInstance from '@/lib/axios-instance'
-import { formatDatetime, removeKeys } from '@/lib/utils'
+import { removeKeys } from '@/lib/utils'
 import type { Brand, BrandForm, BrandsList } from '@/types/brand'
 import type { BrandsPageSearchType } from '@/types/search'
 
@@ -12,16 +12,12 @@ export const getBrands = async (
 }> => {
   const result = await axiosInstance.get('/brands', { params })
 
-  const data = result.data.map((brand: Brand) => {
-    const reducedBrand = removeKeys(brand, ['description'])
-    return {
-      ...reducedBrand,
-      createdAt: formatDatetime(reducedBrand.createdAt),
-      updatedAt: formatDatetime(reducedBrand.updatedAt),
-    }
-  })
+  const data = result.data.map((brand: Brand) =>
+    removeKeys(brand, ['description']),
+  )
 
-  const total = result.headers['x-total-count'] ?? data.length
+  // Headers are strings
+  const total = Number(result.headers['x-total-count'] ?? data.length)
 
   return { data, total }
 }

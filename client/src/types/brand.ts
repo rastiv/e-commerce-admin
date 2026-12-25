@@ -3,8 +3,8 @@ export type Brand = {
   name: string
   url?: string
   description?: string
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string // ISO 8601 timestamp
+  updatedAt: string // ISO 8601 timestamp
 }
 
 export type BrandsList = Omit<Brand, 'description'>

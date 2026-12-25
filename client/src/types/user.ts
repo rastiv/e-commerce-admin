@@ -9,8 +9,8 @@ export type User = {
   role: string
   permissions: Array<string>
   avatar?: string
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string // ISO 8601 timestamp
+  updatedAt: string // ISO 8601 timestamp
   isDefault: boolean
   isActive: boolean
 }

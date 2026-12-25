@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useFormat } from '@/hooks/use-format'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,7 @@ function ColumnNameDesktop({
 
 function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, BrandsList> }) {
   const { t } = useTranslation('brands')
+  const { formatDateTime } = useFormat()
   const [expand, setExpand] = useState(false)
   const { url, createdAt, updatedAt } = row.original
 
@@ -61,13 +63,9 @@ function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, BrandsList> }) {
         <div className="font-medium">{t('columns.url')}:</div>
         <div className="overflow-hidden text-ellipsis">{url}</div>
         <div className="font-medium">{t('columns.createdAt')}:</div>
-        <div>
-          {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}
-        </div>
+        <div>{formatDateTime(createdAt)}</div>
         <div className="font-medium">{t('columns.updatedAt')}:</div>
-        <div>
-          {updatedAt instanceof Date ? updatedAt.toLocaleString() : updatedAt}
-        </div>
+        <div>{formatDateTime(updatedAt)}</div>
       </div>
     </div>
   )
@@ -77,6 +75,7 @@ export function useBrandsTableColumns(): {
   columns: Array<ColumnDef<AppTableFeatures, BrandsList>>
 } {
   const { t } = useTranslation('brands')
+  const { formatDateTime } = useFormat()
   const isMobile = useIsMobile()
 
   const baseColumns: Array<ColumnDef<AppTableFeatures, BrandsList>> = [
@@ -119,7 +118,7 @@ export function useBrandsTableColumns(): {
     {
       accessorKey: 'createdAt',
       header: t('columns.createdAt'),
-      cell: ({ row }) => <div>{row.getValue('createdAt')}</div>,
+      cell: ({ row }) => <div>{formatDateTime(row.original.createdAt)}</div>,
       meta: {
         columnName: t('columns.createdAt'),
       },
@@ -127,7 +126,7 @@ export function useBrandsTableColumns(): {
     {
       accessorKey: 'updatedAt',
       header: t('columns.updatedAt'),
-      cell: ({ row }) => <div>{row.getValue('updatedAt')}</div>,
+      cell: ({ row }) => <div>{formatDateTime(row.original.updatedAt)}</div>,
       meta: {
         columnName: t('columns.updatedAt'),
       },

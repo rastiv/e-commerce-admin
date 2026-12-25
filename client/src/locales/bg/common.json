@@ -81,8 +81,8 @@
     "search": "Търсене...",
     "resetFilters": "Изчисти филтрите",
     "openMenu": "Отвори менюто",
-    "items_one": "{{count}} запис",
-    "items_other": "{{count}} записа"
+    "items_one": "{{count, number}} запис",
+    "items_other": "{{count, number}} записа"
   },
   "form": {
     "goBack": "Назад",

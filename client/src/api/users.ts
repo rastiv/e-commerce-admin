@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import axiosInstance from '@/lib/axios-instance'
-import { formatDatetime, removeKeys } from '@/lib/utils'
+import { removeKeys } from '@/lib/utils'
 import type { ProfileForm, User, UserForm, UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
 
@@ -21,14 +21,13 @@ export const getUsers = async (
     ])
     return {
       ...reducedUser,
-      createdAt: formatDatetime(reducedUser.createdAt),
-      updatedAt: formatDatetime(reducedUser.updatedAt),
       avatarFallback:
         `${reducedUser.firstName.charAt(0)}${reducedUser.lastName.charAt(0)}`.toLocaleUpperCase(),
     }
   })
 
-  const total = result.headers['x-total-count'] ?? data.length
+  // Headers are strings
+  const total = Number(result.headers['x-total-count'] ?? data.length)
 
   return { data, total }
 }

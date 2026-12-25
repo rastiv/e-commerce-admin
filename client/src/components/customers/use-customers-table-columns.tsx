@@ -7,6 +7,7 @@ import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useLabels } from '@/hooks/use-labels'
+import { useFormat } from '@/hooks/use-format'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
 import type { CustomersList } from '@/types/customers'
@@ -47,6 +48,7 @@ function ColumnNameMobile({
 }) {
   const { t } = useTranslation('customers')
   const { countryLabel, genderLabel } = useLabels()
+  const { formatDateTime, formatISODate } = useFormat()
   const [expand, setExpand] = useState(false)
   const {
     email,
@@ -95,15 +97,11 @@ function ColumnNameMobile({
         <div className="font-medium">{t('columns.city')}:</div>
         <div className="capitalize">{city}</div>
         <div className="font-medium">{t('columns.birthDate')}:</div>
-        <div className="capitalize">{birthDate}</div>
+        <div>{birthDate ? formatISODate(birthDate) : ''}</div>
         <div className="font-medium">{t('columns.createdAt')}:</div>
-        <div>
-          {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}
-        </div>
+        <div>{formatDateTime(createdAt)}</div>
         <div className="font-medium">{t('columns.updatedAt')}:</div>
-        <div>
-          {updatedAt instanceof Date ? updatedAt.toLocaleString() : updatedAt}
-        </div>
+        <div>{formatDateTime(updatedAt)}</div>
       </div>
     </div>
   )
@@ -114,6 +112,7 @@ export function useCustomersTableColumns(): {
 } {
   const { t } = useTranslation('customers')
   const { countryLabel, genderLabel } = useLabels()
+  const { formatDateTime, formatISODate } = useFormat()
   const isMobile = useIsMobile()
 
   const baseColumns: Array<ColumnDef<AppTableFeatures, CustomersList>> = [
@@ -196,7 +195,10 @@ export function useCustomersTableColumns(): {
     {
       accessorKey: 'birthDate',
       header: t('columns.birthDate'),
-      cell: ({ row }) => <div>{row.getValue('birthDate')}</div>,
+      cell: ({ row }) => {
+        const { birthDate } = row.original
+        return <div>{birthDate ? formatISODate(birthDate) : ''}</div>
+      },
       meta: {
         columnName: t('columns.birthDate'),
       },
@@ -204,7 +206,7 @@ export function useCustomersTableColumns(): {
     {
       accessorKey: 'createdAt',
       header: t('columns.createdAt'),
-      cell: ({ row }) => <div>{row.getValue('createdAt')}</div>,
+      cell: ({ row }) => <div>{formatDateTime(row.original.createdAt)}</div>,
       meta: {
         columnName: t('columns.createdAt'),
       },
@@ -212,7 +214,7 @@ export function useCustomersTableColumns(): {
     {
       accessorKey: 'updatedAt',
       header: t('columns.updatedAt'),
-      cell: ({ row }) => <div>{row.getValue('updatedAt')}</div>,
+      cell: ({ row }) => <div>{formatDateTime(row.original.updatedAt)}</div>,
       meta: {
         columnName: t('columns.updatedAt'),
       },

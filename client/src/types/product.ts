@@ -9,7 +9,7 @@ export type Product = {
   stock: number
   categoryId: number
   createdBy: number
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string // ISO 8601 timestamp
+  updatedAt: string // ISO 8601 timestamp
   isActive: boolean
 }

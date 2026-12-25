@@ -6,25 +6,6 @@ export function cn(...inputs: Array<ClassValue>) {
   return twMerge(clsx(inputs))
 }
 
-export function formatDatetime(date: Date, locale: string = 'en-UK') {
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  }).format(new Date(date))
-}
-
-export function formatDate(date: Date, locale: string = 'en-UK') {
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'short',
-  }).format(new Date(date))
-}
-
-export function formatTime(date: Date, locale: string = 'en-UK') {
-  return new Intl.DateTimeFormat(locale, {
-    timeStyle: 'short',
-  }).format(new Date(date))
-}
-
 // Dates without a time (such as a birth date) travel as 'YYYY-MM-DD'.
 // Use the local date parts: toISOString() converts to UTC first, which
 // moves local midnight to the previous day east of Greenwich.

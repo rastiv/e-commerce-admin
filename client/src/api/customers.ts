@@ -1,11 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import axiosInstance from '@/lib/axios-instance'
-import {
-  formatDate,
-  formatDatetime,
-  parseISODate,
-  removeKeys,
-} from '@/lib/utils'
+import { removeKeys } from '@/lib/utils'
 import type { Customer, CustomerForm, CustomersList } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
 
@@ -25,17 +20,13 @@ export const getCustomers = async (
     ])
     return {
       ...reducedCustomer,
-      birthDate: reducedCustomer.birthDate
-        ? formatDate(parseISODate(reducedCustomer.birthDate))
-        : undefined,
-      createdAt: formatDatetime(reducedCustomer.createdAt),
-      updatedAt: formatDatetime(reducedCustomer.updatedAt),
       avatarFallback:
         `${reducedCustomer.firstName.charAt(0)}${reducedCustomer.lastName.charAt(0)}`.toLocaleUpperCase(),
     }
   })
 
-  const total = result.headers['x-total-count'] ?? data.length
+  // Headers are strings
+  const total = Number(result.headers['x-total-count'] ?? data.length)
 
   return { data, total }
 }

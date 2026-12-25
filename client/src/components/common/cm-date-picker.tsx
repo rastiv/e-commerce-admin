@@ -2,7 +2,8 @@
 import { useFormContext } from 'react-hook-form'
 import { CalendarIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn, formatDate } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { useFormat } from '@/hooks/use-format'
 import {
   FormControl,
   FormField,
@@ -30,6 +31,7 @@ export function CMDatePicker({
   ...props
 }: CMDatePickerProps) {
   const { t } = useTranslation()
+  const { formatDate } = useFormat()
   const form = useFormContext()
 
   return (
