@@ -1,5 +1,6 @@
 import { Ellipsis, KeyRound, Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { Button } from '../ui/button'
@@ -18,6 +19,7 @@ export function useCustomerTableActions(
   onChangePassword: (customerId: number, email: string) => void,
   onDelete: (customerId: number, name: string) => void,
 ) {
+  const { t } = useTranslation(['customers', 'common'])
   const { hasPermission } = useAuth()
 
   const actions: ColumnDef<AppTableFeatures, CustomersList> | null =
@@ -38,7 +40,9 @@ export function useCustomerTableActions(
                     size="icon"
                   >
                     <Ellipsis />
-                    <span className="sr-only">Open menu</span>
+                    <span className="sr-only">
+                      {t('common:table.openMenu')}
+                    </span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -50,14 +54,14 @@ export function useCustomerTableActions(
                       >
                         <DropdownMenuItem>
                           <Pencil />
-                          Edit customer
+                          {t('actions.edit')}
                         </DropdownMenuItem>
                       </Link>
                       <DropdownMenuItem
                         onClick={() => onChangePassword(id, email)}
                       >
                         <KeyRound />
-                        Change password
+                        {t('actions.changePassword')}
                       </DropdownMenuItem>
                       {hasPermission(PERMISSIONS.DELETE_CUSTOMER) && (
                         <DropdownMenuSeparator />
@@ -70,7 +74,7 @@ export function useCustomerTableActions(
                       onClick={() => onDelete(id, `${firstName} ${lastName}`)}
                     >
                       <Trash />
-                      Delete
+                      {t('actions.delete')}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>

@@ -28,7 +28,7 @@ const validCustomer = {
   email: 'jane@example.com',
   firstName: 'Jane',
   lastName: 'Doe',
-  country: 'bg',
+  country: 'BG',
   city: 'Sofia',
   isActive: true,
   password: validPassword,
@@ -100,18 +100,18 @@ describe('customerCreateFormSchema', () => {
         gender: 'other',
       }),
     ).toEqual({
-      email: ['Invalid email address'],
-      firstName: ['Must be at least 2 characters'],
-      country: ['Must select country'],
+      email: ['validation.email'],
+      firstName: ['validation.nameTooShort'],
+      country: ['validation.countryRequired'],
       gender: [expect.any(String)],
     })
   })
 
   it.each([
-    ['short', 'Ab1', 'Must be at least 8 characters'],
-    ['no upper case', 'secret123', 'Enter at least one upper case letter'],
-    ['no lower case', 'SECRET123', 'Enter at least one lower case letter'],
-    ['no digit', 'SecretPass', 'Enter at least one digit'],
+    ['short', 'Ab1', 'validation.passwordTooShort'],
+    ['no upper case', 'secret123', 'validation.passwordUppercase'],
+    ['no lower case', 'SECRET123', 'validation.passwordLowercase'],
+    ['no digit', 'SecretPass', 'validation.passwordDigit'],
   ])('rejects a password with %s', (_case, password, message) => {
     const errors = errorsOf(customerCreateFormSchema, {
       ...validCustomer,
@@ -127,7 +127,7 @@ describe('customerCreateFormSchema', () => {
         ...validCustomer,
         confirmPassword: 'Other1234',
       }),
-    ).toEqual({ confirmPassword: ['Passwords do NOT match'] })
+    ).toEqual({ confirmPassword: ['validation.passwordsDoNotMatch'] })
   })
 })
 

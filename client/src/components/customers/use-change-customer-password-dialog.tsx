@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { changePasswordFormSchema } from '@/schemas/customer-form'
 import {
   Dialog,
@@ -26,6 +27,7 @@ type OpenDialogProps = {
 }
 
 export function useChangeCustomerPasswordDialog() {
+  const { t } = useTranslation(['customers', 'common'])
   const [open, setOpen] = useState<boolean>(false)
   const [customerId, setCustomerId] = useState<number | undefined>()
   const [email, setEmail] = useState<string | undefined>()
@@ -33,10 +35,10 @@ export function useChangeCustomerPasswordDialog() {
     mutationFn: changePassword,
     onSuccess: () => {
       form.reset()
-      toast.success('Password changed successfully')
+      toast.success(t('toast.passwordChanged'))
     },
     onError: (err) => {
-      toast.error(`Failed to change password. ${err.message}`)
+      toast.error(t('toast.passwordChangeFailed', { message: err.message }))
     },
   })
 
@@ -74,9 +76,9 @@ export function useChangeCustomerPasswordDialog() {
     <Dialog open={open} onOpenChange={handleCancel}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader className="mb-4">
-          <DialogTitle>Change Password</DialogTitle>
+          <DialogTitle>{t('changePassword.title')}</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Change password of customer{' '}
+            {t('changePassword.description')}{' '}
             <span className="font-semibold">{email}</span>
           </DialogDescription>
         </DialogHeader>
@@ -87,30 +89,30 @@ export function useChangeCustomerPasswordDialog() {
           >
             <CMInput
               inputName="password"
-              label="New password"
+              label={t('common:fields.newPassword')}
               type="password"
             />
             <CMInput
               inputName="confirmPassword"
-              label="Confirm password"
+              label={t('common:fields.confirmPassword')}
               type="password"
             />
             <CMSwitchBox
               inputName="sendEmail"
-              label="Send email"
-              description={`Send the customer's new password via email`}
+              label={t('common:fields.sendEmail')}
+              description={t('changePassword.sendEmailDescription')}
               className="mb-6"
             />
 
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline" disabled={isPending}>
-                  Cancel
+                  {t('common:dialog.cancel')}
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={isPending}>
                 {isPending && <LoaderCircleIcon className="animate-spin" />}{' '}
-                Save changes
+                {t('common:dialog.saveChanges')}
               </Button>
             </DialogFooter>
           </form>

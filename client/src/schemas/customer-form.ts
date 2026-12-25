@@ -1,11 +1,12 @@
 import * as z from 'zod'
+import { translationKey } from '@/lib/i18n'
 
 export const customerBaseSchema = z.object({
-  email: z.email('Invalid email address'),
-  firstName: z.string().min(2, 'Must be at least 2 characters'),
-  lastName: z.string().min(2, 'Must be at least 2 characters'),
-  country: z.string().min(2, 'Must select country'),
-  city: z.string().min(2, 'Must be at least 2 characters'),
+  email: z.email(translationKey('validation.email')),
+  firstName: z.string().min(2, translationKey('validation.nameTooShort')),
+  lastName: z.string().min(2, translationKey('validation.nameTooShort')),
+  country: z.string().min(2, translationKey('validation.countryRequired')),
+  city: z.string().min(2, translationKey('validation.nameTooShort')),
   address: z.string().optional(),
   phone: z.string().optional(),
   gender: z.enum(['male', 'female']).optional(),
@@ -13,15 +14,15 @@ export const customerBaseSchema = z.object({
   isActive: z.boolean(),
   password: z
     .string()
-    .min(8, 'Must be at least 8 characters')
+    .min(8, translationKey('validation.passwordTooShort'))
     .refine((password) => /[A-Z]/.test(password), {
-      error: 'Enter at least one upper case letter',
+      error: translationKey('validation.passwordUppercase'),
     })
     .refine((password) => /[a-z]/.test(password), {
-      error: 'Enter at least one lower case letter',
+      error: translationKey('validation.passwordLowercase'),
     })
     .refine((password) => /[0-9]/.test(password), {
-      error: 'Enter at least one digit',
+      error: translationKey('validation.passwordDigit'),
     }),
   confirmPassword: z.string(),
 })
@@ -29,7 +30,7 @@ export const customerBaseSchema = z.object({
 export const customerCreateFormSchema = customerBaseSchema.refine(
   (data) => data.password === data.confirmPassword,
   {
-    error: 'Passwords do NOT match',
+    error: translationKey('validation.passwordsDoNotMatch'),
     path: ['confirmPassword'],
   },
 )
@@ -48,7 +49,7 @@ export const changePasswordFormSchema = customerBaseSchema
   })
   .extend({ sendEmail: z.boolean().optional() })
   .refine((data) => data.password === data.confirmPassword, {
-    error: 'Passwords do NOT match',
+    error: translationKey('validation.passwordsDoNotMatch'),
     path: ['confirmPassword'],
   })
 export type ChangePasswordFormType = z.infer<typeof changePasswordFormSchema>

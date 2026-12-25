@@ -1,0 +1,59 @@
+{
+  "title": "Customers",
+  "create": "Create customer",
+  "edit": "Edit customer",
+  "empty": "No customers available",
+  "columns": {
+    "id": "ID",
+    "name": "Name",
+    "email": "Email",
+    "status": "Status",
+    "gender": "Gender",
+    "country": "Country",
+    "city": "City",
+    "birthDate": "Birth date",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at"
+  },
+  "status": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "fields": {
+    "country": "Country",
+    "selectCountry": "Select country",
+    "city": "City",
+    "gender": "Gender",
+    "selectGender": "Select gender",
+    "birthDate": "Birth date",
+    "status": "Customer status",
+    "switchOff": "Switch off to disable the customer",
+    "switchOn": "Switch on to enable the customer"
+  },
+  "actions": {
+    "edit": "Edit customer",
+    "changePassword": "Change password",
+    "delete": "Delete"
+  },
+  "changePassword": {
+    "title": "Change password",
+    "description": "Change the password of customer",
+    "sendEmailDescription": "Send the customer's new password by email"
+  },
+  "delete": {
+    "title": "Delete customer",
+    "description": "Are you sure you want to delete"
+  },
+  "toast": {
+    "created": "Customer added successfully",
+    "createFailed": "Failed to add customer. {{message}}",
+    "idMissing": "Customer ID is missing in the response.",
+    "updated": "Customer updated successfully",
+    "updateFailed": "Failed to update customer. {{message}}",
+    "deleted": "Customer deleted successfully",
+    "deleteFailed": "Failed to delete customer. {{message}}",
+    "passwordChanged": "Password changed successfully",
+    "passwordChangeFailed": "Failed to change password. {{message}}",
+    "loadFailed": "Something went wrong. {{message}}"
+  }
+}

@@ -7,6 +7,7 @@ import {
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { customerEditFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
@@ -16,6 +17,7 @@ import { CustomerForm } from './customer-form'
 import type { CustomerEditFormType } from '@/schemas/customer-form'
 
 export function CustomerScreen() {
+  const { t } = useTranslation('customers')
   const { customerId } = useParams({ strict: false })
   const queryClient = useQueryClient()
   const customerQuery = useSuspenseQuery(
@@ -55,10 +57,10 @@ export function CustomerScreen() {
           ? parseISODate(updatedCustomer.birthDate)
           : undefined,
       })
-      toast.success('Customer updated successfully')
+      toast.success(t('toast.updated'))
     },
     onError: (err) => {
-      toast.error(`Failed to update customer. ${err.message}`)
+      toast.error(t('toast.updateFailed', { message: err.message }))
     },
   })
 
@@ -73,7 +75,7 @@ export function CustomerScreen() {
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold">Edit customer</h3>
+      <h3 className="text-2xl font-semibold">{t('edit')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <CustomerForm isEditMode={true} customerIsActive={customerIsActive} />

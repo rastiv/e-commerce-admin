@@ -55,7 +55,8 @@
     "passwordLowercase": "Въведете поне една малка буква",
     "passwordDigit": "Въведете поне една цифра",
     "passwordsDoNotMatch": "Паролите не съвпадат",
-    "roleRequired": "Изберете роля"
+    "roleRequired": "Изберете роля",
+    "countryRequired": "Изберете държава"
   },
   "a11y": {
     "toggleSidebar": "Покажи или скрий страничното меню",
@@ -139,6 +140,11 @@
     "batman-comics": "Батман"
   },
   "crumbs": {
-    "createUser": "Нов потребител"
+    "createUser": "Нов потребител",
+    "createCustomer": "Нов клиент"
+  },
+  "genders": {
+    "male": "Мъж",
+    "female": "Жена"
   }
 }

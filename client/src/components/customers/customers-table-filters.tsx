@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useLabels } from '@/hooks/use-labels'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import {
@@ -25,6 +27,8 @@ export function CustomersTableFilters({
   search,
   onChangeSearch,
 }: CustomersTableFiltersProps) {
+  const { t } = useTranslation(['customers', 'common'])
+  const { genderLabel } = useLabels()
   const [q, setQ] = useState(search.q || '')
   const debouncedSearch = useDebounce(q)
 
@@ -38,7 +42,7 @@ export function CustomersTableFilters({
   return (
     <div className="flex items-center w-full md:w-auto">
       <Input
-        placeholder="Search..."
+        placeholder={t('common:table.search')}
         value={q}
         onChange={(event) => setQ(event.target.value)}
         className="flex-1 border-r-0 rounded-tr-none rounded-br-none md:w-[140px]"
@@ -54,11 +58,11 @@ export function CustomersTableFilters({
         }}
       >
         <SelectTrigger className="flex-1 rounded-none md:w-[140px]">
-          <SelectValue placeholder="Gender" />
+          <SelectValue placeholder={t('columns.gender')} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="male">Male</SelectItem>
-          <SelectItem value="female">Female</SelectItem>
+          <SelectItem value="male">{genderLabel('male')}</SelectItem>
+          <SelectItem value="female">{genderLabel('female')}</SelectItem>
         </SelectContent>
       </Select>
       <Button
@@ -66,7 +70,7 @@ export function CustomersTableFilters({
         size="sm"
         onClick={() => {}}
         className="h-9 border-l-0 rounded-tl-none rounded-bl-none disabled:opacity-100"
-        title="Reset filters"
+        title={t('common:table.resetFilters')}
         disabled={!hasFilters}
         onClickCapture={() => {
           const updatedSearch = { ...search }
