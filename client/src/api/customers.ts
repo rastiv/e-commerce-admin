@@ -2,7 +2,12 @@ import { queryOptions } from '@tanstack/react-query'
 import type { Customer, CustomerForm, CustomersList } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
 import axiosInstance from '@/lib/axios-instance'
-import { formatDate, formatDatetime, removeKeys } from '@/lib/utils'
+import {
+  formatDate,
+  formatDatetime,
+  parseISODate,
+  removeKeys,
+} from '@/lib/utils'
 
 export const getCustomers = async (
   params: CustomersPageSearchType,
@@ -21,7 +26,7 @@ export const getCustomers = async (
     return {
       ...reducedCustomer,
       birthDate: reducedCustomer.birthDate
-        ? formatDate(reducedCustomer.birthDate)
+        ? formatDate(parseISODate(reducedCustomer.birthDate))
         : undefined,
       createdAt: formatDatetime(reducedCustomer.createdAt),
       updatedAt: formatDatetime(reducedCustomer.updatedAt),

@@ -13,6 +13,7 @@ import { customerEditFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { customerQueryOptions, editCustomer } from '@/api/customers'
+import { parseISODate, toISODate } from '@/lib/utils'
 
 export function CustomerScreen() {
   const { customerId } = useParams({ strict: false })
@@ -23,7 +24,9 @@ export function CustomerScreen() {
   const { data: customer } = customerQuery
   const formattedCustomer = {
     ...customer,
-    birthDate: customer.birthDate ? new Date(customer.birthDate) : undefined,
+    birthDate: customer.birthDate
+      ? parseISODate(customer.birthDate)
+      : undefined,
   }
 
   const form = useForm<CustomerEditFormType>({
@@ -49,7 +52,7 @@ export function CustomerScreen() {
       form.reset({
         ...updatedCustomer,
         birthDate: updatedCustomer.birthDate
-          ? new Date(updatedCustomer.birthDate)
+          ? parseISODate(updatedCustomer.birthDate)
           : undefined,
       })
       toast.success('Customer updated successfully')
@@ -62,11 +65,7 @@ export function CustomerScreen() {
   const handleSubmit = form.handleSubmit((values: CustomerEditFormType) => {
     const formattedValues = {
       ...values,
-      // birthDate: values.birthDate
-      //   ? values.birthDate instanceof Date
-      //     ? values.birthDate.toISOString().split('T')[0]
-      //     : values.birthDate
-      //   : undefined,
+      birthDate: values.birthDate ? toISODate(values.birthDate) : undefined,
       id: Number(customerId),
     }
     return mutate(formattedValues)
