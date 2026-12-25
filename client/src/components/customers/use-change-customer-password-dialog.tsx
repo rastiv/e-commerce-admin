@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DialogClose, DialogDescription } from '@radix-ui/react-dialog'
-import { Loader2Icon } from 'lucide-react'
+import { LoaderCircleIcon } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
@@ -109,8 +109,8 @@ export function useChangeCustomerPasswordDialog() {
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2Icon className="animate-spin" />} Save
-                changes
+                {isPending && <LoaderCircleIcon className="animate-spin" />}{' '}
+                Save changes
               </Button>
             </DialogFooter>
           </form>

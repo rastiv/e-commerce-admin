@@ -1,4 +1,4 @@
-import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
+import { Ellipsis, Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
@@ -62,7 +62,7 @@ export function useBrandsTableActions(
                       variant="destructive"
                       onClick={() => onDelete(id, name)}
                     >
-                      <Trash2 />
+                      <Trash />
                       Delete
                     </DropdownMenuItem>
                   )}
