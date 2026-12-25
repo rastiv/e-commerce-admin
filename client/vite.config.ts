@@ -22,6 +22,34 @@ export default defineConfig({
     },
   },
 
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep the libraries loaded at startup out of the app chunk, so a
+        // change to the app code does not make browsers download them
+        // again. '$initial' takes only modules loaded at startup: libraries
+        // that load later with a page, such as zod and react-hook-form,
+        // stay in their lazy chunks.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              tags: ['$initial'],
+              priority: 2,
+            },
+            {
+              name: 'vendor',
+              test: /[\\/]node_modules[\\/]/,
+              tags: ['$initial'],
+              priority: 1,
+            },
+          ],
+        },
+      },
+    },
+  },
+
   test: {
     // Most client tests will render React components
     environment: 'jsdom',
