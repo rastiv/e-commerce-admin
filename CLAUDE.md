@@ -15,8 +15,6 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 
 Known problems:
 
-- 21 files in `client/src` are not formatted with Prettier, most of them shadcn/ui components. `npm run check` would rewrite them all.
-- `npm run lint` shows 7 `no-shadow` warnings in the shadcn/ui files `calendar.tsx` and `sidebar.tsx`.
 - There are no tests, so `npm test` exits with an error.
 - Permissions are enforced only in the UI. The API lets any user change their own role.
 - The access token is kept in `localStorage`.
@@ -141,6 +139,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
 - [x] Remove the dead `мб-4` class, typed in Cyrillic, from 7 form headings. The container's `gap-4` already spaces them, so the look does not change (`bugfix/heading-margin`)
 - [x] Fix the lint crash by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
+- [x] Format everything with Prettier, and turn off `no-shadow` for the generated shadcn/ui components, so lint has no warnings and `npm run check` changes nothing (`chore/format`)
 - [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
   - [ ] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
