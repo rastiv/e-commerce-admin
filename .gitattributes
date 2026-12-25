@@ -1,0 +1,11 @@
+# Store text files with LF and check them out with LF on every OS.
+# Prettier and the TanStack Router generator write LF, so CRLF
+# working copies on Windows show up as changed files.
+* text=auto eol=lf
+
+# Binary files: never convert or diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
