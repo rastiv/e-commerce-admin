@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DialogDescription } from '@radix-ui/react-dialog'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,7 @@ type ConfirmOptions = {
 }
 
 export function useConfirmDialog() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<ConfirmOptions>({})
   const [resolve, setResolve] = useState<(result: boolean) => void>()
@@ -44,7 +46,7 @@ export function useConfirmDialog() {
     <Dialog open={open} onOpenChange={handleCancel}>
       <DialogContent className="w-sm">
         <DialogHeader>
-          <DialogTitle>{options.title || 'Are you sure?'}</DialogTitle>
+          <DialogTitle>{options.title || t('dialog.confirmTitle')}</DialogTitle>
           {options.description && (
             <DialogDescription className="py-4">
               {options.description}
@@ -53,13 +55,13 @@ export function useConfirmDialog() {
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={handleCancel}>
-            {options.cancelText || 'Cancel'}
+            {options.cancelText || t('dialog.cancel')}
           </Button>
           <Button
             variant={options.variant ?? 'default'}
             onClick={handleConfirm}
           >
-            {options.confirmText || 'Yes'}
+            {options.confirmText || t('dialog.yes')}
           </Button>
         </DialogFooter>
       </DialogContent>

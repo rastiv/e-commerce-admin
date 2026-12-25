@@ -8,6 +8,7 @@ import {
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { ROLE_PERMISSIONS } from '@/lib/roles'
 import { editUser, userQueryOptions } from '@/api/users'
 import { UserForm } from '@/components/users/user-form'
@@ -18,6 +19,7 @@ import { useAuth } from '@/context/auth-context'
 import type { UserEditFormType } from '@/schemas/user-form'
 
 export function UserScreen() {
+  const { t } = useTranslation('users')
   const { userId } = useParams({ strict: false })
   const { currentUser, updateCurrentUser } = useAuth()
   const queryClient = useQueryClient()
@@ -49,10 +51,10 @@ export function UserScreen() {
       })
 
       form.reset(updatedUser)
-      toast.success('User updated successfully')
+      toast.success(t('toast.updated'))
     },
     onError: (err) => {
-      toast.error(`Failed to update user. ${err.message}`)
+      toast.error(t('toast.updateFailed', { message: err.message }))
     },
   })
 
@@ -72,7 +74,7 @@ export function UserScreen() {
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold">Edit user</h3>
+      <h3 className="text-2xl font-semibold">{t('edit')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <UserForm isEditMode={true} userIsActive={userIsActive} />

@@ -138,7 +138,7 @@ describe('user schemas', () => {
 
   it('need a role', () => {
     expect(errorsOf(userCreateFormSchema, { ...validUser, role: '' })).toEqual({
-      role: ['Select user role'],
+      role: ['validation.roleRequired'],
     })
   })
 
@@ -149,7 +149,34 @@ describe('user schemas', () => {
         confirmPassword: 'Other1234',
         sendEmail: true,
       }),
-    ).toEqual({ confirmPassword: ['Passwords do NOT match'] })
+    ).toEqual({ confirmPassword: ['validation.passwordsDoNotMatch'] })
+  })
+
+  it('report each invalid field with its translation key', () => {
+    expect(
+      errorsOf(userCreateFormSchema, {
+        ...validUser,
+        email: 'ann',
+        lastName: 'S',
+      }),
+    ).toEqual({
+      email: ['validation.email'],
+      lastName: ['validation.nameTooShort'],
+    })
+  })
+
+  it.each([
+    ['short', 'Ab1', 'validation.passwordTooShort'],
+    ['no upper case', 'secret123', 'validation.passwordUppercase'],
+    ['no lower case', 'SECRET123', 'validation.passwordLowercase'],
+    ['no digit', 'SecretPass', 'validation.passwordDigit'],
+  ])('reject a password with %s', (_case, password, key) => {
+    const errors = errorsOf(userCreateFormSchema, {
+      ...validUser,
+      password,
+      confirmPassword: password,
+    })
+    expect(errors.password).toContain(key)
   })
 
   it('leave role, permissions and password out of the profile', () => {

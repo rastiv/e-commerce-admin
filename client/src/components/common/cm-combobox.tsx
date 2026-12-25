@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form'
 import { Check, ChevronsUpDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import {
   FormControl,
@@ -42,10 +43,11 @@ export function CMCombobox({
   data,
   className,
   disabled = false,
-  placeholder = 'Select',
-  textSearch = 'Search...',
-  textNotFound = 'No item found',
+  placeholder,
+  textSearch,
+  textNotFound,
 }: CMComboboxProps) {
+  const { t } = useTranslation()
   const form = useFormContext()
 
   return (
@@ -68,16 +70,21 @@ export function CMCombobox({
                 >
                   {field.value
                     ? data.find((item) => item.value === field.value)?.label
-                    : placeholder}
+                    : (placeholder ?? t('form.select'))}
                   <ChevronsUpDown className="opacity-50" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-[200px] p-0">
               <Command>
-                <CommandInput placeholder={textSearch} className="h-9" />
+                <CommandInput
+                  placeholder={textSearch ?? t('form.search')}
+                  className="h-9"
+                />
                 <CommandList>
-                  <CommandEmpty>{textNotFound}</CommandEmpty>
+                  <CommandEmpty>
+                    {textNotFound ?? t('form.notFound')}
+                  </CommandEmpty>
                   <CommandGroup>
                     {data.map((item) => (
                       <CommandItem

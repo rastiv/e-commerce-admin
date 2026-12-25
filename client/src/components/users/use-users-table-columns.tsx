@@ -1,10 +1,12 @@
 import { Ban, Check, ChevronDown } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { useLabels } from '@/hooks/use-labels'
 import { Avatar } from '../common/avatar'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -39,6 +41,8 @@ function ColumnNameDesktop({ row }: { row: Row<AppTableFeatures, UsersList> }) {
 }
 
 function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, UsersList> }) {
+  const { t } = useTranslation('users')
+  const { roleLabel } = useLabels()
   const [expand, setExpand] = useState(false)
   const { email, role, isActive, createdAt, updatedAt } = row.original
 
@@ -62,18 +66,22 @@ function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, UsersList> }) {
           expand ? 'grid' : 'hidden',
         )}
       >
-        <div className="font-medium">Email:</div>
+        <div className="font-medium">{t('columns.email')}:</div>
         <div className="overflow-hidden text-ellipsis">{email}</div>
-        <div className="font-medium">Role:</div>
-        <div className="capitalize">{role}</div>
-        <div className="font-medium">Status:</div>
-        {isActive && <div className="text-green-500">Active</div>}
-        {!isActive && <div className="text-red-500">Disabled</div>}
-        <div className="font-medium">Created at:</div>
+        <div className="font-medium">{t('columns.role')}:</div>
+        <div>{roleLabel(role)}</div>
+        <div className="font-medium">{t('columns.status')}:</div>
+        {isActive && (
+          <div className="text-green-500">{t('status.enabled')}</div>
+        )}
+        {!isActive && (
+          <div className="text-red-500">{t('status.disabled')}</div>
+        )}
+        <div className="font-medium">{t('columns.createdAt')}:</div>
         <div>
           {createdAt instanceof Date ? createdAt.toLocaleString() : createdAt}
         </div>
-        <div className="font-medium">Updtaed at:</div>
+        <div className="font-medium">{t('columns.updatedAt')}:</div>
         <div>
           {updatedAt instanceof Date ? updatedAt.toLocaleString() : updatedAt}
         </div>
@@ -85,23 +93,25 @@ function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, UsersList> }) {
 export function useUsersTableColumns(): {
   columns: Array<ColumnDef<AppTableFeatures, UsersList>>
 } {
+  const { t } = useTranslation('users')
+  const { roleLabel } = useLabels()
   const isMobile = useIsMobile()
 
   const baseColumns: Array<ColumnDef<AppTableFeatures, UsersList>> = [
     {
       accessorKey: 'id',
-      header: () => <div className="pl-1">Id</div>,
+      header: () => <div className="pl-1">{t('columns.id')}</div>,
       cell: ({ row }) => <div className="pl-1">{row.getValue('id')}</div>,
       enableHiding: false,
       meta: {
         headerClassName: 'w-11',
         cellClassName: 'w-11 align-top pt-3.5',
-        columnName: 'Id',
+        columnName: t('columns.id'),
       },
     },
     {
       accessorKey: 'firstName',
-      header: 'Name',
+      header: t('columns.name'),
       cell: ({ row }) => {
         if (isMobile) {
           return <ColumnNameMobile row={row} />
@@ -110,7 +120,7 @@ export function useUsersTableColumns(): {
       },
       enableHiding: false,
       meta: {
-        columnName: 'Name',
+        columnName: t('columns.name'),
       },
     },
   ]
@@ -118,47 +128,45 @@ export function useUsersTableColumns(): {
   const desktopColumns: Array<ColumnDef<AppTableFeatures, UsersList>> = [
     {
       accessorKey: 'role',
-      header: 'Role',
-      cell: ({ row }) => (
-        <div className="capitalize">{row.getValue('role')}</div>
-      ),
+      header: t('columns.role'),
+      cell: ({ row }) => <div>{roleLabel(row.getValue('role'))}</div>,
       meta: {
-        columnName: 'Role',
+        columnName: t('columns.role'),
       },
     },
     {
       accessorKey: 'isActive',
-      header: 'Status',
+      header: t('columns.status'),
       cell: ({ row }) =>
         row.getValue('isActive') ? (
           <Badge variant="outline" className="pl-1 text-muted-foreground">
             <Check className="text-green-600 dark:text-green-400" />
-            Enabled
+            {t('status.enabled')}
           </Badge>
         ) : (
           <Badge variant="outline" className="pl-1 text-muted-foreground">
             <Ban className="text-red-600 dark:text-red-400" />
-            Disabled
+            {t('status.disabled')}
           </Badge>
         ),
       meta: {
-        columnName: 'Status',
+        columnName: t('columns.status'),
       },
     },
     {
       accessorKey: 'createdAt',
-      header: 'Created At',
+      header: t('columns.createdAt'),
       cell: ({ row }) => <div>{row.getValue('createdAt')}</div>,
       meta: {
-        columnName: 'Created At',
+        columnName: t('columns.createdAt'),
       },
     },
     {
       accessorKey: 'updatedAt',
-      header: 'Updated At',
+      header: t('columns.updatedAt'),
       cell: ({ row }) => <div>{row.getValue('updatedAt')}</div>,
       meta: {
-        columnName: 'Updated At',
+        columnName: t('columns.updatedAt'),
       },
     },
   ]

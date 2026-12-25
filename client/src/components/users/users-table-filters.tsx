@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { ROLES } from '@/lib/roles'
-import { capitalize } from '@/lib/utils'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useLabels } from '@/hooks/use-labels'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import {
@@ -17,11 +18,6 @@ import type { Table } from '@tanstack/react-table'
 import type { UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
 
-const rolesData = Object.values(ROLES).map((value) => ({
-  value,
-  label: capitalize(value),
-}))
-
 type UsersTableFiltersProps = {
   table: Table<AppTableFeatures, UsersList>
   search: UsersPageSearchType
@@ -32,6 +28,8 @@ export function UsersTableFilters({
   search,
   onChangeSearch,
 }: UsersTableFiltersProps) {
+  const { t } = useTranslation(['users', 'common'])
+  const { roleLabel } = useLabels()
   const [q, setQ] = useState(search.q || '')
   const debouncedSearch = useDebounce(q)
 
@@ -45,7 +43,7 @@ export function UsersTableFilters({
   return (
     <div className="flex items-center w-full md:w-auto">
       <Input
-        placeholder="Search..."
+        placeholder={t('common:table.search')}
         value={q}
         onChange={(event) => setQ(event.target.value)}
         className="flex-1 border-r-0 rounded-tr-none rounded-br-none md:w-[140px]"
@@ -57,12 +55,12 @@ export function UsersTableFilters({
         }}
       >
         <SelectTrigger className="flex-1 rounded-none md:w-[140px]">
-          <SelectValue placeholder="Role" />
+          <SelectValue placeholder={t('columns.role')} />
         </SelectTrigger>
         <SelectContent>
-          {rolesData.map(({ value, label }) => (
-            <SelectItem key={value} value={value}>
-              {label}
+          {Object.values(ROLES).map((role) => (
+            <SelectItem key={role} value={role}>
+              {roleLabel(role)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -72,7 +70,7 @@ export function UsersTableFilters({
         size="sm"
         onClick={() => {}}
         className="h-9 border-l-0 rounded-tl-none rounded-bl-none disabled:opacity-100"
-        title="Reset filters"
+        title={t('common:table.resetFilters')}
         disabled={!hasFilters}
         onClickCapture={() => {
           const updatedSearch = { ...search }

@@ -1,5 +1,6 @@
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { ArrowLeft, Check, LoaderCircleIcon, RefreshCcw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 
@@ -14,6 +15,7 @@ export function FormFooter({
   form,
   isLoading = false,
 }: FormFooterProps) {
+  const { t } = useTranslation()
   const isChanged = Object.keys(form.formState.dirtyFields).length > 0
   const router = useRouter()
   const { pathname } = useLocation()
@@ -45,7 +47,7 @@ export function FormFooter({
         onClick={goBack}
       >
         <ArrowLeft className="w-4 h-4" />
-        Go Back
+        {t('form.goBack')}
       </Button>
       <div className="flex justify-between gap-3">
         <Button
@@ -55,7 +57,7 @@ export function FormFooter({
           disabled={isLoading || !isChanged}
         >
           <RefreshCcw />
-          Discard
+          {t('form.discard')}
         </Button>
         <Button type="submit" disabled={isLoading || !isChanged}>
           {isLoading ? (
@@ -63,7 +65,7 @@ export function FormFooter({
           ) : (
             <Check />
           )}{' '}
-          {isEditMode ? 'Update' : 'Save'}
+          {isEditMode ? t('form.update') : t('form.save')}
         </Button>
       </div>
     </>

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { PERMISSIONS, ROLE_PERMISSIONS } from '@/lib/roles'
 import { UserForm } from '@/components/users/user-form'
 import { createUser } from '@/api/users'
@@ -33,7 +34,10 @@ export const Route = createFileRoute('/_protected/users/create')({
             ? { search: tableState.search }
             : {}),
         },
-        { pathname: '/users/create', label: 'Create user' },
+        {
+          pathname: '/users/create',
+          labelKey: translationKey('crumbs.createUser'),
+        },
       ],
     }
   },
@@ -55,6 +59,7 @@ const initialValues = {
 }
 
 function UserCreatePage() {
+  const { t } = useTranslation('users')
   const navigate = useNavigate()
 
   const form = useForm<UserCreateFormType>({
@@ -69,15 +74,15 @@ function UserCreatePage() {
     mutationFn: createUser,
     onSuccess: (data) => {
       form.reset()
-      toast.success('User added successfully')
+      toast.success(t('toast.created'))
       if (data.id !== undefined) {
         navigate({ to: '/users/$userId', params: { userId: String(data.id) } })
       } else {
-        toast.error('User ID is missing in response.')
+        toast.error(t('toast.idMissing'))
       }
     },
     onError: (err) => {
-      toast.error(`Failed to add user. ${err.message}`)
+      toast.error(t('toast.createFailed', { message: err.message }))
     },
   })
 
@@ -93,7 +98,7 @@ function UserCreatePage() {
 
   return (
     <div className="max-w-md mx-auto flex flex-col gap-4">
-      <h3 className="text-2xl font-semibold">Create user</h3>
+      <h3 className="text-2xl font-semibold">{t('create')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <UserForm userIsActive={userIsActive} />

@@ -48,7 +48,14 @@
   },
   "validation": {
     "email": "Невалиден имейл адрес",
-    "required": "Полето е задължително"
+    "required": "Полето е задължително",
+    "nameTooShort": "Трябва да е поне 2 знака",
+    "passwordTooShort": "Трябва да е поне 8 знака",
+    "passwordUppercase": "Въведете поне една главна буква",
+    "passwordLowercase": "Въведете поне една малка буква",
+    "passwordDigit": "Въведете поне една цифра",
+    "passwordsDoNotMatch": "Паролите не съвпадат",
+    "roleRequired": "Изберете роля"
   },
   "a11y": {
     "toggleSidebar": "Покажи или скрий страничното меню",
@@ -57,5 +64,81 @@
     "close": "Затвори",
     "breadcrumb": "Навигационна пътека",
     "more": "Още"
+  },
+  "table": {
+    "columns": "Колони",
+    "empty": "Няма данни",
+    "rowsPerPage": "Редове на страница",
+    "page": "Страница {{page}} от {{pages}}",
+    "firstPage": "Към първата страница",
+    "previousPage": "Към предишната страница",
+    "nextPage": "Към следващата страница",
+    "lastPage": "Към последната страница",
+    "sortColumn": "Изберете колона",
+    "sortAscending": "Възходящо сортиране",
+    "sortDescending": "Низходящо сортиране",
+    "search": "Търсене...",
+    "resetFilters": "Изчисти филтрите",
+    "openMenu": "Отвори менюто",
+    "items_one": "{{count}} запис",
+    "items_other": "{{count}} записа"
+  },
+  "form": {
+    "goBack": "Назад",
+    "discard": "Отхвърли",
+    "save": "Запази",
+    "update": "Обнови",
+    "select": "Изберете",
+    "search": "Търсене...",
+    "notFound": "Няма намерени резултати",
+    "selectAvatar": "Изберете аватар...",
+    "pickDate": "Изберете дата"
+  },
+  "dialog": {
+    "confirmTitle": "Сигурни ли сте?",
+    "yes": "Да",
+    "cancel": "Отказ",
+    "delete": "Изтрий",
+    "saveChanges": "Запази промените"
+  },
+  "fields": {
+    "email": "Имейл",
+    "firstName": "Име",
+    "lastName": "Фамилия",
+    "address": "Адрес",
+    "phone": "Телефон",
+    "avatar": "Аватар",
+    "newPassword": "Нова парола",
+    "confirmPassword": "Потвърдете паролата",
+    "sendEmail": "Изпрати имейл"
+  },
+  "avatars": {
+    "office-man": "Служител",
+    "office-lady": "Служителка",
+    "helmet-worker": "Работник с каска",
+    "office-girl": "Момиче от офиса",
+    "office-boy": "Момче от офиса",
+    "accountant-lady": "Счетоводителка",
+    "hipster-man": "Хипстър",
+    "breaking-bad": "Breaking Bad",
+    "charlie-chaplin": "Чарли Чаплин",
+    "old-man": "Възрастен мъж",
+    "brunette-girl": "Брюнетка",
+    "donald-trump": "Доналд Тръмп",
+    "albert-einstein": "Алберт Айнщайн",
+    "santa-clous": "Дядо Коледа",
+    "indian-lady": "Индийка",
+    "old-lady": "Възрастна жена",
+    "lazibones-sloth": "Ленивец",
+    "marilyn-monroe": "Мерилин Монро",
+    "indian-kid": "Индийско дете",
+    "harley-quinn": "Харли Куин",
+    "cofee-cup": "Чаша кафе",
+    "japanese-geisha": "Японска гейша",
+    "indian-man": "Индиец",
+    "batman-comics": "Батман"
+  },
+  "crumbs": {
+    "createUser": "Нов потребител"
   }
 }

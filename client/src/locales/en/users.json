@@ -1,0 +1,97 @@
+{
+  "title": "Users",
+  "create": "Create user",
+  "edit": "Edit user",
+  "empty": "No users available",
+  "columns": {
+    "id": "ID",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at"
+  },
+  "status": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "fields": {
+    "role": "Role",
+    "selectRole": "Select role",
+    "permissions": "Permissions",
+    "selectPermissions": "Select permissions",
+    "status": "User status",
+    "switchOff": "Switch off to disable the user",
+    "switchOn": "Switch on to enable the user"
+  },
+  "actions": {
+    "edit": "Edit user",
+    "changePassword": "Change password",
+    "delete": "Delete"
+  },
+  "changePassword": {
+    "title": "Change password",
+    "description": "Change the password of user",
+    "sendEmailDescription": "Send the user's new password by email"
+  },
+  "delete": {
+    "title": "Delete user",
+    "description": "Are you sure you want to delete"
+  },
+  "toast": {
+    "created": "User added successfully",
+    "createFailed": "Failed to add user. {{message}}",
+    "idMissing": "User ID is missing in the response.",
+    "updated": "User updated successfully",
+    "updateFailed": "Failed to update user. {{message}}",
+    "deleted": "User deleted successfully",
+    "deleteFailed": "Failed to delete user. {{message}}",
+    "passwordChanged": "Password changed successfully",
+    "passwordChangeFailed": "Failed to change password. {{message}}",
+    "profileUpdated": "Profile updated successfully",
+    "profileUpdateFailed": "Failed to update profile. {{message}}",
+    "loadFailed": "Something went wrong. {{message}}"
+  },
+  "roles": {
+    "administrator": "Administrator",
+    "manager": "Manager",
+    "employee": "Employee",
+    "guest": "Guest"
+  },
+  "permissions": {
+    "view_dashboard": "View dashboard",
+    "view_products": "View products",
+    "add_product": "Add product",
+    "edit_product": "Edit product",
+    "delete_product": "Delete product",
+    "view_orders": "View orders",
+    "add_order": "Add order",
+    "edit_order": "Edit order",
+    "delete_order": "Delete order",
+    "view_users": "View users",
+    "add_user": "Add user",
+    "edit_user": "Edit user",
+    "delete_user": "Delete user",
+    "view_customers": "View customers",
+    "add_customer": "Add customer",
+    "edit_customer": "Edit customer",
+    "delete_customer": "Delete customer",
+    "view_categories": "View categories",
+    "add_category": "Add category",
+    "edit_category": "Edit category",
+    "delete_category": "Delete category",
+    "view_brands": "View brands",
+    "add_brand": "Add brand",
+    "edit_brand": "Edit brand",
+    "delete_brand": "Delete brand",
+    "view_languages": "View languages",
+    "add_language": "Add language",
+    "edit_language": "Edit language",
+    "delete_language": "Delete language",
+    "view_discounts": "View discounts",
+    "add_discount": "Add discount",
+    "edit_discount": "Edit discount",
+    "delete_discount": "Delete discount"
+  }
+}

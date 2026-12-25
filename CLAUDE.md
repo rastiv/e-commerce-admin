@@ -118,7 +118,8 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - The API returns stable error codes, and the client translates them _(proposed)_.
 - Zod messages are translation keys in the `common` namespace, written with `translationKey('validation.email')` so a misspelled key is a type error. `FormMessage` translates them, so an error on screen follows a change of language. A message that is not a key, such as a Zod default, is shown as it is.
 - Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
-- Namespaces so far: `common` (navigation, errors, validation, hidden texts for screen readers), `auth` (login) and `dashboard`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
+- Namespaces so far: `common`, `auth` (login), `dashboard` and `users` (users, profile, roles and permissions). `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
+- Roles, permissions and avatars are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`). The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
 - Format dates, numbers and currency with `Intl` and the active language.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
 - The language switcher sits in the header and on the login page. Languages are named in themselves (English, Български), and those names are not translated.
@@ -162,7 +163,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [ ] Set up i18n and move the existing screens to `en` and `bg`:
   - [x] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
   - [x] Layout, sidebar, header, login, not found and unauthorized, plus the dashboard and the placeholder pages. The login form now only requires a value (`feature/i18n-shell`)
-  - [ ] Users and profile, with zod messages as translation keys (`feature/i18n-users`)
+  - [x] Users and profile, with zod messages as translation keys, plus the shared table, form and dialog components (`feature/i18n-users`)
   - [ ] Customers (`feature/i18n-customers`)
   - [ ] Brands (`feature/i18n-brands`)
   - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
@@ -204,6 +205,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - Which subdomain will be used?
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
 - How will the Worker be tested? `@cloudflare/vitest-pool-workers` 0.23 needs Vitest 4, and the client is on Vitest 5. Decide before the stage 2 tests: wait for a release that supports Vitest 5, run the server tests on Vitest 4 in `server/`, or test the Hono app in plain Node without the Workers runtime.
+- Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user and customer records, so replacing one also needs a change to the seed data.
 
 ## Working rules
 

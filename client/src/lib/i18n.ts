@@ -4,9 +4,11 @@ import { initReactI18next } from 'react-i18next'
 import enCommon from '@/locales/en/common.json'
 import enAuth from '@/locales/en/auth.json'
 import enDashboard from '@/locales/en/dashboard.json'
+import enUsers from '@/locales/en/users.json'
 import bgCommon from '@/locales/bg/common.json'
 import bgAuth from '@/locales/bg/auth.json'
 import bgDashboard from '@/locales/bg/dashboard.json'
+import bgUsers from '@/locales/bg/users.json'
 import type { ParseKeys } from 'i18next'
 
 // Each language is named in itself, so a visitor can find their own
@@ -23,8 +25,18 @@ export const defaultNS = 'common'
 // Both languages are bundled: with two languages the text is small, and
 // bundling avoids a request and a flash of untranslated text on switch
 export const resources = {
-  en: { common: enCommon, auth: enAuth, dashboard: enDashboard },
-  bg: { common: bgCommon, auth: bgAuth, dashboard: bgDashboard },
+  en: {
+    common: enCommon,
+    auth: enAuth,
+    dashboard: enDashboard,
+    users: enUsers,
+  },
+  bg: {
+    common: bgCommon,
+    auth: bgAuth,
+    dashboard: bgDashboard,
+    users: bgUsers,
+  },
 } as const
 
 // A key in the common namespace, such as 'nav.users'

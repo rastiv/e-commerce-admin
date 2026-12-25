@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { flexRender, useTable } from '@tanstack/react-table'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
 import { appTableFeatures } from '@/lib/table-features'
@@ -60,7 +61,7 @@ export function DataTable<TData extends RowData>({
   filterComponentProps,
   sortableColumns = {},
   hiddenColumns,
-  emptyText = 'No data available',
+  emptyText,
 }: DataTableProps<TData>) {
   const formattedHiddenColumns = hiddenColumns?.reduce(
     (acc, column) => ({ ...acc, [column]: false }),
@@ -71,6 +72,7 @@ export function DataTable<TData extends RowData>({
 
   const { set: setExcludedColumns } = useExcludedTableColumns(tableName)
 
+  const { t } = useTranslation()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const search = useSearch({ strict: false })
@@ -132,7 +134,7 @@ export function DataTable<TData extends RowData>({
             <DropdownMenu>
               <DropdownMenuTrigger asChild className="flex-1">
                 <Button variant="outline" className="ml-auto">
-                  Columns <ChevronDown />
+                  {t('table.columns')} <ChevronDown />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -208,7 +210,7 @@ export function DataTable<TData extends RowData>({
                   colSpan={columns.length}
                   className="h-24 text-center font-semibold"
                 >
-                  {emptyText}
+                  {emptyText ?? t('table.empty')}
                 </TableCell>
               </TableRow>
             )}

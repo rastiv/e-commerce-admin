@@ -4,6 +4,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/button'
 import { Label } from '../ui/label'
 import {
@@ -29,6 +30,7 @@ export function TablePagination({
   onChange,
   pageSizes = [2, 5, 10, 20, 30, 40, 50],
 }: TablePaginationProps) {
+  const { t } = useTranslation()
   const pages = Math.ceil(total / limit)
 
   if (total === 0) {
@@ -38,12 +40,12 @@ export function TablePagination({
   return (
     <div className="flex items-center justify-between mt-2">
       <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
-        {total} item(s)
+        {t('table.items', { count: total })}
       </div>
       <div className="flex w-full items-center gap-8 lg:w-fit">
         <div className="hidden items-center gap-2 lg:flex">
           <Label htmlFor="rows-per-page" className="text-sm font-medium">
-            Rows per page
+            {t('table.rowsPerPage')}
           </Label>
           <Select
             value={limit.toString()}
@@ -62,7 +64,7 @@ export function TablePagination({
           </Select>
         </div>
         <div className="flex w-fit items-center justify-center text-sm font-medium">
-          Page {page} of {pages}
+          {t('table.page', { page, pages })}
         </div>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Button
@@ -71,7 +73,7 @@ export function TablePagination({
             onClick={() => onChange(1, limit)}
             disabled={page <= 1}
           >
-            <span className="sr-only">Go to first page</span>
+            <span className="sr-only">{t('table.firstPage')}</span>
             <ChevronsLeft />
           </Button>
           <Button
@@ -81,7 +83,7 @@ export function TablePagination({
             onClick={() => onChange(page - 1, limit)}
             disabled={page <= 1}
           >
-            <span className="sr-only">Go to previous page</span>
+            <span className="sr-only">{t('table.previousPage')}</span>
             <ChevronLeft />
           </Button>
           <Button
@@ -91,7 +93,7 @@ export function TablePagination({
             onClick={() => onChange(page + 1, limit)}
             disabled={page >= pages}
           >
-            <span className="sr-only">Go to next page</span>
+            <span className="sr-only">{t('table.nextPage')}</span>
             <ChevronRight />
           </Button>
           <Button
@@ -101,7 +103,7 @@ export function TablePagination({
             onClick={() => onChange(pages, limit)}
             disabled={page >= pages}
           >
-            <span className="sr-only">Go to last page</span>
+            <span className="sr-only">{t('table.lastPage')}</span>
             <ChevronsRight />
           </Button>
         </div>
