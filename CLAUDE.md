@@ -166,6 +166,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [ ] Customers (`feature/i18n-customers`)
   - [ ] Brands (`feature/i18n-brands`)
   - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
+- [ ] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it (`chore/bundle-split`)
 - [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)
 
 ### 2. Backend, login and RBAC (local)
