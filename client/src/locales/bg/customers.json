@@ -1,0 +1,59 @@
+{
+  "title": "Клиенти",
+  "create": "Нов клиент",
+  "edit": "Редакция на клиент",
+  "empty": "Няма клиенти",
+  "columns": {
+    "id": "ID",
+    "name": "Име",
+    "email": "Имейл",
+    "status": "Статус",
+    "gender": "Пол",
+    "country": "Държава",
+    "city": "Град",
+    "birthDate": "Дата на раждане",
+    "createdAt": "Създаден",
+    "updatedAt": "Обновен"
+  },
+  "status": {
+    "enabled": "Активен",
+    "disabled": "Неактивен"
+  },
+  "fields": {
+    "country": "Държава",
+    "selectCountry": "Изберете държава",
+    "city": "Град",
+    "gender": "Пол",
+    "selectGender": "Изберете пол",
+    "birthDate": "Дата на раждане",
+    "status": "Статус на клиента",
+    "switchOff": "Изключете, за да деактивирате клиента",
+    "switchOn": "Включете, за да активирате клиента"
+  },
+  "actions": {
+    "edit": "Редактирай",
+    "changePassword": "Смени паролата",
+    "delete": "Изтрий"
+  },
+  "changePassword": {
+    "title": "Смяна на паролата",
+    "description": "Смяна на паролата на клиент",
+    "sendEmailDescription": "Изпраща новата парола на клиента по имейл"
+  },
+  "delete": {
+    "title": "Изтриване на клиент",
+    "description": "Сигурни ли сте, че искате да изтриете"
+  },
+  "toast": {
+    "created": "Клиентът е добавен",
+    "createFailed": "Клиентът не беше добавен. {{message}}",
+    "idMissing": "Отговорът не съдържа ID на клиента.",
+    "updated": "Клиентът е обновен",
+    "updateFailed": "Клиентът не беше обновен. {{message}}",
+    "deleted": "Клиентът е изтрит",
+    "deleteFailed": "Клиентът не беше изтрит. {{message}}",
+    "passwordChanged": "Паролата е сменена",
+    "passwordChangeFailed": "Паролата не беше сменена. {{message}}",
+    "loadFailed": "Нещо се обърка. {{message}}"
+  }
+}

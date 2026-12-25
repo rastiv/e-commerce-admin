@@ -1,14 +1,10 @@
-import { COUNTIRES } from '@/lib/countries'
+import { useTranslation } from 'react-i18next'
+import { useLabels } from '@/hooks/use-labels'
 import { CMInput } from '../common/cm-input'
 import { CMSelect } from '../common/cm-select'
 import { CMSwitchBox } from '../common/cm-switch-box'
 import { CMDatePicker } from '../common/cm-date-picker'
 import { CMCombobox } from '../common/cm-combobox'
-
-const countriesData = Object.entries(COUNTIRES).map(([value, label]) => ({
-  value,
-  label,
-}))
 
 type CustomerFormProps = {
   isEditMode?: boolean
@@ -19,35 +15,42 @@ export function CustomerForm({
   isEditMode = false,
   customerIsActive,
 }: CustomerFormProps) {
+  const { t } = useTranslation(['customers', 'common'])
+  const { countryOptions, genderLabel } = useLabels()
+
   return (
     <>
-      <CMInput inputName="email" label="Email" />
+      <CMInput inputName="email" label={t('common:fields.email')} />
 
       <div className="flex items-start gap-3 sm:gap-6">
-        <CMInput inputName="firstName" label="First name" />
-        <CMInput inputName="lastName" label="Last name" />
+        <CMInput inputName="firstName" label={t('common:fields.firstName')} />
+        <CMInput inputName="lastName" label={t('common:fields.lastName')} />
       </div>
 
       <div className="flex items-start gap-3 sm:gap-6">
         <CMCombobox
           inputName="country"
-          label="Country"
-          placeholder="Select country"
-          data={countriesData}
+          label={t('fields.country')}
+          placeholder={t('fields.selectCountry')}
+          data={countryOptions}
         />
-        <CMInput inputName="city" label="City" />
+        <CMInput inputName="city" label={t('fields.city')} />
       </div>
 
-      <CMInput inputName="address" label="Address" />
+      <CMInput inputName="address" label={t('common:fields.address')} />
 
-      <CMInput inputName="phone" label="Phone number" />
+      <CMInput inputName="phone" label={t('common:fields.phone')} />
 
       {!isEditMode && (
         <div className="flex items-start gap-3 sm:gap-6">
-          <CMInput inputName="password" label="New password" type="password" />
+          <CMInput
+            inputName="password"
+            label={t('common:fields.newPassword')}
+            type="password"
+          />
           <CMInput
             inputName="confirmPassword"
-            label="Confirm password"
+            label={t('common:fields.confirmPassword')}
             type="password"
           />
         </div>
@@ -56,23 +59,21 @@ export function CustomerForm({
       <div className="flex items-start gap-3 sm:gap-6">
         <CMSelect
           inputName="gender"
-          label="Gender"
-          placeholder="Select gender"
-          data={[
-            { value: 'male', label: 'Male' },
-            { value: 'female', label: 'Female' },
-          ]}
+          label={t('fields.gender')}
+          placeholder={t('fields.selectGender')}
+          data={['male', 'female'].map((value) => ({
+            value,
+            label: genderLabel(value),
+          }))}
         />
-        <CMDatePicker inputName="birthDate" label="Birth date" />
+        <CMDatePicker inputName="birthDate" label={t('fields.birthDate')} />
       </div>
 
       <CMSwitchBox
         inputName="isActive"
-        label="Customer status"
+        label={t('fields.status')}
         description={
-          customerIsActive
-            ? 'switch off to disable user'
-            : 'switch on to enable user'
+          customerIsActive ? t('fields.switchOff') : t('fields.switchOn')
         }
         className="mb-1"
       />

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { customersQueryOptions, deleteCustomer } from '@/api/customers'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useAuth } from '@/context/auth-context'
@@ -18,6 +19,7 @@ import type { CustomersList } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
 
 export function CustomersScreen() {
+  const { t } = useTranslation(['customers', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -44,7 +46,7 @@ export function CustomersScreen() {
     navigate({ to: '/login' })
   }
   if (error) {
-    toast.error(`Something went wrong. ${error.message}`)
+    toast.error(t('toast.loadFailed', { message: error.message }))
   }
 
   const { mutate } = useMutation({
@@ -69,14 +71,14 @@ export function CustomersScreen() {
       return { previousCustomers }
     },
     onSuccess: () => {
-      toast.success('Customer deleted successfully')
+      toast.success(t('toast.deleted'))
     },
     onError: (err, _variables, context) => {
       queryClient.setQueryData(
         customersQueryOptions(search).queryKey,
         context?.previousCustomers,
       )
-      toast.error(`Failed to delete customer. ${err.message}`)
+      toast.error(t('toast.deleteFailed', { message: err.message }))
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -87,15 +89,15 @@ export function CustomersScreen() {
 
   const handleDelete = async (customerId: number, name: string) => {
     const confirmed = await confirm({
-      title: 'Delete customer',
+      title: t('delete.title'),
       description: (
         <>
-          Are you sure you want to delete
+          {t('delete.description')}
           <strong className="block font-semibold">{name}</strong>
         </>
       ),
-      cancelText: 'Cancel',
-      confirmText: 'Delete',
+      cancelText: t('common:dialog.cancel'),
+      confirmText: t('common:dialog.delete'),
       variant: 'destructive',
     })
     if (confirmed) {
@@ -122,11 +124,11 @@ export function CustomersScreen() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-2xl font-semibold">Customers</h3>
+        <h3 className="text-2xl font-semibold">{t('title')}</h3>
         {hasPermission(PERMISSIONS.ADD_CUSTOMER) && (
           <Link to="/customers/create">
             <Button>
-              <Plus className="h-4 w-4" /> Create customer
+              <Plus className="h-4 w-4" /> {t('create')}
             </Button>
           </Link>
         )}
@@ -139,18 +141,18 @@ export function CustomersScreen() {
         routerKey="/customers"
         columns={allColumns}
         sortableColumns={{
-          id: 'Id',
-          name: 'Name',
-          status: 'Status',
-          gender: 'Gender',
-          country: 'Country',
-          city: 'City',
-          birthDate: 'Birth date',
-          createdAt: 'Created At',
-          updatedAt: 'Updated At',
+          id: t('columns.id'),
+          name: t('columns.name'),
+          status: t('columns.status'),
+          gender: t('columns.gender'),
+          country: t('columns.country'),
+          city: t('columns.city'),
+          birthDate: t('columns.birthDate'),
+          createdAt: t('columns.createdAt'),
+          updatedAt: t('columns.updatedAt'),
         }}
         hiddenColumns={getExcludedColumns()}
-        emptyText="No customers available"
+        emptyText={t('empty')}
         filterComponent={CustomersTableFilters}
       />
 

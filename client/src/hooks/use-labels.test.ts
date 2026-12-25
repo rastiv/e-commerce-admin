@@ -23,9 +23,27 @@ describe('useLabels', () => {
     )
   })
 
+  it('names countries in the active language and sorts them by name', async () => {
+    const { result } = renderHook(() => useLabels())
+    expect(result.current.countryLabel('DE')).toBe('Germany')
+    expect(result.current.countryLabel('CH')).toBe('Switzerland')
+
+    await act(async () => {
+      await i18n.changeLanguage('bg')
+    })
+    expect(result.current.countryLabel('DE')).toBe('Германия')
+    expect(result.current.genderLabel('female')).toBe('Жена')
+
+    const labels = result.current.countryOptions.map(({ label }) => label)
+    expect(labels).toEqual([...labels].sort(new Intl.Collator('bg').compare))
+    // Sorted by the Bulgarian name, not by the code: Австралия before Австрия
+    expect(labels.indexOf('Австралия')).toBeLessThan(labels.indexOf('Австрия'))
+  })
+
   it('shows an unknown id as it is', () => {
     const { result } = renderHook(() => useLabels())
     expect(result.current.roleLabel('owner')).toBe('owner')
     expect(result.current.permissionLabel('fly_plane')).toBe('fly_plane')
+    expect(result.current.countryLabel('not a code')).toBe('not a code')
   })
 })

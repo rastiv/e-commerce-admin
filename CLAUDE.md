@@ -118,8 +118,9 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - The API returns stable error codes, and the client translates them _(proposed)_.
 - Zod messages are translation keys in the `common` namespace, written with `translationKey('validation.email')` so a misspelled key is a type error. `FormMessage` translates them, so an error on screen follows a change of language. A message that is not a key, such as a Zod default, is shown as it is.
 - Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
-- Namespaces so far: `common`, `auth` (login), `dashboard` and `users` (users, profile, roles and permissions). `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
-- Roles, permissions and avatars are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`). The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
+- Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions) and `customers`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
+- Roles, permissions, avatars and genders are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`).
+- Countries are stored as ISO 3166-1 codes, listed in `client/src/lib/countries.ts`. Their names come from `Intl.DisplayNames` in the active language, so they need no translation files, and the country list is sorted with `Intl.Collator`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
 - Format dates, numbers and currency with `Intl` and the active language.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
 - The language switcher sits in the header and on the login page. Languages are named in themselves (English, Български), and those names are not translated.
@@ -164,7 +165,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
   - [x] Layout, sidebar, header, login, not found and unauthorized, plus the dashboard and the placeholder pages. The login form now only requires a value (`feature/i18n-shell`)
   - [x] Users and profile, with zod messages as translation keys, plus the shared table, form and dialog components (`feature/i18n-users`)
-  - [ ] Customers (`feature/i18n-customers`)
+  - [x] Customers (`feature/i18n-customers`)
   - [ ] Brands (`feature/i18n-brands`)
   - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
 - [ ] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it (`chore/bundle-split`)
@@ -174,7 +175,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 
 - [ ] Hono Worker with local D1, first schema and migrations
 - [ ] Login, logout and session; permission middleware
-- [ ] Users, customers and brands moved to the new API
+- [ ] Users, customers and brands moved to the new API. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
 - [ ] Seed script with the 4 users; restore job, runnable locally
 - [ ] Tests for every role against every protected route
 - [ ] Remove JSON Server and `db.json`

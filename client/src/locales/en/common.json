@@ -55,7 +55,8 @@
     "passwordLowercase": "Enter at least one lower case letter",
     "passwordDigit": "Enter at least one digit",
     "passwordsDoNotMatch": "Passwords do not match",
-    "roleRequired": "Select user role"
+    "roleRequired": "Select user role",
+    "countryRequired": "Select a country"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -139,6 +140,11 @@
     "batman-comics": "Batman"
   },
   "crumbs": {
-    "createUser": "Create user"
+    "createUser": "Create user",
+    "createCustomer": "Create customer"
+  },
+  "genders": {
+    "male": "Male",
+    "female": "Female"
   }
 }

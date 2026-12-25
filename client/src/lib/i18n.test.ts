@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { avatars } from '@/components/common/avatar'
+import { customerBaseSchema } from '@/schemas/customer-form'
+import { COUNTRY_CODES } from './countries'
 import { PERMISSIONS, ROLES } from './roles'
 import i18n, {
   LANGUAGE_STORAGE_KEY,
@@ -69,6 +71,22 @@ describe('labels for stored ids', () => {
     expect(Object.keys(english.users.permissions).sort()).toEqual(
       Object.values(PERMISSIONS).sort(),
     )
+  })
+
+  it('every gender has a label', () => {
+    expect(Object.keys(english.common.genders).sort()).toEqual(
+      [...customerBaseSchema.shape.gender.unwrap().options].sort(),
+    )
+  })
+
+  // Country names come from Intl.DisplayNames, which returns the code
+  // itself for a code it does not know
+  it.each(languages)('every country code has a name in $code', ({ code }) => {
+    const names = new Intl.DisplayNames([code], { type: 'region' })
+    const unnamed = COUNTRY_CODES.filter(
+      (country) => names.of(country) === country,
+    )
+    expect(unnamed).toEqual([])
   })
 
   it('every avatar has a label', () => {
