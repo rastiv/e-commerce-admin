@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { Table } from '@tanstack/react-table'
 import type { UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
@@ -22,7 +23,7 @@ const rolesData = Object.values(ROLES).map((value) => ({
 }))
 
 type UsersTableFiltersProps = {
-  table: Table<UsersList>
+  table: Table<AppTableFeatures, UsersList>
   search: UsersPageSearchType
   onChangeSearch: (filters: UsersPageSearchType) => void
 }

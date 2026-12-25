@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import type { UsersList } from '@/types/user'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef } from '@tanstack/react-table'
 
 export function useUsersTableActions(
@@ -19,7 +20,7 @@ export function useUsersTableActions(
 ) {
   const { hasPermission, currentUser } = useAuth()
 
-  const actions: ColumnDef<UsersList> | null =
+  const actions: ColumnDef<AppTableFeatures, UsersList> | null =
     hasPermission(PERMISSIONS.EDIT_USER) &&
     hasPermission(PERMISSIONS.DELETE_USER)
       ? {

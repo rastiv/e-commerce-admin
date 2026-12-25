@@ -9,9 +9,10 @@ import { Avatar } from '../common/avatar'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import type { UsersList } from '@/types/user'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef, Row } from '@tanstack/react-table'
 
-function ColumnNameDesktop({ row }: { row: Row<UsersList> }) {
+function ColumnNameDesktop({ row }: { row: Row<AppTableFeatures, UsersList> }) {
   const { hasPermission } = useAuth()
   const { id, firstName, lastName, email, avatar, avatarFallback, isDefault } =
     row.original
@@ -37,7 +38,7 @@ function ColumnNameDesktop({ row }: { row: Row<UsersList> }) {
   )
 }
 
-function ColumnNameMobile({ row }: { row: Row<UsersList> }) {
+function ColumnNameMobile({ row }: { row: Row<AppTableFeatures, UsersList> }) {
   const [expand, setExpand] = useState(false)
   const { email, role, isActive, createdAt, updatedAt } = row.original
 
@@ -82,11 +83,11 @@ function ColumnNameMobile({ row }: { row: Row<UsersList> }) {
 }
 
 export function useUsersTableColumns(): {
-  columns: Array<ColumnDef<UsersList>>
+  columns: Array<ColumnDef<AppTableFeatures, UsersList>>
 } {
   const isMobile = useIsMobile()
 
-  const baseColumns: Array<ColumnDef<UsersList>> = [
+  const baseColumns: Array<ColumnDef<AppTableFeatures, UsersList>> = [
     {
       accessorKey: 'id',
       header: () => <div className="pl-1">Id</div>,
@@ -114,7 +115,7 @@ export function useUsersTableColumns(): {
     },
   ]
 
-  const desktopColumns: Array<ColumnDef<UsersList>> = [
+  const desktopColumns: Array<ColumnDef<AppTableFeatures, UsersList>> = [
     {
       accessorKey: 'role',
       header: 'Role',

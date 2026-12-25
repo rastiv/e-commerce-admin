@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { CustomersList } from '@/types/customers'
 
@@ -19,7 +20,7 @@ export function useCustomerTableActions(
 ) {
   const { hasPermission } = useAuth()
 
-  const actions: ColumnDef<CustomersList> | null =
+  const actions: ColumnDef<AppTableFeatures, CustomersList> | null =
     hasPermission(PERMISSIONS.EDIT_CUSTOMER) &&
     hasPermission(PERMISSIONS.DELETE_CUSTOMER)
       ? {
