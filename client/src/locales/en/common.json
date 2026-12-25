@@ -1,0 +1,12 @@
+{
+  "language": {
+    "change": "Change language"
+  },
+  "userMenu": {
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "profile": "Your profile",
+    "changePassword": "Change password",
+    "logOut": "Log out"
+  }
+}

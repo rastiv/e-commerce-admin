@@ -8,6 +8,8 @@ import { routeTree } from './routeTree.gen'
 
 import { AuthProvider, useAuth } from './context/auth-context'
 import { ThemeProvider } from './context/theme-context'
+// Sets up the translations before the first render
+import './lib/i18n'
 import './styles.css'
 
 const queryClient = new QueryClient({

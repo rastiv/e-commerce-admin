@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import i18n, {
+  LANGUAGE_STORAGE_KEY,
+  languages,
+  resources,
+  setLanguage,
+} from './i18n'
+
+// Every key path of a nested translation object, such as 'userMenu.logOut'
+function keyPaths(value: unknown, prefix = ''): Array<string> {
+  if (typeof value !== 'object' || value === null) return [prefix]
+  return Object.entries(value).flatMap(([key, child]) =>
+    keyPaths(child, prefix ? `${prefix}.${key}` : key),
+  )
+}
+
+function valueAt(value: unknown, path: string): unknown {
+  return path
+    .split('.')
+    .reduce<unknown>(
+      (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+      value,
+    )
+}
+
+// Run the language detection again, as on a first page load
+async function detectWith(browserLanguages: Array<string>) {
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(browserLanguages)
+  await i18n.changeLanguage()
+}
+
+afterEach(async () => {
+  vi.restoreAllMocks()
+  window.localStorage.clear()
+  await i18n.changeLanguage('en')
+})
+
+describe('translation files', () => {
+  const english = resources.en
+
+  it.each(languages.filter(({ code }) => code !== 'en'))(
+    '$code has the same keys as English',
+    ({ code }) => {
+      expect(keyPaths(resources[code]).sort()).toEqual(keyPaths(english).sort())
+    },
+  )
+
+  it.each(languages)('$code has no empty texts', ({ code }) => {
+    const empty = keyPaths(resources[code]).filter(
+      (path) => valueAt(resources[code], path) === '',
+    )
+    expect(empty).toEqual([])
+  })
+})
+
+describe('language detection', () => {
+  it('uses Bulgarian when the browser prefers it, with a region', async () => {
+    await detectWith(['bg-BG', 'en'])
+    expect(i18n.resolvedLanguage).toBe('bg')
+    expect(document.documentElement.lang).toBe('bg')
+  })
+
+  it('does not save a detected language, only a chosen one', async () => {
+    await detectWith(['bg-BG'])
+    expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull()
+
+    await setLanguage('en')
+    expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
+    expect(i18n.resolvedLanguage).toBe('en')
+  })
+
+  it('falls back to English for an unsupported browser language', async () => {
+    await detectWith(['de-DE'])
+    expect(i18n.resolvedLanguage).toBe('en')
+    expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('prefers the saved choice to the browser language', async () => {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'bg')
+    await detectWith(['en-US'])
+    expect(i18n.resolvedLanguage).toBe('bg')
+  })
+
+  it('ignores a saved value that is not a supported language', async () => {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'xx')
+    await detectWith(['en-US'])
+    expect(i18n.resolvedLanguage).toBe('en')
+  })
+})

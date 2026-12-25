@@ -1,0 +1,12 @@
+{
+  "language": {
+    "change": "Смяна на езика"
+  },
+  "userMenu": {
+    "lightMode": "Светла тема",
+    "darkMode": "Тъмна тема",
+    "profile": "Моят профил",
+    "changePassword": "Смяна на паролата",
+    "logOut": "Изход"
+  }
+}
