@@ -18,7 +18,7 @@ Known problems:
 - Permissions are enforced only in the UI. The API lets any user change their own role.
 - The access token is kept in `localStorage`.
 - `server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
-- Some client dependencies are still a major version behind; see the upgrade steps under stage 1. `npm audit` reports no vulnerabilities.
+- Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`. `npm audit` reports no vulnerabilities.
 - The login form requires at least 7 characters for the password, while its message says 8. A login form should probably only require a value, since the password rules belong to the forms that set a password.
 
 ### Commands (today)
@@ -143,7 +143,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Fix the lint crash by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
 - [x] Format everything with Prettier, and turn off `no-shadow` for the generated shadcn/ui components, so lint has no warnings and `npm run check` changes nothing (`chore/format`)
 - [x] Get the test runner working with first tests, for the role permission matrix and the date helpers (`test/vitest-setup`)
-- [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
+- [x] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
   - [x] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
   - [x] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
   - [x] jsdom 31, the test environment (`chore/jsdom-31`)
@@ -153,7 +153,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
   - [x] lucide-react 1.x (`chore/lucide-1`)
   - [x] react-day-picker 10 (`chore/day-picker-10`)
-  - [ ] TypeScript 7, last. The owner has heard that the Cloudflare tooling has problems with it: check that, and typescript-eslint support. If either is not ready, stay on the latest 5.x and move this item to [Open questions](#open-questions) (`chore/typescript-7`)
+  - [x] TypeScript, last. Reached 6.0.3, not 7: typescript-eslint does not support 7 yet, so 7 moved to [Open questions](#open-questions). The Cloudflare tooling showed no TypeScript problem. The code already passes `tsc` 7.1.2 (`chore/typescript-7`)
 - [ ] Set up i18n and move the existing screens to `en` and `bg`:
   - [ ] i18next and react-i18next, language switcher in the header, remember the choice (`feature/i18n-setup`)
   - [ ] Layout, sidebar, header, login, not found and unauthorized (`feature/i18n-shell`)
@@ -196,6 +196,8 @@ Do the steps in this order, each in its own branch and pull request (branch name
 
 - What happens to the "Languages" page? With two fixed languages it may not be needed.
 - Which subdomain will be used?
+- When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
+- How will the Worker be tested? `@cloudflare/vitest-pool-workers` 0.23 needs Vitest 4, and the client is on Vitest 5. Decide before the stage 2 tests: wait for a release that supports Vitest 5, run the server tests on Vitest 4 in `server/`, or test the Hono app in plain Node without the Workers runtime.
 
 ## Working rules
 
