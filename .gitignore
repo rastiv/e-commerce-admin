@@ -5,3 +5,6 @@ dist-ssr
 *.local
 count.txt
 .env
+
+# TanStack Router generator cache
+.tanstack/

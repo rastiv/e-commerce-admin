@@ -2,7 +2,7 @@
 
 E-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
 
-**Status:** planning is done, no stage has started. Update the checkboxes under [Stages](#stages) as work lands.
+**Status:** stage 1 is in progress. Update the checkboxes under [Stages](#stages) as work lands.
 
 Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed. Confirm them before building on them, then remove the mark.
 
@@ -22,7 +22,6 @@ Known problems:
 - The access token is kept in `localStorage`.
 - `server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
 - Dependencies are outdated and have known vulnerabilities.
-- Generated files under `client/.tanstack/tmp/` are committed.
 
 ### Commands (today)
 
@@ -137,7 +136,7 @@ Each stage ends with a working app, a passing build, and an updated README and C
 
 Do the steps in this order, each in its own branch and pull request (branch names in brackets). The test runner comes before the upgrades, so the upgrades have a safety net. After each upgrade, check build, lint, tests, and login, users, customers and brands by hand.
 
-- [ ] Stop tracking `client/.tanstack/tmp/` and ignore it (`chore/ignore-tanstack-tmp`)
+- [x] Stop tracking `client/.tanstack/` and ignore it (`chore/ignore-tanstack-tmp`)
 - [ ] Fix the build errors, and run `tsc` before `vite build` (`bugfix/build-errors`)
 - [ ] Fix the lint crash, probably by upgrading `@tanstack/eslint-config` and ESLint (`bugfix/lint-crash`)
 - [ ] Get the test runner working with a first test, for the role permission check (`test/vitest-setup`)
