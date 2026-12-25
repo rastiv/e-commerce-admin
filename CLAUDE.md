@@ -141,8 +141,11 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Format everything with Prettier, and turn off `no-shadow` for the generated shadcn/ui components, so lint has no warnings and `npm run check` changes nothing (`chore/format`)
 - [x] Get the test runner working with first tests, for the role permission matrix and the date helpers (`test/vitest-setup`)
 - [ ] Upgrade client dependencies, one major version per step (latest versions as of December 2026):
-  - [ ] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
+  - [x] Minor and patch versions, then `npm audit` (`chore/deps-minor`)
   - [ ] Vite 8 with its plugins, and Vitest 5 (`chore/vite-8`)
+  - [ ] jsdom 31, the test environment (`chore/jsdom-31`)
+  - [ ] Remove `web-vitals` and `src/reportWebVitals.ts`: nothing imports them (`chore/remove-web-vitals`)
+  - [ ] TanStack Table 9, used in 10 files (`chore/react-table-9`)
   - [ ] Zod 4 with `@hookform/resolvers` 7, before i18n because Zod 4 changes how error messages are set (`chore/zod-4`)
   - [ ] lucide-react 1.x (`chore/lucide-1`)
   - [ ] react-day-picker 10 (`chore/day-picker-10`)
