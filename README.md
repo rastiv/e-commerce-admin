@@ -1,76 +1,108 @@
-# e-Commerce admin panel
+# E-commerce admin panel
 
-This is an example of a modern e-commerce admin panel based on Vite, React 19, Typescript, Shadcn UI, Tailwind, Tanstack router, Tanstack query, Tanstack table. The backend part of this project is based on JSON Server Auth.
+An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). It has sign-in with four roles, and each role sees and can do different things.
 
-### Installing and starting the backend:
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Today the backend is still [JSON Server](https://github.com/typicode/json-server) with [json-server-auth](https://github.com/jeremyben/json-server-auth). See [Roadmap](#roadmap).
 
-1. navigate to 'server' directory
+## Features
+
+- Sign-in with four roles: administrator, manager, employee and guest.
+- Users, customers and brands, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
+- A profile page for the signed-in user.
+- English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
+- Light and dark themes, and a layout that works on phones.
+
+Products, categories, orders, discounts, languages and the dashboard cards are placeholders for now.
+
+## Tech stack
+
+| Area | Libraries |
+| --- | --- |
+| UI | React 19, Tailwind CSS 4, shadcn/ui (Radix UI), lucide-react |
+| Routing and data | TanStack Router, TanStack Query, TanStack Table, axios |
+| Forms | react-hook-form, Zod 4 |
+| Languages | i18next, react-i18next, `Intl` |
+| Tooling | Vite 8, TypeScript 6, ESLint, Prettier, Vitest with jsdom |
+| Backend today | JSON Server with json-server-auth |
+
+## Getting started
+
+You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later.
+
+Start the API, then the app, each in its own terminal:
 
 ```bash
 cd server
-```
-
-2. install JSON server
-
-```bash
 npm install
+npm run dev     # API on http://localhost:3001
 ```
-
-3. run JSON server
-
-```bash
-npm run dev
-```
-
-The server will be accessible from port 3001
-`http://localhost:3001`. If you want to change the port open `package.json` and change the number to `-p [new_number]`.
-If you do it, you need to change `VITE_API_URL=[new_path_to_backend]` set in `.env.development` file.
-
-### Installing and starting the frontend:
-
-1. navigate to 'client' directory
 
 ```bash
 cd client
-```
-
-2. install all dependencies
-
-```bash
 npm install
+npm run dev     # app on http://localhost:3000
 ```
 
-3. run project
+The app finds the API through `VITE_API_URL` in `client/.env.development`. If you change the API port in `server/package.json`, change it there too.
 
-```bash
-npm run dev
-```
+### Client scripts
 
-Open in you browser `http://localhost:3000`. If you want to change the port open `package.json` and change the number to `vite --port [new_number]`
+Run these in `client/`:
 
-## Role base access controll
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server on port 3000 |
+| `npm run build` | Type-checks, then builds to `dist/` |
+| `npm run serve` | Serves the built app, to check the production build |
+| `npm test` | Runs the tests once |
+| `npm run lint` | Runs ESLint |
+| `npm run typecheck` | Runs the TypeScript compiler without building |
+| `npm run check` | Formats with Prettier and fixes what ESLint can |
 
-To access the panel functionalities, role based access control has been implemented.
+## Roles and demo accounts
 
-There are 4 types of user roles:
+Sign in with one of these accounts:
 
-1. Administrator
-2. Manager
-3. Employee
-4. Guest
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin01@devcom.io` | `Admin@01` |
+| Manager | `manager01@devcom.io` | `Manager@01` |
+| Employee | `employee01@devcom.io` | `Employee@01` |
+| Guest | `guest01@devcom.io` | `Guest@01` |
 
-To sign in, select one of the following accounts:
+What each role can do on the finished screens:
 
-1. admin01@devcom.io , pass: `Admin@01`
-2. manager01@devcom.io , pass: `Manager@01`
-3. employee01@devcom.io , pass: `Employee@01`
-4. guest01@devcom.io , pass: `Guest@01`
+| Role | Users | Customers | Brands |
+| --- | --- | --- | --- |
+| Administrator | View, add, edit, delete | View, add, edit, delete | View, add, edit, delete |
+| Manager | View | View, add, edit, delete | View |
+| Employee | – | View | – |
+| Guest | – | View | – |
 
-## Sreenshots
+The full mapping of roles to permissions is in [`client/src/lib/roles.ts`](client/src/lib/roles.ts).
 
-![Login Preview](./screenshots/login.jpg)
-![Dashboard Preview](./screenshots/dashboard.jpg)
-![Users Page Light](./screenshots/users-light.jpg)
-![Users Page Dark](./screenshots/users-dark.jpg)
-![Users Page Mobile](./screenshots/users-mobile.jpg)
-![Customer Page Edit](./screenshots/customer-edit.jpg)
+> [!WARNING]
+> Today the permissions are checked only in the browser. JSON Server does not check them, so anyone who calls the API directly can change any data, including their own role. The access token is kept in `localStorage`. Stage 2 fixes both: the API checks every permission, and the session moves to an `HttpOnly` cookie. Until then, do not reuse this setup in a real app.
+
+## Roadmap
+
+1. **Foundation** (done): fix the build and lint, add tests, upgrade the dependencies, add English and Bulgarian.
+2. **Backend, login and RBAC**: a Hono API on Cloudflare Workers with a D1 database, sessions in cookies, and permissions checked on the server, with tests for every role.
+3. **Catalog**: categories and products with content in both languages, and image uploads to R2.
+4. **Sales**: orders, discounts and a dashboard with real figures.
+5. **Release 1.0.0**: a public demo with seeded data that a nightly job restores.
+
+## Screenshots
+
+These were taken before the English and Bulgarian versions were added, so they do not show the language switcher.
+
+![Login page](./screenshots/login.jpg)
+![Dashboard](./screenshots/dashboard.jpg)
+![Users, light theme](./screenshots/users-light.jpg)
+![Users, dark theme](./screenshots/users-dark.jpg)
+![Users on a phone](./screenshots/users-mobile.jpg)
+![Editing a customer](./screenshots/customer-edit.jpg)
+
+## License
+
+[MIT](LICENSE)

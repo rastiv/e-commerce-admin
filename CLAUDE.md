@@ -2,15 +2,15 @@
 
 E-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
 
-**Status:** stage 1 is in progress. Update the checkboxes under [Stages](#stages) as work lands.
+**Status:** stage 1 is done, and stage 2 is next. Update the checkboxes under [Stages](#stages) as work lands.
 
 Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed. Confirm them before building on them, then remove the mark.
 
 ## Current state
 
-- `client/`: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with zod.
+- `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
 - `server/`: JSON Server with `json-server-auth`, data in `server/db.json`. To be replaced.
-- Working: login, profile, users, customers, brands.
+- Working: login, profile, users, customers, brands, all in English and Bulgarian.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
 Known problems:
@@ -22,7 +22,7 @@ Known problems:
 
 ### Commands (today)
 
-The client needs Node 24.15 or later (or 22.22.2 or later), as set in `client/package.json` `engines`. jsdom 31 sets the floor.
+The client needs Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `client/package.json` `engines`. jsdom 31 sets the floor.
 
 Run each in its own terminal, after `npm install` in both folders:
 
@@ -114,7 +114,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 ### Interface
 
 - Every user-facing string goes through translations, with `en` and `bg` added in the same change. No hardcoded text in components.
-- Use `react-i18next`, set up in `client/src/lib/i18n.ts`. Translations live in `client/src/locales/<language>/<namespace>.json`, one file per language and feature _(proposed)_. `common` holds the strings shared across screens.
+- Use `react-i18next`, set up in `client/src/lib/i18n.ts`. Translations live in `client/src/locales/<language>/<namespace>.json`, one file per language and feature. `common` holds the strings shared across screens.
 - Both languages are bundled with the app, not loaded over the network: there is no extra request and no flash of untranslated text.
 - Keys are typed from the English files (`client/src/types/i18next.d.ts`), so a misspelled key is a type error. `i18n.test.ts` checks that every language has the same keys and no empty texts.
 - The API returns stable error codes, and the client translates them _(proposed)_.
@@ -172,7 +172,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Brands (`feature/i18n-brands`)
   - [x] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
 - [x] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it. The startup code is now `react` 213 kB, `vendor` 284 kB and the app 39 kB, minified. The total stayed at 537 kB (`chore/bundle-split`)
-- [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)
+- [x] Update the README and CLAUDE.md (`doc/stage-1-done`)
 
 ### 2. Backend, login and RBAC (local)
 
