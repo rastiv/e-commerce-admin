@@ -45,6 +45,7 @@ Replace this section when stage 2 changes the setup.
 - **Database:** Cloudflare D1 (SQLite).
 - **Files:** Cloudflare R2 for images and other uploads.
 - **Frontend:** keep the existing app and upgrade its dependencies. No redesign.
+- **UI primitives:** move from Radix UI to Base UI in stage 3, after the backend and before the catalog adds new screens. Radix is still maintained, but shadcn/ui has made Base UI its default since July 2026, and Base UI releases about once a month. Until the move, add no new Radix components _(proposed)_.
 - **Users:** one seeded user for each of the 4 roles: administrator, manager, employee, guest.
 - **Data:** a large, realistic seeded data set.
 - **Public demo:** visitors can change data. A cron job restores the initial state.
@@ -184,19 +185,40 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [ ] Remove JSON Server and `db.json`
 - [ ] Trial deploy to Cloudflare to measure login and restore CPU time _(proposed)_
 
-### 3. Catalog
+### 3. Base UI
+
+Move the UI components from Radix UI to Base UI (`@base-ui/react`), one group per branch, before the catalog adds new screens. Both libraries can be installed while the work goes on. For each group:
+
+- Use the Base UI versions of the shadcn/ui components as the reference, and keep the changes made here, such as the translated hidden texts in `components/ui`. Re-adding a component with the shadcn CLI overwrites them.
+- Replace `asChild` with `render` where the app uses the component.
+- Replace Radix state selectors, such as `data-[state=open]`, with the Base UI ones, such as `data-open`.
+- Check behavior differences against the tests and by hand. For example, Base UI tooltips open sooner than Radix ones.
+
+Steps:
+
+- [x] Remove `vaul` and the unused `components/ui/drawer.tsx` (`chore/remove-vaul`)
+- [ ] Label, separator, and `Slot` in button, badge, breadcrumb, form and sidebar (`refactor/base-ui-basics`)
+- [ ] Checkbox, switch and radio group (`refactor/base-ui-toggles`)
+- [ ] Tooltip and popover, including the date picker (`refactor/base-ui-popups`)
+- [ ] Dropdown menu (`refactor/base-ui-menu`)
+- [ ] Select (`refactor/base-ui-select`)
+- [ ] Dialog and sheet, including the sidebar on phones (`refactor/base-ui-dialog`)
+- [ ] Comboboxes: move from `cmdk`, which is built on Radix, to the Base UI Combobox, then remove `command.tsx` and `cmdk` (`refactor/base-ui-combobox`)
+- [ ] Remove the last `@radix-ui` packages, and update `components.json` and the README (`chore/remove-radix`)
+
+### 4. Catalog
 
 - [ ] Categories, as a tree, with content in `en` and `bg`
 - [ ] Products, with content in `en` and `bg`, search, filters and stock
 - [ ] Image upload to R2
 
-### 4. Sales
+### 5. Sales
 
 - [ ] Orders, with items and status changes
 - [ ] Discounts
 - [ ] Dashboard: sales chart, best customers, best-selling products
 
-### 5. Release 1.0.0
+### 6. Release 1.0.0
 
 - [ ] Full seed data set and nightly cron in production
 - [ ] Rate limits on login and uploads _(proposed)_
