@@ -7,6 +7,8 @@
     "module": "ESNext",
     "lib": ["ES2023"],
     "types": ["node"],
+    // Lets ESLint and `// @ts-check` cover eslint.config.js and prettier.config.js
+    "allowJs": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
