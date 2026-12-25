@@ -118,7 +118,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - The API returns stable error codes, and the client translates them _(proposed)_.
 - Zod messages are translation keys in the `common` namespace, written with `translationKey('validation.email')` so a misspelled key is a type error. `FormMessage` translates them, so an error on screen follows a change of language. A message that is not a key, such as a Zod default, is shown as it is.
 - Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
-- Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions) and `customers`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
+- Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions), `customers` and `brands`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
 - Roles, permissions, avatars and genders are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`).
 - Countries are stored as ISO 3166-1 codes, listed in `client/src/lib/countries.ts`. Their names come from `Intl.DisplayNames` in the active language, so they need no translation files, and the country list is sorted with `Intl.Collator`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
 - Format dates, numbers and currency with `Intl` and the active language.
@@ -166,7 +166,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
   - [x] Layout, sidebar, header, login, not found and unauthorized, plus the dashboard and the placeholder pages. The login form now only requires a value (`feature/i18n-shell`)
   - [x] Users and profile, with zod messages as translation keys, plus the shared table, form and dialog components (`feature/i18n-users`)
   - [x] Customers (`feature/i18n-customers`)
-  - [ ] Brands (`feature/i18n-brands`)
+  - [x] Brands (`feature/i18n-brands`)
   - [ ] `Intl` helpers for dates, numbers and currency, and the Bulgarian date picker locale (`feature/i18n-formatting`)
 - [ ] Split the library code out of the main chunk, which grew past 500 kB with i18n and makes Vite warn. Browsers then keep the libraries cached when only the app code changes. Do not just raise `chunkSizeWarningLimit`, which hides the warning without fixing it (`chore/bundle-split`)
 - [ ] Update the README and CLAUDE.md (`doc/stage-1-done`)

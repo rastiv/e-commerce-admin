@@ -70,7 +70,7 @@ export const editBrand = async (params: BrandForm): Promise<Brand> => {
     const {
       data: [{ id }],
     } = brandExists
-    if (id !== params.id) throw new Error('Email addres is taken')
+    if (id !== params.id) throw new Error('Brand name is taken')
   }
 
   // 2) edit brand

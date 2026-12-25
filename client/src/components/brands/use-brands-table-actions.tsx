@@ -1,5 +1,6 @@
 import { Ellipsis, Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { Button } from '../ui/button'
@@ -17,6 +18,7 @@ import type { BrandsList } from '@/types/brand'
 export function useBrandsTableActions(
   onDelete: (brandId: number, name: string) => void,
 ) {
+  const { t } = useTranslation(['brands', 'common'])
   const { hasPermission } = useAuth()
 
   const actions: ColumnDef<AppTableFeatures, BrandsList> | null =
@@ -37,7 +39,9 @@ export function useBrandsTableActions(
                     size="icon"
                   >
                     <Ellipsis />
-                    <span className="sr-only">Open menu</span>
+                    <span className="sr-only">
+                      {t('common:table.openMenu')}
+                    </span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -49,7 +53,7 @@ export function useBrandsTableActions(
                       >
                         <DropdownMenuItem>
                           <Pencil />
-                          Edit brand
+                          {t('actions.edit')}
                         </DropdownMenuItem>
                       </Link>
                       {hasPermission(PERMISSIONS.DELETE_BRAND) && (
@@ -63,7 +67,7 @@ export function useBrandsTableActions(
                       onClick={() => onDelete(id, name)}
                     >
                       <Trash />
-                      Delete
+                      {t('actions.delete')}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>

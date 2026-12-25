@@ -1,0 +1,36 @@
+{
+  "title": "Марки",
+  "create": "Нова марка",
+  "edit": "Редакция на марка",
+  "empty": "Няма марки",
+  "columns": {
+    "id": "ID",
+    "name": "Име",
+    "url": "URL",
+    "createdAt": "Създадена",
+    "updatedAt": "Обновена"
+  },
+  "fields": {
+    "name": "Име на марката",
+    "url": "URL",
+    "description": "Описание"
+  },
+  "actions": {
+    "edit": "Редактирай",
+    "delete": "Изтрий"
+  },
+  "delete": {
+    "title": "Изтриване на марка",
+    "description": "Сигурни ли сте, че искате да изтриете"
+  },
+  "toast": {
+    "created": "Марката е добавена",
+    "createFailed": "Марката не беше добавена. {{message}}",
+    "idMissing": "Отговорът не съдържа ID на марката.",
+    "updated": "Марката е обновена",
+    "updateFailed": "Марката не беше обновена. {{message}}",
+    "deleted": "Марката е изтрита",
+    "deleteFailed": "Марката не беше изтрита. {{message}}",
+    "loadFailed": "Нещо се обърка. {{message}}"
+  }
+}

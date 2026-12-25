@@ -1,0 +1,36 @@
+{
+  "title": "Brands",
+  "create": "Create brand",
+  "edit": "Edit brand",
+  "empty": "No brands available",
+  "columns": {
+    "id": "ID",
+    "name": "Name",
+    "url": "URL",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at"
+  },
+  "fields": {
+    "name": "Brand name",
+    "url": "URL",
+    "description": "Description"
+  },
+  "actions": {
+    "edit": "Edit brand",
+    "delete": "Delete"
+  },
+  "delete": {
+    "title": "Delete brand",
+    "description": "Are you sure you want to delete"
+  },
+  "toast": {
+    "created": "Brand added successfully",
+    "createFailed": "Failed to add brand. {{message}}",
+    "idMissing": "Brand ID is missing in the response.",
+    "updated": "Brand updated successfully",
+    "updateFailed": "Failed to update brand. {{message}}",
+    "deleted": "Brand deleted successfully",
+    "deleteFailed": "Failed to delete brand. {{message}}",
+    "loadFailed": "Something went wrong. {{message}}"
+  }
+}

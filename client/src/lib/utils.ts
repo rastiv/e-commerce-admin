@@ -42,16 +42,6 @@ export function parseISODate(value: string) {
   return new Date(year, month - 1, day)
 }
 
-export function capitalize(s: string, everyWord: boolean = false) {
-  if (everyWord) {
-    return s
-      .split(' ')
-      .map((word) => String(word[0]).toUpperCase() + String(word).slice(1))
-      .join(' ')
-  }
-  return s && String(s[0]).toUpperCase() + String(s).slice(1)
-}
-
 export function removeKeys<T extends object, TKey extends keyof T>(
   obj: T,
   keys: Array<TKey>,
