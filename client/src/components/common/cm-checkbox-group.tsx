@@ -1,4 +1,5 @@
 import { useFormContext } from 'react-hook-form'
+import { cn } from '@/lib/utils'
 import {
   FormControl,
   FormDescription,
@@ -8,7 +9,6 @@ import {
   FormMessage,
 } from '../ui/form'
 import { Checkbox } from '../ui/checkbox'
-import { cn } from '@/lib/utils'
 
 type DataObject = {
   value: string | number

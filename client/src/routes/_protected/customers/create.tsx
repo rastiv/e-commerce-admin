@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
-import type { CustomerCreateFormType } from '@/schemas/customer-form'
 import { PERMISSIONS } from '@/lib/roles'
 import { customerCreateFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
@@ -11,6 +10,7 @@ import { FormFooter } from '@/components/common/form-footer'
 import { CustomerForm } from '@/components/customers/customer-form'
 import { removeKeys, toISODate } from '@/lib/utils'
 import { createCustomer } from '@/api/customers'
+import type { CustomerCreateFormType } from '@/schemas/customer-form'
 
 export const Route = createFileRoute('/_protected/customers/create')({
   beforeLoad: ({ context }) => {

@@ -3,13 +3,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import type { BrandFormType } from '@/schemas/brand-form'
 import { PERMISSIONS } from '@/lib/roles'
 import { brandFormSchema } from '@/schemas/brand-form'
 import { createBrand } from '@/api/brands'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { BrandForm } from '@/components/brands/brand-form'
+import type { BrandFormType } from '@/schemas/brand-form'
 
 export const Route = createFileRoute('/_protected/brands/create')({
   beforeLoad: ({ context }) => {

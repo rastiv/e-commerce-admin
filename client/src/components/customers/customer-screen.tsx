@@ -7,13 +7,13 @@ import {
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CustomerForm } from './customer-form'
-import type { CustomerEditFormType } from '@/schemas/customer-form'
 import { customerEditFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { customerQueryOptions, editCustomer } from '@/api/customers'
 import { parseISODate, toISODate } from '@/lib/utils'
+import { CustomerForm } from './customer-form'
+import type { CustomerEditFormType } from '@/schemas/customer-form'
 
 export function CustomerScreen() {
   const { customerId } = useParams({ strict: false })

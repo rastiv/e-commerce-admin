@@ -3,13 +3,13 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import type { ProfileFormType } from '@/schemas/user-form'
 import { useAuth } from '@/context/auth-context'
 import { editProfile } from '@/api/users'
 import { profileFormSchema } from '@/schemas/user-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { ProfileForm } from '@/components/users/profile-form'
+import type { ProfileFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/profile')({
   loader: () => {

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { DialogDescription } from '@radix-ui/react-dialog'
-import type { JSX } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -9,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import type { JSX } from 'react'
 
 type ConfirmOptions = {
   title?: string

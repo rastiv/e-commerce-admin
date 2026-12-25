@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form'
 import { ChevronsUpDown } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import {
   FormControl,
   FormField,
@@ -11,7 +12,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Button } from '../ui/button'
 import { Command, CommandItem, CommandList } from '../ui/command'
 import { Avatar } from './avatar'
-import { cn } from '@/lib/utils'
 
 type DataObject = {
   value: string

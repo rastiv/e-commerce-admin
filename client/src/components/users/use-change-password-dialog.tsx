@@ -5,10 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { CMInput } from '../common/cm-input'
-import { Form } from '../ui/form'
-import { CMSwitchBox } from '../common/cm-switch-box'
-import type { ChangePasswordFormType } from '@/schemas/user-form'
 import {
   Dialog,
   DialogContent,
@@ -20,6 +16,10 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth-context'
 import { changePassword } from '@/api/users'
 import { changePasswordFormSchema } from '@/schemas/user-form'
+import { CMSwitchBox } from '../common/cm-switch-box'
+import { Form } from '../ui/form'
+import { CMInput } from '../common/cm-input'
+import type { ChangePasswordFormType } from '@/schemas/user-form'
 
 type OpenDialogProps = {
   userId: number

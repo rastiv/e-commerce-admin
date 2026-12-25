@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form'
 import { Check, ChevronsUpDown } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import {
   FormControl,
   FormField,
@@ -17,7 +18,6 @@ import {
   CommandItem,
   CommandList,
 } from '../ui/command'
-import { cn } from '@/lib/utils'
 
 type DataObject = {
   value: string

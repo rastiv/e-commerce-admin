@@ -1,5 +1,7 @@
 import { Ellipsis, KeyRound, Pencil, Trash2 } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
+import { useAuth } from '@/context/auth-context'
+import { PERMISSIONS } from '@/lib/roles'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,
@@ -10,8 +12,6 @@ import {
 } from '../ui/dropdown-menu'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { CustomersList } from '@/types/customers'
-import { useAuth } from '@/context/auth-context'
-import { PERMISSIONS } from '@/lib/roles'
 
 export function useCustomerTableActions(
   onChangePassword: (customerId: number, email: string) => void,

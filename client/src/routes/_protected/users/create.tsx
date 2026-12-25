@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { UserCreateFormType } from '@/schemas/user-form'
 import { PERMISSIONS, ROLE_PERMISSIONS } from '@/lib/roles'
 import { UserForm } from '@/components/users/user-form'
 import { createUser } from '@/api/users'
@@ -12,6 +11,7 @@ import { userCreateFormSchema } from '@/schemas/user-form'
 import { removeKeys } from '@/lib/utils'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
+import type { UserCreateFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/users/create')({
   beforeLoad: ({ context }) => {

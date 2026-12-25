@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-table'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
 import {
   Table,
   TableBody,
@@ -24,8 +26,6 @@ import {
 import { TablePagination } from './table-pagination'
 import { TableSortGroup } from './table-sort-group'
 import type { ColumnDef, VisibilityState } from '@tanstack/react-table'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
 
 type Search = {
   _page?: number

@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { Button } from '../ui/button'
-import type { ColumnDef, Row } from '@tanstack/react-table'
-import type { BrandsList } from '@/types/brand'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { Button } from '../ui/button'
+import type { BrandsList } from '@/types/brand'
+import type { ColumnDef, Row } from '@tanstack/react-table'
 
 function ColumnNameDesktop({ row }: { row: Row<BrandsList> }) {
   const { hasPermission } = useAuth()

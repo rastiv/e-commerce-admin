@@ -1,6 +1,4 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { Customer, CustomerForm, CustomersList } from '@/types/customers'
-import type { CustomersPageSearchType } from '@/types/search'
 import axiosInstance from '@/lib/axios-instance'
 import {
   formatDate,
@@ -8,6 +6,8 @@ import {
   parseISODate,
   removeKeys,
 } from '@/lib/utils'
+import type { Customer, CustomerForm, CustomersList } from '@/types/customers'
+import type { CustomersPageSearchType } from '@/types/search'
 
 export const getCustomers = async (
   params: CustomersPageSearchType,
@@ -51,11 +51,7 @@ export const getCustomer = async (
   customerId: number,
 ): Promise<CustomerForm> => {
   const customer = await axiosInstance.get<Customer>(`/customers/${customerId}`)
-  return removeKeys(customer.data, [
-    'password',
-    'createdAt',
-    'updatedAt',
-  ]) as CustomerForm
+  return removeKeys(customer.data, ['password', 'createdAt', 'updatedAt'])
 }
 
 export const customerQueryOptions = (customerId: number) =>

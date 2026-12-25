@@ -8,7 +8,6 @@ import {
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import type { UserEditFormType } from '@/schemas/user-form'
 import { ROLE_PERMISSIONS } from '@/lib/roles'
 import { editUser, userQueryOptions } from '@/api/users'
 import { UserForm } from '@/components/users/user-form'
@@ -16,6 +15,7 @@ import { userEditFormSchema } from '@/schemas/user-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { useAuth } from '@/context/auth-context'
+import type { UserEditFormType } from '@/schemas/user-form'
 
 export function UserScreen() {
   const { userId } = useParams({ strict: false })

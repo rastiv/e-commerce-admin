@@ -1,3 +1,5 @@
+import { PERMISSIONS, ROLES } from '@/lib/roles'
+import { capitalize } from '@/lib/utils'
 import { avatars } from '../common/avatar'
 import { CMInput } from '../common/cm-input'
 import { CMSelect } from '../common/cm-select'
@@ -5,8 +7,6 @@ import { CMComboboxMultiselect } from '../common/cm-combobox-multiselect'
 import { CMAvatarPicker } from '../common/cm-avatar-picker'
 import { CMSwitchBox } from '../common/cm-switch-box'
 import type { UserForm } from '@/types/user'
-import { PERMISSIONS, ROLES } from '@/lib/roles'
-import { capitalize } from '@/lib/utils'
 
 const rolesData = Object.values(ROLES).map((value) => ({
   value,

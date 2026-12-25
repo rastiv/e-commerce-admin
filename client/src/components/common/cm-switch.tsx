@@ -1,7 +1,7 @@
 import { useFormContext } from 'react-hook-form'
+import { cn } from '@/lib/utils'
 import { FormControl, FormField, FormItem, FormLabel } from '../ui/form'
 import { Switch } from '../ui/switch'
-import { cn } from '@/lib/utils'
 
 type CMSwitchProps = {
   inputName: string

@@ -1,5 +1,5 @@
-import type { Product } from '@/types/product'
 import axiosInstance from '@/lib/axios-instance'
+import type { Product } from '@/types/product'
 
 export const getProducts = async (): Promise<Array<Product> | null> => {
   try {

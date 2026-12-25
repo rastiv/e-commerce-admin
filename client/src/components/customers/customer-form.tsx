@@ -1,9 +1,9 @@
+import { COUNTIRES } from '@/lib/countries'
 import { CMInput } from '../common/cm-input'
 import { CMSelect } from '../common/cm-select'
 import { CMSwitchBox } from '../common/cm-switch-box'
 import { CMDatePicker } from '../common/cm-date-picker'
 import { CMCombobox } from '../common/cm-combobox'
-import { COUNTIRES } from '@/lib/countries'
 
 const countriesData = Object.entries(COUNTIRES).map(([value, label]) => ({
   value,

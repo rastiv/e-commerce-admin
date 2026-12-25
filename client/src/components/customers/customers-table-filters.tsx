@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import {
@@ -12,7 +13,6 @@ import {
 import type { Table } from '@tanstack/react-table'
 import type { CustomersList } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
-import { useDebounce } from '@/hooks/use-debounce'
 
 type CustomersTableFiltersProps = {
   table: Table<CustomersList>
