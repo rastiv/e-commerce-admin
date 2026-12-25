@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import viteReact from '@vitejs/plugin-react'
@@ -17,6 +18,16 @@ export default defineConfig({
     alias: {
       // __dirname does not exist in ES modules
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+
+  test: {
+    // Most client tests will render React components
+    environment: 'jsdom',
+    env: {
+      // East of Greenwich, where converting a local date through UTC moves
+      // it to the previous day. Date tests depend on it.
+      TZ: 'Europe/Sofia',
     },
   },
 })
