@@ -205,6 +205,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - Which subdomain will be used?
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
 - How will the Worker be tested? `@cloudflare/vitest-pool-workers` 0.23 needs Vitest 4, and the client is on Vitest 5. Decide before the stage 2 tests: wait for a release that supports Vitest 5, run the server tests on Vitest 4 in `server/`, or test the Hono app in plain Node without the Workers runtime.
+- Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user and customer records, so replacing one also needs a change to the seed data.
 
 ## Working rules
 
