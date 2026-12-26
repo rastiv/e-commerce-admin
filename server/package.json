@@ -26,18 +26,13 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
-    "@tanstack/eslint-config": "^0.5.0",
-    "@types/node": "^24.19.5",
+    "@tanstack/eslint-config": "catalog:",
+    "@types/node": "catalog:",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^10.17.0",
-    "prettier": "^3.10.3",
-    "typescript": "^6.0.3",
-    "vitest": "^5.1.2",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
     "wrangler": "^4.177.0"
-  },
-  "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.12"
-    }
   }
 }

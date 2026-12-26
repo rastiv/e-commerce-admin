@@ -19,27 +19,38 @@ Known problems:
 - Permissions are enforced only in the UI. The API lets any user change their own role.
 - The access token is kept in `localStorage`.
 - `legacy-server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
-- Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`. `npm audit` reports no vulnerabilities.
+- Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
+- `pnpm audit` reports three advisories, all in `jsonwebtoken` 8, which `json-server-auth` in `legacy-server/` pulls in. They go away when stage 2 removes `legacy-server/`. `client/` and `server/` have none.
 
 ### Commands (today)
 
-Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in `client/` and `server/`. jsdom 31 sets the floor.
+Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in the root, `client/` and `server/`. jsdom 31 sets the floor.
 
-Run each in its own terminal, after `npm install` in all three folders. Before the first `npm run dev` in `server/`, and after each new migration, run `npm run db:migrate` there.
+The repository is a pnpm workspace with three packages: `client`, `server` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
 
-```bash
-cd legacy-server && npm run dev   # JSON Server on http://localhost:3001
-cd server && npm run dev          # Worker on http://localhost:8787
-cd client && npm run dev          # app on http://localhost:3000
+Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
+
+```text
+legacy-server   JSON Server on http://localhost:3001
+server          Worker on http://localhost:8787
+client          app on http://localhost:3000
 ```
+
+`pnpm dev` in one package starts only that package. In the root, `pnpm test`, `pnpm run typecheck`, `pnpm run lint` and `pnpm run check` run in every package that has the script, and `pnpm run build` builds the client.
 
 The app calls JSON Server through `VITE_API_URL`, and the new API through `/api`, which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production.
 
-In `server/`: `npm test`, `npm run typecheck`, `npm run lint`, `npm run check`, as in the client. `npm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `npm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `npm run db:generate` writes the next migration to `migrations/`, and `npm run db:migrate` applies it to the local D1. Name a migration with `npx drizzle-kit generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `npm run dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
 
-Two details of the server's `package.json`. npm 11 does not run the install scripts of `esbuild` and `workerd` until they are approved. They are not approved: they only check the binaries, which come from the platform packages, and everything runs without them. An `overrides` entry lifts the esbuild that drizzle-kit 0.31 pulls in through `@esbuild-kit` from 0.18 to 0.25, so `npm audit` stays clean. The advisory, GHSA-67mh-4wv8-2f99, concerns esbuild's dev server, which drizzle-kit never starts. Remove the override when a stable drizzle-kit no longer depends on `@esbuild-kit`.
+pnpm 12 reads its settings from `pnpm-workspace.yaml`, not from `.npmrc` or a `pnpm` field in `package.json`. What is set there:
 
-In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `src/test/setup.ts` cleans up the DOM after each test and stubs browser APIs that jsdom lacks, such as `matchMedia`. Tables register their TanStack Table features and the typed column `meta` once, in `src/lib/table-features.ts`. `npm run check` rewrites files with Prettier and ESLint.
+- `catalog`: the versions of the tools that several packages use (TypeScript, ESLint, Prettier, Vitest, `@types/node`, `@tanstack/eslint-config`). A `package.json` refers to them with `"catalog:"`, so the versions move together. Change a shared tool's version there, not in a package.
+- `allowBuilds`: install scripts of dependencies run only when listed as `true`, and an install fails on one that is not listed (`strictDepBuilds`). `esbuild` and `workerd` are set to `false`: their scripts only check the binaries, which come from the platform packages, and everything runs without them. When an install fails on a new package, read what its script does before you allow it.
+- `overrides`: lifts the esbuild that drizzle-kit 0.31 pulls in through `@esbuild-kit` from 0.18 to 0.25, so `pnpm audit` stays clean. The advisory, GHSA-67mh-4wv8-2f99, concerns esbuild's dev server, which drizzle-kit never starts. Remove the override when a stable drizzle-kit no longer depends on `@esbuild-kit`.
+- `minimumReleaseAgeExclude`: pnpm installs only versions published at least a day ago (`minimumReleaseAge`, on by default), which keeps out most malicious releases, as they are usually found and pulled within hours. It checks the lockfile against that too. A version newer than a day that an install needs is added to this list. Remove the entries once they are a day old.
+- `permissions`: agent skills, `SKILL.md` files that some packages ship for AI assistants and that pnpm links into `.claude/skills` once approved. The TanStack ones are denied, because their text would steer the assistant and change with each update. When an install lists a new package as awaiting approval, deny it the same way (`pnpm approve --capability=skills '!<package>'`) unless the owner decides otherwise. `pnpm permissions check` passes when nothing is pending.
+
+In `client/`: `pnpm run build` (runs `pnpm run typecheck` first), `pnpm run lint`, `pnpm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `src/test/setup.ts` cleans up the DOM after each test and stubs browser APIs that jsdom lacks, such as `matchMedia`. Tables register their TanStack Table features and the typed column `meta` once, in `src/lib/table-features.ts`. `pnpm run check` rewrites files with Prettier and ESLint.
 
 The build puts the libraries loaded at startup in two chunks, `react` and `vendor`, apart from the app code (`codeSplitting` in `vite.config.ts`). A change to the app code then leaves the library chunks, and the browser's cached copies of them, unchanged. The groups use the `$initial` tag, so a library that loads later with a page, such as zod or react-hook-form, stays in its lazy chunk. If Vite warns again about a chunk over 500 kB, find its contents before you split it further, and do not raise `chunkSizeWarningLimit`.
 
@@ -189,6 +200,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 ### 2. Backend, login and RBAC (local)
 
 - [x] Hono Worker with local D1, first schema and migrations. JSON Server moved to `legacy-server/`, and the Vite dev server proxies `/api` to the Worker (`feature/hono-worker`)
+- [x] Move from npm to a pnpm workspace: one lockfile, one `pnpm install` and `pnpm dev` for all three packages, shared tool versions in a catalog (`chore/pnpm-workspace`)
 - [ ] Login, logout and session; permission middleware
 - [ ] Users, customers and brands moved to the new API. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
 - [ ] Seed script with the 4 users; restore job, runnable locally

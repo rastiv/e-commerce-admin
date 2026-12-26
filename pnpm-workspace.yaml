@@ -1,0 +1,51 @@
+packages:
+  - client
+  - server
+  # JSON Server, until stage 2 removes it
+  - legacy-server
+
+# Tools that several packages use. A package.json refers to an entry with
+# "catalog:", so the versions move together.
+catalog:
+  '@tanstack/eslint-config': ^0.5.0
+  '@types/node': ^24.19.5
+  eslint: ^10.17.0
+  prettier: ^3.10.3
+  typescript: ^6.0.3
+  vitest: ^5.1.2
+
+# Install scripts of dependencies run only when allowed here, and an
+# install fails on one that is not listed. esbuild and workerd only check
+# their binaries, which come from the platform packages, so they are not
+# needed.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+overrides:
+  # drizzle-kit 0.31 pulls in esbuild 0.18 through @esbuild-kit. Its
+  # advisory, GHSA-67mh-4wv8-2f99, concerns esbuild's dev server, which
+  # drizzle-kit never starts, but a clean audit keeps real warnings
+  # visible. Remove this when a stable drizzle-kit drops @esbuild-kit.
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12
+
+# pnpm installs only versions published at least a day ago, and checks the
+# lockfile against that too. These were newer than a day when the lockfile
+# was made, so pnpm listed them here. Remove them once they are a day old;
+# pnpm adds an entry back when an install needs it.
+minimumReleaseAgeExclude:
+  - hono@5.0.6
+  - i18next@27.2.17
+  - react-i18next@18.0.5
+
+# Some packages ship agent skills, SKILL.md files with instructions for AI
+# assistants, which pnpm links into .claude/skills and similar folders once
+# approved. They are denied: their text would steer the assistant and
+# change with each package update.
+permissions:
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-table':
+    skills: false
+  '@tanstack/router-plugin':
+    skills: false

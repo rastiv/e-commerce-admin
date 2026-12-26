@@ -28,50 +28,45 @@ Products, categories, orders, discounts, languages and the dashboard cards are p
 
 ## Getting started
 
-You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later.
+You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](https://pnpm.io/installation). Any recent pnpm will do: it switches to the version the project pins.
 
-While stage 2 is in progress, three parts run side by side, each in its own terminal. Start JSON Server, which the app still uses for sign-in and data:
+The repository is a pnpm workspace with three parts:
 
-```bash
-cd legacy-server
-npm install
-npm run dev     # JSON Server on http://localhost:3001
-```
+- `client/`: the React app.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account.
+- `legacy-server/`: JSON Server, which the app still uses for sign-in and data while stage 2 is in progress.
 
-Start the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. `db:migrate` creates the tables, and is needed again after each new migration:
+Install everything once from the root, then create the tables of the local database. Run `db:migrate` again after each new migration:
 
 ```bash
-cd server
-npm install
-npm run db:migrate
-npm run dev     # Worker on http://localhost:8787
+pnpm install
+pnpm --filter ./server run db:migrate
 ```
 
-Then the app:
+Start all three parts with one command:
 
 ```bash
-cd client
-npm install
-npm run dev     # app on http://localhost:3000
+pnpm dev
 ```
+
+This runs JSON Server on http://localhost:3001, the Worker on http://localhost:8787 and the app on http://localhost:3000. To start only one part, run `pnpm dev` in its folder.
 
 The app finds JSON Server through `VITE_API_URL` in `client/.env.development`. Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health.
 
-In `server/`, `npm test` runs the API tests inside workerd, the Workers runtime, and `npm run typecheck` and `npm run lint` work as in the client.
+### Scripts
 
-### Client scripts
-
-Run these in `client/`:
+Run these in the root, for all parts at once, or in `client/` or `server/`, for one part:
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the development server on port 3000 |
-| `npm run build` | Type-checks, then builds to `dist/` |
-| `npm run serve` | Serves the built app, to check the production build |
-| `npm test` | Runs the tests once |
-| `npm run lint` | Runs ESLint |
-| `npm run typecheck` | Runs the TypeScript compiler without building |
-| `npm run check` | Formats with Prettier and fixes what ESLint can |
+| `pnpm dev` | Starts the development servers |
+| `pnpm test` | Runs the tests once. The API tests run inside workerd, the Workers runtime |
+| `pnpm run lint` | Runs ESLint |
+| `pnpm run typecheck` | Runs the TypeScript compiler without building |
+| `pnpm run check` | Formats with Prettier and fixes what ESLint can |
+| `pnpm run build` | Type-checks, then builds the app to `client/dist/` |
+
+`pnpm run serve` in `client/` serves the built app, to check the production build.
 
 ## Roles and demo accounts
 
