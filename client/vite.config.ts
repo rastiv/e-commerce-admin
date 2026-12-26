@@ -22,6 +22,15 @@ export default defineConfig({
     },
   },
 
+  server: {
+    proxy: {
+      // The API runs with `wrangler dev` in server/. Proxying keeps it on the
+      // app's origin, as in production, where one Worker serves both, so
+      // cookies work the same way and there is no CORS.
+      '/api': 'http://localhost:8787',
+    },
+  },
+
   build: {
     rolldownOptions: {
       output: {

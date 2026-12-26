@@ -2,7 +2,7 @@
 
 An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). It has sign-in with four roles, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Today the backend is still [JSON Server](https://github.com/typicode/json-server) with [json-server-auth](https://github.com/jeremyben/json-server-auth). See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Until it is finished, sign-in, users, customers and brands still run on [JSON Server](https://github.com/typicode/json-server) with [json-server-auth](https://github.com/jeremyben/json-server-auth). See [Roadmap](#roadmap).
 
 ## Features
 
@@ -23,19 +23,31 @@ Products, categories, orders, discounts, languages and the dashboard cards are p
 | Forms | react-hook-form, Zod 4 |
 | Languages | i18next, react-i18next, `Intl` |
 | Tooling | Vite 8, TypeScript 6, ESLint, Prettier, Vitest with jsdom |
+| New backend (in progress) | Hono 5 on Cloudflare Workers, D1 (SQLite), Drizzle ORM, Wrangler, Vitest in the Workers runtime |
 | Backend today | JSON Server with json-server-auth |
 
 ## Getting started
 
 You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later.
 
-Start the API, then the app, each in its own terminal:
+While stage 2 is in progress, three parts run side by side, each in its own terminal. Start JSON Server, which the app still uses for sign-in and data:
+
+```bash
+cd legacy-server
+npm install
+npm run dev     # JSON Server on http://localhost:3001
+```
+
+Start the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. `db:migrate` creates the tables, and is needed again after each new migration:
 
 ```bash
 cd server
 npm install
-npm run dev     # API on http://localhost:3001
+npm run db:migrate
+npm run dev     # Worker on http://localhost:8787
 ```
+
+Then the app:
 
 ```bash
 cd client
@@ -43,7 +55,9 @@ npm install
 npm run dev     # app on http://localhost:3000
 ```
 
-The app finds the API through `VITE_API_URL` in `client/.env.development`. If you change the API port in `server/package.json`, change it there too.
+The app finds JSON Server through `VITE_API_URL` in `client/.env.development`. Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health.
+
+In `server/`, `npm test` runs the API tests inside workerd, the Workers runtime, and `npm run typecheck` and `npm run lint` work as in the client.
 
 ### Client scripts
 

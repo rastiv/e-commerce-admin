@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "e-commerce-admin",
+  "main": "src/index.ts",
+  // The newest date the installed workerd supports. Move it forward when
+  // wrangler is upgraded, and check the compatibility flags it changes.
+  "compatibility_date": "2026-12-17",
+
+  // One Worker serves the API and the built React app, on one origin, so
+  // there is no CORS. Requests to /api/* reach the Worker. Other paths are
+  // static files, and an unknown path gets index.html, so client-side
+  // routes work on reload. In development Vite serves the app and proxies
+  // /api to `wrangler dev`.
+  "assets": {
+    "directory": "../client/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "e-commerce-admin",
+      "migrations_dir": "migrations",
+    },
+  ],
+
+  "dev": {
+    "port": 8787,
+  },
+}
