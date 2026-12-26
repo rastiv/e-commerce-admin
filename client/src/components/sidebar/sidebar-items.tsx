@@ -20,7 +20,7 @@ export function SidebarItems() {
               key={item.to}
               className="text-sm px-2 py-2 rounded-sm transition-colors flex items-center gap-3 relative group text-gray-700 bg-gray-200 dark:bg-gray-700 dark:text-gray-300"
             >
-              <item.icon className="w-5 h-5 text-logo-blue" />
+              <item.icon className="w-5 h-5 text-brand" />
               {open && <span className="font-semibold">{title}</span>}
             </div>
           )
@@ -35,7 +35,7 @@ export function SidebarItems() {
             className="text-sm px-2 py-2 rounded-sm hover:bg-gray-200 transition-colors flex items-center gap-2 relative group text-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             <div className="flex items-center gap-3">
-              <item.icon className="w-5 h-5 text-logo-blue" />
+              <item.icon className="w-5 h-5 text-brand" />
               {open && <span className="font-semibold">{title}</span>}
             </div>
           </Link>

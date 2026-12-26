@@ -5,7 +5,10 @@ import {
   ArrowRight,
   Briefcase,
   Eye,
+  KeyRound,
+  Languages,
   LoaderCircleIcon,
+  ServerCog,
   ShieldCheck,
   Wrench,
 } from 'lucide-react'
@@ -13,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useLabels } from '@/hooks/use-labels'
-import { ROLE_IDS, ROLE_PERMISSIONS } from '@/lib/roles'
+import { PERMISSIONS, ROLE_IDS, ROLE_PERMISSIONS } from '@/lib/roles'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -25,6 +28,7 @@ import {
 } from '@/components/ui/card'
 import { Logo } from '@/components/common/logo'
 import { LanguageSwitcher } from '@/components/common/language-switcher'
+import { ThemeSwitcher } from '@/components/common/theme-switcher'
 import type { Role } from '@/lib/roles'
 
 export const Route = createFileRoute('/')({
@@ -37,6 +41,14 @@ const ROLE_ICONS: Record<Role, React.ComponentType<{ className?: string }>> = {
   employee: Wrench,
   guest: Eye,
 }
+
+const FEATURES = [
+  { key: 'session', icon: KeyRound },
+  { key: 'permissions', icon: ServerCog },
+  { key: 'languages', icon: Languages },
+] as const
+
+const PERMISSION_TOTAL = Object.keys(PERMISSIONS).length
 
 // The start page of the demo. There is no login form: each button signs
 // the visitor in as the demo account of one role, and the server then
@@ -65,27 +77,40 @@ function LandingPage() {
   }
 
   return (
-    <div className="bg-muted min-h-svh">
-      <header className="flex items-center justify-between px-4 py-3 md:px-8">
+    <div className="bg-muted/50 flex min-h-svh flex-col">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-6">
         <Logo />
-        <LanguageSwitcher />
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+          <ThemeSwitcher />
+        </div>
       </header>
 
-      <main className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 md:py-14">
-        <section className="flex flex-col gap-4 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 md:px-6 md:py-16">
+        <section className="flex flex-col items-center gap-6 text-center">
+          <p className="bg-background text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
+            <span aria-hidden="true" className="bg-brand size-2 rounded-full" />
+            {t('landing.badge')}
+          </p>
+          <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance md:text-5xl">
             {t('landing.title')}
           </h1>
-          <p className="text-muted-foreground mx-auto max-w-2xl text-lg text-balance">
+          <p className="text-muted-foreground max-w-2xl text-lg text-balance">
             {t('landing.intro')}
           </p>
-          <p className="text-muted-foreground mx-auto max-w-2xl text-balance">
-            {t('landing.rbac')}
-          </p>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm">
+            {FEATURES.map(({ key, icon: Icon }) => (
+              <li key={key} className="flex items-center gap-2">
+                <Icon aria-hidden="true" className="text-brand size-4" />
+                {t(`landing.features.${key}`)}
+              </li>
+            ))}
+          </ul>
         </section>
 
-        {currentUser && (
-          <Card className="flex-row items-center justify-between gap-4 px-6 py-4">
+        {/* Hidden while a role button signs in, which then opens the dashboard */}
+        {currentUser && !pendingRole && (
+          <Card className="mx-auto w-full max-w-2xl flex-row flex-wrap items-center justify-between gap-4 px-6 py-4">
             <p>
               {t('landing.signedInAs', { role: roleInText(currentUser.role) })}
             </p>
@@ -97,28 +122,53 @@ function LandingPage() {
           </Card>
         )}
 
-        <section aria-labelledby="choose-role" className="flex flex-col gap-4">
-          <h2 id="choose-role" className="text-xl font-semibold">
-            {t('landing.chooseRole')}
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section aria-labelledby="choose-role" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2 text-center">
+            <h2
+              id="choose-role"
+              className="text-2xl font-semibold tracking-tight"
+            >
+              {t('landing.chooseRole')}
+            </h2>
+            <p className="text-muted-foreground mx-auto max-w-2xl text-balance">
+              {t('landing.rbac')}
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ROLE_IDS.map((role) => {
               const Icon = ROLE_ICONS[role]
+              const count = ROLE_PERMISSIONS[role].length
               return (
-                <Card key={role} className="justify-between">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Icon className="text-muted-foreground size-5" />
-                      {roleLabel(role)}
-                    </CardTitle>
+                <Card key={role} className="transition-shadow hover:shadow-md">
+                  {/* The header takes the free space, so the permission bars
+                      line up whatever the length of the description */}
+                  <CardHeader className="flex-1 gap-3">
+                    <span className="bg-brand/10 text-brand grid size-10 place-items-center rounded-lg">
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+                    <CardTitle className="text-lg">{roleLabel(role)}</CardTitle>
                     <CardDescription>
                       {t(`landing.roles.${role}`)}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="text-muted-foreground text-sm">
-                    {t('landing.permissionCount', {
-                      count: ROLE_PERMISSIONS[role].length,
-                    })}
+                  <CardContent className="flex flex-col gap-2">
+                    <p className="text-muted-foreground text-sm">
+                      {t('landing.permissionShare', {
+                        granted: count,
+                        total: PERMISSION_TOTAL,
+                      })}
+                    </p>
+                    <div
+                      aria-hidden="true"
+                      className="bg-muted h-1.5 overflow-hidden rounded-full"
+                    >
+                      <div
+                        className="bg-brand h-full rounded-full"
+                        style={{
+                          width: `${(count / PERMISSION_TOTAL) * 100}%`,
+                        }}
+                      />
+                    </div>
                   </CardContent>
                   <CardFooter>
                     <Button
@@ -137,11 +187,11 @@ function LandingPage() {
             })}
           </div>
         </section>
-
-        <p className="text-muted-foreground text-center text-sm text-balance">
-          {t('landing.shared')}
-        </p>
       </main>
+
+      <footer className="text-muted-foreground mx-auto max-w-3xl px-4 pb-8 text-center text-sm text-balance">
+        {t('landing.shared')}
+      </footer>
     </div>
   )
 }

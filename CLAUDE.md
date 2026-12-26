@@ -8,7 +8,7 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 
 ## Current state
 
-- `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
+- `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest. The theme switch morphs its sun and moon icon with [morphico](https://morphico.rastiv.dev), the owner's own icon library.
 - `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users`, `sessions`, `customers` and `brands` tables, `GET /api/health`, the demo sign-in, logout and `/me` under `/api/auth` with the permission middleware, and the users, profile, customers and brands routes.
 - `shared/`: the roles and permissions, and the country codes, imported by the client and the server.
 - Working: the landing page with one sign-in button per role, profile, users, customers, brands, all in English and Bulgarian. All of them run on the new API.
@@ -17,7 +17,6 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 Known problems:
 
 - The old JSON Server backend, `legacy-server/db.json`, once held customer passwords in plain text, and they stay in the git history of this public repository. The file is gone, and the new schema has no customer passwords, as customers do not sign in here.
-- The icons in `client/public` (`favicon.ico`, `logo192.png`, `logo512.png`) are still the React logo from the app template. They need a Shopdesk icon.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
 
 ### Commands (today)
@@ -60,6 +59,7 @@ Replace this section when stage 2 changes the setup.
 ## Decisions
 
 - **Name:** Shopdesk. The GitHub repository, the Worker, the D1 database and the packages (`shopdesk`, `shopdesk-client`, `shopdesk-server`, `shopdesk-shared`) carry it, and so do the logo, the page title and the web app manifest.
+- **Logo and color:** an S drawn as three rows of a table, white on an orange tile (`#ea580c`), next to the name written "shop" plus "desk" in orange (`client/src/components/common/logo.tsx`). The theme stays neutral, and orange is its one accent: `--brand` in `client/src/styles.css`, used as `text-brand` or `bg-brand`, lighter in the dark theme so text in it stays readable. The icons in `client/public` are drawn from the same shape: `favicon.svg`, and `favicon.ico`, `logo192.png` and `logo512.png`, which were drawn with System.Drawing on Windows.
 - **Hosting:** Cloudflare, free plan, on a subdomain of the owner's domain.
 - **Local first:** everything must run locally before anything is deployed.
 - **Backend:** Hono replaces JSON Server.
@@ -132,7 +132,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - The 4 demo accounts (`isDefault`) keep their email, password, role and active status, and they cannot be deleted. The role buttons sign in as them, so otherwise one visitor could break a role for everyone until the next restore. Their name, address, phone and avatar may change. The API enforces this (403 `demo_account`), and the UI disables those fields and hides those actions.
 - No one can delete their own account, deactivate it or change its role (403 `own_account`), so an administrator cannot lock themselves out by mistake.
 - Setting a password signs that user out everywhere, except in the browser where they set their own. Deactivating a user ends their sessions.
-- **In the client:** `client/src/context/auth-context.tsx` asks `GET /api/auth/me` on start, and shows a spinner until the answer comes. A 401 from any other route signs the user out in the app (`setUnauthorizedHandler` in `client/src/lib/api-client.ts`), and the protected layout opens the landing page. Signing in or out clears the query cache, so no data of the previous user stays visible.
+- **In the client:** `client/src/context/auth-context.tsx` asks `GET /api/auth/me` on start, and shows a spinner until the answer comes. A 401 from any other route signs the user out in the app (`setUnauthorizedHandler` in `client/src/lib/api-client.ts`), and the protected layout opens the landing page. Signing in or out clears the query cache, so no data of the previous user stays visible. Signing in renders the new user at once (`flushSync`), because the protected layout reads the user from the router's context, which would otherwise still be empty when the landing page navigates. `auth-context.test.tsx` checks this with the real routes.
 
 **Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits: local workerd accepts more than 100,000 iterations, and 100,000 took about 26 ms of wall time on the owner's machine in December 2026, which suggests that one hash will not fit in 10 ms. With no password login, only creating a user, setting a password and changing the own password hash, so signing in is not affected. Measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
 
@@ -230,7 +230,8 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Tests for every role against every protected route, in one list that fails when a route is added without it (`test/role-route-matrix`)
 - [x] Remove `legacy-server/`, with JSON Server and `db.json`, and what the client kept for it: `axios-instance.ts`, the placeholder `api/products.ts` with its type, and `VITE_API_URL`. `pnpm audit` is now clean (`chore/remove-legacy-server`)
 - [x] Rename the project from `e-commerce-admin` to Shopdesk, before anything is created on Cloudflare. The logo said DEVCOM, a name real organizations use, and the page title and manifest still came from the app template (`chore/rename-project`)
-- [ ] Trial deploy to Cloudflare to measure the CPU time of password hashing and of the restore _(proposed)_
+- [x] The Shopdesk logo and icons, and a new landing page: a short label, three highlights, and the four roles side by side, each with how many of the permissions it has, and a theme switch next to the language switch, there and in the header, in place of the item in the user menu. A role button now opens the dashboard at once: it used to stop on the landing page (`feature/landing-page-design`)
+- [ ] Trial deploy to Cloudflare to measure the CPU time of password hashing and of the restore _(proposed)_. Postponed: the owner wants Base UI, the catalog and sales first, and to check them by hand locally
 
 ### 3. Base UI
 

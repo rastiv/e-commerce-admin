@@ -2,9 +2,11 @@
   "language": {
     "change": "Смяна на езика"
   },
+  "theme": {
+    "toLight": "Към светла тема",
+    "toDark": "Към тъмна тема"
+  },
   "userMenu": {
-    "lightMode": "Светла тема",
-    "darkMode": "Тъмна тема",
     "profile": "Моят профил",
     "changeRole": "Смяна на ролята"
   },

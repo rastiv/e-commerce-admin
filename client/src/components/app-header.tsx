@@ -2,18 +2,16 @@ import {
   ChevronsUpDown,
   CircleUserRound,
   LoaderCircleIcon,
-  Moon,
   Repeat,
-  Sun,
   User,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useTheme } from '@/context/theme-context'
 import { useAuth } from '@/context/auth-context'
 import { Logo } from './common/logo'
 import { LanguageSwitcher } from './common/language-switcher'
+import { ThemeSwitcher } from './common/theme-switcher'
 import { SidebarTrigger } from './ui/sidebar'
 import { Button } from './ui/button'
 import { Avatar } from './common/avatar'
@@ -32,7 +30,6 @@ export function AppHeader() {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const { currentUser, logout } = useAuth()
   const navigate = useNavigate()
-  const { theme, setTheme } = useTheme()
 
   // Ends the session and opens the landing page, with its role buttons
   const handleChangeRole = async () => {
@@ -56,6 +53,7 @@ export function AppHeader() {
 
       <div className="flex items-center gap-1">
         <LanguageSwitcher />
+        <ThemeSwitcher />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -93,16 +91,6 @@ export function AppHeader() {
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator className="block lg:hidden" />
-            <DropdownMenuItem
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            >
-              {theme === 'dark' ? <Sun /> : <Moon />}
-              {theme === 'dark'
-                ? t('userMenu.lightMode')
-                : t('userMenu.darkMode')}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-
             <DropdownMenuItem>
               <Link to="/profile" className="flex items-center gap-2">
                 <CircleUserRound />
