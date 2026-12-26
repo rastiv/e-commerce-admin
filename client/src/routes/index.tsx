@@ -114,10 +114,12 @@ function LandingPage() {
             <p>
               {t('landing.signedInAs', { role: roleInText(currentUser.role) })}
             </p>
-            <Button asChild variant="outline">
-              <Link to="/dashboard">
-                {t('landing.continue')} <ArrowRight />
-              </Link>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link to="/dashboard" />}
+            >
+              {t('landing.continue')} <ArrowRight />
             </Button>
           </Card>
         )}

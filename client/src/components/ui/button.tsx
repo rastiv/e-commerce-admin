@@ -1,7 +1,6 @@
-import { Slot } from '@radix-ui/react-slot'
+import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
-import type * as React from 'react'
 import type { VariantProps } from 'class-variance-authority'
 
 const buttonVariants = cva(
@@ -35,20 +34,17 @@ const buttonVariants = cva(
   },
 )
 
+// Base UI's Button renders a <button type="button">, so a submit button
+// must say type="submit". To render a link that looks like a button, pass
+// it as render, with nativeButton={false}.
 function Button({
   className,
   variant,
   size,
-  asChild = false,
   ...props
-}: React.ComponentProps<'button'> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
-  const Comp = asChild ? Slot : 'button'
-
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
-    <Comp
+    <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}

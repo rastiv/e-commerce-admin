@@ -8,7 +8,7 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 
 ## Current state
 
-- `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest. The theme switch morphs its sun and moon icon with [morphico](https://morphico.rastiv.dev), the owner's own icon library.
+- `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui on Radix UI and Base UI (stage 3 moves it to Base UI), TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest. The theme switch morphs its sun and moon icon with [morphico](https://morphico.rastiv.dev), the owner's own icon library.
 - `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users`, `sessions`, `customers` and `brands` tables, `GET /api/health`, the demo sign-in, logout and `/me` under `/api/auth` with the permission middleware, and the users, profile, customers and brands routes.
 - `shared/`: the roles and permissions, and the country codes, imported by the client and the server.
 - Working: the landing page with one sign-in button per role, profile, users, customers, brands, all in English and Bulgarian. All of them run on the new API.
@@ -239,13 +239,14 @@ Move the UI components from Radix UI to Base UI (`@base-ui/react`), one group pe
 
 - Use the Base UI versions of the shadcn/ui components as the reference, and keep the changes made here, such as the translated hidden texts in `components/ui`. Re-adding a component with the shadcn CLI overwrites them.
 - Replace `asChild` with `render` where the app uses the component.
+- Keep the app's own classes, so the look does not change. The Base UI registry styles of shadcn/ui (such as `base-vega`) differ in details, and stage 3 is no redesign.
 - Replace Radix state selectors, such as `data-[state=open]`, with the Base UI ones, such as `data-open`.
 - Check behavior differences against the tests and by hand. For example, Base UI tooltips open sooner than Radix ones.
 
 Steps:
 
 - [x] Remove `vaul` and the unused `components/ui/drawer.tsx` (`chore/remove-vaul`)
-- [ ] Label, separator, and `Slot` in button, badge, breadcrumb, form and sidebar (`refactor/base-ui-basics`)
+- [x] Label, separator, and `Slot` in button, badge, breadcrumb, form and sidebar. Button is Base UI's, which renders `<button type="button">`, so a submit button says `type="submit"` (all of them already did), and a link styled as a button is `<Button nativeButton={false} render={<Link … />}>`. Badge, the breadcrumb link, the sidebar parts and `FormControl` use `useRender` with a `render` prop. Label is a plain `<label>`. `@radix-ui/react-label`, `react-separator` and `react-slot` are gone (`refactor/base-ui-basics`)
 - [ ] Checkbox, switch and radio group (`refactor/base-ui-toggles`)
 - [ ] Tooltip and popover, including the date picker (`refactor/base-ui-popups`)
 - [ ] Dropdown menu (`refactor/base-ui-menu`)

@@ -18,7 +18,7 @@ Products, categories, orders, discounts, languages and the dashboard cards are p
 
 | Area | Libraries |
 | --- | --- |
-| UI | React 19, Tailwind CSS 4, shadcn/ui (Radix UI), lucide-react |
+| UI | React 19, Tailwind CSS 4, shadcn/ui (moving from Radix UI to Base UI), lucide-react, morphico |
 | Routing and data | TanStack Router, TanStack Query, TanStack Table, axios |
 | Forms | react-hook-form, Zod 4 |
 | Languages | i18next, react-i18next, `Intl` |

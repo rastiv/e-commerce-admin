@@ -1,4 +1,4 @@
-import { Slot } from '@radix-ui/react-slot'
+import { useRender } from '@base-ui/react/use-render'
 import { ChevronRight, Ellipsis } from 'lucide-react'
 
 import { useTranslation } from 'react-i18next'
@@ -35,22 +35,23 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<'li'>) {
   )
 }
 
+// An <a>, or the element passed as render, such as a router Link
 function BreadcrumbLink({
-  asChild,
   className,
+  render,
+  ref,
   ...props
-}: React.ComponentProps<'a'> & {
-  asChild?: boolean
-}) {
-  const Comp = asChild ? Slot : 'a'
-
-  return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn('hover:text-foreground transition-colors', className)}
-      {...props}
-    />
-  )
+}: useRender.ComponentProps<'a'>) {
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    ref,
+    props: {
+      'data-slot': 'breadcrumb-link',
+      className: cn('hover:text-foreground transition-colors', className),
+      ...props,
+    },
+  })
 }
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<'span'>) {
