@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
-import { ROLE_IDS } from 'e-commerce-shared/roles'
+import { ROLE_IDS } from 'shopdesk-shared/roles'
 import { brandFields } from '../src/brands/fields'
 import { customerFields } from '../src/customers/fields'
 import { seedBrands } from '../seed/brands'

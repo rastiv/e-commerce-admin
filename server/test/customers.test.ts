@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ROLE_IDS, ROLE_PERMISSIONS } from 'e-commerce-shared/roles'
+import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import { createCustomer, request, send, signInAs } from './helpers'
-import type { Role } from 'e-commerce-shared/roles'
+import type { Role } from 'shopdesk-shared/roles'
 
 type CustomerBody = { customer: Record<string, unknown> & { id: number } }
 type ListBody = { data: Array<Record<string, unknown>>; total: number }

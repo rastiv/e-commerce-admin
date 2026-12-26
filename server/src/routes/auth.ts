@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
 import { and, asc, eq } from 'drizzle-orm'
-import { ROLE_IDS } from 'e-commerce-shared/roles'
+import { ROLE_IDS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { users } from '../db/schema'
 import {

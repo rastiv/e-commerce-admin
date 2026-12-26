@@ -5,10 +5,10 @@ import {
   PERMISSIONS,
   ROLE_IDS,
   ROLE_PERMISSIONS,
-} from 'e-commerce-shared/roles'
+} from 'shopdesk-shared/roles'
 import { requireAuth, requirePermission } from '../src/auth/middleware'
 import { createUser, login, withCookie } from './helpers'
-import type { Role } from 'e-commerce-shared/roles'
+import type { Role } from 'shopdesk-shared/roles'
 import type { AppEnv } from '../src/types'
 
 // A test app with one route per permission, so every role can be checked

@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { ROLE_IDS } from 'e-commerce-shared/roles'
+import { ROLE_IDS } from 'shopdesk-shared/roles'
 import { email, optionalText, personName } from '../lib/fields'
 
 // The rules for user data that the API accepts. The client's forms check
