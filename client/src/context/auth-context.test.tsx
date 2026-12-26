@@ -1,0 +1,79 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRouter,
+} from '@tanstack/react-router'
+import { routeTree } from '@/routeTree.gen'
+import i18n from '@/lib/i18n'
+import { AuthProvider, useAuth } from './auth-context'
+
+const { admin } = vi.hoisted(() => ({
+  admin: {
+    id: 1,
+    firstName: 'Elena',
+    lastName: 'Petrova',
+    email: 'admin@example.com',
+    address: '',
+    phone: '',
+    role: 'administrator',
+    permissions: ['view_dashboard'],
+    avatar: '',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    isDefault: true,
+    isActive: true,
+  },
+}))
+
+// No session at first, and the role button signs in as the administrator
+vi.mock('@/api/auth', () => ({
+  getCurrentUser: vi.fn(() => Promise.resolve(null)),
+  signInAsRole: vi.fn(() => Promise.resolve(admin)),
+  logout: vi.fn(() => Promise.resolve()),
+}))
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en')
+})
+
+// The whole app with its real routes, as in main.tsx
+const renderApp = () => {
+  const queryClient = new QueryClient()
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+    context: { queryClient, auth: undefined! },
+  })
+  const App = () => {
+    const auth = useAuth()
+    return <RouterProvider router={router} context={{ auth }} />
+  }
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </QueryClientProvider>,
+  )
+  return router
+}
+
+describe('AuthProvider', () => {
+  // The protected layout reads the user from the router's context. If the
+  // context still had no user when the landing page navigates, the layout
+  // would send the visitor back to the landing page.
+  it('opens the dashboard when a role button signs in', async () => {
+    const router = renderApp()
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign in as administrator' }),
+    )
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/dashboard')
+    })
+  })
+})

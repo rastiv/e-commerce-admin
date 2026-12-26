@@ -2,9 +2,11 @@
   "language": {
     "change": "Change language"
   },
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
   "userMenu": {
-    "lightMode": "Light mode",
-    "darkMode": "Dark mode",
     "profile": "Your profile",
     "changeRole": "Change role"
   },

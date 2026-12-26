@@ -1,12 +1,18 @@
 import { createContext, use, useEffect, useState } from 'react'
 
+export type ResolvedTheme = 'light' | 'dark'
+
 type ThemeContextType = {
+  // 'light', 'dark' or 'system'
   theme: string
+  // The theme on screen: 'system' resolved to the system's choice
+  resolvedTheme: ResolvedTheme
   setTheme: (theme: string) => void
 }
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: 'system',
+  resolvedTheme: 'light',
   setTheme: () => {},
 })
 
@@ -14,6 +20,15 @@ type ThemeProviderProps = {
   children: React.ReactNode
   defaultTheme?: string
   storageKey?: string
+}
+
+const resolveTheme = (theme: string): ResolvedTheme => {
+  if (theme === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light'
+  }
+  return theme === 'dark' ? 'dark' : 'light'
 }
 
 export function ThemeProvider({
@@ -24,29 +39,20 @@ export function ThemeProvider({
   const [theme, setTheme] = useState<string>(
     localStorage.getItem(storageKey) ?? defaultTheme,
   )
+  const resolvedTheme = resolveTheme(theme)
 
   useEffect(() => {
     const root = window.document.documentElement
-
     root.classList.remove('light', 'dark')
+    root.classList.add(resolvedTheme)
+    localStorage.setItem(storageKey, resolvedTheme)
+  }, [resolvedTheme, storageKey])
 
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : 'light'
-
-      root.classList.add(systemTheme)
-      localStorage.setItem(storageKey, systemTheme)
-      return
-    }
-
-    root.classList.add(theme)
-    localStorage.setItem(storageKey, theme)
-    return
-  }, [theme, storageKey])
-
-  return <ThemeContext value={{ theme, setTheme }}>{children}</ThemeContext>
+  return (
+    <ThemeContext value={{ theme, resolvedTheme, setTheme }}>
+      {children}
+    </ThemeContext>
+  )
 }
 
 export const useTheme = () => {

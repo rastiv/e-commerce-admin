@@ -1,4 +1,5 @@
 import { createContext, use, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { logout as apiLogout, getCurrentUser, signInAsRole } from '@/api/auth'
 import { setUnauthorizedHandler } from '@/lib/api-client'
@@ -50,7 +51,10 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     const user = await signInAsRole(role)
     // Nothing cached for a previous user stays visible
     queryClient.clear()
-    setCurrentUser(user)
+    // Rendered at once, so the router's context has the user before the
+    // caller navigates: otherwise the protected layout still sees no user
+    // and sends the visitor back to the landing page
+    flushSync(() => setCurrentUser(user))
     return user
   }
 
