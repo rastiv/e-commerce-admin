@@ -21,3 +21,15 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: vi.fn(),
   })),
 })
+
+// jsdom has no ResizeObserver. cmdk, in the popovers' lists, measures them
+// with it.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+window.ResizeObserver = ResizeObserverStub
+
+// jsdom has no scrollIntoView. cmdk scrolls the selected item into view.
+Element.prototype.scrollIntoView = function scrollIntoView() {}

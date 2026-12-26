@@ -58,23 +58,26 @@ export function CMCombobox({
         <FormItem className={cn('flex flex-col w-full', className)}>
           <FormLabel className="text-base">{label}</FormLabel>
           <Popover>
-            <PopoverTrigger asChild disabled={disabled}>
-              <FormControl>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    'w-[200px] justify-between',
-                    !field.value && 'text-muted-foreground text-sm',
-                  )}
-                >
-                  {field.value
-                    ? data.find((item) => item.value === field.value)?.label
-                    : (placeholder ?? t('form.select'))}
-                  <ChevronsUpDown className="opacity-50" />
-                </Button>
-              </FormControl>
-            </PopoverTrigger>
+            <FormControl>
+              <PopoverTrigger
+                disabled={disabled}
+                render={
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    className={cn(
+                      'w-[200px] justify-between',
+                      !field.value && 'text-muted-foreground text-sm',
+                    )}
+                  />
+                }
+              >
+                {field.value
+                  ? data.find((item) => item.value === field.value)?.label
+                  : (placeholder ?? t('form.select'))}
+                <ChevronsUpDown className="opacity-50" />
+              </PopoverTrigger>
+            </FormControl>
             <PopoverContent className="w-[200px] p-0">
               <Command>
                 <CommandInput

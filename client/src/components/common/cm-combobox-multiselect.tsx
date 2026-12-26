@@ -70,40 +70,44 @@ export function CMComboboxMultiselect({
         <FormItem className={cn('flex flex-col w-full', className)}>
           <FormLabel className="text-base">{label}</FormLabel>
           <Popover>
-            <PopoverTrigger asChild disabled={disabled}>
-              <FormControl>
-                <div className="flex flex-row items-center justify-between rounded-lg border p-1 pl-1.5 gap-2">
-                  <div className="flex flex-wrap gap-1">
-                    {data
-                      .filter((item) =>
-                        form.getValues(inputName).includes(item.value),
-                      )
-                      .map((item) => (
-                        <span
-                          key={`${inputName}-${item.value}`}
-                          className={`
+            <FormControl>
+              <PopoverTrigger
+                disabled={disabled}
+                nativeButton={false}
+                render={
+                  <div className="flex flex-row items-center justify-between rounded-lg border p-1 pl-1.5 gap-2" />
+                }
+              >
+                <div className="flex flex-wrap gap-1">
+                  {data
+                    .filter((item) =>
+                      form.getValues(inputName).includes(item.value),
+                    )
+                    .map((item) => (
+                      <span
+                        key={`${inputName}-${item.value}`}
+                        className={`
                             flex gap-1 text-nowrap items-center rounded-sm px-2 pt-0.5 pb-1 text-sm 
                             bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300`}
-                        >
-                          {item.label}
-                          <X
-                            className="h-3.5 w-3.5 cursor-pointer -mr-1 -mb-0.5"
-                            onClick={(e) => handleRemoveItem(e, item.value)}
-                          />
-                        </span>
-                      ))}
-                    {!field.value.length && (
-                      <span className="text-sm text-muted-foreground ml-2">
-                        {placeholder ?? t('form.select')}
+                      >
+                        {item.label}
+                        <X
+                          className="h-3.5 w-3.5 cursor-pointer -mr-1 -mb-0.5"
+                          onClick={(e) => handleRemoveItem(e, item.value)}
+                        />
                       </span>
-                    )}
-                  </div>
-                  <Button type="button" variant="ghost" size="sm">
-                    <ChevronsUpDown className="opacity-50" />
-                  </Button>
+                    ))}
+                  {!field.value.length && (
+                    <span className="text-sm text-muted-foreground ml-2">
+                      {placeholder ?? t('form.select')}
+                    </span>
+                  )}
                 </div>
-              </FormControl>
-            </PopoverTrigger>
+                <Button type="button" variant="ghost" size="sm">
+                  <ChevronsUpDown className="opacity-50" />
+                </Button>
+              </PopoverTrigger>
+            </FormControl>
             <PopoverContent className="w-[200px] p-0">
               <Command>
                 <CommandInput
