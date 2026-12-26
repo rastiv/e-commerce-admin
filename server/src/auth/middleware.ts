@@ -1,0 +1,40 @@
+import { createMiddleware } from 'hono/factory'
+import { hasPermission } from 'e-commerce-shared/roles'
+import { getDb } from '../db'
+import {
+  clearSessionCookie,
+  readSessionCookie,
+  setSessionCookie,
+} from './cookie'
+import { findSession } from './session'
+import { toAuthUser } from './user'
+import type { Permission } from 'e-commerce-shared/roles'
+import type { AppEnv } from '../types'
+
+// Every API route except login, logout and health uses one of these. They
+// answer 401 when no one is signed in and 403 when the role lacks the
+// permission. On success the route reads the user with c.get('user').
+const guard = (permission?: Permission) =>
+  createMiddleware<AppEnv>(async (c, next) => {
+    const token = readSessionCookie(c)
+    const session = token ? await findSession(getDb(c.env.DB), token) : null
+
+    if (!token || !session) {
+      // Removes a cookie whose session no longer exists
+      if (token) clearSessionCookie(c)
+      return c.json({ error: 'unauthorized' }, 401)
+    }
+    if (session.refreshed) setSessionCookie(c, token)
+
+    if (permission && !hasPermission(session.user.role, permission)) {
+      return c.json({ error: 'forbidden' }, 403)
+    }
+
+    c.set('user', toAuthUser(session.user))
+    await next()
+  })
+
+// Signed in, with any role
+export const requireAuth = guard()
+
+export const requirePermission = (permission: Permission) => guard(permission)

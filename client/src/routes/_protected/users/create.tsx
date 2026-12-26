@@ -5,7 +5,7 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { PERMISSIONS, ROLE_PERMISSIONS } from '@/lib/roles'
+import { PERMISSIONS, permissionsFor } from '@/lib/roles'
 import { UserForm } from '@/components/users/user-form'
 import { createUser } from '@/api/users'
 import { userCreateFormSchema } from '@/schemas/user-form'
@@ -92,7 +92,7 @@ function UserCreatePage() {
   })
 
   useEffect(() => {
-    const permissions = ROLE_PERMISSIONS[userRole] ?? []
+    const permissions = [...permissionsFor(userRole)]
     form.setValue('permissions', permissions)
   }, [userRole])
 

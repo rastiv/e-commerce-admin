@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { PERMISSIONS, ROLES, ROLE_PERMISSIONS } from './roles'
+import {
+  PERMISSIONS,
+  ROLES,
+  ROLE_IDS,
+  ROLE_PERMISSIONS,
+  hasPermission,
+  isRole,
+  permissionsFor,
+} from './roles'
 
-// The role matrix will move to shared code in stage 2 and become the base
-// of the server's RBAC. These tests guard the rules it must keep.
+// The role matrix is the base of the API's RBAC. These tests guard the
+// rules it must keep.
 const allPermissions = Object.values(PERMISSIONS)
+
+describe('ROLES', () => {
+  it('lists the same roles as a tuple and as an object', () => {
+    expect([...ROLE_IDS].sort()).toEqual(Object.values(ROLES).sort())
+  })
+})
 
 describe('ROLE_PERMISSIONS', () => {
   it('covers every role, and only known roles', () => {
@@ -15,7 +29,7 @@ describe('ROLE_PERMISSIONS', () => {
   it.each(Object.entries(ROLE_PERMISSIONS))(
     '%s has only known permissions, each once',
     (_role, permissions) => {
-      expect(allPermissions).toEqual(expect.arrayContaining(permissions))
+      expect(allPermissions).toEqual(expect.arrayContaining([...permissions]))
       expect(new Set(permissions).size).toBe(permissions.length)
     },
   )
@@ -41,4 +55,23 @@ describe('ROLE_PERMISSIONS', () => {
       expect(ROLE_PERMISSIONS[role]).not.toContain(PERMISSIONS.DELETE_USER)
     },
   )
+})
+
+describe('role helpers', () => {
+  it('recognizes only the four roles', () => {
+    for (const role of ROLE_IDS) expect(isRole(role)).toBe(true)
+    expect(isRole('superuser')).toBe(false)
+    expect(isRole('Administrator')).toBe(false)
+  })
+
+  it('gives an unknown role no permissions', () => {
+    expect(permissionsFor('superuser')).toEqual([])
+    expect(hasPermission('superuser', PERMISSIONS.VIEW_DASHBOARD)).toBe(false)
+  })
+
+  it('answers from the role matrix', () => {
+    expect(permissionsFor(ROLES.GUEST)).toBe(ROLE_PERMISSIONS[ROLES.GUEST])
+    expect(hasPermission(ROLES.MANAGER, PERMISSIONS.VIEW_USERS)).toBe(true)
+    expect(hasPermission(ROLES.MANAGER, PERMISSIONS.EDIT_USER)).toBe(false)
+  })
 })

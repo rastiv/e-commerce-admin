@@ -30,10 +30,11 @@ Products, categories, orders, discounts, languages and the dashboard cards are p
 
 You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](https://pnpm.io/installation). Any recent pnpm will do: it switches to the version the project pins.
 
-The repository is a pnpm workspace with three parts:
+The repository is a pnpm workspace with four parts:
 
 - `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It already has sign-in with sessions in an `HttpOnly` cookie and checks permissions, but the app does not use it for that yet.
+- `shared/`: the roles and permissions, used by both the app and the API.
 - `legacy-server/`: JSON Server, which the app still uses for sign-in and data while stage 2 is in progress.
 
 Install everything once from the root, then create the tables of the local database. Run `db:migrate` again after each new migration:
@@ -43,7 +44,7 @@ pnpm install
 pnpm --filter ./server run db:migrate
 ```
 
-Start all three parts with one command:
+Start the app, the API and JSON Server with one command:
 
 ```bash
 pnpm dev
@@ -88,7 +89,7 @@ What each role can do on the finished screens:
 | Employee | – | View | – |
 | Guest | – | View | – |
 
-The full mapping of roles to permissions is in [`client/src/lib/roles.ts`](client/src/lib/roles.ts).
+The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/src/roles.ts).
 
 > [!WARNING]
 > Today the permissions are checked only in the browser. JSON Server does not check them, so anyone who calls the API directly can change any data, including their own role. The access token is kept in `localStorage`. Stage 2 fixes both: the API checks every permission, and the session moves to an `HttpOnly` cookie. Until then, do not reuse this setup in a real app.

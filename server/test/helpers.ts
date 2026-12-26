@@ -1,0 +1,92 @@
+// Renamed: ESLint takes a bare `exports` for CommonJS
+import { env, exports as worker } from 'cloudflare:workers'
+import { getDb } from '../src/db'
+import { users } from '../src/db/schema'
+import { hashPassword } from '../src/auth/password'
+import { toBase64 } from '../src/lib/encoding'
+
+export const PASSWORD = 'Correct-Horse-9'
+
+type NewUser = Partial<typeof users.$inferInsert> & { password?: string }
+
+// A hash made with other settings, as an older version of the API might
+// have stored it
+export const hashWithIterations = async (
+  password: string,
+  iterations: number,
+) => {
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  )
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
+    key,
+    256,
+  )
+  const hash = toBase64(new Uint8Array(bits))
+  return ['pbkdf2_sha256', iterations, toBase64(salt), hash].join('$')
+}
+
+// A user with a real password hash, so the tests can sign in
+export const createUser = async ({
+  password = PASSWORD,
+  ...values
+}: NewUser = {}) =>
+  getDb(env.DB)
+    .insert(users)
+    .values({
+      email: 'ada@example.com',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      role: 'administrator',
+      passwordHash: await hashPassword(password),
+      ...values,
+    })
+    .returning()
+    .get()
+
+// Requests go through the Worker's own fetch handler, as in production
+export const request = (path: string, init?: RequestInit) =>
+  worker.default.fetch(new Request(`http://localhost${path}`, init))
+
+export const postJson = (
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+) =>
+  request(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  })
+
+// The session cookie that a response sets, in full
+export const sessionSetCookie = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .find((header) => header.startsWith('__Host-session='))
+
+// The session cookie as the browser sends it back: `__Host-session=<token>`
+export const sessionCookie = (response: Response) =>
+  sessionSetCookie(response)?.split(';')[0]
+
+export const login = async (email: string, password = PASSWORD) => {
+  const response = await postJson('/api/auth/login', { email, password })
+  const cookie = sessionCookie(response)
+  if (!cookie) throw new Error(`Login failed with ${response.status}`)
+  return cookie
+}
+
+export const withCookie = (cookie: string) => ({ headers: { cookie } })
+
+export const countSessions = async () =>
+  (
+    await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{
+      n: number
+    }>()
+  )?.n
