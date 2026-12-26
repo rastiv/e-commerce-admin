@@ -25,6 +25,12 @@
     },
   ],
 
+  // Puts the demo data back every night at 00:05 UTC, just after D1's daily
+  // limits reset (src/restore/restore.ts). Locally, `pnpm run restore` runs
+  // it on the running `wrangler dev`.
+  "triggers": {
+    "crons": ["5 0 * * *"],
+  },
   "dev": {
     "port": 8787,
   },

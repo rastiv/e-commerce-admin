@@ -27,7 +27,7 @@ Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in th
 
 The repository is a pnpm workspace with four packages: `client`, `server`, `shared` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
 
-Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. `pnpm run db:seed` there fills the local database with the demo users, replacing all users and sessions. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
+Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. `pnpm run db:seed` there fills the local database with the demo data, replacing all users, customers, brands and sessions. `pnpm run restore` there runs the nightly restore at once, on the Worker that `pnpm dev` started. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
 
 ```text
 legacy-server   JSON Server on http://localhost:3001
@@ -41,7 +41,7 @@ The app calls the new API through `/api` (`client/src/lib/api-client.ts`), which
 
 In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission.
 
-The demo data is in `seed/`: `seed/users.ts` and `seed/brands.ts`, fixed lists, and `seed/customers.ts`, which generates 150 customers from lists of names, cities and streets. A fixed seed drives its random choices (mulberry32, as `Math.random` cannot be seeded), so every run gives the same data, and each full name appears once. `scripts/seed.ts` turns it into SQL in `.wrangler/seed.sql`, which `pnpm run db:seed` applies with `wrangler d1 execute`. The script runs in Node, which strips the TypeScript types itself, so its imports name their `.ts` files (`allowImportingTsExtensions` in `tsconfig.node.json`), and it cannot import Worker code that leaves the extension out. It hashes the passwords with `node:crypto`, in the same format as `src/auth/password.ts`, and `test/password.test.ts` checks a hash made in Node. `test/seed.test.ts` checks the data: one active demo account per role, unique `example.com` emails and names, the same customers on every run, and every customer passing the API's rules. The INSERT statements hold at most 50 rows each. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+The demo data is in `seed/`: `seed/users.ts` and `seed/brands.ts`, fixed lists, and `seed/customers.ts`, which generates 150 customers from lists of names, cities and streets. A fixed seed drives its random choices (mulberry32, as `Math.random` cannot be seeded), so every run gives the same data, and each full name appears once. `scripts/seed.ts` turns it into SQL in `.wrangler/seed.sql`, which `pnpm run db:seed` applies with `wrangler d1 execute`. The script runs in Node, which strips the TypeScript types itself, so its imports name their `.ts` files (`allowImportingTsExtensions` in `tsconfig.node.json`), and it cannot import Worker code that leaves the extension out, except a file with no imports, such as `src/restore/statements.ts`. The SQL it writes fills the `seed_` copies and then runs the same restore statements as the cron. It hashes the passwords with `node:crypto`, in the same format as `src/auth/password.ts`, and `test/password.test.ts` checks a hash made in Node. `test/seed.test.ts` checks the data: one active demo account per role, unique `example.com` emails and names, the same customers on every run, and every customer passing the API's rules. The INSERT statements hold at most 50 rows each. `test/restore.test.ts` checks that each `seed_` copy has the columns of its table, and runs the restore with the real demo data. `pnpm dev` starts wrangler with `--test-scheduled`, which opens `/cdn-cgi/handler/scheduled` on port 8787 so `pnpm run restore` can call the cron handler. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
 
 In `shared/`: `pnpm test` (Vitest in Node), `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`. A package that imports it lists `"e-commerce-shared": "workspace:*"` in its dependencies.
 
@@ -141,10 +141,14 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 
 - A deterministic seed script creates linked products, categories, brands, customers, discounts and orders covering about a year, so the dashboard looks alive _(proposed)_. The customers are done this way (`server/seed/customers.ts`). The 20 brands are a fixed list (`server/seed/brands.ts`).
 - All personal data is fake. Use made-up names and `example.com` emails for users and customers. Do not use names of real people or of characters owned by others.
-- The cron job restores the database every night _(proposed: shortly after 00:00 UTC, when the daily limits reset)_.
-- Restore inside SQL: keep a read-only copy of the seed in separate tables, then `DELETE` and `INSERT ... SELECT` in one `batch()`. This keeps the work in D1 and out of the Worker's 10 ms _(proposed)_.
+- A cron trigger restores the demo data every night at 00:05 UTC, just after D1's daily limits reset (`triggers` in `server/wrangler.jsonc`, `scheduled` in `server/src/restore/restore.ts`).
+- The restore runs inside SQL. `seed_users`, `seed_customers` and `seed_brands` hold a read-only copy of the demo data, with the same columns in the same order and no keys or indexes (`migrations/0004_create_seed_copies.sql`). The restore deletes the sessions and the visitors' rows, resets the ids, and copies the `seed_` tables back with `INSERT ... SELECT *`, all in one D1 `batch()`, which is a transaction. The statements are in `server/src/restore/statements.ts`. This keeps the work in D1 and out of the Worker's 10 ms.
+- Everyone is signed out by the restore. The role buttons sign them in again.
+- The restore does nothing when a `seed_` copy is empty, so a database that was never seeded is not wiped. It logs `restore` with `rowsWritten`, or `restore_skipped`.
+- The `seed_` copies are not in the Drizzle schema. A migration that changes the columns of a restored table must change its `seed_` copy in the same way, and a new restored table needs a copy and an entry in `RESTORED_TABLES`.
+- In production, load the copies once after the migrations: run `node scripts/seed.ts`, then `wrangler d1 execute DB --remote --file .wrangler/seed.sql`.
 - During the restore, shift order dates relative to today so the charts never go stale _(proposed)_.
-- One restore should use less than half of the daily write limit. Start with about 8,000 rows in total, and measure with `meta.rows_written` _(proposed)_.
+- One restore should use less than half of the daily write limit. Start with about 8,000 rows in total _(proposed)_. With 178 rows of demo data in December 2026, a restore wrote 541 rows (`meta.rows_written`, which counts index updates too).
 - The restore also removes visitor uploads from R2 and keeps the seed images. Store them under separate prefixes, such as `uploads/` and `seed/` _(proposed)_.
 - Validate uploads on the server by size and type. Allow JPEG, PNG and WebP for images, and never SVG, which can carry scripts _(proposed)_.
 
@@ -223,7 +227,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Customers on the new API, with 150 generated demo customers. Customers have no password, so the password fields, the "Change password" action and dialog are gone, and so are the customers in `legacy-server/db.json` (`feature/customers-api`)
 - [x] Brands on the new API, with 20 made-up brands of sports shoes and clothing. With that, nothing in the app uses JSON Server any more (`feature/brands-api`)
 - [x] A landing page with one button per role replaces the login form. Each button opens a real session for the role's demo account (`POST /api/auth/demo`), the password login is gone, and "Change role" replaces "Log out" (`feature/role-landing-page`)
-- [ ] Restore job, runnable locally
+- [x] Restore job, runnable locally: a nightly cron at 00:05 UTC copies the `seed_` tables back in one D1 batch, and `pnpm run restore` runs it locally (`feature/restore-job`)
 - [ ] Tests for every role against every protected route
 - [ ] Remove `legacy-server/`, with JSON Server and `db.json`
 - [ ] Trial deploy to Cloudflare to measure the CPU time of password hashing and of the restore _(proposed)_
@@ -281,7 +285,7 @@ Steps:
 - Keep a branch to one step of a stage, and merge it through a pull request. Small pull requests are slower but easier to follow and to revert.
 - Before 1.0.0, deploy by hand with Wrangler. Do not add deploy pipelines.
 - Never commit secrets. Local ones go in `.dev.vars` (add it to `.gitignore`), production ones in `wrangler secret`.
-- Change the database only through migrations, never by editing one that has been applied.
+- Change the database only through migrations, never by editing one that has been applied. Change a `seed_` copy together with its table.
 - Do not edit `client/src/routeTree.gen.ts`, it is generated.
 - Dates without a time, such as a birth date, travel and are stored as `'YYYY-MM-DD'` strings. Convert them with `toISODate` and `parseISODate` from `client/src/lib/utils.ts`, and show them with `formatISODate` from `useFormat()`. Never use `toISOString()` or `new Date('YYYY-MM-DD')` for them: both go through UTC and shift the day.
 - Style: Prettier without semicolons, with single quotes. Import from `client/src` with the `@/` alias.
