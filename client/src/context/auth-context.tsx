@@ -62,7 +62,10 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     try {
       await apiLogout()
     } finally {
-      setCurrentUser(null)
+      // Rendered at once, as in signIn, so the router's context has no user
+      // when the caller opens the landing page, which sends signed-in
+      // visitors to the dashboard
+      flushSync(() => setCurrentUser(null))
       queryClient.clear()
     }
   }

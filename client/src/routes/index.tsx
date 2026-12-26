@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import {
-  ArrowRight,
   Briefcase,
   Eye,
   KeyRound,
@@ -32,6 +31,13 @@ import { ThemeSwitcher } from '@/components/common/theme-switcher'
 import type { Role } from '@/lib/roles'
 
 export const Route = createFileRoute('/')({
+  // A signed-in visitor goes on to the dashboard. "Change role" in the
+  // header ends the session and brings them back here.
+  beforeLoad: ({ context }) => {
+    if (context.auth.currentUser) {
+      throw redirect({ to: '/dashboard' })
+    }
+  },
   component: LandingPage,
 })
 
@@ -59,7 +65,7 @@ function LandingPage() {
   // A role in the middle of a sentence, such as "Sign in as manager"
   const roleInText = (role: string) =>
     roleLabel(role).toLocaleLowerCase(i18n.resolvedLanguage)
-  const { currentUser, signIn } = useAuth()
+  const { signIn } = useAuth()
   const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
   const [pendingRole, setPendingRole] = useState<Role | null>(null)
@@ -68,12 +74,14 @@ function LandingPage() {
     setPendingRole(role)
     try {
       await signIn(role)
-      navigate({ to: '/dashboard' })
     } catch (error) {
       toast(t('common:error.title'), { description: apiErrorMessage(error) })
-    } finally {
       setPendingRole(null)
+      return
     }
+    // The button keeps its spinner until the dashboard, a separate chunk,
+    // replaces this page
+    await navigate({ to: '/dashboard' })
   }
 
   return (
@@ -107,22 +115,6 @@ function LandingPage() {
             ))}
           </ul>
         </section>
-
-        {/* Hidden while a role button signs in, which then opens the dashboard */}
-        {currentUser && !pendingRole && (
-          <Card className="mx-auto w-full max-w-2xl flex-row flex-wrap items-center justify-between gap-4 px-6 py-4">
-            <p>
-              {t('landing.signedInAs', { role: roleInText(currentUser.role) })}
-            </p>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link to="/dashboard" />}
-            >
-              {t('landing.continue')} <ArrowRight />
-            </Button>
-          </Card>
-        )}
 
         <section aria-labelledby="choose-role" className="flex flex-col gap-6">
           <div className="flex flex-col gap-2 text-center">

@@ -1,12 +1,14 @@
+import { useId } from 'react'
+import { useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { PERMISSIONS, ROLES } from '@/lib/roles'
+import { ROLES, permissionsFor } from '@/lib/roles'
 import { useLabels } from '@/hooks/use-labels'
 import { avatars } from '../common/avatar'
 import { CMInput } from '../common/cm-input'
 import { CMSelect } from '../common/cm-select'
-import { CMComboboxMultiselect } from '../common/cm-combobox-multiselect'
 import { CMAvatarPicker } from '../common/cm-avatar-picker'
 import { CMSwitchBox } from '../common/cm-switch-box'
+import { Badge } from '../ui/badge'
 import type { UserForm } from '@/types/user'
 
 type UserFormProps = {
@@ -31,14 +33,15 @@ export function UserForm({
     value,
     label: roleLabel(value),
   }))
-  const permissionsData = Object.values(PERMISSIONS).map((value) => ({
-    value,
-    label: permissionLabel(value),
-  }))
   const avatarsData = Object.keys(avatars).map((value) => ({
     value,
     label: avatarLabel(value),
   }))
+
+  // Shown, not edited: the API derives the permissions from the role
+  const role = useWatch<UserForm, 'role'>({ name: 'role' })
+  const rolePermissions = permissionsFor(role)
+  const permissionsId = useId()
 
   // The API refuses these changes too (server/src/routes/users.ts)
   const lockRoleAndStatus = isDemoAccount || isOwnAccount
@@ -98,14 +101,27 @@ export function UserForm({
         />
       </div>
 
-      <CMComboboxMultiselect
-        inputName="permissions"
-        label={t('fields.permissions')}
-        placeholder={t('fields.selectPermissions')}
-        data={permissionsData}
-        // Shown for the selected role. The API derives them from the role.
-        disabled
-      />
+      <div className="flex flex-col gap-2">
+        <h4 id={permissionsId} className="text-base font-medium">
+          {t('fields.permissions')}
+        </h4>
+        <p className="text-sm text-muted-foreground">
+          {rolePermissions.length
+            ? t('fields.permissionsFromRole')
+            : t('fields.permissionsNoRole')}
+        </p>
+        {rolePermissions.length > 0 && (
+          <ul aria-labelledby={permissionsId} className="flex flex-wrap gap-1">
+            {rolePermissions.map((permission) => (
+              <li key={permission}>
+                <Badge variant="secondary" className="text-sm font-normal">
+                  {permissionLabel(permission)}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <CMSwitchBox
         inputName="isActive"

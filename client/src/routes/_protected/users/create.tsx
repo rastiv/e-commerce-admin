@@ -1,11 +1,10 @@
-import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { PERMISSIONS, permissionsFor } from '@/lib/roles'
+import { PERMISSIONS } from '@/lib/roles'
 import { UserForm } from '@/components/users/user-form'
 import { createUser } from '@/api/users'
 import { userCreateFormSchema } from '@/schemas/user-form'
@@ -52,7 +51,6 @@ const initialValues = {
   address: '',
   phone: '',
   role: '',
-  permissions: [],
   avatar: '',
   isActive: true,
   password: '',
@@ -70,7 +68,6 @@ function UserCreatePage() {
   })
 
   const userIsActive = form.watch('isActive')
-  const userRole = form.watch('role')
 
   const { mutate, isPending } = useMutation({
     mutationFn: createUser,
@@ -88,11 +85,6 @@ function UserCreatePage() {
     const userData = removeKeys(values, ['confirmPassword'])
     mutate(userData)
   })
-
-  useEffect(() => {
-    const permissions = [...permissionsFor(userRole)]
-    form.setValue('permissions', permissions)
-  }, [userRole])
 
   return (
     <div className="max-w-md mx-auto flex flex-col gap-4">

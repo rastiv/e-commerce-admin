@@ -47,27 +47,30 @@ export function CMAvatarPicker({
         <FormItem className={cn('flex flex-col w-full', className)}>
           <FormLabel className="text-base">{label}</FormLabel>
           <Popover>
-            <PopoverTrigger asChild disabled={disabled}>
-              <FormControl>
-                <Button
-                  variant="outline"
-                  role="select"
-                  className="justify-between font-normal"
-                >
-                  {field.value ? (
-                    <div className="flex items-center gap-2">
-                      <Avatar name={field.value} size="xs" />
-                      {data.find((item) => item.value === field.value)?.label}
-                    </div>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      {placeholder ?? t('form.selectAvatar')}
-                    </span>
-                  )}
-                  <ChevronsUpDown className="opacity-50" />
-                </Button>
-              </FormControl>
-            </PopoverTrigger>
+            <FormControl>
+              <PopoverTrigger
+                disabled={disabled}
+                render={
+                  <Button
+                    variant="outline"
+                    role="select"
+                    className="justify-between font-normal"
+                  />
+                }
+              >
+                {field.value ? (
+                  <div className="flex items-center gap-2">
+                    <Avatar name={field.value} size="xs" />
+                    {data.find((item) => item.value === field.value)?.label}
+                  </div>
+                ) : (
+                  <span className="text-sm text-muted-foreground">
+                    {placeholder ?? t('form.selectAvatar')}
+                  </span>
+                )}
+                <ChevronsUpDown className="opacity-50" />
+              </PopoverTrigger>
+            </FormControl>
             <PopoverContent className="w-[290px] p-0">
               <Command>
                 <CommandList className="flex p-2 pb-1">

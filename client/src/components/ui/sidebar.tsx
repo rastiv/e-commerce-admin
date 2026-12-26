@@ -128,7 +128,7 @@ function SidebarProvider({
 
   return (
     <SidebarContext.Provider value={contextValue}>
-      <TooltipProvider delayDuration={0}>
+      <TooltipProvider delay={0}>
         <div
           data-slot="sidebar-wrapper"
           style={
@@ -517,9 +517,10 @@ function SidebarMenuButton({
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
 
+  // With a tooltip, the tooltip's trigger renders the button
   const button = useRender({
     defaultTagName: 'button',
-    render,
+    render: tooltip ? <TooltipTrigger render={render} /> : render,
     ref,
     props: {
       'data-slot': 'sidebar-menu-button',
@@ -543,7 +544,7 @@ function SidebarMenuButton({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      {button}
       <TooltipContent
         side="right"
         align="center"

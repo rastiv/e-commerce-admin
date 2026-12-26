@@ -42,24 +42,26 @@ export function CMDatePicker({
         <FormItem className={cn('flex flex-col w-full', className)}>
           <FormLabel className="text-base">{label}</FormLabel>
           <Popover>
-            <PopoverTrigger asChild>
-              <FormControl>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    'w-[240px] pl-3 text-left font-normal',
-                    !field.value && 'text-muted-foreground',
-                  )}
-                >
-                  {field.value ? (
-                    formatDate(field.value)
-                  ) : (
-                    <span>{placeholder ?? t('form.pickDate')}</span>
-                  )}
-                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                </Button>
-              </FormControl>
-            </PopoverTrigger>
+            <FormControl>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      'w-[240px] pl-3 text-left font-normal',
+                      !field.value && 'text-muted-foreground',
+                    )}
+                  />
+                }
+              >
+                {field.value ? (
+                  formatDate(field.value)
+                ) : (
+                  <span>{placeholder ?? t('form.pickDate')}</span>
+                )}
+                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+              </PopoverTrigger>
+            </FormControl>
             <PopoverContent className="w-auto p-0">
               <Calendar
                 mode="single"
