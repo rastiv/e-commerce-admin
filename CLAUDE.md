@@ -9,35 +9,32 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 ## Current state
 
 - `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
-- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users`, `sessions`, `customers` and `brands` tables, `GET /api/health`, login, logout and `/me` under `/api/auth` with the permission middleware, and the users, profile, customers and brands routes.
+- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users`, `sessions`, `customers` and `brands` tables, `GET /api/health`, the demo sign-in, logout and `/me` under `/api/auth` with the permission middleware, and the users, profile, customers and brands routes.
 - `shared/`: the roles and permissions, and the country codes, imported by the client and the server.
-- `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. The app no longer uses it: its data has no customers or brands any more, and only the unused placeholder `client/src/api/products.ts` imports `client/src/lib/axios-instance.ts`. `pnpm dev` still starts it, until the next step of stage 2 removes it.
 - Working: the landing page with one sign-in button per role, profile, users, customers, brands, all in English and Bulgarian. All of them run on the new API.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
 Known problems:
 
-- Earlier versions of `legacy-server/db.json` held customer passwords in plain text, and they stay in the git history of this public repository. The file no longer has customers, and the new schema has no customer passwords, as customers do not sign in here.
+- The old JSON Server backend, `legacy-server/db.json`, once held customer passwords in plain text, and they stay in the git history of this public repository. The file is gone, and the new schema has no customer passwords, as customers do not sign in here.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
-- `pnpm audit` reports three advisories, all in `jsonwebtoken` 8, which `json-server-auth` in `legacy-server/` pulls in. They go away when stage 2 removes `legacy-server/`. `client/` and `server/` have none.
 
 ### Commands (today)
 
 Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in the root, `client/` and `server/`. jsdom 31 sets the floor.
 
-The repository is a pnpm workspace with four packages: `client`, `server`, `shared` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
+The repository is a pnpm workspace with three packages: `client`, `server` and `shared`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
 
-Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. `pnpm run db:seed` there fills the local database with the demo data, replacing all users, customers, brands and sessions. `pnpm run restore` there runs the nightly restore at once, on the Worker that `pnpm dev` started. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
+Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. `pnpm run db:seed` there fills the local database with the demo data, replacing all users, customers, brands and sessions. `pnpm run restore` there runs the nightly restore at once, on the Worker that `pnpm dev` started. Then `pnpm dev` in the root starts the Worker and the app, with each line prefixed by its package:
 
 ```text
-legacy-server   JSON Server on http://localhost:3001
-server          Worker on http://localhost:8787
-client          app on http://localhost:3000
+server   Worker on http://localhost:8787
+client   app on http://localhost:3000
 ```
 
 `pnpm dev` in one package starts only that package. In the root, `pnpm test`, `pnpm run typecheck`, `pnpm run lint` and `pnpm run check` run in every package that has the script, and `pnpm run build` builds the client.
 
-The app calls the new API through `/api` (`client/src/lib/api-client.ts`), which the Vite dev server proxies to the Worker. `VITE_API_URL` and `client/src/lib/axios-instance.ts` are left over from JSON Server and go with it. So the browser sees one origin, as in production.
+The app calls the new API through `/api` (`client/src/lib/api-client.ts`), which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production. The client has no environment variables.
 
 In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission, and `test/route-matrix.test.ts` checks every role against every real route. The API is in `src/app.ts`. `src/index.ts`, the Worker's entry file, exports only the `fetch` and `scheduled` handlers, because Workers treat each named export there as an entry point.
 
@@ -92,7 +89,6 @@ Proposed layout:
 client/          React app
 server/          Hono Worker: routes, middleware, db schema, migrations, seed, cron
 shared/          zod schemas, roles, permissions, API types
-legacy-server/   JSON Server, until stage 2 removes it
 ```
 
 ### Free plan limits that shape the design
@@ -117,7 +113,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - **The server enforces permissions.** Every API route except the demo sign-in, logout and health declares what it needs, with `requirePermission(permission)` or, for any signed-in user, `requireAuth` from `server/src/auth/middleware.ts`. The user is then `c.get('user')`. Hiding a button in the UI is only a convenience.
 - `server/test/route-matrix.test.ts` lists every route with what it needs, and checks each role against each route: 401 without a session, 403 `forbidden` exactly when the role lacks the permission. It reads the routes from Hono (`app.routes`), so a new route that is not added to the list fails the test, and so does a listed route that is gone.
 - The roles, the permissions and the role to permission mapping are defined once, in `shared/src/roles.ts`. The client imports them through `client/src/lib/roles.ts`, the server from `e-commerce-shared/roles`. For a role that comes in as text, use `permissionsFor(role)` or `hasPermission(role, permission)`: an unknown role has no permissions.
-- Derive permissions from the role on the server, on every request, so a role change applies at once. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles. In `legacy-server/db.json` each user record still stores its own copy of the permissions.
+- Derive permissions from the role on the server, on every request, so a role change applies at once. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles.
 - Routes so far:
   - `POST /api/auth/demo` (`{ role }` as JSON, answers `{ user }` and sets the cookie) signs in as the active demo account of the role and ends the session the browser had. `POST /api/auth/logout` (always 204) and `GET /api/auth/me`. There is no password login.
   - `/api/users`: list (`page`, `limit` up to 100, `sort`, `order`, `q` over the name and email, `role`, answers `{ data, total }`), get, create, `PATCH`, `PUT /:id/password` and delete, each with its `*_user` permission.
@@ -230,7 +226,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] A landing page with one button per role replaces the login form. Each button opens a real session for the role's demo account (`POST /api/auth/demo`), the password login is gone, and "Change role" replaces "Log out" (`feature/role-landing-page`)
 - [x] Restore job, runnable locally: a nightly cron at 00:05 UTC copies the `seed_` tables back in one D1 batch, and `pnpm run restore` runs it locally (`feature/restore-job`)
 - [x] Tests for every role against every protected route, in one list that fails when a route is added without it (`test/role-route-matrix`)
-- [ ] Remove `legacy-server/`, with JSON Server and `db.json`
+- [x] Remove `legacy-server/`, with JSON Server and `db.json`, and what the client kept for it: `axios-instance.ts`, the placeholder `api/products.ts` with its type, and `VITE_API_URL`. `pnpm audit` is now clean (`chore/remove-legacy-server`)
 - [ ] Trial deploy to Cloudflare to measure the CPU time of password hashing and of the restore _(proposed)_
 
 ### 3. Base UI

@@ -3,8 +3,6 @@ packages:
   - server
   # Roles and permissions, imported by client and server
   - shared
-  # JSON Server, until stage 2 removes it
-  - legacy-server
 
 # Tools that several packages use. A package.json refers to an entry with
 # "catalog:", so the versions move together.
