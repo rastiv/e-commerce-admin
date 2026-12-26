@@ -63,7 +63,9 @@ export function CMDatePicker({
             <PopoverContent className="w-auto p-0">
               <Calendar
                 mode="single"
-                month={field.value ? new Date(field.value) : undefined}
+                // Opens on the month of the chosen date. A controlled month
+                // without onMonthChange would lock the arrows and dropdowns.
+                defaultMonth={field.value}
                 selected={field.value}
                 onSelect={field.onChange}
                 captionLayout="dropdown"

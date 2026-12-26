@@ -41,12 +41,12 @@ export function Breadcrumbs({ className = '' }: BreadcrumbsProps) {
             {index < crumbs.length - 1 ? (
               <>
                 <BreadcrumbLink
-                  asChild
                   className="max-w-20 truncate md:max-w-none"
+                  render={
+                    <Link to={item.pathname} search={item.search ?? {}} />
+                  }
                 >
-                  <Link to={item.pathname} search={item.search ?? {}}>
-                    {item.labelKey ? t(item.labelKey) : item.label}
-                  </Link>
+                  {item.labelKey ? t(item.labelKey) : item.label}
                 </BreadcrumbLink>
                 <BreadcrumbSeparator />
               </>
