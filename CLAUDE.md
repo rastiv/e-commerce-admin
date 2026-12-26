@@ -247,7 +247,7 @@ Steps:
 
 - [x] Remove `vaul` and the unused `components/ui/drawer.tsx` (`chore/remove-vaul`)
 - [x] Label, separator, and `Slot` in button, badge, breadcrumb, form and sidebar. Button is Base UI's, which renders `<button type="button">`, so a submit button says `type="submit"` (all of them already did), and a link styled as a button is `<Button nativeButton={false} render={<Link … />}>`. Badge, the breadcrumb link, the sidebar parts and `FormControl` use `useRender` with a `render` prop. Label is a plain `<label>`. `@radix-ui/react-label`, `react-separator` and `react-slot` are gone (`refactor/base-ui-basics`)
-- [ ] Checkbox, switch and radio group (`refactor/base-ui-toggles`)
+- [x] Checkbox, switch and radio group. Each is a `<span>` with a hidden `<input>`, which takes the id, so a `<label htmlFor>` still toggles it. The state shows as `data-checked`, `data-unchecked` and `data-disabled`, not as `data-[state=…]` or the `:disabled` of a native control, and the label dims next to a disabled one with `peer-data-disabled`. Only `CMSwitchBox` is used in the app today: `cm-toggles.test.tsx` covers it, `CMCheckboxGroup` and `CMRadioGroup` (`refactor/base-ui-toggles`)
 - [ ] Tooltip and popover, including the date picker (`refactor/base-ui-popups`)
 - [ ] Dropdown menu (`refactor/base-ui-menu`)
 - [ ] Select (`refactor/base-ui-select`)

@@ -52,7 +52,7 @@ export function CMRadioGroup({
               className="flex flex-col"
             >
               {data.map((item) => (
-                <FormItem className="flex items-center gap-3">
+                <FormItem key={item.value} className="flex items-center gap-3">
                   <FormControl>
                     <RadioGroupItem
                       value={item.value}
