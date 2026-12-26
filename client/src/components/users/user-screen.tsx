@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { useParams } from '@tanstack/react-router'
 import {
   useMutation,
@@ -9,7 +8,6 @@ import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { permissionsFor } from '@/lib/roles'
 import { editUser, userQueryOptions } from '@/api/users'
 import { UserForm } from '@/components/users/user-form'
 import { userEditFormSchema } from '@/schemas/user-form'
@@ -34,7 +32,6 @@ export function UserScreen() {
   })
 
   const userIsActive = form.watch('isActive')
-  const userRole = form.watch('role')
 
   const { mutate, isPending } = useMutation({
     mutationFn: editUser,
@@ -63,16 +60,6 @@ export function UserScreen() {
   const handleSubmit = form.handleSubmit((values: UserEditFormType) => {
     mutate({ ...values, id: Number(userId) })
   })
-
-  const didMount = useRef(false)
-  useEffect(() => {
-    if (!didMount.current) {
-      didMount.current = true
-      return
-    }
-    const permissions = [...permissionsFor(userRole)]
-    form.setValue('permissions', permissions)
-  }, [userRole])
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-4">

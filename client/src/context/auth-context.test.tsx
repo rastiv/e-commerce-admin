@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -7,6 +7,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { routeTree } from '@/routeTree.gen'
+import { getCurrentUser } from '@/api/auth'
 import i18n from '@/lib/i18n'
 import { AuthProvider, useAuth } from './auth-context'
 
@@ -39,12 +40,21 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
 
+afterEach(() => {
+  vi.mocked(getCurrentUser).mockResolvedValue(null)
+})
+
+// The app opens with the administrator's session
+const startSignedIn = () => {
+  vi.mocked(getCurrentUser).mockResolvedValue(admin)
+}
+
 // The whole app with its real routes, as in main.tsx
-const renderApp = () => {
+const renderApp = (path = '/') => {
   const queryClient = new QueryClient()
   const router = createRouter({
     routeTree,
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
     context: { queryClient, auth: undefined! },
   })
   const App = () => {
@@ -75,5 +85,40 @@ describe('AuthProvider', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/dashboard')
     })
+  })
+
+  it('sends a signed-in visitor from the landing page to the dashboard', async () => {
+    startSignedIn()
+    const router = renderApp('/')
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/dashboard')
+    })
+    expect(screen.queryByRole('button', { name: /sign in as/i })).toBeNull()
+  })
+
+  // The landing page sends signed-in visitors to the dashboard, so it must
+  // see the user gone, or the visitor would bounce through the dashboard
+  it('returns to the landing page on Change role', async () => {
+    startSignedIn()
+    const router = renderApp('/dashboard')
+
+    const menu = await screen.findByRole('button', { name: /Elena Petrova/ })
+    fireEvent.keyDown(menu, { key: 'Enter' })
+    // Every page the router opens from here on
+    const opened: Array<string> = []
+    router.subscribe('onResolved', ({ toLocation }) => {
+      opened.push(toLocation.pathname)
+    })
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Change role' }),
+    )
+
+    expect(
+      await screen.findByRole('button', { name: 'Sign in as administrator' }),
+    ).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/')
+    // Straight there, not through a redirect back to the dashboard
+    expect(opened).toEqual(['/'])
   })
 })

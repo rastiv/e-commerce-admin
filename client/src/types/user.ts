@@ -28,7 +28,13 @@ type OptionalTexts = Partial<Pick<User, 'address' | 'phone' | 'avatar'>>
 
 export type UserForm = Omit<
   User,
-  'id' | 'createdAt' | 'updatedAt' | 'isDefault' | keyof OptionalTexts
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'isDefault'
+  // The API derives them from the role
+  | 'permissions'
+  | keyof OptionalTexts
 > &
   OptionalTexts & { id?: number }
 

@@ -8,7 +8,6 @@ export const userBaseSchema = z.object({
   address: z.string().optional(),
   phone: z.string().optional(),
   role: z.string().min(1, translationKey('validation.roleRequired')),
-  permissions: z.array(z.string()),
   avatar: z.string().optional(),
   isActive: z.boolean(),
   password: z
@@ -64,7 +63,6 @@ export type ChangePasswordFormType = z.infer<typeof changePasswordFormSchema>
 
 export const profileFormSchema = userBaseSchema.omit({
   role: true,
-  permissions: true,
   isActive: true,
   password: true,
   confirmPassword: true,
