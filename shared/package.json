@@ -1,0 +1,29 @@
+{
+  "name": "e-commerce-shared",
+  "version": "1.0.0",
+  "description": "Code that the client and the API share: roles and permissions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "exports": {
+    "./roles": "./src/roles.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "lint": "eslint",
+    "check": "prettier --write . && eslint --fix"
+  },
+  "author": "Raycho Ivanov",
+  "license": "MIT",
+  "devDependencies": {
+    "@tanstack/eslint-config": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

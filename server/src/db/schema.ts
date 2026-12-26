@@ -1,6 +1,12 @@
 import { sql } from 'drizzle-orm'
-import { check, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import { ROLES } from '../roles'
+import {
+  check,
+  index,
+  integer,
+  sqliteTable,
+  text,
+} from 'drizzle-orm/sqlite-core'
+import { ROLE_IDS } from 'e-commerce-shared/roles'
 
 // Timestamps are ISO 8601 text, in the same format as
 // Date.prototype.toISOString(), such as '2026-12-26T09:30:00.000Z'. Text in
@@ -27,7 +33,7 @@ export const users = sqliteTable(
     lastName: text('last_name').notNull(),
     address: text('address'),
     phone: text('phone'),
-    role: text('role', { enum: ROLES }).notNull(),
+    role: text('role', { enum: ROLE_IDS }).notNull(),
     avatar: text('avatar'),
     isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
     // Marks a seeded demo account. What visitors may not change on it is
@@ -42,10 +48,31 @@ export const users = sqliteTable(
     check(
       'users_role_check',
       sql.raw(
-        `${table.role.name} IN (${ROLES.map((r) => `'${r}'`).join(', ')})`,
+        `${table.role.name} IN (${ROLE_IDS.map((r) => `'${r}'`).join(', ')})`,
       ),
     ),
   ],
 )
 
 export type UserRow = typeof users.$inferSelect
+
+// One row per signed-in browser. The cookie holds a random token, and the
+// row is found by the token's SHA-256 hash, so a copy of the database
+// cannot be used to sign in.
+export const sessions = sqliteTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // Moves forward as the session is used (see src/auth/session.ts)
+    expiresAt: text('expires_at').notNull(),
+    createdAt: text('created_at').notNull().default(now),
+  },
+  // To find and delete a user's sessions, for example when the user is
+  // deleted or deactivated
+  (table) => [index('sessions_user_id_idx').on(table.userId)],
+)
+
+export type SessionRow = typeof sessions.$inferSelect

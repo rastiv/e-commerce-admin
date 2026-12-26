@@ -9,14 +9,15 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 ## Current state
 
 - `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
-- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users` table and `GET /api/health`.
+- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users` and `sessions` tables, `GET /api/health`, and login, logout and `/me` under `/api/auth`, with the permission middleware.
+- `shared/`: the roles and permissions, imported by the client and the server.
 - `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. Login, users, customers and brands still use it, until stage 2 moves them to the new API.
 - Working: login, profile, users, customers, brands, all in English and Bulgarian.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
 Known problems:
 
-- Permissions are enforced only in the UI. The API lets any user change their own role.
+- Permissions are enforced only in the UI. The API lets any user change their own role. The new API enforces them, but the app does not use it for login and data yet.
 - The access token is kept in `localStorage`.
 - `legacy-server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
@@ -26,7 +27,7 @@ Known problems:
 
 Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in the root, `client/` and `server/`. jsdom 31 sets the floor.
 
-The repository is a pnpm workspace with three packages: `client`, `server` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
+The repository is a pnpm workspace with four packages: `client`, `server`, `shared` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
 
 Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
 
@@ -40,7 +41,9 @@ client          app on http://localhost:3000
 
 The app calls JSON Server through `VITE_API_URL`, and the new API through `/api`, which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production.
 
-In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+
+In `shared/`: `pnpm test` (Vitest in Node), `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`. A package that imports it lists `"e-commerce-shared": "workspace:*"` in its dependencies.
 
 pnpm 12 reads its settings from `pnpm-workspace.yaml`, not from `.npmrc` or a `pnpm` field in `package.json`. What is set there:
 
@@ -79,7 +82,7 @@ Replace this section when stage 2 changes the setup.
 - **Hono 5.** In Hono 5 the Workers adapter, for helpers such as `getConnInfo`, is the separate package `@hono/cloudflare-workers`. A plain `export default app` needs no adapter.
 - **Drizzle 0.45**, the stable line, for the schema, queries and migrations. drizzle-kit writes SQL migration files, which Wrangler applies. Drizzle 1.0 has been a release candidate since April 2026: move to it once it is stable.
 - **Timestamps** are ISO 8601 text in the `toISOString()` format, filled in by the database. That text sorts in time order, and the API sends it as it is.
-- **Shared code:** zod schemas, roles and permissions live in one place that both the client and the API import _(proposed)_.
+- **Shared code:** `shared/` is the workspace package `e-commerce-shared`, which both the client and the API import. It is TypeScript source with no build step: Vite and Wrangler compile it with the code that imports it, and each package's `tsc` checks it with its own settings. Each module is listed under `exports` in `shared/package.json`, so far `./roles`. Code there must run in the browser and in Workers, so its tsconfig has no DOM or Node types. Zod schemas and API types are to follow _(proposed)_.
 
 Proposed layout:
 
@@ -109,17 +112,20 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 
 ## Authentication and RBAC
 
-- **The server enforces permissions.** Every API route except login declares the permission it needs. Hiding a button in the UI is only a convenience.
-- Start from the permissions and role mapping in `client/src/lib/roles.ts`. Move them to shared code and keep a single definition.
-- Derive permissions from the role on the server. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles. In `legacy-server/db.json` each user record still stores its own copy of the permissions.
-- Keep the session in an `HttpOnly`, `Secure`, `SameSite` cookie backed by a sessions table in D1. Nothing sensitive goes in `localStorage` _(proposed)_.
-- Return 401 when not signed in and 403 when the permission is missing.
-- Never return password hashes from the API.
+- **The server enforces permissions.** Every API route except login, logout and health declares what it needs, with `requirePermission(permission)` or, for any signed-in user, `requireAuth` from `server/src/auth/middleware.ts`. The user is then `c.get('user')`. Hiding a button in the UI is only a convenience.
+- The roles, the permissions and the role to permission mapping are defined once, in `shared/src/roles.ts`. The client imports them through `client/src/lib/roles.ts`, the server from `e-commerce-shared/roles`. For a role that comes in as text, use `permissionsFor(role)` or `hasPermission(role, permission)`: an unknown role has no permissions.
+- Derive permissions from the role on the server, on every request, so a role change applies at once. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles. In `legacy-server/db.json` each user record still stores its own copy of the permissions.
+- Routes so far: `POST /api/auth/login` (email and password as JSON, answers `{ user }` and sets the cookie), `POST /api/auth/logout` (always 204) and `GET /api/auth/me`. The client still signs in through JSON Server, until the next step moves it.
+- **Session:** a random 32-byte token in the `__Host-session` cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The `sessions` table stores only the token's SHA-256 hash, so a copy of the database cannot be used to sign in. A session ends after 7 days without use. Each use moves the end forward, but the row is written at most once a day, to save D1 writes. A session ends at once when its user is deactivated or deleted. Login removes the user's expired sessions. Nothing sensitive goes in `localStorage`.
+- **Passwords:** PBKDF2-SHA256 from Web Crypto, 100,000 iterations and a 16-byte salt, in `server/src/auth/password.ts`. The stored text names the algorithm and the iterations (`pbkdf2_sha256$100000$<salt>$<hash>`), so stronger settings can replace them: login rehashes a password whose hash uses other settings. An unknown email is checked against a dummy hash, so it takes as long as a wrong password and gets the same answer.
+- **CSRF:** Hono's `csrf()` refuses form posts and body-less POSTs from other sites, judged by `Sec-Fetch-Site` or `Origin`. Other sites cannot send JSON requests at all, because the API sends no CORS headers.
+- Errors are JSON with a stable code: 400 `invalid_request`, 401 `unauthorized` when not signed in, 401 `invalid_credentials` for a wrong email or password, 403 `forbidden` when the permission is missing, 403 `account_inactive` (only to someone who knows the password), 404 `not_found`, 500 `internal_error`.
+- Never return password hashes from the API. `toAuthUser()` in `server/src/auth/user.ts` lists the fields the API sends one by one, so a new column is not sent by accident.
 - One-click login for each role on the login page _(proposed)_.
 - A page showing the role and permission matrix _(proposed)_.
 - The 4 seeded accounts cannot be deleted, deactivated, or have their email, password or role changed. Otherwise one visitor could lock everyone out until the next restore _(proposed)_.
 
-**Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits, so measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
+**Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits: local workerd accepts more than 100,000 iterations, and 100,000 took about 26 ms of wall time on the owner's machine in December 2026, which suggests that a login will not fit in 10 ms. Measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
 
 ## Demo data and restore
 
@@ -201,8 +207,8 @@ Do the steps in this order, each in its own branch and pull request (branch name
 
 - [x] Hono Worker with local D1, first schema and migrations. JSON Server moved to `legacy-server/`, and the Vite dev server proxies `/api` to the Worker (`feature/hono-worker`)
 - [x] Move from npm to a pnpm workspace: one lockfile, one `pnpm install` and `pnpm dev` for all three packages, shared tool versions in a catalog (`chore/pnpm-workspace`)
-- [ ] Login, logout and session; permission middleware
-- [ ] Users, customers and brands moved to the new API. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
+- [x] Login, logout and session, and the permission middleware, on the server with tests for every role against every permission. The roles and permissions moved to `shared/` (`feature/auth-session`)
+- [ ] Users, customers and brands moved to the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
 - [ ] Seed script with the 4 users; restore job, runnable locally
 - [ ] Tests for every role against every protected route
 - [ ] Remove `legacy-server/`, with JSON Server and `db.json`

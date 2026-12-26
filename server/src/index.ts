@@ -1,11 +1,26 @@
 import { Hono } from 'hono'
+import { csrf } from 'hono/csrf'
+import { HTTPException } from 'hono/http-exception'
 import { count } from 'drizzle-orm'
 import { getDb } from './db'
 import { users } from './db/schema'
+import { auth } from './routes/auth'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
+import type { AppEnv } from './types'
 
-// Env, with the DB binding, is generated from wrangler.jsonc by
-// `npm run types`
-const app = new Hono<{ Bindings: Env }>().basePath('/api')
+const app = new Hono<AppEnv>().basePath('/api')
+
+// Refuses a form post from another site, the one kind of request that a
+// browser sends cross-site with cookies and without asking first. The
+// session cookie is SameSite=Lax as well. Other site's JSON requests are
+// stopped by the browser, as the API sends no CORS headers.
+//
+// A body-less POST, such as logout, counts as a form post too. It passes
+// with `Sec-Fetch-Site: same-origin`, which browsers send, or with an Origin
+// that matches the request URL. Behind the Vite proxy the Worker sees
+// localhost:8787 while Origin says localhost:3000, so in development only
+// Sec-Fetch-Site lets it through.
+app.use(csrf())
 
 // Shows that the Worker runs and that the database has its migrations
 app.get('/health', async (c) => {
@@ -14,10 +29,24 @@ app.get('/health', async (c) => {
   return c.json({ status: 'ok' })
 })
 
+app.route('/auth', auth)
+
 // Errors are JSON with a short code, never an HTML page or a stack trace
+const errorCodes: Partial<Record<ContentfulStatusCode, string>> = {
+  400: 'invalid_request',
+  401: 'unauthorized',
+  403: 'forbidden',
+  404: 'not_found',
+}
+
 app.notFound((c) => c.json({ error: 'not_found' }, 404))
 
 app.onError((error, c) => {
+  // Thrown by Hono's middleware, such as csrf(), with a status to keep
+  if (error instanceof HTTPException) {
+    const { status } = error
+    return c.json({ error: errorCodes[status] ?? 'request_failed' }, status)
+  }
   console.error(error)
   return c.json({ error: 'internal_error' }, 500)
 })
