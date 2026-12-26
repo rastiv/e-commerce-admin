@@ -1,12 +1,12 @@
 # E-commerce admin panel
 
-An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). It has sign-in with four roles, and each role sees and can do different things.
+An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
 The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Every screen that works now runs on the new API: sign-in, users, the profile, customers and brands. The old [JSON Server](https://github.com/typicode/json-server) backend is still in the repository, unused, until the next step removes it. See [Roadmap](#roadmap).
 
 ## Features
 
-- Sign-in with four roles: administrator, manager, employee and guest.
+- A start page with one button per role: administrator, manager, employee and guest. There is no login form: each button signs you in as that role's demo account, and the server checks every request against the role.
 - Users, customers and brands of a shop for sports shoes and clothing, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
 - A profile page for the signed-in user.
 - English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
@@ -72,14 +72,16 @@ Run these in the root, for all parts at once, or in `client/` or `server/`, for 
 
 ## Roles and demo accounts
 
-Sign in with one of these accounts:
+Open http://localhost:3000 and choose a role. You are signed in as its demo account:
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Administrator | `admin@example.com` | `Admin@01` |
-| Manager | `manager@example.com` | `Manager@01` |
-| Employee | `employee@example.com` | `Employee@01` |
-| Guest | `guest@example.com` | `Guest@01` |
+| Role | Demo account |
+| --- | --- |
+| Administrator | `admin@example.com` |
+| Manager | `manager@example.com` |
+| Employee | `employee@example.com` |
+| Guest | `guest@example.com` |
+
+"Change role" in the menu at the top right takes you back to the start page.
 
 These four accounts stay usable for every visitor: you can change their name, address, phone and avatar, but not their email, password, role or status, and you cannot delete them. The other users are free to edit or delete. No one can delete their own account, deactivate it or change its role.
 
@@ -95,7 +97,7 @@ What each role can do on the finished screens:
 The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/src/roles.ts).
 
 > [!WARNING]
-> The API checks the permissions of every request, but it has no limit yet on how often someone can try to sign in. Until it has one, do not reuse this setup for real accounts.
+> Anyone can sign in as any role from the start page, by design: this is a public demo. The API checks the permissions of every request, but the sign-in itself is not meant for a real app.
 
 ## Roadmap
 
@@ -108,7 +110,7 @@ The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/sr
 
 ## Screenshots
 
-These were taken before the English and Bulgarian versions were added, so they do not show the language switcher.
+These were taken before the English and Bulgarian versions were added, so they do not show the language switcher. The first one shows the old login page, which the start page with the role buttons has replaced.
 
 ![Login page](./screenshots/login.jpg)
 ![Dashboard](./screenshots/dashboard.jpg)

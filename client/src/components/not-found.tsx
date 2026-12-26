@@ -24,13 +24,13 @@ export function NotFound() {
               {t('notFound.description')}
             </CardDescription>
             <Link
-              to={isSignedIn ? '/dashboard' : '/login'}
+              to={isSignedIn ? '/dashboard' : '/'}
               className="text-blue-600 flex gap-2 items-center justify-center"
             >
               <ArrowLeft size={16} />
               {isSignedIn
                 ? t('notFound.backToDashboard')
-                : t('notFound.backToLogin')}
+                : t('notFound.backToHome')}
             </Link>
           </div>
         </CardContent>

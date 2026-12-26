@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { env } from 'cloudflare:workers'
-import { ROLE_PERMISSIONS } from 'e-commerce-shared/roles'
-import { verifyPassword } from '../src/auth/password'
+import { ROLE_IDS, ROLE_PERMISSIONS } from 'e-commerce-shared/roles'
 import {
-  PASSWORD,
   countSessions,
   createUser,
-  hashWithIterations,
   login,
   postJson,
   request,
@@ -14,43 +11,77 @@ import {
   sessionSetCookie,
   withCookie,
 } from './helpers'
+import type { Role } from 'e-commerce-shared/roles'
 
 const SEVEN_DAYS_IN_SECONDS = 7 * 24 * 60 * 60
 
-describe('POST /api/auth/login', () => {
-  it('signs in, sets the session cookie and returns the user', async () => {
-    await createUser({ email: 'ada@example.com', role: 'manager' })
+// The demo account of each role, as the seed creates them
+const createDemoAccounts = async () => {
+  for (const role of ROLE_IDS) {
+    await createUser({ email: `${role}@example.com`, role, isDefault: true })
+  }
+}
 
-    const response = await postJson('/api/auth/login', {
-      email: 'ada@example.com',
-      password: PASSWORD,
+const signInAsRole = (role: string, headers: Record<string, string> = {}) =>
+  postJson('/api/auth/demo', { role }, headers)
+
+describe('POST /api/auth/demo', () => {
+  it.each(ROLE_IDS)(
+    'signs in as the %s demo account and sets the session cookie',
+    async (role: Role) => {
+      await createDemoAccounts()
+
+      const response = await signInAsRole(role)
+
+      expect(response.status).toBe(200)
+      const { user } = await response.json<{ user: Record<string, unknown> }>()
+      expect(user).toMatchObject({
+        email: `${role}@example.com`,
+        role,
+        isDefault: true,
+        permissions: ROLE_PERMISSIONS[role],
+      })
+      expect(user).not.toHaveProperty('passwordHash')
+      expect(JSON.stringify(user)).not.toContain('pbkdf2')
+
+      const cookie = sessionSetCookie(response)
+      expect(cookie).toMatch(/^__Host-session=[\w-]{43};/)
+      expect(cookie).toContain('HttpOnly')
+      expect(cookie).toContain('Secure')
+      expect(cookie).toContain('SameSite=Lax')
+      expect(cookie).toContain('Path=/')
+      expect(cookie).toContain(`Max-Age=${SEVEN_DAYS_IN_SECONDS}`)
+      expect(cookie).not.toContain('Domain')
+
+      const me = await request(
+        '/api/auth/me',
+        withCookie(sessionCookie(response) ?? ''),
+      )
+      expect((await me.json<{ user: { role: string } }>()).user.role).toBe(role)
+    },
+  )
+
+  it('signs in only as a demo account, never as another user with the role', async () => {
+    await createUser({
+      email: 'other.admin@example.com',
+      role: 'administrator',
     })
+    const response = await signInAsRole('administrator')
+    expect(response.status).toBe(404)
+    expect(await countSessions()).toBe(0)
 
-    expect(response.status).toBe(200)
-    const { user } = await response.json<{ user: Record<string, unknown> }>()
-    expect(user).toMatchObject({
-      email: 'ada@example.com',
-      firstName: 'Ada',
-      role: 'manager',
-      isActive: true,
-      permissions: ROLE_PERMISSIONS.manager,
-    })
-    expect(user).not.toHaveProperty('passwordHash')
-    expect(JSON.stringify(user)).not.toContain('pbkdf2')
-
-    const cookie = sessionSetCookie(response)
-    expect(cookie).toMatch(/^__Host-session=[\w-]{43};/)
-    expect(cookie).toContain('HttpOnly')
-    expect(cookie).toContain('Secure')
-    expect(cookie).toContain('SameSite=Lax')
-    expect(cookie).toContain('Path=/')
-    expect(cookie).toContain(`Max-Age=${SEVEN_DAYS_IN_SECONDS}`)
-    expect(cookie).not.toContain('Domain')
+    await createDemoAccounts()
+    const { user } = await (
+      await signInAsRole('administrator')
+    ).json<{
+      user: { email: string }
+    }>()
+    expect(user.email).toBe('administrator@example.com')
   })
 
   it('stores only a hash of the session token', async () => {
-    await createUser()
-    const cookie = await login('ada@example.com')
+    await createDemoAccounts()
+    const cookie = sessionCookie(await signInAsRole('guest')) ?? ''
     const token = cookie.split('=')[1]
 
     const { results } = await env.DB.prepare('SELECT id FROM sessions').all<{
@@ -61,97 +92,60 @@ describe('POST /api/auth/login', () => {
     expect(results[0]?.id).not.toContain(token)
   })
 
-  it('ignores case and spaces around the email', async () => {
-    await createUser({ email: 'ada@example.com' })
-    const response = await postJson('/api/auth/login', {
-      email: '  Ada@Example.COM ',
-      password: PASSWORD,
-    })
+  it('ends the session this browser had when the role changes', async () => {
+    await createDemoAccounts()
+    const asGuest = sessionCookie(await signInAsRole('guest')) ?? ''
+
+    const response = await signInAsRole('manager', { cookie: asGuest })
     expect(response.status).toBe(200)
+    expect(await countSessions()).toBe(1)
+    expect((await request('/api/auth/me', withCookie(asGuest))).status).toBe(
+      401,
+    )
   })
 
-  it('gives the same answer for a wrong password and an unknown email', async () => {
-    await createUser({ email: 'ada@example.com' })
+  it('keeps the sessions of other visitors with the same role', async () => {
+    await createDemoAccounts()
+    const first = sessionCookie(await signInAsRole('guest')) ?? ''
+    await signInAsRole('guest')
 
-    for (const credentials of [
-      { email: 'ada@example.com', password: 'wrong' },
-      { email: 'nobody@example.com', password: PASSWORD },
-    ]) {
-      const response = await postJson('/api/auth/login', credentials)
-      expect(response.status).toBe(401)
-      expect(await response.json()).toEqual({ error: 'invalid_credentials' })
-      expect(sessionSetCookie(response)).toBeUndefined()
-    }
-    expect(await countSessions()).toBe(0)
-  })
-
-  it('refuses a deactivated account, but tells only someone with the password', async () => {
-    await createUser({ email: 'ada@example.com', isActive: false })
-
-    const right = await postJson('/api/auth/login', {
-      email: 'ada@example.com',
-      password: PASSWORD,
-    })
-    expect(right.status).toBe(403)
-    expect(await right.json()).toEqual({ error: 'account_inactive' })
-
-    const wrong = await postJson('/api/auth/login', {
-      email: 'ada@example.com',
-      password: 'wrong',
-    })
-    expect(wrong.status).toBe(401)
-    expect(await countSessions()).toBe(0)
+    expect(await countSessions()).toBe(2)
+    expect((await request('/api/auth/me', withCookie(first))).status).toBe(200)
   })
 
   it.each([
-    ['not JSON', 'email=ada@example.com'],
-    ['a JSON array', '[]'],
-    ['no password', JSON.stringify({ email: 'ada@example.com' })],
-    ['an empty email', JSON.stringify({ email: ' ', password: PASSWORD })],
-    ['a number', JSON.stringify({ email: 'ada@example.com', password: 1234 })],
-    [
-      'a password too long to hash',
-      JSON.stringify({ email: 'ada@example.com', password: 'x'.repeat(1025) }),
-    ],
+    ['not JSON', 'role=guest'],
+    ['an unknown role', JSON.stringify({ role: 'superuser' })],
+    ['no role', JSON.stringify({})],
   ])('answers 400 to %s', async (_case, body) => {
-    const response = await request('/api/auth/login', {
+    await createDemoAccounts()
+    const response = await request('/api/auth/demo', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body,
     })
     expect(response.status).toBe(400)
-    expect(await response.json()).toEqual({ error: 'invalid_request' })
+    expect(await countSessions()).toBe(0)
   })
 
-  it('replaces a hash with older settings, keeping updatedAt', async () => {
-    const user = await createUser({
-      passwordHash: await hashWithIterations(PASSWORD, 1000),
+  it('has no password login', async () => {
+    await createDemoAccounts()
+    const response = await postJson('/api/auth/login', {
+      email: 'guest@example.com',
+      password: 'Guest@01',
     })
-
-    await login('ada@example.com')
-
-    const row = await env.DB.prepare(
-      'SELECT password_hash, updated_at FROM users WHERE id = ?',
-    )
-      .bind(user.id)
-      .first<{ password_hash: string; updated_at: string }>()
-    expect(row?.password_hash).toMatch(/^pbkdf2_sha256\$100000\$/)
-    expect(await verifyPassword(PASSWORD, row?.password_hash ?? '')).toEqual({
-      valid: true,
-      needsRehash: false,
-    })
-    expect(row?.updated_at).toBe(user.updatedAt)
+    expect(response.status).toBe(404)
   })
 
   it('refuses a form posted from another site', async () => {
-    await createUser()
-    const response = await request('/api/auth/login', {
+    await createDemoAccounts()
+    const response = await request('/api/auth/demo', {
       method: 'POST',
       headers: {
         'content-type': 'application/x-www-form-urlencoded',
         origin: 'https://evil.example',
       },
-      body: `email=ada@example.com&password=${PASSWORD}`,
+      body: 'role=administrator',
     })
     expect(response.status).toBe(403)
     expect(await response.json()).toEqual({ error: 'forbidden' })

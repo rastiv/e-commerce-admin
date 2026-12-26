@@ -12,7 +12,7 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 - `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users`, `sessions`, `customers` and `brands` tables, `GET /api/health`, login, logout and `/me` under `/api/auth` with the permission middleware, and the users, profile, customers and brands routes.
 - `shared/`: the roles and permissions, and the country codes, imported by the client and the server.
 - `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. The app no longer uses it: its data has no customers or brands any more, and only the unused placeholder `client/src/api/products.ts` imports `client/src/lib/axios-instance.ts`. `pnpm dev` still starts it, until the next step of stage 2 removes it.
-- Working: login, profile, users, customers, brands, all in English and Bulgarian. All of them run on the new API.
+- Working: the landing page with one sign-in button per role, profile, users, customers, brands, all in English and Bulgarian. All of them run on the new API.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
 Known problems:
@@ -69,6 +69,7 @@ Replace this section when stage 2 changes the setup.
 - **Frontend:** keep the existing app and upgrade its dependencies. No redesign.
 - **UI primitives:** move from Radix UI to Base UI in stage 3, after the backend and before the catalog adds new screens. Radix is still maintained, but shadcn/ui has made Base UI its default since July 2026, and Base UI releases about once a month. Until the move, add no new Radix components _(proposed)_.
 - **Users:** one seeded demo account for each of the 4 roles (administrator, manager, employee, guest), plus 4 ordinary users that visitors may edit or delete. Names are made up and emails use `example.com`.
+- **Sign-in:** there is no login form. A landing page presents the demo and has one button per role, which signs the visitor in as that role's demo account with a real server session. "Change role" in the header ends the session and returns to the landing page. Users keep their passwords, which the users screens set and change as a real admin panel would, but no one signs in with them.
 - **Data:** a large, realistic seeded data set.
 - **Shop:** the demo shop sells sports shoes and clothing. Its brands are made up, with `example.com` websites, so the demo shows no invented products or prices under a real company's name.
 - **Public demo:** visitors can change data. A cron job restores the initial state.
@@ -117,25 +118,24 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - The roles, the permissions and the role to permission mapping are defined once, in `shared/src/roles.ts`. The client imports them through `client/src/lib/roles.ts`, the server from `e-commerce-shared/roles`. For a role that comes in as text, use `permissionsFor(role)` or `hasPermission(role, permission)`: an unknown role has no permissions.
 - Derive permissions from the role on the server, on every request, so a role change applies at once. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles. In `legacy-server/db.json` each user record still stores its own copy of the permissions.
 - Routes so far:
-  - `POST /api/auth/login` (email and password as JSON, answers `{ user }` and sets the cookie), `POST /api/auth/logout` (always 204) and `GET /api/auth/me`.
+  - `POST /api/auth/demo` (`{ role }` as JSON, answers `{ user }` and sets the cookie) signs in as the active demo account of the role and ends the session the browser had. `POST /api/auth/logout` (always 204) and `GET /api/auth/me`. There is no password login.
   - `/api/users`: list (`page`, `limit` up to 100, `sort`, `order`, `q` over the name and email, `role`, answers `{ data, total }`), get, create, `PATCH`, `PUT /:id/password` and delete, each with its `*_user` permission.
   - `/api/profile`: `PATCH` for the signed-in user's own details, and `PUT /password`, which needs the current password. Any role. The role and status cannot change there.
 - `/api/customers`: list (`page`, `limit`, `sort`, `order`, `q` over the name, email and city, `gender`, answers `{ data, total }`), get, create, `PATCH` and delete, each with its `*_customer` permission. Customers have no password.
 - `/api/brands`: list (`page`, `limit`, `sort`, `order`, `q` over the name and website, answers `{ data, total }`), get, create, `PATCH` and delete, each with its `*_brand` permission. A name is unique whatever its case (an index on `name COLLATE NOCASE`, which folds only ASCII letters), and the list sorts names the same way. The website must be an `http` or `https` link.
 - Request bodies are checked with zod (`server/src/users/fields.ts`, `server/src/customers/fields.ts`, `server/src/brands/fields.ts`, with the shared rules in `server/src/lib/fields.ts`), and unknown keys, such as a permissions list, are dropped. The client checks the same rules in `client/src/schemas/`, so keep both in step until the schemas move to `shared/`.
-- **Session:** a random 32-byte token in the `__Host-session` cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The `sessions` table stores only the token's SHA-256 hash, so a copy of the database cannot be used to sign in. A session ends after 7 days without use. Each use moves the end forward, but the row is written at most once a day, to save D1 writes. A session ends at once when its user is deactivated or deleted. Login removes the user's expired sessions. Nothing sensitive goes in `localStorage`.
-- **Passwords:** PBKDF2-SHA256 from Web Crypto, 100,000 iterations and a 16-byte salt, in `server/src/auth/password.ts`. The stored text names the algorithm and the iterations (`pbkdf2_sha256$100000$<salt>$<hash>`), so stronger settings can replace them: login rehashes a password whose hash uses other settings. An unknown email is checked against a dummy hash, so it takes as long as a wrong password and gets the same answer.
+- **Session:** a random 32-byte token in the `__Host-session` cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The `sessions` table stores only the token's SHA-256 hash, so a copy of the database cannot be used to sign in. A session ends after 7 days without use. Each use moves the end forward, but the row is written at most once a day, to save D1 writes. A session ends at once when its user is deactivated or deleted. Signing in removes the user's expired sessions, which matters as all visitors of a role share one demo account. Nothing sensitive goes in `localStorage`.
+- **Passwords:** PBKDF2-SHA256 from Web Crypto, 100,000 iterations and a 16-byte salt, in `server/src/auth/password.ts`. The stored text names the algorithm and the iterations (`pbkdf2_sha256$100000$<salt>$<hash>`), so stronger settings can replace them later. Passwords are hashed when a user is created or a password is set, and checked only when the profile changes its own password, which needs the current one.
 - **CSRF:** Hono's `csrf()` refuses form posts and body-less POSTs from other sites, judged by `Sec-Fetch-Site` or `Origin`. Other sites cannot send JSON requests at all, because the API sends no CORS headers.
-- Errors are JSON with a stable code: 400 `invalid_request`, 401 `unauthorized` when not signed in, 401 `invalid_credentials` for a wrong email or password, 403 `forbidden` when the permission is missing, 403 `account_inactive` (only to someone who knows the password), 403 `demo_account`, 403 `own_account`, 400 `wrong_password`, 404 `not_found`, 409 `email_taken`, 409 `name_taken`, 500 `internal_error`. A 400 `invalid_request` also lists the failing `fields`.
+- Errors are JSON with a stable code: 400 `invalid_request`, 401 `unauthorized` when not signed in, 403 `forbidden` when the permission is missing, 403 `demo_account`, 403 `own_account`, 400 `wrong_password`, 404 `not_found`, 409 `email_taken`, 409 `name_taken`, 500 `internal_error`. A 400 `invalid_request` also lists the failing `fields`.
 - Never return password hashes from the API. `toAuthUser()` in `server/src/auth/user.ts` lists the fields the API sends one by one, so a new column is not sent by accident.
-- One-click login for each role on the login page _(proposed)_.
 - A page showing the role and permission matrix _(proposed)_.
-- The 4 demo accounts (`isDefault`) keep what one needs to sign in: their email, password, role and active status cannot change, and they cannot be deleted. Otherwise one visitor could lock everyone out until the next restore. Their name, address, phone and avatar may change. The API enforces this (403 `demo_account`), and the UI disables those fields and hides those actions.
+- The 4 demo accounts (`isDefault`) keep their email, password, role and active status, and they cannot be deleted. The role buttons sign in as them, so otherwise one visitor could break a role for everyone until the next restore. Their name, address, phone and avatar may change. The API enforces this (403 `demo_account`), and the UI disables those fields and hides those actions.
 - No one can delete their own account, deactivate it or change its role (403 `own_account`), so an administrator cannot lock themselves out by mistake.
 - Setting a password signs that user out everywhere, except in the browser where they set their own. Deactivating a user ends their sessions.
-- **In the client:** `client/src/context/auth-context.tsx` asks `GET /api/auth/me` on start, and shows a spinner until the answer comes. A 401 from any other route signs the user out in the app (`setUnauthorizedHandler` in `client/src/lib/api-client.ts`), and the protected layout opens the login page. Signing in or out clears the query cache, so no data of the previous user stays visible.
+- **In the client:** `client/src/context/auth-context.tsx` asks `GET /api/auth/me` on start, and shows a spinner until the answer comes. A 401 from any other route signs the user out in the app (`setUnauthorizedHandler` in `client/src/lib/api-client.ts`), and the protected layout opens the landing page. Signing in or out clears the query cache, so no data of the previous user stays visible.
 
-**Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits: local workerd accepts more than 100,000 iterations, and 100,000 took about 26 ms of wall time on the owner's machine in December 2026, which suggests that a login will not fit in 10 ms. Measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
+**Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits: local workerd accepts more than 100,000 iterations, and 100,000 took about 26 ms of wall time on the owner's machine in December 2026, which suggests that one hash will not fit in 10 ms. With no password login, only creating a user, setting a password and changing the own password hash, so signing in is not affected. Measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
 
 ## Demo data and restore
 
@@ -159,13 +159,13 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - The API returns stable error codes, and the client translates them: `useApiErrorMessage()` from `client/src/hooks/use-api-error-message.ts` turns an `ApiError` into a message from `apiErrors` in the `common` namespace. A new code that the UI shows gets its own key there, in `en` and `bg`. Other codes get `apiErrors.unknown`.
 - Zod messages are translation keys in the `common` namespace, written with `translationKey('validation.email')` so a misspelled key is a type error. `FormMessage` translates them, so an error on screen follows a change of language. A message that is not a key, such as a Zod default, is shown as it is.
 - Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
-- Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions), `customers` and `brands`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
+- Namespaces so far: `common`, `auth` (the landing page), `dashboard`, `users` (users, profile, roles and permissions), `customers` and `brands`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
 - Roles, permissions, avatars and genders are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`).
 - Countries are stored as ISO 3166-1 codes, listed in `shared/src/countries.ts`, so the API accepts only those. Their names come from `Intl.DisplayNames` in the active language, so they need no translation files, and the country list is sorted with `Intl.Collator`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
 - Format dates, numbers and currency with `useFormat()` from `client/src/hooks/use-format.ts`, built on `Intl` in `client/src/lib/format.ts`. Format when rendering. Do not format in a query function or a loader, because their results are cached and would stay in the old language. The API sends timestamps as ISO 8601 strings, and the types say so. English uses the `en-GB` locale (day first, 24-hour time, weeks from Monday). Dates show in the medium style, such as `25 Dec 2026, 23:14` and `25.12.2026 г., 23:14`. Money is in euros (`CURRENCY`). A count in a translation uses `{{count, number}}`.
 - The date picker (`components/ui/calendar.tsx`) takes its react-day-picker locale from the active language: `enGB` or `bg`. That locale also translates its hidden texts.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
-- The language switcher sits in the header and on the login page. Languages are named in themselves (English, Български), and those names are not translated.
+- The language switcher sits in the header and on the landing page. Languages are named in themselves (English, Български), and those names are not translated.
 
 ### Catalog content
 
@@ -222,10 +222,11 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Users and profile on the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Demo accounts and your own account are protected. JSON Server's routes are open until customers and brands move (`feature/users-api`)
 - [x] Customers on the new API, with 150 generated demo customers. Customers have no password, so the password fields, the "Change password" action and dialog are gone, and so are the customers in `legacy-server/db.json` (`feature/customers-api`)
 - [x] Brands on the new API, with 20 made-up brands of sports shoes and clothing. With that, nothing in the app uses JSON Server any more (`feature/brands-api`)
+- [x] A landing page with one button per role replaces the login form. Each button opens a real session for the role's demo account (`POST /api/auth/demo`), the password login is gone, and "Change role" replaces "Log out" (`feature/role-landing-page`)
 - [ ] Restore job, runnable locally
 - [ ] Tests for every role against every protected route
 - [ ] Remove `legacy-server/`, with JSON Server and `db.json`
-- [ ] Trial deploy to Cloudflare to measure login and restore CPU time _(proposed)_
+- [ ] Trial deploy to Cloudflare to measure the CPU time of password hashing and of the restore _(proposed)_
 
 ### 3. Base UI
 
@@ -263,7 +264,7 @@ Steps:
 ### 6. Release 1.0.0
 
 - [ ] Full seed data set and nightly cron in production
-- [ ] Rate limits on login and uploads _(proposed)_
+- [ ] Rate limits on signing in (each one writes a session row) and on uploads _(proposed)_
 - [ ] Deploy to the subdomain
 - [ ] Tag `v1.0.0`, then set up tag-triggered CI/CD in GitHub
 

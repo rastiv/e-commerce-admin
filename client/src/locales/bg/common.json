@@ -6,8 +6,7 @@
     "lightMode": "Светла тема",
     "darkMode": "Тъмна тема",
     "profile": "Моят профил",
-    "changePassword": "Смяна на паролата",
-    "logOut": "Изход"
+    "changeRole": "Смяна на ролята"
   },
   "nav": {
     "home": "Начало",
@@ -29,7 +28,7 @@
   "notFound": {
     "description": "Страницата не е намерена",
     "backToDashboard": "Обратно към таблото",
-    "backToLogin": "Обратно към входа"
+    "backToHome": "Обратно към началната страница"
   },
   "unauthorized": {
     "title": "Без достъп",
@@ -39,7 +38,7 @@
   "error": {
     "title": "Нещо се обърка",
     "unknown": "Неизвестна грешка",
-    "toLogin": "Към страницата за вход",
+    "toHome": "Към началната страница",
     "reload": "Презареди страницата"
   },
   "underConstruction": {
