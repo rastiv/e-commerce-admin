@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 import { ROLE_IDS } from 'e-commerce-shared/roles'
+import { brandFields } from '../src/brands/fields'
 import { customerFields } from '../src/customers/fields'
+import { seedBrands } from '../seed/brands'
 import {
   CUSTOMER_COUNT,
   generateCustomers,
@@ -87,5 +89,34 @@ describe('seed customers', () => {
       new Set(seedCustomers.map((customer) => customer.country)).size,
     ).toBeGreaterThan(4)
     expect(seedCustomers.some((customer) => !customer.isActive)).toBe(true)
+  })
+})
+
+describe('seed brands', () => {
+  const schema = z.object(brandFields)
+
+  it('pass the API rules for brands, with ids from 1', () => {
+    seedBrands.forEach((brand, index) => {
+      expect(brand.id).toBe(index + 1)
+      expect(schema.safeParse(brand).success, brand.name).toBe(true)
+    })
+  })
+
+  it('have names that differ also when case is ignored', () => {
+    const names = seedBrands.map((brand) => brand.name.toLowerCase())
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  it('link only to example.com', () => {
+    for (const { url } of seedBrands) {
+      if (url) expect(new URL(url).hostname).toMatch(/\.example\.com$/)
+    }
+  })
+
+  it('have timestamps in toISOString() format, never updated before created', () => {
+    for (const brand of seedBrands) {
+      expect(new Date(brand.createdAt).toISOString()).toBe(brand.createdAt)
+      expect(brand.updatedAt >= brand.createdAt).toBe(true)
+    }
   })
 })

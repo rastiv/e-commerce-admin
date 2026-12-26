@@ -26,7 +26,6 @@
   "toast": {
     "created": "Brand added successfully",
     "createFailed": "Failed to add brand. {{message}}",
-    "idMissing": "Brand ID is missing in the response.",
     "updated": "Brand updated successfully",
     "updateFailed": "Failed to update brand. {{message}}",
     "deleted": "Brand deleted successfully",

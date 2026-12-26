@@ -2,12 +2,12 @@
 
 An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). It has sign-in with four roles, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Sign-in, users, the profile and customers already run on the new API. Brands still run on [JSON Server](https://github.com/typicode/json-server) until they move. See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Every screen that works now runs on the new API: sign-in, users, the profile, customers and brands. The old [JSON Server](https://github.com/typicode/json-server) backend is still in the repository, unused, until the next step removes it. See [Roadmap](#roadmap).
 
 ## Features
 
 - Sign-in with four roles: administrator, manager, employee and guest.
-- Users, customers and brands, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
+- Users, customers and brands of a shop for sports shoes and clothing, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
 - A profile page for the signed-in user.
 - English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
 - Light and dark themes, and a layout that works on phones.
@@ -24,7 +24,7 @@ Products, categories, orders, discounts, languages and the dashboard cards are p
 | Languages | i18next, react-i18next, `Intl` |
 | Tooling | Vite 8, TypeScript 6, ESLint, Prettier, Vitest with jsdom |
 | Backend | Hono 5 on Cloudflare Workers, D1 (SQLite), Drizzle ORM, Zod 4, Wrangler, Vitest in the Workers runtime |
-| Old backend, until stage 2 ends | JSON Server, for brands |
+| Old backend, unused, until stage 2 removes it | JSON Server |
 
 ## Getting started
 
@@ -33,11 +33,11 @@ You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](ht
 The repository is a pnpm workspace with four parts:
 
 - `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile and customers, and checks the permissions of every request.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers and brands, and checks the permissions of every request.
 - `shared/`: the roles and permissions, used by both the app and the API.
-- `legacy-server/`: JSON Server, which the app still uses for brands while stage 2 is in progress.
+- `legacy-server/`: JSON Server, the old backend. The app no longer uses it, and the next step of stage 2 removes it.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo users and 150 made-up customers. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers and 20 brands, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install
@@ -53,7 +53,7 @@ pnpm dev
 
 This runs JSON Server on http://localhost:3001, the Worker on http://localhost:8787 and the app on http://localhost:3000. To start only one part, run `pnpm dev` in its folder.
 
-The app finds JSON Server through `VITE_API_URL` in `client/.env.development`. Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health.
+Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health.
 
 ### Scripts
 
@@ -95,7 +95,7 @@ What each role can do on the finished screens:
 The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/src/roles.ts).
 
 > [!WARNING]
-> The new API checks the permissions for sign-in, users, the profile and customers. Brands are still on JSON Server, which checks nothing, so anyone who calls it directly can change them. Stage 2 moves them to the new API. Until then, do not reuse this setup in a real app.
+> The API checks the permissions of every request, but it has no limit yet on how often someone can try to sign in. Until it has one, do not reuse this setup for real accounts.
 
 ## Roadmap
 

@@ -261,40 +261,6 @@
       "id": 8
     }
   ],
-  "brands": [
-    {
-      "name": "New Balance",
-      "url": "https://www.newbalance.com/",
-      "description": "",
-      "createdAt": "2025-07-14T10:21:55.009Z",
-      "updatedAt": "2025-07-14T11:31:35.818Z",
-      "id": 1
-    },
-    {
-      "name": "Adidas",
-      "url": "https://www.adidas.com/",
-      "description": "",
-      "createdAt": "2025-07-14T20:03:01.869Z",
-      "updatedAt": "2025-07-14T20:03:01.869Z",
-      "id": 2
-    },
-    {
-      "name": "Asics",
-      "url": "https://www.asics.com",
-      "description": "",
-      "createdAt": "2025-07-14T20:03:27.728Z",
-      "updatedAt": "2025-07-14T20:03:50.649Z",
-      "id": 3
-    },
-    {
-      "name": "Puma",
-      "url": "https://www.puma.com",
-      "description": "",
-      "createdAt": "2025-07-14T20:04:18.845Z",
-      "updatedAt": "2025-07-16T10:21:29.216Z",
-      "id": 4
-    }
-  ],
   "categories": [],
   "products": [],
   "orders": [],

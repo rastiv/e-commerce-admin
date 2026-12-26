@@ -12,12 +12,14 @@ import { brandFormSchema } from '@/schemas/brand-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { brandQueryOptions, editBrand } from '@/api/brands'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { BrandForm } from './brand-form'
 import type { BrandFormType } from '@/schemas/brand-form'
 
 export function BrandScreen() {
   const { t } = useTranslation('brands')
   const { brandId } = useParams({ strict: false })
+  const apiErrorMessage = useApiErrorMessage()
   const queryClient = useQueryClient()
   const brandQuery = useSuspenseQuery(brandQueryOptions(Number(brandId)))
   const { data: brand } = brandQuery
@@ -46,7 +48,7 @@ export function BrandScreen() {
       toast.success(t('toast.updated'))
     },
     onError: (err) => {
-      toast.error(t('toast.updateFailed', { message: err.message }))
+      toast.error(t('toast.updateFailed', { message: apiErrorMessage(err) }))
     },
   })
 

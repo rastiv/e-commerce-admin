@@ -5,6 +5,7 @@ import {
   integer,
   sqliteTable,
   text,
+  uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { ROLE_IDS } from 'e-commerce-shared/roles'
 
@@ -112,3 +113,22 @@ export const customers = sqliteTable(
 )
 
 export type CustomerRow = typeof customers.$inferSelect
+
+// The brands of the shop's products. Not translated: a brand has one name.
+export const brands = sqliteTable(
+  'brands',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    url: text('url'),
+    description: text('description'),
+    ...timestamps,
+  },
+  // One brand per name, whatever the case, so "puma" cannot sit next to
+  // "Puma". NOCASE folds only ASCII letters, like LIKE.
+  (table) => [
+    uniqueIndex('brands_name_unique').on(sql`${table.name} COLLATE NOCASE`),
+  ],
+)
+
+export type BrandRow = typeof brands.$inferSelect

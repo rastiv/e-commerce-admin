@@ -1,8 +1,8 @@
 import axios from 'axios'
 
-// JSON Server, for the brands until they move to the new API
-// (lib/api-client.ts). Its routes are open, as the app now signs in through
-// the new API (see legacy-server/routes.json).
+// JSON Server. Since the brands moved to the new API (lib/api-client.ts),
+// only the unused placeholder in api/products.ts imports it. Both go when
+// legacy-server/ is removed.
 const API_URL = import.meta.env.VITE_API_URL
 
 const axiosInstance = axios.create({

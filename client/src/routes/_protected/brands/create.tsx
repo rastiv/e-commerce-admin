@@ -11,6 +11,7 @@ import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { BrandForm } from '@/components/brands/brand-form'
 import { translationKey } from '@/lib/i18n'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { BrandFormType } from '@/schemas/brand-form'
 
 export const Route = createFileRoute('/_protected/brands/create')({
@@ -45,6 +46,7 @@ export const Route = createFileRoute('/_protected/brands/create')({
 function BrandCreatePage() {
   const { t } = useTranslation('brands')
   const navigate = useNavigate()
+  const apiErrorMessage = useApiErrorMessage()
 
   const initialValues = {
     name: '',
@@ -62,17 +64,13 @@ function BrandCreatePage() {
     onSuccess: (data) => {
       form.reset()
       toast.success(t('toast.created'))
-      if (data.id !== undefined) {
-        navigate({
-          to: '/brands/$brandId',
-          params: { brandId: String(data.id) },
-        })
-      } else {
-        toast.error(t('toast.idMissing'))
-      }
+      navigate({
+        to: '/brands/$brandId',
+        params: { brandId: String(data.id) },
+      })
     },
     onError: (err) => {
-      toast.error(t('toast.createFailed', { message: err.message }))
+      toast.error(t('toast.createFailed', { message: apiErrorMessage(err) }))
     },
   })
 

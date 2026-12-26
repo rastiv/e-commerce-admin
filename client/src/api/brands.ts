@@ -1,25 +1,45 @@
 import { queryOptions } from '@tanstack/react-query'
-import axiosInstance from '@/lib/axios-instance'
-import { removeKeys } from '@/lib/utils'
+import { apiClient } from '@/lib/api-client'
 import type { Brand, BrandForm, BrandsList } from '@/types/brand'
 import type { BrandsPageSearchType } from '@/types/search'
 
+// A brand as the API sends it: a missing value is null
+type ApiBrand = Omit<Brand, 'url' | 'description'> & {
+  url: string | null
+  description: string | null
+}
+
+const fromApiBrand = (brand: ApiBrand): Brand => ({
+  ...brand,
+  url: brand.url ?? '',
+  description: brand.description ?? '',
+})
+
+// The fields the API accepts. It stores an empty text as null.
+const toApiBody = ({ name, url, description }: BrandForm) => ({
+  name,
+  url,
+  description,
+})
+
+// The table keeps its state in the URL as _page, _limit, _sort and _order
+const toListParams = (search: BrandsPageSearchType) => ({
+  page: search._page,
+  limit: search._limit,
+  sort: search._sort,
+  order: search._order,
+  q: search.q || undefined,
+})
+
 export const getBrands = async (
-  params: BrandsPageSearchType,
-): Promise<{
-  data: Array<BrandsList>
-  total: number
-}> => {
-  const result = await axiosInstance.get('/brands', { params })
+  search: BrandsPageSearchType,
+): Promise<{ data: Array<BrandsList>; total: number }> => {
+  const { data } = await apiClient.get<{
+    data: Array<ApiBrand>
+    total: number
+  }>('/brands', { params: toListParams(search) })
 
-  const data = result.data.map((brand: Brand) =>
-    removeKeys(brand, ['description']),
-  )
-
-  // Headers are strings
-  const total = Number(result.headers['x-total-count'] ?? data.length)
-
-  return { data, total }
+  return { data: data.data.map(fromApiBrand), total: data.total }
 }
 
 export const brandsQueryOptions = (search: BrandsPageSearchType) =>
@@ -29,9 +49,11 @@ export const brandsQueryOptions = (search: BrandsPageSearchType) =>
     placeholderData: (previousData) => previousData,
   })
 
-export const getBrand = async (brandId: number): Promise<BrandForm> => {
-  const brand = await axiosInstance.get<Brand>(`/brands/${brandId}`)
-  return removeKeys(brand.data, ['createdAt', 'updatedAt'])
+export const getBrand = async (brandId: number): Promise<Brand> => {
+  const { data } = await apiClient.get<{ brand: ApiBrand }>(
+    `/brands/${brandId}`,
+  )
+  return fromApiBrand(data.brand)
 }
 
 export const brandQueryOptions = (brandId: number) =>
@@ -40,46 +62,24 @@ export const brandQueryOptions = (brandId: number) =>
     queryFn: () => getBrand(brandId),
   })
 
-export const createBrand = async (params: BrandForm): Promise<BrandForm> => {
-  // 1) check if brand name is taken
-  const brandExists = await axiosInstance.get(`/brands?name=${params.name}`)
-  if (brandExists.data.length) {
-    throw new Error('Brand name is taken')
-  }
-
-  // 2) insert brand into DB
-  const today = new Date()
-  const result = await axiosInstance.post('/brands', {
-    ...params,
-    createdAt: today.toISOString(),
-    updatedAt: today.toISOString(),
-  })
-
-  // 3) return data for the newly created brand
-  return result.data
+export const createBrand = async (values: BrandForm): Promise<Brand> => {
+  const { data } = await apiClient.post<{ brand: ApiBrand }>(
+    '/brands',
+    toApiBody(values),
+  )
+  return fromApiBrand(data.brand)
 }
 
-export const editBrand = async (params: BrandForm): Promise<Brand> => {
-  // 1) check if brand name is taken
-  const brandExists = await axiosInstance.get(`/brands?name=${params.name}`)
-  if (brandExists.data.length) {
-    const {
-      data: [{ id }],
-    } = brandExists
-    if (id !== params.id) throw new Error('Brand name is taken')
-  }
-
-  // 2) edit brand
-  const today = new Date()
-  const result = await axiosInstance.patch(`/brands/${params.id}`, {
-    ...params,
-    updatedAt: today.toISOString(),
-  })
-
-  // 3) return data for the newly created brand
-  return result.data
+export const editBrand = async (
+  values: BrandForm & { id: number },
+): Promise<Brand> => {
+  const { data } = await apiClient.patch<{ brand: ApiBrand }>(
+    `/brands/${values.id}`,
+    toApiBody(values),
+  )
+  return fromApiBrand(data.brand)
 }
 
 export const deleteBrand = async (brandId: number): Promise<void> => {
-  await axiosInstance.delete(`/brands/${brandId}`)
+  await apiClient.delete(`/brands/${brandId}`)
 }
