@@ -18,12 +18,7 @@ export const Route = createFileRoute('/_protected')({
   beforeLoad: ({ context }) => {
     const { auth } = context
     if (!auth.currentUser) {
-      throw redirect({
-        to: '/login',
-        search: {
-          redirect: location.href,
-        },
-      })
+      throw redirect({ to: '/' })
     }
   },
   loader: () => ({
@@ -36,7 +31,7 @@ export const Route = createFileRoute('/_protected')({
 function ProtectedLayout() {
   const { currentUser } = useAuth()
   // The session ended while a page was open (see lib/api-client.ts)
-  if (!currentUser) return <Navigate to="/login" />
+  if (!currentUser) return <Navigate to="/" />
 
   return (
     <SidebarProvider>

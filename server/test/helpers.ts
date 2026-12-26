@@ -1,8 +1,10 @@
 // Renamed: ESLint takes a bare `exports` for CommonJS
 import { env, exports as worker } from 'cloudflare:workers'
+import { eq } from 'drizzle-orm'
 import { getDb } from '../src/db'
 import { brands, customers, users } from '../src/db/schema'
-import { hashPassword } from '../src/auth/password'
+import { hashPassword, verifyPassword } from '../src/auth/password'
+import { createSession } from '../src/auth/session'
 import { toBase64 } from '../src/lib/encoding'
 
 export const PASSWORD = 'Correct-Horse-9'
@@ -75,11 +77,14 @@ export const sessionSetCookie = (response: Response) =>
 export const sessionCookie = (response: Response) =>
   sessionSetCookie(response)?.split(';')[0]
 
-export const login = async (email: string, password = PASSWORD) => {
-  const response = await postJson('/api/auth/login', { email, password })
-  const cookie = sessionCookie(response)
-  if (!cookie) throw new Error(`Login failed with ${response.status}`)
-  return cookie
+// Signs the user in and returns the cookie, as `__Host-session=<token>`.
+// The demo has no password login, so this opens the session directly, as
+// POST /api/auth/demo does for a demo account.
+export const login = async (email: string) => {
+  const db = getDb(env.DB)
+  const user = await db.select().from(users).where(eq(users.email, email)).get()
+  if (!user) throw new Error(`No user with the email ${email}`)
+  return `__Host-session=${await createSession(db, user.id)}`
 }
 
 export const withCookie = (cookie: string) => ({ headers: { cookie } })
@@ -116,7 +121,7 @@ export const signInAs = async (
 ) => {
   const email = values.email ?? `${role}@example.com`
   const user = await createUser({ email, role, ...values })
-  return { user, cookie: await login(email, values.password) }
+  return { user, cookie: await login(email) }
 }
 
 // A customer with the required fields filled in
@@ -143,3 +148,16 @@ export const createBrand = (values: Partial<typeof brands.$inferInsert> = {}) =>
     .values({ name: 'Acme', ...values })
     .returning()
     .get()
+
+// Whether the user's stored hash matches the password. The demo has no
+// password login, so tests check a password set through the API this way.
+export const hasPassword = async (email: string, password: string) => {
+  const user = await getDb(env.DB)
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .get()
+  return user
+    ? (await verifyPassword(password, user.passwordHash)).valid
+    : false
+}

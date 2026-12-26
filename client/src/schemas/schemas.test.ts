@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brandFormSchema } from './brand-form'
 import { customerFormSchema } from './customer-form'
-import { loginFormSchema } from './login-form'
 import {
   changePasswordFormSchema,
   profileFormSchema,
@@ -43,27 +42,6 @@ const validUser = {
   password: validPassword,
   confirmPassword: validPassword,
 }
-
-describe('loginFormSchema', () => {
-  // The messages are translation keys, which the form translates
-  it('accepts an email and a password of any length', () => {
-    expect(
-      errorsOf(loginFormSchema, { email: 'a@example.com', password: 'a' }),
-    ).toEqual({})
-  })
-
-  it('rejects an invalid email', () => {
-    expect(
-      errorsOf(loginFormSchema, { email: 'not-an-email', password: 'abcdefg' }),
-    ).toEqual({ email: ['validation.email'] })
-  })
-
-  it('needs a password', () => {
-    expect(
-      errorsOf(loginFormSchema, { email: 'a@example.com', password: '' }),
-    ).toEqual({ password: ['validation.required'] })
-  })
-})
 
 describe('brandFormSchema', () => {
   it('needs a name of at least 2 characters', () => {

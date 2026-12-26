@@ -6,8 +6,7 @@
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
     "profile": "Your profile",
-    "changePassword": "Change password",
-    "logOut": "Log out"
+    "changeRole": "Change role"
   },
   "nav": {
     "home": "Home",
@@ -29,7 +28,7 @@
   "notFound": {
     "description": "Page not found",
     "backToDashboard": "Go back to Dashboard",
-    "backToLogin": "Go back to Login"
+    "backToHome": "Go back to the start page"
   },
   "unauthorized": {
     "title": "Unauthorized",
@@ -39,7 +38,7 @@
   "error": {
     "title": "Something went wrong",
     "unknown": "Unknown error",
-    "toLogin": "Go to Login page",
+    "toHome": "Go to the start page",
     "reload": "Reload page"
   },
   "underConstruction": {

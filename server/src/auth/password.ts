@@ -10,8 +10,12 @@ import { fromBase64, toBase64 } from '../lib/encoding'
 //
 // A stored hash names its algorithm and iteration count, such as
 // `pbkdf2_sha256$100000$<salt>$<hash>` in base64. verifyPassword() reports
-// when a hash uses other settings, so a stronger hash can replace it at the
-// user's next login.
+// when a hash uses other settings, so stronger settings can replace them
+// later without making the stored passwords unusable.
+//
+// The demo has no password login (see src/routes/auth.ts). Passwords are
+// still set and changed in the users screens, as in a real admin panel,
+// and the profile checks the current one before it sets a new one.
 const ALGORITHM = 'pbkdf2_sha256'
 export const PBKDF2_ITERATIONS = 100_000
 const MAX_ITERATIONS = 100_000
@@ -99,9 +103,3 @@ export const verifyPassword = async (
     needsRehash: valid && parsed.iterations !== PBKDF2_ITERATIONS,
   }
 }
-
-// A hash of a random password that nobody knows. Login checks it when no
-// account has the email, so an unknown email takes as long as a wrong
-// password, and the response time does not tell which emails exist.
-export const UNKNOWN_USER_HASH =
-  'pbkdf2_sha256$100000$TUKocS5Zr+FR/fCEFIfJlA==$TVzxKvv0MHas7LMaesY7C/arF6L9EZ5TjoBY0oXWIDk='

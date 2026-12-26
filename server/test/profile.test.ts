@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { env } from 'cloudflare:workers'
-import { createUser, login, postJson, send, signInAs } from './helpers'
+import { createUser, hasPassword, login, send, signInAs } from './helpers'
 
 type UserBody = { user: Record<string, unknown> }
 
@@ -105,12 +105,10 @@ describe('PUT /api/profile/password', () => {
       .first<{ n: number }>()
     expect(sessions?.n).toBe(1)
 
-    const old = await postJson('/api/auth/login', {
-      email: 'guest@example.com',
-      password: 'Correct-Horse-9',
-    })
-    expect(old.status).toBe(401)
-    await login('guest@example.com', NEW_PASSWORD)
+    expect(await hasPassword('guest@example.com', 'Correct-Horse-9')).toBe(
+      false,
+    )
+    expect(await hasPassword('guest@example.com', NEW_PASSWORD)).toBe(true)
   })
 
   it('refuses a weak password and a demo account', async () => {

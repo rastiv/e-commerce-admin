@@ -1,10 +1,9 @@
 import {
   ChevronsUpDown,
   CircleUserRound,
-  KeyRound,
   LoaderCircleIcon,
-  LogOut,
   Moon,
+  Repeat,
   Sun,
   User,
 } from 'lucide-react'
@@ -27,7 +26,6 @@ import {
 } from './ui/dropdown-menu'
 import { Separator } from './ui/separator'
 import { Breadcrumbs } from './breadcrumbs'
-import { useChangePasswordDialog } from './users/use-change-password-dialog'
 
 export function AppHeader() {
   const { t } = useTranslation()
@@ -35,13 +33,13 @@ export function AppHeader() {
   const { currentUser, logout } = useAuth()
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
-  const { dialog: changePasswordDialog, openDialog } = useChangePasswordDialog()
 
-  const handleLogout = async () => {
+  // Ends the session and opens the landing page, with its role buttons
+  const handleChangeRole = async () => {
     setIsLoading(true)
     await logout()
     setIsLoading(false)
-    navigate({ to: '/login' })
+    navigate({ to: '/' })
   }
 
   return (
@@ -111,29 +109,14 @@ export function AppHeader() {
                 {t('userMenu.profile')}
               </Link>
             </DropdownMenuItem>
-            {/* A demo account keeps its password */}
-            {!currentUser?.isDefault && (
-              <DropdownMenuItem
-                onClick={() =>
-                  openDialog({
-                    userId: currentUser?.id ?? 0,
-                    email: currentUser?.email ?? '',
-                  })
-                }
-              >
-                <KeyRound />
-                {t('userMenu.changePassword')}
-              </DropdownMenuItem>
-            )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} disabled={isLoading}>
-              <LogOut />
-              {t('userMenu.logOut')}
+            <DropdownMenuItem onClick={handleChangeRole} disabled={isLoading}>
+              <Repeat />
+              {t('userMenu.changeRole')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {changePasswordDialog}
     </header>
   )
 }

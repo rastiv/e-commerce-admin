@@ -1,12 +1,9 @@
 import { createContext, use, useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  login as apiLogin,
-  logout as apiLogout,
-  getCurrentUser,
-} from '@/api/auth'
+import { logout as apiLogout, getCurrentUser, signInAsRole } from '@/api/auth'
 import { setUnauthorizedHandler } from '@/lib/api-client'
 import { Spinner } from '@/components/common/spinner'
+import type { Role } from '@/lib/roles'
 import type { User } from '@/types/user'
 
 // Who is signed in. The session lives in an HttpOnly cookie that JavaScript
@@ -14,8 +11,8 @@ import type { User } from '@/types/user'
 // nothing about the session is kept in localStorage.
 export type AuthContextType = {
   currentUser: User | null
-  // Throws an ApiError, such as 'invalid_credentials', when it fails
-  login: (email: string, password: string) => Promise<User>
+  // Signs in as the role's demo account. Throws an ApiError when it fails.
+  signIn: (role: Role) => Promise<User>
   logout: () => Promise<void>
   // Only hides what the user may not do: the API checks every request
   hasPermission: (permission: string) => boolean
@@ -32,14 +29,15 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   useEffect(() => {
     getCurrentUser()
       .then(setCurrentUser)
-      // The API cannot be reached: show the login page, which says so
+      // The API cannot be reached: the landing page says so when a role
+      // button is used
       .catch(() => setCurrentUser(null))
       .finally(() => setIsLoading(false))
   }, [])
 
   // The session ended on the server, for example it expired or an
-  // administrator deactivated the user. The protected layout then sends the
-  // user to the login page.
+  // nightly restore removed it. The protected layout then sends the visitor
+  // to the landing page.
   useEffect(() => {
     setUnauthorizedHandler(() => {
       setCurrentUser(null)
@@ -48,8 +46,8 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     return () => setUnauthorizedHandler(undefined)
   }, [queryClient])
 
-  const login = async (email: string, password: string) => {
-    const user = await apiLogin(email, password)
+  const signIn = async (role: Role) => {
+    const user = await signInAsRole(role)
     // Nothing cached for a previous user stays visible
     queryClient.clear()
     setCurrentUser(user)
@@ -80,7 +78,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     <AuthContext
       value={{
         currentUser,
-        login,
+        signIn,
         logout,
         hasPermission,
         updateCurrentUser: setCurrentUser,

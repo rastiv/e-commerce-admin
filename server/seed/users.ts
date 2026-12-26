@@ -4,10 +4,10 @@ import type { Role } from 'e-commerce-shared/roles'
 // emails use example.com, which is reserved for examples and never
 // delivers mail.
 //
-// The first four are the demo accounts, one per role, listed on the login
-// page and in the README. They are marked isDefault, so the users routes
-// can keep visitors from deleting them or changing what one needs to sign
-// in.
+// The first four are the demo accounts, one per role. The landing page signs
+// visitors in as them, one button per role (POST /api/auth/demo). They are
+// marked isDefault, so the users routes can keep visitors from deleting
+// them or changing their role or status, which would break those buttons.
 // The others are ordinary users that visitors may edit or delete.
 export type SeedUser = {
   id: number
@@ -131,7 +131,7 @@ export const seedUsers: Array<SeedUser> = [
     createdAt: '2026-03-02T07:55:00.000Z',
     updatedAt: '2026-04-21T16:30:00.000Z',
   },
-  // Deactivated, so the demo shows what an inactive account sees at login
+  // Deactivated, so the users list shows an inactive account
   {
     id: 8,
     email: 'maya.hristova@example.com',

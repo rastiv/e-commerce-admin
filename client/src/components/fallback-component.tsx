@@ -38,10 +38,10 @@ export const FallbackComponent = ({
             </code>
             {error.status === 401 ? (
               <Link
-                to="/login"
+                to="/"
                 className="text-blue-600 flex gap-2 items-center justify-center"
               >
-                <ArrowLeft size={16} /> {t('error.toLogin')}
+                <ArrowLeft size={16} /> {t('error.toHome')}
               </Link>
             ) : (
               <Button onClick={resetErrorBoundary}>{t('error.reload')}</Button>

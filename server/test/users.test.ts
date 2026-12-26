@@ -5,8 +5,8 @@ import {
   PASSWORD,
   countSessions,
   createUser,
+  hasPassword,
   login,
-  postJson,
   request,
   send,
   signInAs,
@@ -234,7 +234,7 @@ describe('POST /api/users', () => {
       permissions: ROLE_PERMISSIONS.employee,
     })
     expect(user).not.toHaveProperty('passwordHash')
-    await login('new.user@example.com', NEW_PASSWORD)
+    expect(await hasPassword('new.user@example.com', NEW_PASSWORD)).toBe(true)
   })
 
   it('refuses an email that is taken, in any case', async () => {
@@ -409,12 +409,8 @@ describe('PUT /api/users/:id/password', () => {
 
     expect(response.status).toBe(204)
     expect(await sessionsOf(target.id)).toBe(0)
-    const old = await postJson('/api/auth/login', {
-      email: 'target@example.com',
-      password: PASSWORD,
-    })
-    expect(old.status).toBe(401)
-    await login('target@example.com', NEW_PASSWORD)
+    expect(await hasPassword('target@example.com', PASSWORD)).toBe(false)
+    expect(await hasPassword('target@example.com', NEW_PASSWORD)).toBe(true)
   })
 
   it('keeps the current session when you set your own', async () => {

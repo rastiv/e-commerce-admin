@@ -1,14 +1,14 @@
 import { ApiError, apiClient } from '@/lib/api-client'
 import { fromApiUser } from './users'
 import type { ApiUser } from './users'
+import type { Role } from '@/lib/roles'
 import type { User } from '@/types/user'
 
-// Sets the session cookie. Throws an ApiError with 'invalid_credentials' or
-// 'account_inactive' when it does not sign in.
-export const login = async (email: string, password: string): Promise<User> => {
-  const { data } = await apiClient.post<{ user: ApiUser }>('/auth/login', {
-    email,
-    password,
+// Signs in as the demo account of the role and sets the session cookie.
+// The demo has no login form: the landing page has one button per role.
+export const signInAsRole = async (role: Role): Promise<User> => {
+  const { data } = await apiClient.post<{ user: ApiUser }>('/auth/demo', {
+    role,
   })
   return fromApiUser(data.user)
 }

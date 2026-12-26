@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   PBKDF2_ITERATIONS,
-  UNKNOWN_USER_HASH,
   hashPassword,
   verifyPassword,
 } from '../src/auth/password'
@@ -76,12 +75,5 @@ describe('verifyPassword', () => {
       needsRehash: false,
     })
     expect((await verifyPassword('Seed@Check-2', madeInNode)).valid).toBe(false)
-  })
-
-  it('has a well-formed hash for unknown users, so the check does the full work', async () => {
-    expect(UNKNOWN_USER_HASH).toMatch(storedFormat)
-    expect((await verifyPassword('secret', UNKNOWN_USER_HASH)).valid).toBe(
-      false,
-    )
   })
 })
