@@ -7,14 +7,14 @@ import { CMDatePicker } from '../common/cm-date-picker'
 import { CMCombobox } from '../common/cm-combobox'
 
 type CustomerFormProps = {
-  isEditMode?: boolean
   customerIsActive: boolean
 }
 
-export function CustomerForm({
-  isEditMode = false,
-  customerIsActive,
-}: CustomerFormProps) {
+// A birth date can be from 1900 to today, as the API requires
+const FIRST_BIRTH_MONTH = new Date(1900, 0)
+
+export function CustomerForm({ customerIsActive }: CustomerFormProps) {
+  const today = new Date()
   const { t } = useTranslation(['customers', 'common'])
   const { countryOptions, genderLabel } = useLabels()
 
@@ -41,21 +41,6 @@ export function CustomerForm({
 
       <CMInput inputName="phone" label={t('common:fields.phone')} />
 
-      {!isEditMode && (
-        <div className="flex items-start gap-3 sm:gap-6">
-          <CMInput
-            inputName="password"
-            label={t('common:fields.newPassword')}
-            type="password"
-          />
-          <CMInput
-            inputName="confirmPassword"
-            label={t('common:fields.confirmPassword')}
-            type="password"
-          />
-        </div>
-      )}
-
       <div className="flex items-start gap-3 sm:gap-6">
         <CMSelect
           inputName="gender"
@@ -66,7 +51,13 @@ export function CustomerForm({
             label: genderLabel(value),
           }))}
         />
-        <CMDatePicker inputName="birthDate" label={t('fields.birthDate')} />
+        <CMDatePicker
+          inputName="birthDate"
+          label={t('fields.birthDate')}
+          startMonth={FIRST_BIRTH_MONTH}
+          endMonth={today}
+          disabled={{ before: FIRST_BIRTH_MONTH, after: today }}
+        />
       </div>
 
       <CMSwitchBox

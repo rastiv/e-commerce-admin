@@ -1,24 +1,16 @@
 import * as z from 'zod'
 import { ROLE_IDS } from 'e-commerce-shared/roles'
+import { email, optionalText, personName } from '../lib/fields'
 
 // The rules for user data that the API accepts. The client's forms check
 // the same rules first (client/src/schemas/user-form.ts), to show the
 // messages next to the fields. Unknown keys, such as a permissions list,
 // are dropped.
 
-// An empty or missing optional text is stored as NULL
-const optionalText = z
-  .string()
-  .trim()
-  .max(200)
-  .nullish()
-  .transform((value) => (value ? value : null))
-
 export const userFields = {
-  // Stored in lower case (see src/db/schema.ts)
-  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
-  firstName: z.string().trim().min(2).max(100),
-  lastName: z.string().trim().min(2).max(100),
+  email,
+  firstName: personName,
+  lastName: personName,
   address: optionalText,
   phone: optionalText,
   role: z.enum(ROLE_IDS),

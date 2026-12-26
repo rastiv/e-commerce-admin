@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brandFormSchema } from './brand-form'
-import { customerCreateFormSchema } from './customer-form'
+import { customerFormSchema } from './customer-form'
 import { loginFormSchema } from './login-form'
 import {
   changePasswordFormSchema,
@@ -31,8 +31,6 @@ const validCustomer = {
   country: 'BG',
   city: 'Sofia',
   isActive: true,
-  password: validPassword,
-  confirmPassword: validPassword,
 }
 
 const validUser = {
@@ -76,23 +74,31 @@ describe('brandFormSchema', () => {
   })
 })
 
-describe('customerCreateFormSchema', () => {
-  it('accepts a valid customer', () => {
-    expect(errorsOf(customerCreateFormSchema, validCustomer)).toEqual({})
+describe('customerFormSchema', () => {
+  it('accepts a valid customer, without a password', () => {
+    expect(errorsOf(customerFormSchema, validCustomer)).toEqual({})
   })
 
   it('accepts an optional birth date', () => {
     expect(
-      errorsOf(customerCreateFormSchema, {
+      errorsOf(customerFormSchema, {
         ...validCustomer,
         birthDate: new Date(2000, 9, 20),
       }),
     ).toEqual({})
   })
 
+  it('rejects a birth date in the future', () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    expect(
+      errorsOf(customerFormSchema, { ...validCustomer, birthDate: tomorrow }),
+    ).toEqual({ birthDate: ['validation.dateInFuture'] })
+  })
+
   it('reports each invalid field with its message', () => {
     expect(
-      errorsOf(customerCreateFormSchema, {
+      errorsOf(customerFormSchema, {
         ...validCustomer,
         email: 'jane',
         firstName: 'J',
@@ -105,29 +111,6 @@ describe('customerCreateFormSchema', () => {
       country: ['validation.countryRequired'],
       gender: [expect.any(String)],
     })
-  })
-
-  it.each([
-    ['short', 'Ab1', 'validation.passwordTooShort'],
-    ['no upper case', 'secret123', 'validation.passwordUppercase'],
-    ['no lower case', 'SECRET123', 'validation.passwordLowercase'],
-    ['no digit', 'SecretPass', 'validation.passwordDigit'],
-  ])('rejects a password with %s', (_case, password, message) => {
-    const errors = errorsOf(customerCreateFormSchema, {
-      ...validCustomer,
-      password,
-      confirmPassword: password,
-    })
-    expect(errors.password).toContain(message)
-  })
-
-  it('reports a password mismatch on confirmPassword', () => {
-    expect(
-      errorsOf(customerCreateFormSchema, {
-        ...validCustomer,
-        confirmPassword: 'Other1234',
-      }),
-    ).toEqual({ confirmPassword: ['validation.passwordsDoNotMatch'] })
   })
 })
 

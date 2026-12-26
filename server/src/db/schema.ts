@@ -76,3 +76,39 @@ export const sessions = sqliteTable(
 )
 
 export type SessionRow = typeof sessions.$inferSelect
+
+export const GENDERS = ['male', 'female'] as const
+
+// The shop's customers. They do not sign in to this app, so they have no
+// password. The list is small enough to sort without indexes, which would
+// add to the writes of every insert and of the nightly restore.
+export const customers = sqliteTable(
+  'customers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    // Stored in lower case, as in users
+    email: text('email').notNull().unique(),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name').notNull(),
+    // An ISO 3166-1 alpha-2 code from e-commerce-shared/countries
+    country: text('country').notNull(),
+    city: text('city').notNull(),
+    address: text('address'),
+    phone: text('phone'),
+    gender: text('gender', { enum: GENDERS }),
+    // A date without a time, as 'YYYY-MM-DD'
+    birthDate: text('birth_date'),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+    ...timestamps,
+  },
+  (table) => [
+    check(
+      'customers_gender_check',
+      sql.raw(
+        `${table.gender.name} IS NULL OR ${table.gender.name} IN (${GENDERS.map((g) => `'${g}'`).join(', ')})`,
+      ),
+    ),
+  ],
+)
+
+export type CustomerRow = typeof customers.$inferSelect

@@ -5,14 +5,15 @@ import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PERMISSIONS } from '@/lib/roles'
-import { customerCreateFormSchema } from '@/schemas/customer-form'
+import { customerFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { CustomerForm } from '@/components/customers/customer-form'
-import { removeKeys, toISODate } from '@/lib/utils'
+import { toISODate } from '@/lib/utils'
 import { createCustomer } from '@/api/customers'
 import { translationKey } from '@/lib/i18n'
-import type { CustomerCreateFormType } from '@/schemas/customer-form'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
+import type { CustomerFormType } from '@/schemas/customer-form'
 
 export const Route = createFileRoute('/_protected/customers/create')({
   beforeLoad: ({ context }) => {
@@ -54,16 +55,15 @@ const initialValues = {
   gender: undefined,
   birthDate: undefined,
   isActive: true,
-  password: '',
-  confirmPassword: '',
 }
 
 function CustomerCreatePage() {
   const { t } = useTranslation('customers')
   const navigate = useNavigate()
+  const apiErrorMessage = useApiErrorMessage()
 
-  const form = useForm<CustomerCreateFormType>({
-    resolver: zodResolver(customerCreateFormSchema),
+  const form = useForm<CustomerFormType>({
+    resolver: zodResolver(customerFormSchema),
     defaultValues: initialValues,
   })
 
@@ -74,29 +74,21 @@ function CustomerCreatePage() {
     onSuccess: (data) => {
       form.reset()
       toast.success(t('toast.created'))
-      if (data.id !== undefined) {
-        navigate({
-          to: '/customers/$customerId',
-          params: { customerId: String(data.id) },
-        })
-      } else {
-        toast.error(t('toast.idMissing'))
-      }
+      navigate({
+        to: '/customers/$customerId',
+        params: { customerId: String(data.id) },
+      })
     },
     onError: (err) => {
-      toast.error(t('toast.createFailed', { message: err.message }))
+      toast.error(t('toast.createFailed', { message: apiErrorMessage(err) }))
     },
   })
 
-  const handleSubmit = form.handleSubmit((values: CustomerCreateFormType) => {
-    const customerData = removeKeys(values, ['confirmPassword'])
-    const formattedCustomerData = {
-      ...customerData,
-      birthDate: customerData.birthDate
-        ? toISODate(customerData.birthDate)
-        : undefined,
-    }
-    mutate(formattedCustomerData)
+  const handleSubmit = form.handleSubmit((values: CustomerFormType) => {
+    mutate({
+      ...values,
+      birthDate: values.birthDate ? toISODate(values.birthDate) : undefined,
+    })
   })
 
   return (

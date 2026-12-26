@@ -52,3 +52,25 @@ describe('users table', () => {
     expect(user?.updated_at).toMatch(isoTimestamp)
   })
 })
+
+describe('customers table', () => {
+  const insertCustomer = (gender: string | null) =>
+    env.DB.prepare(
+      `INSERT INTO customers (email, first_name, last_name, country, city, gender)
+       VALUES ('grace@example.com', 'Grace', 'Hopper', 'US', 'New York', ?)`,
+    )
+      .bind(gender)
+      .run()
+
+  it('accepts no gender or one of the two', async () => {
+    await insertCustomer(null)
+    await env.DB.prepare('DELETE FROM customers').run()
+    await insertCustomer('female')
+  })
+
+  it('rejects an unknown gender', async () => {
+    await expect(insertCustomer('other')).rejects.toThrow(
+      /CHECK constraint failed/,
+    )
+  })
+})
