@@ -1,15 +1,38 @@
 {
-  "name": "e-commerce-data-server",
+  "name": "e-commerce-server",
   "version": "1.0.0",
-  "description": "E-commerce data server",
-  "main": "index.js",
+  "description": "Hono API on Cloudflare Workers, with a D1 database",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
-    "dev": "json-server-auth db.json -r routes.json -p 3001"
+    "predev": "node scripts/ensure-assets-dir.js",
+    "dev": "wrangler dev",
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "lint": "eslint",
+    "check": "prettier --write . && eslint --fix",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply DB --local"
   },
   "author": "Raycho Ivanov",
-  "license": "ISC",
+  "license": "MIT",
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.6"
+  },
   "devDependencies": {
-    "json-server": "^0.17.4",
-    "json-server-auth": "^2.1.0"
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@tanstack/eslint-config": "catalog:",
+    "@types/node": "catalog:",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "^4.177.0"
   }
 }

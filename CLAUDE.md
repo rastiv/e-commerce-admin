@@ -2,14 +2,15 @@
 
 E-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
 
-**Status:** stage 1 is done, and stage 2 is next. Update the checkboxes under [Stages](#stages) as work lands.
+**Status:** stage 2 is in progress. Update the checkboxes under [Stages](#stages) as work lands.
 
 Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed. Confirm them before building on them, then remove the mark.
 
 ## Current state
 
 - `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
-- `server/`: JSON Server with `json-server-auth`, data in `server/db.json`. To be replaced.
+- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users` table and `GET /api/health`.
+- `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. Login, users, customers and brands still use it, until stage 2 moves them to the new API.
 - Working: login, profile, users, customers, brands, all in English and Bulgarian.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
@@ -17,21 +18,39 @@ Known problems:
 
 - Permissions are enforced only in the UI. The API lets any user change their own role.
 - The access token is kept in `localStorage`.
-- `server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
-- Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`. `npm audit` reports no vulnerabilities.
+- `legacy-server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
+- Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
+- `pnpm audit` reports three advisories, all in `jsonwebtoken` 8, which `json-server-auth` in `legacy-server/` pulls in. They go away when stage 2 removes `legacy-server/`. `client/` and `server/` have none.
 
 ### Commands (today)
 
-The client needs Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `client/package.json` `engines`. jsdom 31 sets the floor.
+Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in the root, `client/` and `server/`. jsdom 31 sets the floor.
 
-Run each in its own terminal, after `npm install` in both folders:
+The repository is a pnpm workspace with three packages: `client`, `server` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
 
-```bash
-cd server && npm run dev   # API on http://localhost:3001
-cd client && npm run dev   # app on http://localhost:3000
+Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
+
+```text
+legacy-server   JSON Server on http://localhost:3001
+server          Worker on http://localhost:8787
+client          app on http://localhost:3000
 ```
 
-In `client/`: `npm run build` (runs `npm run typecheck` first), `npm run lint`, `npm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `src/test/setup.ts` cleans up the DOM after each test and stubs browser APIs that jsdom lacks, such as `matchMedia`. Tables register their TanStack Table features and the typed column `meta` once, in `src/lib/table-features.ts`. `npm run check` rewrites files with Prettier and ESLint.
+`pnpm dev` in one package starts only that package. In the root, `pnpm test`, `pnpm run typecheck`, `pnpm run lint` and `pnpm run check` run in every package that has the script, and `pnpm run build` builds the client.
+
+The app calls JSON Server through `VITE_API_URL`, and the new API through `/api`, which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production.
+
+In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+
+pnpm 12 reads its settings from `pnpm-workspace.yaml`, not from `.npmrc` or a `pnpm` field in `package.json`. What is set there:
+
+- `catalog`: the versions of the tools that several packages use (TypeScript, ESLint, Prettier, Vitest, `@types/node`, `@tanstack/eslint-config`). A `package.json` refers to them with `"catalog:"`, so the versions move together. Change a shared tool's version there, not in a package.
+- `allowBuilds`: install scripts of dependencies run only when listed as `true`, and an install fails on one that is not listed (`strictDepBuilds`). `esbuild` and `workerd` are set to `false`: their scripts only check the binaries, which come from the platform packages, and everything runs without them. When an install fails on a new package, read what its script does before you allow it.
+- `overrides`: lifts the esbuild that drizzle-kit 0.31 pulls in through `@esbuild-kit` from 0.18 to 0.25, so `pnpm audit` stays clean. The advisory, GHSA-67mh-4wv8-2f99, concerns esbuild's dev server, which drizzle-kit never starts. Remove the override when a stable drizzle-kit no longer depends on `@esbuild-kit`.
+- `minimumReleaseAgeExclude`: pnpm installs only versions published at least a day ago (`minimumReleaseAge`, on by default), which keeps out most malicious releases, as they are usually found and pulled within hours. It checks the lockfile against that too. A version newer than a day that an install needs is added to this list. Remove the entries once they are a day old.
+- `permissions`: agent skills, `SKILL.md` files that some packages ship for AI assistants and that pnpm links into `.claude/skills` once approved. The TanStack ones are denied, because their text would steer the assistant and change with each update. When an install lists a new package as awaiting approval, deny it the same way (`pnpm approve --capability=skills '!<package>'`) unless the owner decides otherwise. `pnpm permissions check` passes when nothing is pending.
+
+In `client/`: `pnpm run build` (runs `pnpm run typecheck` first), `pnpm run lint`, `pnpm test`. TypeScript has two configs: `tsconfig.json` for browser code in `src/`, and `tsconfig.node.json` for config files that run in Node, so Node types never leak into browser code. `eslint.config.js` lists both, so add any new tsconfig there too. Tests use Vitest, configured in `vite.config.ts`, and sit next to the code as `*.test.ts(x)`. They run in jsdom and in the `Europe/Sofia` time zone, east of Greenwich, so date bugs that go through UTC show up. `src/test/setup.ts` cleans up the DOM after each test and stubs browser APIs that jsdom lacks, such as `matchMedia`. Tables register their TanStack Table features and the typed column `meta` once, in `src/lib/table-features.ts`. `pnpm run check` rewrites files with Prettier and ESLint.
 
 The build puts the libraries loaded at startup in two chunks, `react` and `vendor`, apart from the app code (`codeSplitting` in `vite.config.ts`). A change to the app code then leaves the library chunks, and the browser's cached copies of them, unchanged. The groups use the `$initial` tag, so a library that loads later with a page, such as zod or react-hook-form, stays in its lazy chunk. If Vite warns again about a chunk over 500 kB, find its contents before you split it further, and do not raise `chunkSizeWarningLimit`.
 
@@ -54,18 +73,21 @@ Replace this section when stage 2 changes the setup.
 
 ## Target architecture
 
-- **One Worker** serves both the API under `/api/*` and the built React app as static assets, on one origin, so there is no CORS _(proposed)_. Use `not_found_handling = "single-page-application"` and `run_worker_first = ["/api/*"]` ([docs](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)).
-- **Local development** uses Wrangler or the Cloudflare Vite plugin, which simulate D1 and R2. No Cloudflare account is needed.
+- **One Worker** serves both the API under `/api/*` and the built React app as static assets, on one origin, so there is no CORS. `server/wrangler.jsonc` sets `not_found_handling = "single-page-application"` and `run_worker_first = ["/api/*"]` ([docs](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)).
+- **Local development** runs the Worker with `wrangler dev`, which simulates D1 and R2, and the Vite dev server proxies `/api` to it. No Cloudflare account is needed. The client and the server stay separate packages, each with its own tests.
 - **Runtime:** production runs on the Workers runtime, not Node.js. Node is only for tooling. Check that a library works on Workers before adding it.
-- **Drizzle** for the schema, queries and migrations _(proposed)_.
+- **Hono 5.** In Hono 5 the Workers adapter, for helpers such as `getConnInfo`, is the separate package `@hono/cloudflare-workers`. A plain `export default app` needs no adapter.
+- **Drizzle 0.45**, the stable line, for the schema, queries and migrations. drizzle-kit writes SQL migration files, which Wrangler applies. Drizzle 1.0 has been a release candidate since April 2026: move to it once it is stable.
+- **Timestamps** are ISO 8601 text in the `toISOString()` format, filled in by the database. That text sorts in time order, and the API sends it as it is.
 - **Shared code:** zod schemas, roles and permissions live in one place that both the client and the API import _(proposed)_.
 
 Proposed layout:
 
 ```text
-client/    React app
-server/    Hono Worker: routes, middleware, db schema, migrations, seed, cron
-shared/    zod schemas, roles, permissions, API types
+client/          React app
+server/          Hono Worker: routes, middleware, db schema, migrations, seed, cron
+shared/          zod schemas, roles, permissions, API types
+legacy-server/   JSON Server, until stage 2 removes it
 ```
 
 ### Free plan limits that shape the design
@@ -89,7 +111,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 
 - **The server enforces permissions.** Every API route except login declares the permission it needs. Hiding a button in the UI is only a convenience.
 - Start from the permissions and role mapping in `client/src/lib/roles.ts`. Move them to shared code and keep a single definition.
-- Derive permissions from the role on the server. Never accept a permission list from the client. Today each user record stores its own copy _(proposed)_.
+- Derive permissions from the role on the server. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles. In `legacy-server/db.json` each user record still stores its own copy of the permissions.
 - Keep the session in an `HttpOnly`, `Secure`, `SameSite` cookie backed by a sessions table in D1. Nothing sensitive goes in `localStorage` _(proposed)_.
 - Return 401 when not signed in and 403 when the permission is missing.
 - Never return password hashes from the API.
@@ -177,12 +199,13 @@ Do the steps in this order, each in its own branch and pull request (branch name
 
 ### 2. Backend, login and RBAC (local)
 
-- [ ] Hono Worker with local D1, first schema and migrations
+- [x] Hono Worker with local D1, first schema and migrations. JSON Server moved to `legacy-server/`, and the Vite dev server proxies `/api` to the Worker (`feature/hono-worker`)
+- [x] Move from npm to a pnpm workspace: one lockfile, one `pnpm install` and `pnpm dev` for all three packages, shared tool versions in a catalog (`chore/pnpm-workspace`)
 - [ ] Login, logout and session; permission middleware
 - [ ] Users, customers and brands moved to the new API. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
 - [ ] Seed script with the 4 users; restore job, runnable locally
 - [ ] Tests for every role against every protected route
-- [ ] Remove JSON Server and `db.json`
+- [ ] Remove `legacy-server/`, with JSON Server and `db.json`
 - [ ] Trial deploy to Cloudflare to measure login and restore CPU time _(proposed)_
 
 ### 3. Base UI
@@ -230,7 +253,6 @@ Steps:
 - What happens to the "Languages" page? With two fixed languages it may not be needed.
 - Which subdomain will be used?
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
-- How will the Worker be tested? `@cloudflare/vitest-pool-workers` 0.23 needs Vitest 4, and the client is on Vitest 5. Decide before the stage 2 tests: wait for a release that supports Vitest 5, run the server tests on Vitest 4 in `server/`, or test the Hono app in plain Node without the Workers runtime.
 - Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user and customer records, so replacing one also needs a change to the seed data.
 
 ## Working rules
