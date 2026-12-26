@@ -313,9 +313,6 @@ importers:
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
-      e-commerce-shared:
-        specifier: workspace:*
-        version: link:../shared
       i18next:
         specifier: ^27.2.17
         version: 27.2.17(typescript@6.0.3)
@@ -346,6 +343,9 @@ importers:
       react-i18next:
         specifier: ^18.0.5
         version: 18.0.5(@types/react@19.3.4)(i18next@27.2.17(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      shopdesk-shared:
+        specifier: workspace:*
+        version: link:../shared
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -407,12 +407,12 @@ importers:
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)
-      e-commerce-shared:
-        specifier: workspace:*
-        version: link:../shared
       hono:
         specifier: ^5.0.6
         version: 5.0.6
+      shopdesk-shared:
+        specifier: workspace:*
+        version: link:../shared
       zod:
         specifier: 'catalog:'
         version: 4.6.7

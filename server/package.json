@@ -1,5 +1,5 @@
 {
-  "name": "e-commerce-server",
+  "name": "shopdesk-server",
   "version": "1.0.0",
   "description": "Hono API on Cloudflare Workers, with a D1 database",
   "private": true,
@@ -24,7 +24,7 @@
   "license": "MIT",
   "dependencies": {
     "drizzle-orm": "^0.45.4",
-    "e-commerce-shared": "workspace:*",
+    "shopdesk-shared": "workspace:*",
     "hono": "^5.0.6",
     "zod": "catalog:"
   },

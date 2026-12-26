@@ -7,7 +7,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
-import { ROLE_IDS } from 'e-commerce-shared/roles'
+import { ROLE_IDS } from 'shopdesk-shared/roles'
 
 // Timestamps are ISO 8601 text, in the same format as
 // Date.prototype.toISOString(), such as '2026-12-26T09:30:00.000Z'. Text in
@@ -91,7 +91,7 @@ export const customers = sqliteTable(
     email: text('email').notNull().unique(),
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
-    // An ISO 3166-1 alpha-2 code from e-commerce-shared/countries
+    // An ISO 3166-1 alpha-2 code from shopdesk-shared/countries
     country: text('country').notNull(),
     city: text('city').notNull(),
     address: text('address'),

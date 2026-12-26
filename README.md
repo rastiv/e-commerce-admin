@@ -1,6 +1,6 @@
-# E-commerce admin panel
+# Shopdesk
 
-An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
+Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
 The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Every screen that works now runs on the new API: sign-in, users, the profile, customers and brands. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
 

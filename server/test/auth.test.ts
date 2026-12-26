@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { env } from 'cloudflare:workers'
-import { ROLE_IDS, ROLE_PERMISSIONS } from 'e-commerce-shared/roles'
+import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import {
   countSessions,
   createUser,
@@ -11,7 +11,7 @@ import {
   sessionSetCookie,
   withCookie,
 } from './helpers'
-import type { Role } from 'e-commerce-shared/roles'
+import type { Role } from 'shopdesk-shared/roles'
 
 const SEVEN_DAYS_IN_SECONDS = 7 * 24 * 60 * 60
 

@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
 import { asc, count, desc, eq, or, sql } from 'drizzle-orm'
-import { PERMISSIONS } from 'e-commerce-shared/roles'
+import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { brands } from '../db/schema'
 import { requirePermission } from '../auth/middleware'

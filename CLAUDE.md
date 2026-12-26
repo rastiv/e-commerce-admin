@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-E-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
+Shopdesk, an e-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
 
 **Status:** stage 2 is in progress. Update the checkboxes under [Stages](#stages) as work lands.
 
@@ -17,6 +17,7 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 Known problems:
 
 - The old JSON Server backend, `legacy-server/db.json`, once held customer passwords in plain text, and they stay in the git history of this public repository. The file is gone, and the new schema has no customer passwords, as customers do not sign in here.
+- The icons in `client/public` (`favicon.ico`, `logo192.png`, `logo512.png`) are still the React logo from the app template. They need a Shopdesk icon.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
 
 ### Commands (today)
@@ -40,7 +41,7 @@ In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run chec
 
 The demo data is in `seed/`: `seed/users.ts` and `seed/brands.ts`, fixed lists, and `seed/customers.ts`, which generates 150 customers from lists of names, cities and streets. A fixed seed drives its random choices (mulberry32, as `Math.random` cannot be seeded), so every run gives the same data, and each full name appears once. `scripts/seed.ts` turns it into SQL in `.wrangler/seed.sql`, which `pnpm run db:seed` applies with `wrangler d1 execute`. The script runs in Node, which strips the TypeScript types itself, so its imports name their `.ts` files (`allowImportingTsExtensions` in `tsconfig.node.json`), and it cannot import Worker code that leaves the extension out, except a file with no imports, such as `src/restore/statements.ts`. The SQL it writes fills the `seed_` copies and then runs the same restore statements as the cron. It hashes the passwords with `node:crypto`, in the same format as `src/auth/password.ts`, and `test/password.test.ts` checks a hash made in Node. `test/seed.test.ts` checks the data: one active demo account per role, unique `example.com` emails and names, the same customers on every run, and every customer passing the API's rules. The INSERT statements hold at most 50 rows each. `test/restore.test.ts` checks that each `seed_` copy has the columns of its table, and runs the restore with the real demo data. `pnpm dev` starts wrangler with `--test-scheduled`, which opens `/cdn-cgi/handler/scheduled` on port 8787 so `pnpm run restore` can call the cron handler. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
 
-In `shared/`: `pnpm test` (Vitest in Node), `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`. A package that imports it lists `"e-commerce-shared": "workspace:*"` in its dependencies.
+In `shared/`: `pnpm test` (Vitest in Node), `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`. A package that imports it lists `"shopdesk-shared": "workspace:*"` in its dependencies.
 
 pnpm 12 reads its settings from `pnpm-workspace.yaml`, not from `.npmrc` or a `pnpm` field in `package.json`. What is set there:
 
@@ -58,6 +59,7 @@ Replace this section when stage 2 changes the setup.
 
 ## Decisions
 
+- **Name:** Shopdesk. The GitHub repository, the Worker, the D1 database and the packages (`shopdesk`, `shopdesk-client`, `shopdesk-server`, `shopdesk-shared`) carry it, and so do the logo, the page title and the web app manifest.
 - **Hosting:** Cloudflare, free plan, on a subdomain of the owner's domain.
 - **Local first:** everything must run locally before anything is deployed.
 - **Backend:** Hono replaces JSON Server.
@@ -81,7 +83,7 @@ Replace this section when stage 2 changes the setup.
 - **Hono 5.** In Hono 5 the Workers adapter, for helpers such as `getConnInfo`, is the separate package `@hono/cloudflare-workers`. A plain `export default app` needs no adapter.
 - **Drizzle 0.45**, the stable line, for the schema, queries and migrations. drizzle-kit writes SQL migration files, which Wrangler applies. Drizzle 1.0 has been a release candidate since April 2026: move to it once it is stable.
 - **Timestamps** are ISO 8601 text in the `toISOString()` format, filled in by the database. That text sorts in time order, and the API sends it as it is.
-- **Shared code:** `shared/` is the workspace package `e-commerce-shared`, which both the client and the API import. It is TypeScript source with no build step: Vite and Wrangler compile it with the code that imports it, and each package's `tsc` checks it with its own settings. Each module is listed under `exports` in `shared/package.json`, so far `./roles` and `./countries`. Code there must run in the browser and in Workers, so its tsconfig has no DOM or Node types. Zod schemas and API types are to follow _(proposed)_.
+- **Shared code:** `shared/` is the workspace package `shopdesk-shared`, which both the client and the API import. It is TypeScript source with no build step: Vite and Wrangler compile it with the code that imports it, and each package's `tsc` checks it with its own settings. Each module is listed under `exports` in `shared/package.json`, so far `./roles` and `./countries`. Code there must run in the browser and in Workers, so its tsconfig has no DOM or Node types. Zod schemas and API types are to follow _(proposed)_.
 
 Proposed layout:
 
@@ -112,7 +114,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 
 - **The server enforces permissions.** Every API route except the demo sign-in, logout and health declares what it needs, with `requirePermission(permission)` or, for any signed-in user, `requireAuth` from `server/src/auth/middleware.ts`. The user is then `c.get('user')`. Hiding a button in the UI is only a convenience.
 - `server/test/route-matrix.test.ts` lists every route with what it needs, and checks each role against each route: 401 without a session, 403 `forbidden` exactly when the role lacks the permission. It reads the routes from Hono (`app.routes`), so a new route that is not added to the list fails the test, and so does a listed route that is gone.
-- The roles, the permissions and the role to permission mapping are defined once, in `shared/src/roles.ts`. The client imports them through `client/src/lib/roles.ts`, the server from `e-commerce-shared/roles`. For a role that comes in as text, use `permissionsFor(role)` or `hasPermission(role, permission)`: an unknown role has no permissions.
+- The roles, the permissions and the role to permission mapping are defined once, in `shared/src/roles.ts`. The client imports them through `client/src/lib/roles.ts`, the server from `shopdesk-shared/roles`. For a role that comes in as text, use `permissionsFor(role)` or `hasPermission(role, permission)`: an unknown role has no permissions.
 - Derive permissions from the role on the server, on every request, so a role change applies at once. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles.
 - Routes so far:
   - `POST /api/auth/demo` (`{ role }` as JSON, answers `{ user }` and sets the cookie) signs in as the active demo account of the role and ends the session the browser had. `POST /api/auth/logout` (always 204) and `GET /api/auth/me`. There is no password login.
@@ -227,6 +229,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Restore job, runnable locally: a nightly cron at 00:05 UTC copies the `seed_` tables back in one D1 batch, and `pnpm run restore` runs it locally (`feature/restore-job`)
 - [x] Tests for every role against every protected route, in one list that fails when a route is added without it (`test/role-route-matrix`)
 - [x] Remove `legacy-server/`, with JSON Server and `db.json`, and what the client kept for it: `axios-instance.ts`, the placeholder `api/products.ts` with its type, and `VITE_API_URL`. `pnpm audit` is now clean (`chore/remove-legacy-server`)
+- [x] Rename the project from `e-commerce-admin` to Shopdesk, before anything is created on Cloudflare. The logo said DEVCOM, a name real organizations use, and the page title and manifest still came from the app template (`chore/rename-project`)
 - [ ] Trial deploy to Cloudflare to measure the CPU time of password hashing and of the restore _(proposed)_
 
 ### 3. Base UI
@@ -272,7 +275,7 @@ Steps:
 ## Open questions
 
 - What happens to the "Languages" page? With two fixed languages it may not be needed.
-- Which subdomain will be used?
+- Which subdomain will be used? `shopdesk.` or the shorter `shop.` _(proposed)_.
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
 - Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user records, so replacing one also needs a change to the seed data. The seed users do not use these avatars.
 

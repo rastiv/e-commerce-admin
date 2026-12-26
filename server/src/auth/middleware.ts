@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory'
-import { hasPermission } from 'e-commerce-shared/roles'
+import { hasPermission } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import {
   clearSessionCookie,
@@ -8,7 +8,7 @@ import {
 } from './cookie'
 import { findSession } from './session'
 import { toApiUser } from './user'
-import type { Permission } from 'e-commerce-shared/roles'
+import type { Permission } from 'shopdesk-shared/roles'
 import type { AppEnv } from '../types'
 
 // Every API route except login, logout and health uses one of these. They

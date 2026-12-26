@@ -21,11 +21,11 @@ export function LogoText({ className }: LogoTextProps) {
   return (
     <div
       className={cn(
-        'tracking-widest bg-linear-to-b from-[#5698C6] to-[#87C040] bg-clip-text text-transparent',
+        'uppercase tracking-widest bg-linear-to-b from-[#5698C6] to-[#87C040] bg-clip-text text-transparent',
         className,
       )}
     >
-      DEVCOM
+      Shopdesk
     </div>
   )
 }

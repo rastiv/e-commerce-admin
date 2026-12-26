@@ -1,4 +1,4 @@
-import { permissionsFor } from 'e-commerce-shared/roles'
+import { permissionsFor } from 'shopdesk-shared/roles'
 import type { UserRow } from '../db/schema'
 
 // What the API sends about a user, in every response that has one. Fields are listed one by one, so the

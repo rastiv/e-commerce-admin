@@ -1,4 +1,4 @@
-import type { Role } from 'e-commerce-shared/roles'
+import type { Role } from 'shopdesk-shared/roles'
 
 // The users of the demo. All names and contact details are made up, and the
 // emails use example.com, which is reserved for examples and never

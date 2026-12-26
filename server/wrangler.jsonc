@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "e-commerce-admin",
+  "name": "shopdesk",
   "main": "src/index.ts",
   // The newest date the installed workerd supports. Move it forward when
   // wrangler is upgraded, and check the compatibility flags it changes.
@@ -20,7 +20,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "e-commerce-admin",
+      "database_name": "shopdesk",
       "migrations_dir": "migrations",
     },
   ],

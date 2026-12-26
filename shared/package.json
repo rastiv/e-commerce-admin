@@ -1,5 +1,5 @@
 {
-  "name": "e-commerce-shared",
+  "name": "shopdesk-shared",
   "version": "1.0.0",
   "description": "Code that the client and the API share: roles, permissions and country codes",
   "private": true,

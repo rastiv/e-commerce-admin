@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { env } from 'cloudflare:workers'
-import { ROLE_IDS, ROLE_PERMISSIONS } from 'e-commerce-shared/roles'
+import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import {
   PASSWORD,
   countSessions,
@@ -11,7 +11,7 @@ import {
   send,
   signInAs,
 } from './helpers'
-import type { Role } from 'e-commerce-shared/roles'
+import type { Role } from 'shopdesk-shared/roles'
 
 type UserBody = { user: Record<string, unknown> & { id: number } }
 type ListBody = { data: Array<Record<string, unknown>>; total: number }

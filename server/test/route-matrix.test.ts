@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ROLE_IDS, ROLE_PERMISSIONS } from 'e-commerce-shared/roles'
+import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import { app } from '../src/app'
 import { send, signInAs } from './helpers'
-import type { Permission, Role } from 'e-commerce-shared/roles'
+import type { Permission, Role } from 'shopdesk-shared/roles'
 
 // Every route of the API, with what it needs. The server enforces
 // permissions, so this list is the contract: a route that is not here

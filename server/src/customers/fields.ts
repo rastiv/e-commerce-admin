@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { COUNTRY_CODES } from 'e-commerce-shared/countries'
+import { COUNTRY_CODES } from 'shopdesk-shared/countries'
 import { GENDERS } from '../db/schema'
 import { email, optionalText, personName } from '../lib/fields'
 
