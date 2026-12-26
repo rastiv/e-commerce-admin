@@ -56,7 +56,8 @@
     "passwordDigit": "Въведете поне една цифра",
     "passwordsDoNotMatch": "Паролите не съвпадат",
     "roleRequired": "Изберете роля",
-    "countryRequired": "Изберете държава"
+    "countryRequired": "Изберете държава",
+    "dateInFuture": "Датата не може да е в бъдещето"
   },
   "a11y": {
     "toggleSidebar": "Покажи или скрий страничното меню",

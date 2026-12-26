@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { avatars } from '@/components/common/avatar'
-import { customerBaseSchema } from '@/schemas/customer-form'
+import { customerFormSchema } from '@/schemas/customer-form'
 import { COUNTRY_CODES } from './countries'
 import { PERMISSIONS, ROLES } from './roles'
 import i18n, {
@@ -75,7 +75,7 @@ describe('labels for stored ids', () => {
 
   it('every gender has a label', () => {
     expect(Object.keys(english.common.genders).sort()).toEqual(
-      [...customerBaseSchema.shape.gender.unwrap().options].sort(),
+      [...customerFormSchema.shape.gender.unwrap().options].sort(),
     )
   })
 

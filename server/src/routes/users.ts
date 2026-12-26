@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
-import { and, asc, count, desc, eq, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, or } from 'drizzle-orm'
 import { PERMISSIONS, ROLE_IDS } from 'e-commerce-shared/roles'
 import { getDb } from '../db'
 import { users } from '../db/schema'
@@ -9,6 +9,7 @@ import { hashPassword } from '../auth/password'
 import { deleteUserSessions } from '../auth/session'
 import { toApiUser } from '../auth/user'
 import { isUniqueViolation } from '../lib/db-errors'
+import { contains, fullName, pageQuery, sortQuery } from '../lib/list'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { password, userFields } from '../users/fields'
 import type { Context } from 'hono'
@@ -39,25 +40,12 @@ const sortColumns = {
   updatedAt: [users.updatedAt],
 }
 
+// q matches the name or the email
 const listQuery = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  // Always paginated, to keep D1 reads low
-  limit: z.coerce.number().int().min(1).max(100).default(10),
-  sort: z
-    .enum(Object.keys(sortColumns) as [keyof typeof sortColumns])
-    .default('id'),
-  order: z.enum(['asc', 'desc']).default('asc'),
-  // Matches the name or the email. LIKE ignores case only for ASCII,
-  // which is enough for these fields.
-  q: z.string().trim().max(100).optional(),
+  ...pageQuery,
+  sort: sortQuery(sortColumns),
   role: z.enum(ROLE_IDS).optional(),
 })
-
-// % and _ in the search text are matched as themselves
-const likePattern = (text: string) =>
-  `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`
-const like = (column: SQL | typeof users.email, pattern: string) =>
-  sql`${column} LIKE ${pattern} ESCAPE '\\'`
 
 const createBody = z.object({ ...userFields, password })
 const updateBody = z.object(userFields).partial()
@@ -72,11 +60,10 @@ usersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_USERS), async (c) => {
 
   const conditions: Array<SQL | undefined> = []
   if (q) {
-    const pattern = likePattern(q)
     conditions.push(
       or(
-        like(sql`${users.firstName} || ' ' || ${users.lastName}`, pattern),
-        like(users.email, pattern),
+        contains(fullName(users.firstName, users.lastName), q),
+        contains(users.email, q),
       ),
     )
   }

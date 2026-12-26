@@ -2,7 +2,7 @@
 
 An example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). It has sign-in with four roles, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Sign-in, users and the profile already run on the new API. Customers and brands still run on [JSON Server](https://github.com/typicode/json-server) until they move. See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Sign-in, users, the profile and customers already run on the new API. Brands still run on [JSON Server](https://github.com/typicode/json-server) until they move. See [Roadmap](#roadmap).
 
 ## Features
 
@@ -24,7 +24,7 @@ Products, categories, orders, discounts, languages and the dashboard cards are p
 | Languages | i18next, react-i18next, `Intl` |
 | Tooling | Vite 8, TypeScript 6, ESLint, Prettier, Vitest with jsdom |
 | Backend | Hono 5 on Cloudflare Workers, D1 (SQLite), Drizzle ORM, Zod 4, Wrangler, Vitest in the Workers runtime |
-| Old backend, until stage 2 ends | JSON Server, for customers and brands |
+| Old backend, until stage 2 ends | JSON Server, for brands |
 
 ## Getting started
 
@@ -33,11 +33,11 @@ You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](ht
 The repository is a pnpm workspace with four parts:
 
 - `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, and users and the profile, and checks the permissions of every request.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile and customers, and checks the permissions of every request.
 - `shared/`: the roles and permissions, used by both the app and the API.
-- `legacy-server/`: JSON Server, which the app still uses for customers and brands while stage 2 is in progress.
+- `legacy-server/`: JSON Server, which the app still uses for brands while stage 2 is in progress.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo users. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+Install everything once from the root, then create the tables of the local database and fill it with the demo users and 150 made-up customers. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install
@@ -95,7 +95,7 @@ What each role can do on the finished screens:
 The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/src/roles.ts).
 
 > [!WARNING]
-> The new API checks the permissions for sign-in, users and the profile. Customers and brands are still on JSON Server, which checks nothing, so anyone who calls it directly can change them. Stage 2 moves them to the new API. Until then, do not reuse this setup in a real app.
+> The new API checks the permissions for sign-in, users, the profile and customers. Brands are still on JSON Server, which checks nothing, so anyone who calls it directly can change them. Stage 2 moves them to the new API. Until then, do not reuse this setup in a real app.
 
 ## Roadmap
 

@@ -32,13 +32,7 @@
   },
   "actions": {
     "edit": "Edit customer",
-    "changePassword": "Change password",
     "delete": "Delete"
-  },
-  "changePassword": {
-    "title": "Change password",
-    "description": "Change the password of customer",
-    "sendEmailDescription": "Send the customer's new password by email"
   },
   "delete": {
     "title": "Delete customer",
@@ -47,13 +41,10 @@
   "toast": {
     "created": "Customer added successfully",
     "createFailed": "Failed to add customer. {{message}}",
-    "idMissing": "Customer ID is missing in the response.",
     "updated": "Customer updated successfully",
     "updateFailed": "Failed to update customer. {{message}}",
     "deleted": "Customer deleted successfully",
     "deleteFailed": "Failed to delete customer. {{message}}",
-    "passwordChanged": "Password changed successfully",
-    "passwordChangeFailed": "Failed to change password. {{message}}",
     "loadFailed": "Something went wrong. {{message}}"
   }
 }

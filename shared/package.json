@@ -1,13 +1,14 @@
 {
   "name": "e-commerce-shared",
   "version": "1.0.0",
-  "description": "Code that the client and the API share: roles and permissions",
+  "description": "Code that the client and the API share: roles, permissions and country codes",
   "private": true,
   "type": "module",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "exports": {
+    "./countries": "./src/countries.ts",
     "./roles": "./src/roles.ts"
   },
   "scripts": {

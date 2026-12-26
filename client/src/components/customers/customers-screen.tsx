@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -8,10 +8,10 @@ import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { Button } from '../ui/button'
 import { Spinner } from '../common/spinner'
 import { DataTable } from '../common/data-table'
-import { useChangeCustomerPasswordDialog } from './use-change-customer-password-dialog'
 import { useCustomersTableColumns } from './use-customers-table-columns'
 import { useCustomerTableActions } from './use-customers-table-actions'
 import { CustomersTableFilters } from './customers-table-filters'
@@ -22,11 +22,9 @@ export function CustomersScreen() {
   const { t } = useTranslation(['customers', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const apiErrorMessage = useApiErrorMessage()
   const search: CustomersPageSearchType = useSearch({ strict: false })
 
-  const { dialog: changeCustomerPasswordDialog, openDialog } =
-    useChangeCustomerPasswordDialog()
   const { dialog: confirmDeleteDialog, confirm } = useConfirmDialog()
 
   const {
@@ -42,11 +40,9 @@ export function CustomersScreen() {
     'updatedAt',
   ])
 
-  if (error && error.message === 'unauthorized') {
-    navigate({ to: '/login' })
-  }
+  // A 401 signs the user out in lib/api-client.ts
   if (error) {
-    toast.error(t('toast.loadFailed', { message: error.message }))
+    toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
   }
 
   const { mutate } = useMutation({
@@ -78,7 +74,7 @@ export function CustomersScreen() {
         customersQueryOptions(search).queryKey,
         context?.previousCustomers,
       )
-      toast.error(t('toast.deleteFailed', { message: err.message }))
+      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
     },
     onSettled: () => {
       queryClient.invalidateQueries({
@@ -105,15 +101,8 @@ export function CustomersScreen() {
     }
   }
 
-  const handleChangePassword = (customerId: number, email: string) => {
-    openDialog({ customerId, email })
-  }
-
   const { columns } = useCustomersTableColumns()
-  const { actions } = useCustomerTableActions(
-    handleChangePassword,
-    handleDelete,
-  )
+  const { actions } = useCustomerTableActions(handleDelete)
 
   const allColumns = actions ? [...columns, actions] : columns
 
@@ -156,7 +145,6 @@ export function CustomersScreen() {
         filterComponent={CustomersTableFilters}
       />
 
-      {changeCustomerPasswordDialog}
       {confirmDeleteDialog}
     </div>
   )

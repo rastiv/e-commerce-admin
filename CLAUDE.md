@@ -9,16 +9,16 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 ## Current state
 
 - `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
-- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users` and `sessions` tables, `GET /api/health`, and login, logout and `/me` under `/api/auth`, with the permission middleware.
-- `shared/`: the roles and permissions, imported by the client and the server.
-- `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. Customers and brands still use it, until the next steps of stage 2 move them to the new API. Its routes are open to everyone (`routes.json`), as the app signs in through the new API.
-- Working: login, profile, users, customers, brands, all in English and Bulgarian. Login, profile and users run on the new API.
+- `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users`, `sessions` and `customers` tables, `GET /api/health`, login, logout and `/me` under `/api/auth` with the permission middleware, and the users, profile and customers routes.
+- `shared/`: the roles and permissions, and the country codes, imported by the client and the server.
+- `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. Only brands still use it, until the next step of stage 2 moves them to the new API. Its routes are open to everyone (`routes.json`), as the app signs in through the new API.
+- Working: login, profile, users, customers, brands, all in English and Bulgarian. Login, profile, users and customers run on the new API.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
 Known problems:
 
-- Customers and brands are still on JSON Server, whose routes are open, so the API does not check permissions for them yet. The new API checks them for login, users and the profile.
-- `legacy-server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
+- Brands are still on JSON Server, whose routes are open, so the API does not check permissions for them yet. The new API checks them for login, users, the profile and customers.
+- Earlier versions of `legacy-server/db.json` held customer passwords in plain text, and they stay in the git history of this public repository. The file no longer has customers, and the new schema has no customer passwords, as customers do not sign in here.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
 - `pnpm audit` reports three advisories, all in `jsonwebtoken` 8, which `json-server-auth` in `legacy-server/` pulls in. They go away when stage 2 removes `legacy-server/`. `client/` and `server/` have none.
 
@@ -42,7 +42,7 @@ The app calls JSON Server through `VITE_API_URL` (`client/src/lib/axios-instance
 
 In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission.
 
-The demo data is in `seed/`, so far `seed/users.ts`. `scripts/seed.ts` turns it into SQL in `.wrangler/seed.sql`, which `pnpm run db:seed` applies with `wrangler d1 execute`. The script runs in Node, which strips the TypeScript types itself, so its imports name their `.ts` files (`allowImportingTsExtensions` in `tsconfig.node.json`), and it cannot import Worker code that leaves the extension out. It hashes the passwords with `node:crypto`, in the same format as `src/auth/password.ts`, and `test/password.test.ts` checks a hash made in Node. `test/seed.test.ts` checks the data: one active demo account per role, unique `example.com` emails. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+The demo data is in `seed/`: `seed/users.ts`, a fixed list, and `seed/customers.ts`, which generates 150 customers from lists of names, cities and streets. A fixed seed drives its random choices (mulberry32, as `Math.random` cannot be seeded), so every run gives the same data, and each full name appears once. `scripts/seed.ts` turns it into SQL in `.wrangler/seed.sql`, which `pnpm run db:seed` applies with `wrangler d1 execute`. The script runs in Node, which strips the TypeScript types itself, so its imports name their `.ts` files (`allowImportingTsExtensions` in `tsconfig.node.json`), and it cannot import Worker code that leaves the extension out. It hashes the passwords with `node:crypto`, in the same format as `src/auth/password.ts`, and `test/password.test.ts` checks a hash made in Node. `test/seed.test.ts` checks the data: one active demo account per role, unique `example.com` emails and names, the same customers on every run, and every customer passing the API's rules. The INSERT statements hold at most 50 rows each. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
 
 In `shared/`: `pnpm test` (Vitest in Node), `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`. A package that imports it lists `"e-commerce-shared": "workspace:*"` in its dependencies.
 
@@ -83,7 +83,7 @@ Replace this section when stage 2 changes the setup.
 - **Hono 5.** In Hono 5 the Workers adapter, for helpers such as `getConnInfo`, is the separate package `@hono/cloudflare-workers`. A plain `export default app` needs no adapter.
 - **Drizzle 0.45**, the stable line, for the schema, queries and migrations. drizzle-kit writes SQL migration files, which Wrangler applies. Drizzle 1.0 has been a release candidate since April 2026: move to it once it is stable.
 - **Timestamps** are ISO 8601 text in the `toISOString()` format, filled in by the database. That text sorts in time order, and the API sends it as it is.
-- **Shared code:** `shared/` is the workspace package `e-commerce-shared`, which both the client and the API import. It is TypeScript source with no build step: Vite and Wrangler compile it with the code that imports it, and each package's `tsc` checks it with its own settings. Each module is listed under `exports` in `shared/package.json`, so far `./roles`. Code there must run in the browser and in Workers, so its tsconfig has no DOM or Node types. Zod schemas and API types are to follow _(proposed)_.
+- **Shared code:** `shared/` is the workspace package `e-commerce-shared`, which both the client and the API import. It is TypeScript source with no build step: Vite and Wrangler compile it with the code that imports it, and each package's `tsc` checks it with its own settings. Each module is listed under `exports` in `shared/package.json`, so far `./roles` and `./countries`. Code there must run in the browser and in Workers, so its tsconfig has no DOM or Node types. Zod schemas and API types are to follow _(proposed)_.
 
 Proposed layout:
 
@@ -120,7 +120,8 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
   - `POST /api/auth/login` (email and password as JSON, answers `{ user }` and sets the cookie), `POST /api/auth/logout` (always 204) and `GET /api/auth/me`.
   - `/api/users`: list (`page`, `limit` up to 100, `sort`, `order`, `q` over the name and email, `role`, answers `{ data, total }`), get, create, `PATCH`, `PUT /:id/password` and delete, each with its `*_user` permission.
   - `/api/profile`: `PATCH` for the signed-in user's own details, and `PUT /password`, which needs the current password. Any role. The role and status cannot change there.
-- Request bodies are checked with zod (`server/src/users/fields.ts`), and unknown keys, such as a permissions list, are dropped. The client checks the same rules in `client/src/schemas/`, so keep both in step until the schemas move to `shared/`.
+- `/api/customers`: list (`page`, `limit`, `sort`, `order`, `q` over the name, email and city, `gender`, answers `{ data, total }`), get, create, `PATCH` and delete, each with its `*_customer` permission. Customers have no password.
+- Request bodies are checked with zod (`server/src/users/fields.ts`, `server/src/customers/fields.ts`, with the shared rules in `server/src/lib/fields.ts`), and unknown keys, such as a permissions list, are dropped. The client checks the same rules in `client/src/schemas/`, so keep both in step until the schemas move to `shared/`.
 - **Session:** a random 32-byte token in the `__Host-session` cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The `sessions` table stores only the token's SHA-256 hash, so a copy of the database cannot be used to sign in. A session ends after 7 days without use. Each use moves the end forward, but the row is written at most once a day, to save D1 writes. A session ends at once when its user is deactivated or deleted. Login removes the user's expired sessions. Nothing sensitive goes in `localStorage`.
 - **Passwords:** PBKDF2-SHA256 from Web Crypto, 100,000 iterations and a 16-byte salt, in `server/src/auth/password.ts`. The stored text names the algorithm and the iterations (`pbkdf2_sha256$100000$<salt>$<hash>`), so stronger settings can replace them: login rehashes a password whose hash uses other settings. An unknown email is checked against a dummy hash, so it takes as long as a wrong password and gets the same answer.
 - **CSRF:** Hono's `csrf()` refuses form posts and body-less POSTs from other sites, judged by `Sec-Fetch-Site` or `Origin`. Other sites cannot send JSON requests at all, because the API sends no CORS headers.
@@ -137,7 +138,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 
 ## Demo data and restore
 
-- A deterministic seed script creates linked products, categories, brands, customers, discounts and orders covering about a year, so the dashboard looks alive _(proposed)_.
+- A deterministic seed script creates linked products, categories, brands, customers, discounts and orders covering about a year, so the dashboard looks alive _(proposed)_. The customers are done this way (`server/seed/customers.ts`).
 - All personal data is fake. Use made-up names and `example.com` emails for users and customers. Do not use names of real people or of characters owned by others.
 - The cron job restores the database every night _(proposed: shortly after 00:00 UTC, when the daily limits reset)_.
 - Restore inside SQL: keep a read-only copy of the seed in separate tables, then `DELETE` and `INSERT ... SELECT` in one `batch()`. This keeps the work in D1 and out of the Worker's 10 ms _(proposed)_.
@@ -159,7 +160,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
 - Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions), `customers` and `brands`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
 - Roles, permissions, avatars and genders are stored as ids, such as `view_users`, and shown with `useLabels()` from `client/src/hooks/use-labels.ts`. Each permission has its own text, because the Bulgarian wording differs between "view" (plural) and "add" (singular). `i18n.test.ts` checks that every id in `roles.ts` and in the avatars has a label. Counts use i18next plural keys (`items_one`, `items_other`).
-- Countries are stored as ISO 3166-1 codes, listed in `client/src/lib/countries.ts`. Their names come from `Intl.DisplayNames` in the active language, so they need no translation files, and the country list is sorted with `Intl.Collator`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
+- Countries are stored as ISO 3166-1 codes, listed in `shared/src/countries.ts`, so the API accepts only those. Their names come from `Intl.DisplayNames` in the active language, so they need no translation files, and the country list is sorted with `Intl.Collator`. The generated shadcn/ui components in `components/ui` also translate their hidden texts, such as "Close": keep that if one is added again with the shadcn CLI.
 - Format dates, numbers and currency with `useFormat()` from `client/src/hooks/use-format.ts`, built on `Intl` in `client/src/lib/format.ts`. Format when rendering. Do not format in a query function or a loader, because their results are cached and would stay in the old language. The API sends timestamps as ISO 8601 strings, and the types say so. English uses the `en-GB` locale (day first, 24-hour time, weeks from Monday). Dates show in the medium style, such as `25 Dec 2026, 23:14` and `25.12.2026 г., 23:14`. Money is in euros (`CURRENCY`). A count in a translation uses `{{count, number}}`.
 - The date picker (`components/ui/calendar.tsx`) takes its react-day-picker locale from the active language: `enGB` or `bg`. That locale also translates its hidden texts.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
@@ -171,7 +172,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - Store them as column pairs: `name_en`, `name_bg`, `description_en`, `description_bg`. With two fixed languages this needs no joins and no extra rows, so the seed estimate and the daily write budget stay the same. A separate translations table would add two rows per product and category _(proposed)_.
 - The English name is required. If a Bulgarian value is empty, show the English one _(proposed)_.
 - Edit forms show both languages. Lists show, sort and search in the active language _(proposed)_.
-- SQLite's `LIKE` and `lower()` ignore case only for ASCII, so "Обувки" and "обувки" do not match. Store a lowercased search column, filled in by the API and the seed script, and lowercase the search term in the API _(proposed)_.
+- SQLite's `LIKE` and `lower()` ignore case only for ASCII, so "Обувки" and "обувки" do not match. Store a lowercased search column, filled in by the API and the seed script, and lowercase the search term in the API _(proposed)_. The users and customers searches have the same limit for now, and get the column in the same step as the catalog.
 - Order items keep a copy of the product name in both languages, so old orders survive product changes _(proposed)_.
 - The seed script writes real text in both languages.
 
@@ -218,7 +219,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Login, logout and session, and the permission middleware, on the server with tests for every role against every permission. The roles and permissions moved to `shared/` (`feature/auth-session`)
 - [x] Seed script with the demo users: `pnpm run db:seed` writes the 4 demo accounts and 4 ordinary users to the local D1 (`feature/seed-users`)
 - [x] Users and profile on the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Demo accounts and your own account are protected. JSON Server's routes are open until customers and brands move (`feature/users-api`)
-- [ ] Customers on the new API, with seed data. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
+- [x] Customers on the new API, with 150 generated demo customers. Customers have no password, so the password fields, the "Change password" action and dialog are gone, and so are the customers in `legacy-server/db.json` (`feature/customers-api`)
 - [ ] Brands on the new API, with seed data
 - [ ] Restore job, runnable locally
 - [ ] Tests for every role against every protected route
@@ -270,7 +271,7 @@ Steps:
 - What happens to the "Languages" page? With two fixed languages it may not be needed.
 - Which subdomain will be used?
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
-- Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user and customer records, so replacing one also needs a change to the seed data. The seed users do not use these avatars.
+- Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user records, so replacing one also needs a change to the seed data. The seed users do not use these avatars.
 
 ## Working rules
 

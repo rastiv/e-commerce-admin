@@ -1,7 +1,7 @@
 // Renamed: ESLint takes a bare `exports` for CommonJS
 import { env, exports as worker } from 'cloudflare:workers'
 import { getDb } from '../src/db'
-import { users } from '../src/db/schema'
+import { customers, users } from '../src/db/schema'
 import { hashPassword } from '../src/auth/password'
 import { toBase64 } from '../src/lib/encoding'
 
@@ -118,3 +118,20 @@ export const signInAs = async (
   const user = await createUser({ email, role, ...values })
   return { user, cookie: await login(email, values.password) }
 }
+
+// A customer with the required fields filled in
+export const createCustomer = (
+  values: Partial<typeof customers.$inferInsert> = {},
+) =>
+  getDb(env.DB)
+    .insert(customers)
+    .values({
+      email: 'grace@example.com',
+      firstName: 'Grace',
+      lastName: 'Hopper',
+      country: 'US',
+      city: 'New York',
+      ...values,
+    })
+    .returning()
+    .get()

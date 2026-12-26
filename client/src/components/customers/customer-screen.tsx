@@ -8,17 +8,19 @@ import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { customerEditFormSchema } from '@/schemas/customer-form'
+import { customerFormSchema } from '@/schemas/customer-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { customerQueryOptions, editCustomer } from '@/api/customers'
 import { parseISODate, toISODate } from '@/lib/utils'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { CustomerForm } from './customer-form'
-import type { CustomerEditFormType } from '@/schemas/customer-form'
+import type { CustomerFormType } from '@/schemas/customer-form'
 
 export function CustomerScreen() {
   const { t } = useTranslation('customers')
   const { customerId } = useParams({ strict: false })
+  const apiErrorMessage = useApiErrorMessage()
   const queryClient = useQueryClient()
   const customerQuery = useSuspenseQuery(
     customerQueryOptions(Number(customerId)),
@@ -31,8 +33,8 @@ export function CustomerScreen() {
       : undefined,
   }
 
-  const form = useForm<CustomerEditFormType>({
-    resolver: zodResolver(customerEditFormSchema),
+  const form = useForm<CustomerFormType>({
+    resolver: zodResolver(customerFormSchema),
     defaultValues: formattedCustomer,
   })
 
@@ -60,11 +62,11 @@ export function CustomerScreen() {
       toast.success(t('toast.updated'))
     },
     onError: (err) => {
-      toast.error(t('toast.updateFailed', { message: err.message }))
+      toast.error(t('toast.updateFailed', { message: apiErrorMessage(err) }))
     },
   })
 
-  const handleSubmit = form.handleSubmit((values: CustomerEditFormType) => {
+  const handleSubmit = form.handleSubmit((values: CustomerFormType) => {
     const formattedValues = {
       ...values,
       birthDate: values.birthDate ? toISODate(values.birthDate) : undefined,
@@ -78,7 +80,7 @@ export function CustomerScreen() {
       <h3 className="text-2xl font-semibold">{t('edit')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
-          <CustomerForm isEditMode={true} customerIsActive={customerIsActive} />
+          <CustomerForm customerIsActive={customerIsActive} />
           <FormFooter form={form} isLoading={isPending} />
         </form>
       </Form>

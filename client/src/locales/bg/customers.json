@@ -32,13 +32,7 @@
   },
   "actions": {
     "edit": "Редактирай",
-    "changePassword": "Смени паролата",
     "delete": "Изтрий"
-  },
-  "changePassword": {
-    "title": "Смяна на паролата",
-    "description": "Смяна на паролата на клиент",
-    "sendEmailDescription": "Изпраща новата парола на клиента по имейл"
   },
   "delete": {
     "title": "Изтриване на клиент",
@@ -47,13 +41,10 @@
   "toast": {
     "created": "Клиентът е добавен",
     "createFailed": "Клиентът не беше добавен. {{message}}",
-    "idMissing": "Отговорът не съдържа ID на клиента.",
     "updated": "Клиентът е обновен",
     "updateFailed": "Клиентът не беше обновен. {{message}}",
     "deleted": "Клиентът е изтрит",
     "deleteFailed": "Клиентът не беше изтрит. {{message}}",
-    "passwordChanged": "Паролата е сменена",
-    "passwordChangeFailed": "Паролата не беше сменена. {{message}}",
     "loadFailed": "Нещо се обърка. {{message}}"
   }
 }

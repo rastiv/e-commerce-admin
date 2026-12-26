@@ -56,7 +56,8 @@
     "passwordDigit": "Enter at least one digit",
     "passwordsDoNotMatch": "Passwords do not match",
     "roleRequired": "Select user role",
-    "countryRequired": "Select a country"
+    "countryRequired": "Select a country",
+    "dateInFuture": "The date cannot be in the future"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",

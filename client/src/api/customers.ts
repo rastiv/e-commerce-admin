@@ -1,34 +1,79 @@
 import { queryOptions } from '@tanstack/react-query'
-import axiosInstance from '@/lib/axios-instance'
-import { removeKeys } from '@/lib/utils'
+import { apiClient } from '@/lib/api-client'
 import type { Customer, CustomerForm, CustomersList } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
 
+// A customer as the API sends it: a missing value is null
+type ApiCustomer = Omit<
+  Customer,
+  'address' | 'phone' | 'gender' | 'birthDate'
+> & {
+  address: string | null
+  phone: string | null
+  gender: Customer['gender'] | null
+  birthDate: string | null
+}
+
+const fromApiCustomer = (customer: ApiCustomer): Customer => ({
+  ...customer,
+  address: customer.address ?? '',
+  phone: customer.phone ?? '',
+  gender: customer.gender ?? undefined,
+  birthDate: customer.birthDate ?? undefined,
+})
+
+// The fields the API accepts. A missing gender or birth date is sent as
+// null, so that clearing one in the form also clears it in the database.
+const toApiBody = ({
+  email,
+  firstName,
+  lastName,
+  country,
+  city,
+  address,
+  phone,
+  gender,
+  birthDate,
+  isActive,
+}: CustomerForm) => ({
+  email,
+  firstName,
+  lastName,
+  country,
+  city,
+  address,
+  phone,
+  gender: gender ?? null,
+  birthDate: birthDate ?? null,
+  isActive,
+})
+
+// The table keeps its state in the URL as _page, _limit, _sort and _order
+const toListParams = (search: CustomersPageSearchType) => ({
+  page: search._page,
+  limit: search._limit,
+  sort: search._sort,
+  order: search._order,
+  q: search.q || undefined,
+  gender: search.gender || undefined,
+})
+
 export const getCustomers = async (
-  params: CustomersPageSearchType,
-): Promise<{
-  data: Array<CustomersList>
-  total: number
-}> => {
-  const result = await axiosInstance.get('/customers', { params })
+  search: CustomersPageSearchType,
+): Promise<{ data: Array<CustomersList>; total: number }> => {
+  const { data } = await apiClient.get<{
+    data: Array<ApiCustomer>
+    total: number
+  }>('/customers', { params: toListParams(search) })
 
-  const data = result.data.map((customer: Customer) => {
-    const reducedCustomer = removeKeys(customer, [
-      'address',
-      'phone',
-      'password',
-    ])
-    return {
-      ...reducedCustomer,
+  return {
+    data: data.data.map((customer) => ({
+      ...fromApiCustomer(customer),
       avatarFallback:
-        `${reducedCustomer.firstName.charAt(0)}${reducedCustomer.lastName.charAt(0)}`.toLocaleUpperCase(),
-    }
-  })
-
-  // Headers are strings
-  const total = Number(result.headers['x-total-count'] ?? data.length)
-
-  return { data, total }
+        `${customer.firstName.charAt(0)}${customer.lastName.charAt(0)}`.toLocaleUpperCase(),
+    })),
+    total: data.total,
+  }
 }
 
 export const customersQueryOptions = (search: CustomersPageSearchType) =>
@@ -38,11 +83,11 @@ export const customersQueryOptions = (search: CustomersPageSearchType) =>
     placeholderData: (previousData) => previousData,
   })
 
-export const getCustomer = async (
-  customerId: number,
-): Promise<CustomerForm> => {
-  const customer = await axiosInstance.get<Customer>(`/customers/${customerId}`)
-  return removeKeys(customer.data, ['password', 'createdAt', 'updatedAt'])
+export const getCustomer = async (customerId: number): Promise<Customer> => {
+  const { data } = await apiClient.get<{ customer: ApiCustomer }>(
+    `/customers/${customerId}`,
+  )
+  return fromApiCustomer(data.customer)
 }
 
 export const customerQueryOptions = (customerId: number) =>
@@ -51,62 +96,26 @@ export const customerQueryOptions = (customerId: number) =>
     queryFn: () => getCustomer(customerId),
   })
 
-export const changePassword = async (
-  params: Pick<Customer, 'id' | 'password'>,
-): Promise<void> => {
-  const today = new Date()
-  await axiosInstance.patch(`/customers/${params.id}`, {
-    password: params.password,
-    updatedAt: today.toISOString(),
-  })
-}
-
 export const createCustomer = async (
-  params: CustomerForm,
-): Promise<CustomerForm> => {
-  // 1) check if email is taken
-  const customerExists = await axiosInstance.get(
-    `/customers?email=${params.email}`,
+  values: CustomerForm,
+): Promise<Customer> => {
+  const { data } = await apiClient.post<{ customer: ApiCustomer }>(
+    '/customers',
+    toApiBody(values),
   )
-  if (customerExists.data.length) {
-    throw new Error('Email addres is taken')
-  }
-
-  // 2) insert customer into DB
-  const today = new Date()
-  const result = await axiosInstance.post('/customers', {
-    ...params,
-    createdAt: today.toISOString(),
-    updatedAt: today.toISOString(),
-  })
-
-  // 3) return data for the newly created customer
-  return result.data
+  return fromApiCustomer(data.customer)
 }
 
-export const editCustomer = async (params: CustomerForm): Promise<Customer> => {
-  // 1) check if email is taken
-  const customerExists = await axiosInstance.get(
-    `/customers?email=${params.email}`,
+export const editCustomer = async (
+  values: CustomerForm & { id: number },
+): Promise<Customer> => {
+  const { data } = await apiClient.patch<{ customer: ApiCustomer }>(
+    `/customers/${values.id}`,
+    toApiBody(values),
   )
-  if (customerExists.data.length) {
-    const {
-      data: [{ id }],
-    } = customerExists
-    if (id !== params.id) throw new Error('Email addres is taken')
-  }
-
-  // 2) edit customer
-  const today = new Date()
-  const result = await axiosInstance.patch(`/customers/${params.id}`, {
-    ...params,
-    updatedAt: today.toISOString(),
-  })
-
-  // 3) return data for the newly created customer
-  return result.data
+  return fromApiCustomer(data.customer)
 }
 
 export const deleteCustomer = async (customerId: number): Promise<void> => {
-  await axiosInstance.delete(`/customers/${customerId}`)
+  await apiClient.delete(`/customers/${customerId}`)
 }
