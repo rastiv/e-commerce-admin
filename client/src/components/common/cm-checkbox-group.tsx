@@ -58,7 +58,7 @@ export function CMCheckboxGroup({
                   >
                     <FormControl>
                       <Checkbox
-                        checked={field.value?.includes(item.value)}
+                        checked={field.value?.includes(item.value) ?? false}
                         disabled={disabled || item.disabled}
                         onCheckedChange={(checked) => {
                           return checked
