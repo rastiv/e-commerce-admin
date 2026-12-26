@@ -22,7 +22,8 @@ export const Route = createFileRoute('/_protected')({
     }
   },
   loader: () => ({
-    crumbs: [{ pathname: '/', labelKey: translationKey('nav.home') }],
+    // Home is the dashboard: / is the landing page with the role buttons
+    crumbs: [{ pathname: '/dashboard', labelKey: translationKey('nav.home') }],
   }),
   component: ProtectedLayout,
   notFoundComponent: NotFound,
