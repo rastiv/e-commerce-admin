@@ -29,7 +29,7 @@ Node 22.22.2 or later, 24.15 or later, or 26 or later, as set in `engines` in th
 
 The repository is a pnpm workspace with four packages: `client`, `server`, `shared` and `legacy-server`. `packageManager` in the root `package.json` pins pnpm 12.31.0. Any recent pnpm switches to that version on its own. There is one lockfile, `pnpm-lock.yaml`, in the root. Do not add `package-lock.json` files or run npm in the packages.
 
-Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
+Run `pnpm install` once in the root. Before the first `pnpm dev`, and after each new migration, run `pnpm run db:migrate` in `server/`. `pnpm run db:seed` there fills the local database with the demo users, replacing all users and sessions. Then `pnpm dev` in the root starts all three, with each line prefixed by its package:
 
 ```text
 legacy-server   JSON Server on http://localhost:3001
@@ -41,7 +41,9 @@ client          app on http://localhost:3000
 
 The app calls JSON Server through `VITE_API_URL`, and the new API through `/api`, which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production.
 
-In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
+In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission.
+
+The demo data is in `seed/`, so far `seed/users.ts`. `scripts/seed.ts` turns it into SQL in `.wrangler/seed.sql`, which `pnpm run db:seed` applies with `wrangler d1 execute`. The script runs in Node, which strips the TypeScript types itself, so its imports name their `.ts` files (`allowImportingTsExtensions` in `tsconfig.node.json`), and it cannot import Worker code that leaves the extension out. It hashes the passwords with `node:crypto`, in the same format as `src/auth/password.ts`, and `test/password.test.ts` checks a hash made in Node. `test/seed.test.ts` checks the data: one active demo account per role, unique `example.com` emails. `pnpm dev` first creates `client/dist` if it is missing, because `wrangler dev` stops without its assets folder.
 
 In `shared/`: `pnpm test` (Vitest in Node), `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`. A package that imports it lists `"e-commerce-shared": "workspace:*"` in its dependencies.
 
@@ -68,7 +70,7 @@ Replace this section when stage 2 changes the setup.
 - **Files:** Cloudflare R2 for images and other uploads.
 - **Frontend:** keep the existing app and upgrade its dependencies. No redesign.
 - **UI primitives:** move from Radix UI to Base UI in stage 3, after the backend and before the catalog adds new screens. Radix is still maintained, but shadcn/ui has made Base UI its default since July 2026, and Base UI releases about once a month. Until the move, add no new Radix components _(proposed)_.
-- **Users:** one seeded user for each of the 4 roles: administrator, manager, employee, guest.
+- **Users:** one seeded demo account for each of the 4 roles (administrator, manager, employee, guest), plus 4 ordinary users that visitors may edit or delete. Names are made up and emails use `example.com`.
 - **Data:** a large, realistic seeded data set.
 - **Public demo:** visitors can change data. A cron job restores the initial state.
 - **Languages:** English (default) and Bulgarian, supported from the start. This covers the interface and the catalog content: product and category names and descriptions are stored in both languages.
@@ -130,7 +132,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 ## Demo data and restore
 
 - A deterministic seed script creates linked products, categories, brands, customers, discounts and orders covering about a year, so the dashboard looks alive _(proposed)_.
-- All personal data is fake. Use `example.com` emails for customers.
+- All personal data is fake. Use made-up names and `example.com` emails for users and customers. Do not use names of real people or of characters owned by others.
 - The cron job restores the database every night _(proposed: shortly after 00:00 UTC, when the daily limits reset)_.
 - Restore inside SQL: keep a read-only copy of the seed in separate tables, then `DELETE` and `INSERT ... SELECT` in one `batch()`. This keeps the work in D1 and out of the Worker's 10 ms _(proposed)_.
 - During the restore, shift order dates relative to today so the charts never go stale _(proposed)_.
@@ -208,8 +210,11 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Hono Worker with local D1, first schema and migrations. JSON Server moved to `legacy-server/`, and the Vite dev server proxies `/api` to the Worker (`feature/hono-worker`)
 - [x] Move from npm to a pnpm workspace: one lockfile, one `pnpm install` and `pnpm dev` for all three packages, shared tool versions in a catalog (`chore/pnpm-workspace`)
 - [x] Login, logout and session, and the permission middleware, on the server with tests for every role against every permission. The roles and permissions moved to `shared/` (`feature/auth-session`)
-- [ ] Users, customers and brands moved to the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
-- [ ] Seed script with the 4 users; restore job, runnable locally
+- [x] Seed script with the demo users: `pnpm run db:seed` writes the 4 demo accounts and 4 ordinary users to the local D1 (`feature/seed-users`)
+- [ ] Users and profile on the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Customers and brands stay on JSON Server for now, so open their routes in `legacy-server/routes.json` to everyone until they move. Update the login table in the README
+- [ ] Customers on the new API, with seed data. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
+- [ ] Brands on the new API, with seed data
+- [ ] Restore job, runnable locally
 - [ ] Tests for every role against every protected route
 - [ ] Remove `legacy-server/`, with JSON Server and `db.json`
 - [ ] Trial deploy to Cloudflare to measure login and restore CPU time _(proposed)_
@@ -259,7 +264,7 @@ Steps:
 - What happens to the "Languages" page? With two fixed languages it may not be needed.
 - Which subdomain will be used?
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
-- Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user and customer records, so replacing one also needs a change to the seed data.
+- Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user and customer records, so replacing one also needs a change to the seed data. The seed users do not use these avatars.
 
 ## Working rules
 

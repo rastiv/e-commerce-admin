@@ -37,11 +37,12 @@ The repository is a pnpm workspace with four parts:
 - `shared/`: the roles and permissions, used by both the app and the API.
 - `legacy-server/`: JSON Server, which the app still uses for sign-in and data while stage 2 is in progress.
 
-Install everything once from the root, then create the tables of the local database. Run `db:migrate` again after each new migration:
+Install everything once from the root, then create the tables of the local database and fill it with the demo users. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install
 pnpm --filter ./server run db:migrate
+pnpm --filter ./server run db:seed
 ```
 
 Start the app, the API and JSON Server with one command:

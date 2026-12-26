@@ -16,7 +16,8 @@
     "lint": "eslint",
     "check": "prettier --write . && eslint --fix",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "wrangler d1 migrations apply DB --local"
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:seed": "node scripts/seed.ts && wrangler d1 execute DB --local --file .wrangler/seed.sql"
   },
   "author": "Raycho Ivanov",
   "license": "MIT",

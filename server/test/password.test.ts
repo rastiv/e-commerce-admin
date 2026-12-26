@@ -67,6 +67,17 @@ describe('verifyPassword', () => {
     })
   })
 
+  // Made with node:crypto, as scripts/seed.ts makes the demo users' hashes
+  it('accepts a hash made in Node by the seed script', async () => {
+    const madeInNode =
+      'pbkdf2_sha256$100000$qa11wTBEBoTYvy1vXM1Mqg==$fYnGKDvBkyKE+vKvNnKfEwa/+0w7DpzleWOm6agNfAM='
+    expect(await verifyPassword('Seed@Check-1', madeInNode)).toEqual({
+      valid: true,
+      needsRehash: false,
+    })
+    expect((await verifyPassword('Seed@Check-2', madeInNode)).valid).toBe(false)
+  })
+
   it('has a well-formed hash for unknown users, so the check does the full work', async () => {
     expect(UNKNOWN_USER_HASH).toMatch(storedFormat)
     expect((await verifyPassword('secret', UNKNOWN_USER_HASH)).valid).toBe(

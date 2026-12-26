@@ -5,7 +5,8 @@
     "drizzle.config.ts",
     "eslint.config.js",
     "prettier.config.js",
-    "scripts"
+    "scripts",
+    "seed"
   ],
 
   "compilerOptions": {
@@ -15,6 +16,8 @@
     "types": ["node"],
     // Lets ESLint and `// @ts-check` cover eslint.config.js and prettier.config.js
     "allowJs": true,
+    // The seed script runs in Node, which needs the .ts in its imports
+    "allowImportingTsExtensions": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
