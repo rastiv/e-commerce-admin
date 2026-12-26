@@ -148,8 +148,24 @@ describe('user schemas', () => {
         password: validPassword,
         confirmPassword: 'Other1234',
         sendEmail: true,
+        isOwnPassword: false,
+        currentPassword: '',
       }),
     ).toEqual({ confirmPassword: ['validation.passwordsDoNotMatch'] })
+  })
+
+  it('need the current password only for your own password', () => {
+    const values = {
+      password: validPassword,
+      confirmPassword: validPassword,
+      currentPassword: '',
+    }
+    expect(
+      errorsOf(changePasswordFormSchema, { ...values, isOwnPassword: true }),
+    ).toEqual({ currentPassword: ['validation.required'] })
+    expect(
+      errorsOf(changePasswordFormSchema, { ...values, isOwnPassword: false }),
+    ).toEqual({})
   })
 
   it('report each invalid field with its translation key', () => {

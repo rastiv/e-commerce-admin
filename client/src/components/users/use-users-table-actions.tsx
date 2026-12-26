@@ -30,10 +30,13 @@ export function useUsersTableActions(
           enableHiding: false,
           cell: ({ row }) => {
             const { id, email, isDefault, firstName, lastName } = row.original
-
-            if (isDefault) {
-              return null
-            }
+            // A demo account keeps its password and cannot be deleted, and
+            // no one deletes their own account (the API refuses both)
+            const canChangePassword = !isDefault
+            const canDelete =
+              hasPermission(PERMISSIONS.DELETE_USER) &&
+              !isDefault &&
+              id !== currentUser?.id
 
             return (
               <DropdownMenu>
@@ -61,26 +64,26 @@ export function useUsersTableActions(
                           {t('actions.edit')}
                         </DropdownMenuItem>
                       </Link>
-                      <DropdownMenuItem
-                        onClick={() => onChangePassword(id, email)}
-                      >
-                        <KeyRound />
-                        {t('actions.changePassword')}
-                      </DropdownMenuItem>
-                      {hasPermission(PERMISSIONS.DELETE_USER) &&
-                        id !== currentUser?.id && <DropdownMenuSeparator />}
+                      {canChangePassword && (
+                        <DropdownMenuItem
+                          onClick={() => onChangePassword(id, email)}
+                        >
+                          <KeyRound />
+                          {t('actions.changePassword')}
+                        </DropdownMenuItem>
+                      )}
+                      {canDelete && <DropdownMenuSeparator />}
                     </>
                   )}
-                  {hasPermission(PERMISSIONS.DELETE_USER) &&
-                    id !== currentUser?.id && (
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete(id, `${firstName} ${lastName}`)}
-                      >
-                        <Trash />
-                        {t('actions.delete')}
-                      </DropdownMenuItem>
-                    )}
+                  {canDelete && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => onDelete(id, `${firstName} ${lastName}`)}
+                    >
+                      <Trash />
+                      {t('actions.delete')}
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             )

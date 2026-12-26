@@ -17,14 +17,14 @@ import type { ColumnDef, Row } from '@tanstack/react-table'
 
 function ColumnNameDesktop({ row }: { row: Row<AppTableFeatures, UsersList> }) {
   const { hasPermission } = useAuth()
-  const { id, firstName, lastName, email, avatar, avatarFallback, isDefault } =
+  const { id, firstName, lastName, email, avatar, avatarFallback } =
     row.original
 
   return (
     <div className="flex gap-2 items-center">
-      <Avatar name={avatar as string} size="sm" fallback={avatarFallback} />
+      <Avatar name={avatar} size="sm" fallback={avatarFallback} />
       <div className="flex flex-col items-start mt-1 gap-0.5">
-        {isDefault || !hasPermission(PERMISSIONS.EDIT_USER) ? (
+        {!hasPermission(PERMISSIONS.EDIT_USER) ? (
           <span className="leading-3.5">{`${firstName} ${lastName}`}</span>
         ) : (
           <Link

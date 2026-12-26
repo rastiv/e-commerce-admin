@@ -14,7 +14,7 @@ import {
   verifyPassword,
 } from '../auth/password'
 import { createSession, deleteSession } from '../auth/session'
-import { toAuthUser } from '../auth/user'
+import { toApiUser } from '../auth/user'
 import type { Context } from 'hono'
 import type { AppEnv } from '../types'
 
@@ -80,7 +80,7 @@ auth.post('/login', async (c) => {
   }
 
   setSessionCookie(c, await createSession(db, user.id))
-  return c.json({ user: toAuthUser(user) })
+  return c.json({ user: toApiUser(user) })
 })
 
 // Works without a session too, so the client can always call it

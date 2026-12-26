@@ -16,12 +16,14 @@ import { userEditFormSchema } from '@/schemas/user-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { useAuth } from '@/context/auth-context'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { UserEditFormType } from '@/schemas/user-form'
 
 export function UserScreen() {
   const { t } = useTranslation('users')
   const { userId } = useParams({ strict: false })
   const { currentUser, updateCurrentUser } = useAuth()
+  const apiErrorMessage = useApiErrorMessage()
   const queryClient = useQueryClient()
   const userQuery = useSuspenseQuery(userQueryOptions(Number(userId)))
   const { data: user } = userQuery
@@ -54,7 +56,7 @@ export function UserScreen() {
       toast.success(t('toast.updated'))
     },
     onError: (err) => {
-      toast.error(t('toast.updateFailed', { message: err.message }))
+      toast.error(t('toast.updateFailed', { message: apiErrorMessage(err) }))
     },
   })
 
@@ -77,7 +79,12 @@ export function UserScreen() {
       <h3 className="text-2xl font-semibold">{t('edit')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
-          <UserForm isEditMode={true} userIsActive={userIsActive} />
+          <UserForm
+            isEditMode={true}
+            userIsActive={userIsActive}
+            isDemoAccount={user.isDefault}
+            isOwnAccount={user.id === currentUser?.id}
+          />
           <FormFooter form={form} isLoading={isPending} />
         </form>
       </Form>

@@ -11,6 +11,7 @@ import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { ProfileForm } from '@/components/users/profile-form'
 import { translationKey } from '@/lib/i18n'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { ProfileFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/profile')({
@@ -27,6 +28,7 @@ export const Route = createFileRoute('/_protected/profile')({
 function ProfilePage() {
   const { t } = useTranslation(['users', 'common'])
   const { currentUser, updateCurrentUser } = useAuth()
+  const apiErrorMessage = useApiErrorMessage()
 
   const form = useForm<ProfileFormType>({
     resolver: zodResolver(profileFormSchema),
@@ -42,12 +44,14 @@ function ProfilePage() {
       toast.success(t('toast.profileUpdated'))
     },
     onError: (err) => {
-      toast.error(t('toast.profileUpdateFailed', { message: err.message }))
+      toast.error(
+        t('toast.profileUpdateFailed', { message: apiErrorMessage(err) }),
+      )
     },
   })
 
   const handleSubmit = form.handleSubmit((values: ProfileFormType) => {
-    mutate({ ...values, id: Number(currentUser?.id) })
+    mutate(values)
   })
 
   return (
@@ -55,7 +59,7 @@ function ProfilePage() {
       <h3 className="text-2xl font-semibold">{t('common:nav.profile')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
-          <ProfileForm />
+          <ProfileForm isDemoAccount={currentUser?.isDefault} />
           <FormFooter form={form} isLoading={isPending} />
         </form>
       </Form>

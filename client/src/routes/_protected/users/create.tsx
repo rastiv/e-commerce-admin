@@ -13,6 +13,7 @@ import { removeKeys } from '@/lib/utils'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { translationKey } from '@/lib/i18n'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import type { UserCreateFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/users/create')({
@@ -61,6 +62,7 @@ const initialValues = {
 function UserCreatePage() {
   const { t } = useTranslation('users')
   const navigate = useNavigate()
+  const apiErrorMessage = useApiErrorMessage()
 
   const form = useForm<UserCreateFormType>({
     resolver: zodResolver(userCreateFormSchema),
@@ -75,14 +77,10 @@ function UserCreatePage() {
     onSuccess: (data) => {
       form.reset()
       toast.success(t('toast.created'))
-      if (data.id !== undefined) {
-        navigate({ to: '/users/$userId', params: { userId: String(data.id) } })
-      } else {
-        toast.error(t('toast.idMissing'))
-      }
+      navigate({ to: '/users/$userId', params: { userId: String(data.id) } })
     },
     onError: (err) => {
-      toast.error(t('toast.createFailed', { message: err.message }))
+      toast.error(t('toast.createFailed', { message: apiErrorMessage(err) }))
     },
   })
 

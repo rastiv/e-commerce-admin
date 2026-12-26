@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 import { LoaderCircleIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
-import { login } from '@/api/auth'
+import { ApiError } from '@/lib/api-client'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
@@ -22,8 +23,9 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const { t } = useTranslation(['auth', 'common'])
+  const apiErrorMessage = useApiErrorMessage()
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const { login: authLogin, checkCredential } = useAuth()
+  const { login, currentUser } = useAuth()
   const navigate = useNavigate()
 
   const form = useForm<LoginFormType>({
@@ -37,30 +39,31 @@ function LoginPage() {
   const handleSubmit = async (values: LoginFormType) => {
     setIsLoading(true)
     try {
-      const auth = await login(values.email, values.password)
-      if (auth) {
-        if (!auth.user.isActive) {
-          toast.error(t('login.inactive'))
-        } else {
-          authLogin(auth)
-          navigate({ to: '/dashboard' })
-        }
-      } else {
+      // Sets currentUser, and the effect below opens the dashboard
+      await login(values.email, values.password)
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'account_inactive') {
+        toast.error(t('login.inactive'))
+      } else if (
+        error instanceof ApiError &&
+        error.code === 'invalid_credentials'
+      ) {
         toast.error(t('login.failed'))
-        form.reset()
+        form.resetField('password')
+      } else {
+        toast(t('common:error.title'), {
+          description: apiErrorMessage(error),
+        })
       }
-      setIsLoading(false)
-    } catch (err: any) {
-      toast(t('common:error.title'), {
-        description: err.message,
-      })
-      setIsLoading(false)
     }
+    setIsLoading(false)
   }
 
+  // Navigates once the router has the signed-in user in its context, also
+  // when a signed-in user opens this page
   useEffect(() => {
-    if (checkCredential()) navigate({ to: '/dashboard' })
-  }, [])
+    if (currentUser) navigate({ to: '/dashboard' })
+  }, [currentUser])
 
   return (
     <div className="bg-muted relative flex min-h-svh flex-col items-center justify-center p-6 md:p-10">

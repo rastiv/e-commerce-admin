@@ -11,8 +11,8 @@ import {
 
 export function NotFound() {
   const { t } = useTranslation()
-  const { currentUser, accessToken } = useAuth()
-  const isSignedIn = Boolean(currentUser && accessToken)
+  const { currentUser } = useAuth()
+  const isSignedIn = Boolean(currentUser)
 
   return (
     <div className="flex justify-center mt-12">

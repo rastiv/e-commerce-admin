@@ -23,7 +23,10 @@
     "selectPermissions": "Select permissions",
     "status": "User status",
     "switchOff": "Switch off to disable the user",
-    "switchOn": "Switch on to enable the user"
+    "switchOn": "Switch on to enable the user",
+    "demoAccountLocked": "This is a demo account, so its email, role and status cannot be changed.",
+    "ownAccountLocked": "You cannot change your own role or status.",
+    "demoEmailLocked": "Demo accounts keep their email."
   },
   "actions": {
     "edit": "Edit user",
@@ -42,7 +45,6 @@
   "toast": {
     "created": "User added successfully",
     "createFailed": "Failed to add user. {{message}}",
-    "idMissing": "User ID is missing in the response.",
     "updated": "User updated successfully",
     "updateFailed": "Failed to update user. {{message}}",
     "deleted": "User deleted successfully",

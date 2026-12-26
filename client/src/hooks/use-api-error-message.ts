@@ -1,0 +1,37 @@
+import { useTranslation } from 'react-i18next'
+import { ApiError } from '@/lib/api-client'
+
+// The API's error codes that have their own message. Any other code, such
+// as 'internal_error', gets the 'unknown' message.
+const API_ERROR_KEYS = {
+  email_taken: 'apiErrors.email_taken',
+  demo_account: 'apiErrors.demo_account',
+  own_account: 'apiErrors.own_account',
+  wrong_password: 'apiErrors.wrong_password',
+  forbidden: 'apiErrors.forbidden',
+  unauthorized: 'apiErrors.unauthorized',
+  not_found: 'apiErrors.not_found',
+  invalid_request: 'apiErrors.invalid_request',
+  network: 'apiErrors.network',
+} as const
+
+const isKnownCode = (code: string): code is keyof typeof API_ERROR_KEYS =>
+  code in API_ERROR_KEYS
+
+// Translates when rendering, so the message follows a change of language.
+// An error that does not come from the API, such as one from JSON Server,
+// keeps its own message.
+export function useApiErrorMessage() {
+  const { t } = useTranslation()
+
+  return (error: unknown): string => {
+    if (error instanceof ApiError) {
+      return t(
+        isKnownCode(error.code)
+          ? API_ERROR_KEYS[error.code]
+          : 'apiErrors.unknown',
+      )
+    }
+    return error instanceof Error ? error.message : t('error.unknown')
+  }
+}

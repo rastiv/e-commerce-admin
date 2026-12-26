@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { deleteUser, usersQueryOptions } from '@/api/users'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { Button } from '../ui/button'
 import { Spinner } from '../common/spinner'
 import { DataTable } from '../common/data-table'
@@ -22,7 +23,7 @@ export function UsersScreen() {
   const { t } = useTranslation(['users', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const apiErrorMessage = useApiErrorMessage()
   const search: UsersPageSearchType = useSearch({ strict: false })
 
   const { dialog: changePasswordDialog, openDialog } = useChangePasswordDialog()
@@ -35,11 +36,9 @@ export function UsersScreen() {
     'updatedAt',
   ])
 
-  if (error && error.message === 'unauthorized') {
-    navigate({ to: '/login' })
-  }
+  // A 401 signs the user out in lib/api-client.ts
   if (error) {
-    toast.error(t('toast.loadFailed', { message: error.message }))
+    toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
   }
 
   const { mutate } = useMutation({
@@ -71,7 +70,7 @@ export function UsersScreen() {
         usersQueryOptions(search).queryKey,
         context?.previousUsers,
       )
-      toast.error(t('toast.deleteFailed', { message: err.message }))
+      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
     },
     onSettled: () => {
       queryClient.invalidateQueries({

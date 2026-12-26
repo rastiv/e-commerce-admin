@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth-context'
-import { changePassword } from '@/api/users'
+import { changeOwnPassword, changeUserPassword } from '@/api/users'
+import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { changePasswordFormSchema } from '@/schemas/user-form'
 import { CMSwitchBox } from '../common/cm-switch-box'
 import { Form } from '../ui/form'
@@ -33,14 +34,27 @@ export function useChangePasswordDialog() {
   const [userId, setUserId] = useState<number | undefined>()
   const [email, setEmail] = useState<string | undefined>()
   const { currentUser } = useAuth()
+  const apiErrorMessage = useApiErrorMessage()
   const { mutate, isPending } = useMutation({
-    mutationFn: changePassword,
+    mutationFn: async (values: ChangePasswordFormType) => {
+      if (values.isOwnPassword) {
+        await changeOwnPassword({
+          currentPassword: values.currentPassword,
+          password: values.password,
+        })
+      } else if (userId) {
+        await changeUserPassword({ id: userId, password: values.password })
+      }
+    },
     onSuccess: () => {
       form.reset()
+      setOpen(false)
       toast.success(t('toast.passwordChanged'))
     },
     onError: (err) => {
-      toast.error(t('toast.passwordChangeFailed', { message: err.message }))
+      toast.error(
+        t('toast.passwordChangeFailed', { message: apiErrorMessage(err) }),
+      )
     },
   })
 
@@ -50,25 +64,27 @@ export function useChangePasswordDialog() {
       password: '',
       confirmPassword: '',
       sendEmail: true,
+      isOwnPassword: false,
+      currentPassword: '',
     },
   })
 
   const openDialog = (props: OpenDialogProps): void => {
     setUserId(props.userId)
     setEmail(props.email)
+    form.reset({
+      ...form.formState.defaultValues,
+      isOwnPassword: props.userId === currentUser?.id,
+    })
     setOpen(true)
   }
+
+  const isOwnPassword = form.watch('isOwnPassword')
 
   const closeDialog = () => setOpen(false)
 
   const handleSubmit = (values: ChangePasswordFormType) => {
-    if (userId && email) {
-      mutate({
-        id: userId,
-        email: email,
-        password: values.password,
-      })
-    }
+    mutate(values)
   }
 
   const handleCancel = () => {
@@ -90,6 +106,13 @@ export function useChangePasswordDialog() {
             onSubmit={form.handleSubmit(handleSubmit)}
             className="space-y-6"
           >
+            {isOwnPassword && (
+              <CMInput
+                inputName="currentPassword"
+                label={t('common:fields.currentPassword')}
+                type="password"
+              />
+            )}
             <CMInput
               inputName="password"
               label={t('common:fields.newPassword')}
@@ -100,7 +123,7 @@ export function useChangePasswordDialog() {
               label={t('common:fields.confirmPassword')}
               type="password"
             />
-            {currentUser?.id !== userId && (
+            {!isOwnPassword && (
               <CMSwitchBox
                 inputName="sendEmail"
                 label={t('common:fields.sendEmail')}

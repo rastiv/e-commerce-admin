@@ -46,10 +46,19 @@ export const changePasswordFormSchema = userBaseSchema
     password: true,
     confirmPassword: true,
   })
-  .extend({ sendEmail: z.boolean().optional() })
+  .extend({
+    sendEmail: z.boolean().optional(),
+    // Your own password needs the current one too (PUT /api/profile/password)
+    isOwnPassword: z.boolean(),
+    currentPassword: z.string(),
+  })
   .refine((data) => data.password === data.confirmPassword, {
     error: translationKey('validation.passwordsDoNotMatch'),
     path: ['confirmPassword'],
+  })
+  .refine((data) => !data.isOwnPassword || data.currentPassword !== '', {
+    error: translationKey('validation.required'),
+    path: ['currentPassword'],
   })
 export type ChangePasswordFormType = z.infer<typeof changePasswordFormSchema>
 
