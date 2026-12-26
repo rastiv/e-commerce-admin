@@ -9,6 +9,7 @@ import { brandsRoutes } from './routes/brands'
 import { customersRoutes } from './routes/customers'
 import { profileRoutes } from './routes/profile'
 import { usersRoutes } from './routes/users'
+import { scheduled } from './restore/restore'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import type { AppEnv } from './types'
 
@@ -60,4 +61,8 @@ app.onError((error, c) => {
   return c.json({ error: 'internal_error' }, 500)
 })
 
-export default app
+// fetch answers the API requests, and scheduled runs the nightly restore
+export default {
+  fetch: app.fetch,
+  scheduled,
+} satisfies ExportedHandler<Env>

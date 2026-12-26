@@ -55,6 +55,12 @@ This runs JSON Server on http://localhost:3001, the Worker on http://localhost:8
 
 Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health.
 
+Every night at 00:05 UTC the Worker puts the demo data back, so what visitors changed goes away and everyone is signed out. To run this restore now, while `pnpm dev` runs:
+
+```bash
+pnpm --filter ./server run restore
+```
+
 ### Scripts
 
 Run these in the root, for all parts at once, or in `client/` or `server/`, for one part:

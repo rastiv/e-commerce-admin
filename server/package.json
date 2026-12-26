@@ -9,7 +9,7 @@
   },
   "scripts": {
     "predev": "node scripts/ensure-assets-dir.js",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --test-scheduled",
     "types": "wrangler types",
     "typecheck": "wrangler types && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
@@ -17,7 +17,8 @@
     "check": "prettier --write . && eslint --fix",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
-    "db:seed": "node scripts/seed.ts && wrangler d1 execute DB --local --file .wrangler/seed.sql"
+    "db:seed": "node scripts/seed.ts && wrangler d1 execute DB --local --file .wrangler/seed.sql",
+    "restore": "node scripts/restore.js"
   },
   "author": "Raycho Ivanov",
   "license": "MIT",
