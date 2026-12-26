@@ -5,6 +5,7 @@ import { count } from 'drizzle-orm'
 import { getDb } from './db'
 import { users } from './db/schema'
 import { auth } from './routes/auth'
+import { brandsRoutes } from './routes/brands'
 import { customersRoutes } from './routes/customers'
 import { profileRoutes } from './routes/profile'
 import { usersRoutes } from './routes/users'
@@ -33,6 +34,7 @@ app.get('/health', async (c) => {
 })
 
 app.route('/auth', auth)
+app.route('/brands', brandsRoutes)
 app.route('/customers', customersRoutes)
 app.route('/profile', profileRoutes)
 app.route('/users', usersRoutes)

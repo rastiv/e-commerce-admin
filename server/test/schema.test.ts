@@ -74,3 +74,15 @@ describe('customers table', () => {
     )
   })
 })
+
+describe('brands table', () => {
+  const insertBrand = (name: string) =>
+    env.DB.prepare('INSERT INTO brands (name) VALUES (?)').bind(name).run()
+
+  it('rejects a second brand with the same name in another case', async () => {
+    await insertBrand('Trailforge')
+    await expect(insertBrand('TRAILFORGE')).rejects.toThrow(
+      /UNIQUE constraint failed/,
+    )
+  })
+})

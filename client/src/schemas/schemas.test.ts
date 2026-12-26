@@ -72,6 +72,27 @@ describe('brandFormSchema', () => {
     })
     expect(errorsOf(brandFormSchema, { name: 'Acme' })).toEqual({})
   })
+
+  it('accepts an empty website or an http or https link', () => {
+    for (const url of ['', 'https://acme.example.com', 'http://acme.test']) {
+      expect(errorsOf(brandFormSchema, { name: 'Acme', url }), url).toEqual({})
+    }
+  })
+
+  it.each(['acme', 'javascript:alert(1)', 'ftp://acme.example.com'])(
+    'rejects %s as the website',
+    (url) => {
+      expect(errorsOf(brandFormSchema, { name: 'Acme', url })).toEqual({
+        url: ['validation.url'],
+      })
+    },
+  )
+
+  it('limits the description to 150 characters, as the API does', () => {
+    expect(
+      errorsOf(brandFormSchema, { name: 'Acme', description: 'x'.repeat(151) }),
+    ).toEqual({ description: ['validation.tooLong'] })
+  })
 })
 
 describe('customerFormSchema', () => {

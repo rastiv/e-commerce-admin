@@ -57,7 +57,9 @@
     "passwordsDoNotMatch": "Passwords do not match",
     "roleRequired": "Select user role",
     "countryRequired": "Select a country",
-    "dateInFuture": "The date cannot be in the future"
+    "dateInFuture": "The date cannot be in the future",
+    "url": "Enter a link that starts with http:// or https://",
+    "tooLong": "Too long"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -152,6 +154,7 @@
   },
   "apiErrors": {
     "email_taken": "This email address is already in use.",
+    "name_taken": "This name is already in use.",
     "demo_account": "Demo accounts keep their email, password, role and status.",
     "own_account": "You cannot delete or deactivate your own account, or change its role.",
     "wrong_password": "The current password is not correct.",

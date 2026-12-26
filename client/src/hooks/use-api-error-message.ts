@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api-client'
 // as 'internal_error', gets the 'unknown' message.
 const API_ERROR_KEYS = {
   email_taken: 'apiErrors.email_taken',
+  name_taken: 'apiErrors.name_taken',
   demo_account: 'apiErrors.demo_account',
   own_account: 'apiErrors.own_account',
   wrong_password: 'apiErrors.wrong_password',
@@ -19,8 +20,7 @@ const isKnownCode = (code: string): code is keyof typeof API_ERROR_KEYS =>
   code in API_ERROR_KEYS
 
 // Translates when rendering, so the message follows a change of language.
-// An error that does not come from the API, such as one from JSON Server,
-// keeps its own message.
+// An error that does not come from the API keeps its own message.
 export function useApiErrorMessage() {
   const { t } = useTranslation()
 
