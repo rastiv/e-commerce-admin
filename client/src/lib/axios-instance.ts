@@ -1,6 +1,8 @@
 import axios from 'axios'
-import { keyAccessToken } from '@/context/auth-context'
 
+// JSON Server, for the customers and brands until they move to the new API
+// (lib/api-client.ts). Its routes are open, as the app now signs in through
+// the new API (see legacy-server/routes.json).
 const API_URL = import.meta.env.VITE_API_URL
 
 const axiosInstance = axios.create({
@@ -10,29 +12,5 @@ const axiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
 })
-
-axiosInstance.interceptors.request.use(
-  (config) => {
-    const accessToken = localStorage.getItem(keyAccessToken)
-    if (accessToken) {
-      config.headers['Authorization'] = `Bearer ${accessToken}`
-    }
-    return config
-  },
-  (error) => {
-    return Promise.reject(error)
-  },
-)
-
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
-      localStorage.removeItem(keyAccessToken)
-      return Promise.reject({ message: 'unauthorized' })
-    }
-    return Promise.reject(error)
-  },
-)
 
 export default axiosInstance

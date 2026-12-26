@@ -1,72 +1,89 @@
-import { createContext, use, useState } from 'react'
-import type { Auth } from '@/types/auth'
+import { createContext, use, useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  login as apiLogin,
+  logout as apiLogout,
+  getCurrentUser,
+} from '@/api/auth'
+import { setUnauthorizedHandler } from '@/lib/api-client'
+import { Spinner } from '@/components/common/spinner'
 import type { User } from '@/types/user'
 
+// Who is signed in. The session lives in an HttpOnly cookie that JavaScript
+// cannot read, so on start the app asks the API (GET /api/auth/me), and
+// nothing about the session is kept in localStorage.
 export type AuthContextType = {
   currentUser: User | null
-  accessToken: string | null
-  login: (authData: Auth) => void
-  logout: () => void
+  // Throws an ApiError, such as 'invalid_credentials', when it fails
+  login: (email: string, password: string) => Promise<User>
+  logout: () => Promise<void>
+  // Only hides what the user may not do: the API checks every request
   hasPermission: (permission: string) => boolean
-  checkCredential: () => boolean
   updateCurrentUser: (user: User) => void
 }
-
-export const keyCurrentUser = 'currentUser'
-export const keyAccessToken = 'accessToken'
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
 export const AuthProvider = ({ children }: React.PropsWithChildren) => {
-  const [currentUser, setUser] = useState<User | null>(() => {
-    const currentUserData = localStorage.getItem(keyCurrentUser)
-    return currentUserData ? JSON.parse(currentUserData) : null
-  })
-  const [accessToken, setAccessToken] = useState<string | null>(() => {
-    return localStorage.getItem(keyAccessToken) ?? null
-  })
+  const queryClient = useQueryClient()
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
-  const login = (authData: Auth) => {
-    setUser(authData.user)
-    setAccessToken(authData.accessToken)
-    // !!! access token should not to be stored into localStorage
-    // I do it because json-server-auth does not support refresh token
-    localStorage.setItem(keyCurrentUser, JSON.stringify(authData.user) || '')
-    localStorage.setItem(keyAccessToken, authData.accessToken || '')
+  useEffect(() => {
+    getCurrentUser()
+      .then(setCurrentUser)
+      // The API cannot be reached: show the login page, which says so
+      .catch(() => setCurrentUser(null))
+      .finally(() => setIsLoading(false))
+  }, [])
+
+  // The session ended on the server, for example it expired or an
+  // administrator deactivated the user. The protected layout then sends the
+  // user to the login page.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setCurrentUser(null)
+      queryClient.clear()
+    })
+    return () => setUnauthorizedHandler(undefined)
+  }, [queryClient])
+
+  const login = async (email: string, password: string) => {
+    const user = await apiLogin(email, password)
+    // Nothing cached for a previous user stays visible
+    queryClient.clear()
+    setCurrentUser(user)
+    return user
   }
 
-  const logout = () => {
-    setUser(null)
-    setAccessToken(null)
-    localStorage.removeItem(keyCurrentUser)
-    localStorage.removeItem(keyAccessToken)
+  const logout = async () => {
+    try {
+      await apiLogout()
+    } finally {
+      setCurrentUser(null)
+      queryClient.clear()
+    }
   }
 
-  const hasPermission = (permission: string) => {
-    return currentUser?.permissions.includes(permission) || false
-  }
+  const hasPermission = (permission: string) =>
+    currentUser?.permissions.includes(permission) ?? false
 
-  const checkCredential = () =>
-    Boolean(
-      localStorage.getItem(keyAccessToken) &&
-      localStorage.getItem(keyCurrentUser),
+  if (isLoading) {
+    return (
+      <div className="flex min-h-svh items-center justify-center">
+        <Spinner />
+      </div>
     )
-
-  const updateCurrentUser = (user: User) => {
-    setUser(user)
-    localStorage.setItem(keyCurrentUser, JSON.stringify(user) || '')
   }
 
   return (
     <AuthContext
       value={{
         currentUser,
-        accessToken,
         login,
         logout,
         hasPermission,
-        checkCredential,
-        updateCurrentUser,
+        updateCurrentUser: setCurrentUser,
       }}
     >
       {children}

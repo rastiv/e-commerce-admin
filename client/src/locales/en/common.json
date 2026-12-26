@@ -111,7 +111,8 @@
     "avatar": "Avatar",
     "newPassword": "New password",
     "confirmPassword": "Confirm password",
-    "sendEmail": "Send email"
+    "sendEmail": "Send email",
+    "currentPassword": "Current password"
   },
   "avatars": {
     "office-man": "Office man",
@@ -147,5 +148,17 @@
   "genders": {
     "male": "Male",
     "female": "Female"
+  },
+  "apiErrors": {
+    "email_taken": "This email address is already in use.",
+    "demo_account": "Demo accounts keep their email, password, role and status.",
+    "own_account": "You cannot delete or deactivate your own account, or change its role.",
+    "wrong_password": "The current password is not correct.",
+    "forbidden": "You do not have permission to do this.",
+    "unauthorized": "Your session has ended. Please sign in again.",
+    "not_found": "It no longer exists. It may have been deleted.",
+    "invalid_request": "Some of the data is not valid.",
+    "network": "The server could not be reached.",
+    "unknown": "Something went wrong on the server."
   }
 }

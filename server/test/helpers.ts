@@ -90,3 +90,31 @@ export const countSessions = async () =>
       n: number
     }>()
   )?.n
+
+// A request as the app's own page sends it: the browser adds
+// Sec-Fetch-Site to every request, and csrf() needs it for a body-less
+// POST, PUT or DELETE
+export const send = (
+  method: string,
+  path: string,
+  { cookie, body }: { cookie?: string; body?: unknown } = {},
+) =>
+  request(path, {
+    method,
+    headers: {
+      'sec-fetch-site': 'same-origin',
+      ...(cookie ? { cookie } : {}),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  })
+
+// Signs in a new user with the given role and returns the user and the cookie
+export const signInAs = async (
+  role: 'administrator' | 'manager' | 'employee' | 'guest',
+  values: NewUser = {},
+) => {
+  const email = values.email ?? `${role}@example.com`
+  const user = await createUser({ email, role, ...values })
+  return { user, cookie: await login(email, values.password) }
+}

@@ -24,7 +24,8 @@
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "e-commerce-shared": "workspace:*",
-    "hono": "^5.0.6"
+    "hono": "^5.0.6",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",

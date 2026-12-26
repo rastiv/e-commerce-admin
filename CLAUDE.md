@@ -11,14 +11,13 @@ Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed
 - `client/`: React 19, Vite 8, TypeScript 6, Tailwind 4, shadcn/ui, TanStack Router, Query and Table, react-hook-form with Zod 4, i18next. Tests with Vitest.
 - `server/`: the new API, a Hono 5 Worker with a local D1 database through Drizzle. So far it has the `users` and `sessions` tables, `GET /api/health`, and login, logout and `/me` under `/api/auth`, with the permission middleware.
 - `shared/`: the roles and permissions, imported by the client and the server.
-- `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. Login, users, customers and brands still use it, until stage 2 moves them to the new API.
-- Working: login, profile, users, customers, brands, all in English and Bulgarian.
+- `legacy-server/`: JSON Server with `json-server-auth`, data in `legacy-server/db.json`. Customers and brands still use it, until the next steps of stage 2 move them to the new API. Its routes are open to everyone (`routes.json`), as the app signs in through the new API.
+- Working: login, profile, users, customers, brands, all in English and Bulgarian. Login, profile and users run on the new API.
 - Placeholders: products, categories, orders, discounts, languages, and the dashboard cards.
 
 Known problems:
 
-- Permissions are enforced only in the UI. The API lets any user change their own role. The new API enforces them, but the app does not use it for login and data yet.
-- The access token is kept in `localStorage`.
+- Customers and brands are still on JSON Server, whose routes are open, so the API does not check permissions for them yet. The new API checks them for login, users and the profile.
 - `legacy-server/db.json` holds customer passwords in plain text, and the repository is public. Customers do not log in here, so the new schema has no customer passwords.
 - Two client dependencies are a major version behind on purpose. TypeScript stays on 6.x until typescript-eslint supports 7 (see [Open questions](#open-questions)). `@types/node` stays on 24 to match the oldest Node version in `engines`.
 - `pnpm audit` reports three advisories, all in `jsonwebtoken` 8, which `json-server-auth` in `legacy-server/` pulls in. They go away when stage 2 removes `legacy-server/`. `client/` and `server/` have none.
@@ -39,7 +38,7 @@ client          app on http://localhost:3000
 
 `pnpm dev` in one package starts only that package. In the root, `pnpm test`, `pnpm run typecheck`, `pnpm run lint` and `pnpm run check` run in every package that has the script, and `pnpm run build` builds the client.
 
-The app calls JSON Server through `VITE_API_URL`, and the new API through `/api`, which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production.
+The app calls JSON Server through `VITE_API_URL` (`client/src/lib/axios-instance.ts`), and the new API through `/api` (`client/src/lib/api-client.ts`), which the Vite dev server proxies to the Worker. So the browser sees one origin, as in production.
 
 In `server/`: `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run check`, as in the client. `pnpm run types` generates `worker-configuration.d.ts` with the runtime types and `Env` from `wrangler.jsonc`. The file is not committed, and `pnpm run typecheck` runs it first. The schema is in `src/db/schema.ts`: after a change, `pnpm run db:generate` writes the next migration to `migrations/`, and `pnpm run db:migrate` applies it to the local D1. Name a migration with `pnpm run db:generate --name <what_it_does>`. The tests use `@cloudflare/vitest-plugin`, the successor of `@cloudflare/vitest-pool-workers`, and run inside workerd, the Workers runtime. `test/apply-migrations.ts` empties the database before each test and applies the migrations again, so tests do not see each other's writes. `test/helpers.ts` creates users with real password hashes, signs in and returns the session cookie, so a test can call a protected route as any role. `test/permissions.test.ts` checks every role against every permission through a test app with one route per permission.
 
@@ -117,15 +116,22 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - **The server enforces permissions.** Every API route except login, logout and health declares what it needs, with `requirePermission(permission)` or, for any signed-in user, `requireAuth` from `server/src/auth/middleware.ts`. The user is then `c.get('user')`. Hiding a button in the UI is only a convenience.
 - The roles, the permissions and the role to permission mapping are defined once, in `shared/src/roles.ts`. The client imports them through `client/src/lib/roles.ts`, the server from `e-commerce-shared/roles`. For a role that comes in as text, use `permissionsFor(role)` or `hasPermission(role, permission)`: an unknown role has no permissions.
 - Derive permissions from the role on the server, on every request, so a role change applies at once. Never accept a permission list from the client. The `users` table stores only the role, and the database accepts only the 4 roles. In `legacy-server/db.json` each user record still stores its own copy of the permissions.
-- Routes so far: `POST /api/auth/login` (email and password as JSON, answers `{ user }` and sets the cookie), `POST /api/auth/logout` (always 204) and `GET /api/auth/me`. The client still signs in through JSON Server, until the next step moves it.
+- Routes so far:
+  - `POST /api/auth/login` (email and password as JSON, answers `{ user }` and sets the cookie), `POST /api/auth/logout` (always 204) and `GET /api/auth/me`.
+  - `/api/users`: list (`page`, `limit` up to 100, `sort`, `order`, `q` over the name and email, `role`, answers `{ data, total }`), get, create, `PATCH`, `PUT /:id/password` and delete, each with its `*_user` permission.
+  - `/api/profile`: `PATCH` for the signed-in user's own details, and `PUT /password`, which needs the current password. Any role. The role and status cannot change there.
+- Request bodies are checked with zod (`server/src/users/fields.ts`), and unknown keys, such as a permissions list, are dropped. The client checks the same rules in `client/src/schemas/`, so keep both in step until the schemas move to `shared/`.
 - **Session:** a random 32-byte token in the `__Host-session` cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The `sessions` table stores only the token's SHA-256 hash, so a copy of the database cannot be used to sign in. A session ends after 7 days without use. Each use moves the end forward, but the row is written at most once a day, to save D1 writes. A session ends at once when its user is deactivated or deleted. Login removes the user's expired sessions. Nothing sensitive goes in `localStorage`.
 - **Passwords:** PBKDF2-SHA256 from Web Crypto, 100,000 iterations and a 16-byte salt, in `server/src/auth/password.ts`. The stored text names the algorithm and the iterations (`pbkdf2_sha256$100000$<salt>$<hash>`), so stronger settings can replace them: login rehashes a password whose hash uses other settings. An unknown email is checked against a dummy hash, so it takes as long as a wrong password and gets the same answer.
 - **CSRF:** Hono's `csrf()` refuses form posts and body-less POSTs from other sites, judged by `Sec-Fetch-Site` or `Origin`. Other sites cannot send JSON requests at all, because the API sends no CORS headers.
-- Errors are JSON with a stable code: 400 `invalid_request`, 401 `unauthorized` when not signed in, 401 `invalid_credentials` for a wrong email or password, 403 `forbidden` when the permission is missing, 403 `account_inactive` (only to someone who knows the password), 404 `not_found`, 500 `internal_error`.
+- Errors are JSON with a stable code: 400 `invalid_request`, 401 `unauthorized` when not signed in, 401 `invalid_credentials` for a wrong email or password, 403 `forbidden` when the permission is missing, 403 `account_inactive` (only to someone who knows the password), 403 `demo_account`, 403 `own_account`, 400 `wrong_password`, 404 `not_found`, 409 `email_taken`, 500 `internal_error`. A 400 `invalid_request` also lists the failing `fields`.
 - Never return password hashes from the API. `toAuthUser()` in `server/src/auth/user.ts` lists the fields the API sends one by one, so a new column is not sent by accident.
 - One-click login for each role on the login page _(proposed)_.
 - A page showing the role and permission matrix _(proposed)_.
-- The 4 seeded accounts cannot be deleted, deactivated, or have their email, password or role changed. Otherwise one visitor could lock everyone out until the next restore _(proposed)_.
+- The 4 demo accounts (`isDefault`) keep what one needs to sign in: their email, password, role and active status cannot change, and they cannot be deleted. Otherwise one visitor could lock everyone out until the next restore. Their name, address, phone and avatar may change. The API enforces this (403 `demo_account`), and the UI disables those fields and hides those actions.
+- No one can delete their own account, deactivate it or change its role (403 `own_account`), so an administrator cannot lock themselves out by mistake.
+- Setting a password signs that user out everywhere, except in the browser where they set their own. Deactivating a user ends their sessions.
+- **In the client:** `client/src/context/auth-context.tsx` asks `GET /api/auth/me` on start, and shows a spinner until the answer comes. A 401 from any other route signs the user out in the app (`setUnauthorizedHandler` in `client/src/lib/api-client.ts`), and the protected layout opens the login page. Signing in or out clears the query cache, so no data of the previous user stays visible.
 
 **Risk: password hashing.** A secure hash may not fit in 10 ms of CPU, and hosted Workers reportedly cap PBKDF2 at 100,000 iterations. Local runs do not enforce these limits: local workerd accepts more than 100,000 iterations, and 100,000 took about 26 ms of wall time on the owner's machine in December 2026, which suggests that a login will not fit in 10 ms. Measure on a deployed Worker right after stage 2. If it does not fit, bring the options to the owner (for example the paid plan or an external login provider). Do not quietly weaken the hash.
 
@@ -148,7 +154,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - Use `react-i18next`, set up in `client/src/lib/i18n.ts`. Translations live in `client/src/locales/<language>/<namespace>.json`, one file per language and feature. `common` holds the strings shared across screens.
 - Both languages are bundled with the app, not loaded over the network: there is no extra request and no flash of untranslated text.
 - Keys are typed from the English files (`client/src/types/i18next.d.ts`), so a misspelled key is a type error. `i18n.test.ts` checks that every language has the same keys and no empty texts.
-- The API returns stable error codes, and the client translates them _(proposed)_.
+- The API returns stable error codes, and the client translates them: `useApiErrorMessage()` from `client/src/hooks/use-api-error-message.ts` turns an `ApiError` into a message from `apiErrors` in the `common` namespace. A new code that the UI shows gets its own key there, in `en` and `bg`. Other codes get `apiErrors.unknown`.
 - Zod messages are translation keys in the `common` namespace, written with `translationKey('validation.email')` so a misspelled key is a type error. `FormMessage` translates them, so an error on screen follows a change of language. A message that is not a key, such as a Zod default, is shown as it is.
 - Route loaders give breadcrumbs a `labelKey`, not translated text: the router caches loader data, so text translated there would stay in the old language. A label from the data, such as a user's name, goes in `label` and is shown as it is.
 - Namespaces so far: `common`, `auth` (login), `dashboard`, `users` (users, profile, roles and permissions), `customers` and `brands`. `common` holds what several screens share: navigation, errors, validation, the table, form and dialog texts, the person fields such as email and phone, avatar names, and hidden texts for screen readers.
@@ -211,7 +217,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Move from npm to a pnpm workspace: one lockfile, one `pnpm install` and `pnpm dev` for all three packages, shared tool versions in a catalog (`chore/pnpm-workspace`)
 - [x] Login, logout and session, and the permission middleware, on the server with tests for every role against every permission. The roles and permissions moved to `shared/` (`feature/auth-session`)
 - [x] Seed script with the demo users: `pnpm run db:seed` writes the 4 demo accounts and 4 ordinary users to the local D1 (`feature/seed-users`)
-- [ ] Users and profile on the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Customers and brands stay on JSON Server for now, so open their routes in `legacy-server/routes.json` to everyone until they move. Update the login table in the README
+- [x] Users and profile on the new API, and the client's login with them: the session cookie replaces the token in `localStorage`, and `GET /api/auth/me` tells the client who is signed in. Demo accounts and your own account are protected. JSON Server's routes are open until customers and brands move (`feature/users-api`)
 - [ ] Customers on the new API, with seed data. Customers have no password there, so also remove the customer password fields, the "Change password" action and dialog, and the password rules in `customer-form.ts`
 - [ ] Brands on the new API, with seed data
 - [ ] Restore job, runnable locally

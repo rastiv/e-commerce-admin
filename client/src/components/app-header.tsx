@@ -111,17 +111,20 @@ export function AppHeader() {
                 {t('userMenu.profile')}
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() =>
-                openDialog({
-                  userId: currentUser?.id ?? 0,
-                  email: currentUser?.email ?? '',
-                })
-              }
-            >
-              <KeyRound />
-              {t('userMenu.changePassword')}
-            </DropdownMenuItem>
+            {/* A demo account keeps its password */}
+            {!currentUser?.isDefault && (
+              <DropdownMenuItem
+                onClick={() =>
+                  openDialog({
+                    userId: currentUser?.id ?? 0,
+                    email: currentUser?.email ?? '',
+                  })
+                }
+              >
+                <KeyRound />
+                {t('userMenu.changePassword')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} disabled={isLoading}>
               <LogOut />

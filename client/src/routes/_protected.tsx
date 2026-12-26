@@ -1,5 +1,10 @@
 import { ErrorBoundary } from 'react-error-boundary'
-import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import {
+  Navigate,
+  Outlet,
+  createFileRoute,
+  redirect,
+} from '@tanstack/react-router'
 import { FallbackComponent } from '@/components/fallback-component'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
@@ -7,6 +12,7 @@ import { AppHeader } from '@/components/app-header'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { NotFound } from '@/components/not-found'
 import { translationKey } from '@/lib/i18n'
+import { useAuth } from '@/context/auth-context'
 
 export const Route = createFileRoute('/_protected')({
   beforeLoad: ({ context }) => {
@@ -28,6 +34,10 @@ export const Route = createFileRoute('/_protected')({
 })
 
 function ProtectedLayout() {
+  const { currentUser } = useAuth()
+  // The session ended while a page was open (see lib/api-client.ts)
+  if (!currentUser) return <Navigate to="/login" />
+
   return (
     <SidebarProvider>
       <AppSidebar />

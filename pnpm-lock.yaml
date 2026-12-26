@@ -228,6 +228,9 @@ catalogs:
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
+    zod:
+      specifier: ^4.6.7
+      version: 4.6.7
 
 overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
@@ -353,7 +356,7 @@ importers:
         specifier: ^4.0.6
         version: 4.3.5
       zod:
-        specifier: ^4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@tanstack/eslint-config':
@@ -419,6 +422,9 @@ importers:
       hono:
         specifier: ^5.0.6
         version: 5.0.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@cloudflare/vitest-plugin':
         specifier: ^1.13.2

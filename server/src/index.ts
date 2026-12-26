@@ -5,6 +5,8 @@ import { count } from 'drizzle-orm'
 import { getDb } from './db'
 import { users } from './db/schema'
 import { auth } from './routes/auth'
+import { profileRoutes } from './routes/profile'
+import { usersRoutes } from './routes/users'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import type { AppEnv } from './types'
 
@@ -30,6 +32,8 @@ app.get('/health', async (c) => {
 })
 
 app.route('/auth', auth)
+app.route('/profile', profileRoutes)
+app.route('/users', usersRoutes)
 
 // Errors are JSON with a short code, never an HTML page or a stack trace
 const errorCodes: Partial<Record<ContentfulStatusCode, string>> = {
@@ -37,6 +41,7 @@ const errorCodes: Partial<Record<ContentfulStatusCode, string>> = {
   401: 'unauthorized',
   403: 'forbidden',
   404: 'not_found',
+  413: 'payload_too_large',
 }
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404))

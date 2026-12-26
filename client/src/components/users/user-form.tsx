@@ -12,9 +12,18 @@ import type { UserForm } from '@/types/user'
 type UserFormProps = {
   isEditMode?: boolean
   userIsActive: boolean
+  // A demo account keeps its email, role and status
+  isDemoAccount?: boolean
+  // The signed-in user keeps their own role and status
+  isOwnAccount?: boolean
 }
 
-export function UserForm({ isEditMode = false, userIsActive }: UserFormProps) {
+export function UserForm({
+  isEditMode = false,
+  userIsActive,
+  isDemoAccount = false,
+  isOwnAccount = false,
+}: UserFormProps) {
   const { t } = useTranslation(['users', 'common'])
   const { roleLabel, permissionLabel, avatarLabel } = useLabels()
 
@@ -31,9 +40,24 @@ export function UserForm({ isEditMode = false, userIsActive }: UserFormProps) {
     label: avatarLabel(value),
   }))
 
+  // The API refuses these changes too (server/src/routes/users.ts)
+  const lockRoleAndStatus = isDemoAccount || isOwnAccount
+
   return (
     <>
-      <CMInput inputName="email" label={t('common:fields.email')} />
+      {lockRoleAndStatus && (
+        <p className="text-sm text-muted-foreground">
+          {isDemoAccount
+            ? t('fields.demoAccountLocked')
+            : t('fields.ownAccountLocked')}
+        </p>
+      )}
+
+      <CMInput
+        inputName="email"
+        label={t('common:fields.email')}
+        disabled={isDemoAccount}
+      />
 
       <div className="flex items-start gap-3 sm:gap-6">
         <CMInput inputName="firstName" label={t('common:fields.firstName')} />
@@ -65,6 +89,7 @@ export function UserForm({ isEditMode = false, userIsActive }: UserFormProps) {
           label={t('fields.role')}
           placeholder={t('fields.selectRole')}
           data={rolesData}
+          disabled={lockRoleAndStatus}
         />
         <CMAvatarPicker
           inputName="avatar"
@@ -78,6 +103,8 @@ export function UserForm({ isEditMode = false, userIsActive }: UserFormProps) {
         label={t('fields.permissions')}
         placeholder={t('fields.selectPermissions')}
         data={permissionsData}
+        // Shown for the selected role. The API derives them from the role.
+        disabled
       />
 
       <CMSwitchBox
@@ -87,6 +114,7 @@ export function UserForm({ isEditMode = false, userIsActive }: UserFormProps) {
           userIsActive ? t('fields.switchOff') : t('fields.switchOn')
         }
         className="mb-1"
+        disabled={lockRoleAndStatus}
       />
     </>
   )

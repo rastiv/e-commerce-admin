@@ -1,35 +1,70 @@
 import { queryOptions } from '@tanstack/react-query'
-import axiosInstance from '@/lib/axios-instance'
-import { removeKeys } from '@/lib/utils'
+import { apiClient } from '@/lib/api-client'
 import type { ProfileForm, User, UserForm, UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
 
+// A user as the API sends it
+export type ApiUser = Omit<User, 'address' | 'phone' | 'avatar'> & {
+  address: string | null
+  phone: string | null
+  avatar: string | null
+}
+
+export const fromApiUser = (user: ApiUser): User => ({
+  ...user,
+  address: user.address ?? '',
+  phone: user.phone ?? '',
+  avatar: user.avatar ?? '',
+})
+
+// The fields the API accepts. It derives the permissions from the role, and
+// stores an empty text as null.
+const toApiBody = ({
+  email,
+  firstName,
+  lastName,
+  address,
+  phone,
+  role,
+  avatar,
+  isActive,
+}: UserForm) => ({
+  email,
+  firstName,
+  lastName,
+  address,
+  phone,
+  role,
+  avatar,
+  isActive,
+})
+
+// The table keeps its state in the URL as _page, _limit, _sort and _order
+const toListParams = (search: UsersPageSearchType) => ({
+  page: search._page,
+  limit: search._limit,
+  sort: search._sort,
+  order: search._order,
+  q: search.q || undefined,
+  role: search.role || undefined,
+})
+
 export const getUsers = async (
-  params: UsersPageSearchType,
-): Promise<{
-  data: Array<UsersList>
-  total: number
-}> => {
-  const result = await axiosInstance.get('/users', { params })
+  search: UsersPageSearchType,
+): Promise<{ data: Array<UsersList>; total: number }> => {
+  const { data } = await apiClient.get<{
+    data: Array<ApiUser>
+    total: number
+  }>('/users', { params: toListParams(search) })
 
-  const data = result.data.map((user: User) => {
-    const reducedUser = removeKeys(user, [
-      'address',
-      'phone',
-      'password',
-      'permissions',
-    ])
-    return {
-      ...reducedUser,
+  return {
+    data: data.data.map((user) => ({
+      ...fromApiUser(user),
       avatarFallback:
-        `${reducedUser.firstName.charAt(0)}${reducedUser.lastName.charAt(0)}`.toLocaleUpperCase(),
-    }
-  })
-
-  // Headers are strings
-  const total = Number(result.headers['x-total-count'] ?? data.length)
-
-  return { data, total }
+        `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toLocaleUpperCase(),
+    })),
+    total: data.total,
+  }
 }
 
 export const usersQueryOptions = (search: UsersPageSearchType) =>
@@ -39,14 +74,9 @@ export const usersQueryOptions = (search: UsersPageSearchType) =>
     placeholderData: (previousData) => previousData,
   })
 
-export const getUser = async (userId: number): Promise<UserForm> => {
-  const user = await axiosInstance.get<User>(`/users/${userId}`)
-  return removeKeys(user.data, [
-    'password',
-    'createdAt',
-    'updatedAt',
-    'isDefault',
-  ])
+export const getUser = async (userId: number): Promise<User> => {
+  const { data } = await apiClient.get<{ user: ApiUser }>(`/users/${userId}`)
+  return fromApiUser(data.user)
 }
 
 export const userQueryOptions = (userId: number) =>
@@ -55,79 +85,56 @@ export const userQueryOptions = (userId: number) =>
     queryFn: () => getUser(userId),
   })
 
-export const changePassword = async (
-  params: Pick<User, 'id' | 'email' | 'password'>,
-): Promise<void> => {
-  const today = new Date()
-  await axiosInstance.patch(`/users/${params.id}`, {
-    email: params.email,
+export const createUser = async (
+  values: UserForm & { password: string },
+): Promise<User> => {
+  const { data } = await apiClient.post<{ user: ApiUser }>('/users', {
+    ...toApiBody(values),
+    password: values.password,
+  })
+  return fromApiUser(data.user)
+}
+
+export const editUser = async (
+  values: UserForm & { id: number },
+): Promise<User> => {
+  const { data } = await apiClient.patch<{ user: ApiUser }>(
+    `/users/${values.id}`,
+    toApiBody(values),
+  )
+  return fromApiUser(data.user)
+}
+
+// Sets another user's password. Signs that user out everywhere.
+export const changeUserPassword = async (params: {
+  id: number
+  password: string
+}): Promise<void> => {
+  await apiClient.put(`/users/${params.id}/password`, {
     password: params.password,
-    updatedAt: today.toISOString(),
   })
 }
 
-export const createUser = async (params: UserForm): Promise<UserForm> => {
-  // 1) check if email is taken
-  const userExists = await axiosInstance.get(`/users?email=${params.email}`)
-  if (userExists.data.length) {
-    throw new Error('Email addres is taken')
-  }
-
-  // 2) register user
-  const today = new Date()
-  const result = await axiosInstance.post('/register', {
-    ...params,
-    createdAt: today.toISOString(),
-    updatedAt: today.toISOString(),
-    isDefault: false,
-  })
-
-  // 3) return data for the newly created user
-  return result.data.user
+// Sets the signed-in user's own password, which needs the current one
+export const changeOwnPassword = async (params: {
+  currentPassword: string
+  password: string
+}): Promise<void> => {
+  await apiClient.put('/profile/password', params)
 }
 
-export const editUser = async (params: UserForm): Promise<User> => {
-  // 1) check if email is taken
-  const userExists = await axiosInstance.get(`/users?email=${params.email}`)
-  if (userExists.data.length) {
-    const {
-      data: [{ id }],
-    } = userExists
-    if (id !== params.id) throw new Error('Email addres is taken')
-  }
-
-  // 2) edit user
-  const today = new Date()
-  const result = await axiosInstance.patch(`/users/${params.id}`, {
-    ...params,
-    updatedAt: today.toISOString(),
+export const editProfile = async (values: ProfileForm): Promise<User> => {
+  const { data } = await apiClient.patch<{ user: ApiUser }>('/profile', {
+    email: values.email,
+    firstName: values.firstName,
+    lastName: values.lastName,
+    address: values.address,
+    phone: values.phone,
+    avatar: values.avatar,
   })
-
-  // 3) return data for the newly created user
-  return result.data
-}
-
-export const editProfile = async (params: ProfileForm): Promise<User> => {
-  // 1) check if email is taken
-  const userExists = await axiosInstance.get(`/users?email=${params.email}`)
-  if (userExists.data.length) {
-    const {
-      data: [{ id }],
-    } = userExists
-    if (id !== params.id) throw new Error('Email addres is taken')
-  }
-
-  // 2) edit user
-  const today = new Date()
-  const result = await axiosInstance.patch(`/users/${params.id}`, {
-    ...params,
-    updatedAt: today.toISOString(),
-  })
-
-  // 3) return data for the newly created user
-  return result.data
+  return fromApiUser(data.user)
 }
 
 export const deleteUser = async (userId: number): Promise<void> => {
-  await axiosInstance.delete(`/users/${userId}`)
+  await apiClient.delete(`/users/${userId}`)
 }

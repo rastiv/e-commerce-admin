@@ -4,8 +4,13 @@ import { avatars } from '../common/avatar'
 import { CMInput } from '../common/cm-input'
 import { CMAvatarPicker } from '../common/cm-avatar-picker'
 
-export function ProfileForm() {
-  const { t } = useTranslation()
+type ProfileFormProps = {
+  // A demo account keeps its email
+  isDemoAccount?: boolean
+}
+
+export function ProfileForm({ isDemoAccount = false }: ProfileFormProps) {
+  const { t } = useTranslation(['common', 'users'])
   const { avatarLabel } = useLabels()
   const avatarsData = Object.keys(avatars).map((value) => ({
     value,
@@ -14,7 +19,16 @@ export function ProfileForm() {
 
   return (
     <>
-      <CMInput inputName="email" label={t('fields.email')} />
+      {isDemoAccount && (
+        <p className="text-sm text-muted-foreground">
+          {t('users:fields.demoEmailLocked')}
+        </p>
+      )}
+      <CMInput
+        inputName="email"
+        label={t('fields.email')}
+        disabled={isDemoAccount}
+      />
 
       <div className="flex items-start gap-3 sm:gap-6">
         <CMInput inputName="firstName" label={t('fields.firstName')} />

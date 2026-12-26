@@ -1,10 +1,10 @@
 import { permissionsFor } from 'e-commerce-shared/roles'
 import type { UserRow } from '../db/schema'
 
-// What the API sends about a user. Fields are listed one by one, so the
+// What the API sends about a user, in every response that has one. Fields are listed one by one, so the
 // password hash, or a column added later, is never sent by accident.
 // Permissions are derived from the role here, never stored.
-export const toAuthUser = (user: UserRow) => ({
+export const toApiUser = (user: UserRow) => ({
   id: user.id,
   email: user.email,
   firstName: user.firstName,
@@ -20,4 +20,4 @@ export const toAuthUser = (user: UserRow) => ({
   permissions: permissionsFor(user.role),
 })
 
-export type AuthUser = ReturnType<typeof toAuthUser>
+export type ApiUser = ReturnType<typeof toApiUser>

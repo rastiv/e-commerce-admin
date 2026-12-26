@@ -7,13 +7,14 @@ import {
   setSessionCookie,
 } from './cookie'
 import { findSession } from './session'
-import { toAuthUser } from './user'
+import { toApiUser } from './user'
 import type { Permission } from 'e-commerce-shared/roles'
 import type { AppEnv } from '../types'
 
 // Every API route except login, logout and health uses one of these. They
 // answer 401 when no one is signed in and 403 when the role lacks the
-// permission. On success the route reads the user with c.get('user').
+// permission. On success the route reads the user with c.get('user'), and the session
+// with c.get('sessionId').
 const guard = (permission?: Permission) =>
   createMiddleware<AppEnv>(async (c, next) => {
     const token = readSessionCookie(c)
@@ -30,7 +31,8 @@ const guard = (permission?: Permission) =>
       return c.json({ error: 'forbidden' }, 403)
     }
 
-    c.set('user', toAuthUser(session.user))
+    c.set('user', toApiUser(session.user))
+    c.set('sessionId', session.id)
     await next()
   })
 
