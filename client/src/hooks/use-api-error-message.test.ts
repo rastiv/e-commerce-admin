@@ -20,6 +20,25 @@ describe('useApiErrorMessage', () => {
     expect(result.current(error)).toBe('Този имейл адрес вече се използва.')
   })
 
+  // A code that sends a count, such as has_translations, gets the plural
+  // form for it
+  it('puts the count the API sends in the message', async () => {
+    const { result } = renderHook(() => useApiErrorMessage())
+    expect(result.current(new ApiError('has_translations', 409, 1))).toBe(
+      'This language has 1 translation. Deactivate it instead of deleting it.',
+    )
+    expect(result.current(new ApiError('missing_translations', 409, 26))).toBe(
+      '26 categories have no translation in this language yet.',
+    )
+
+    await act(async () => {
+      await i18n.changeLanguage('bg')
+    })
+    expect(result.current(new ApiError('has_translations', 409, 26))).toBe(
+      'Този език има 26 превода. Деактивирайте го, вместо да го изтривате.',
+    )
+  })
+
   it('gives an unknown code a general message', () => {
     const { result } = renderHook(() => useApiErrorMessage())
     expect(result.current(new ApiError('internal_error', 500))).toBe(

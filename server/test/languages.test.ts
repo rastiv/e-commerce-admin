@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
+import { LANGUAGE_CODES } from 'shopdesk-shared/languages'
 import { createCategory, createLanguages, send, signInAs } from './helpers'
 import type { Role } from 'shopdesk-shared/roles'
 
@@ -47,6 +48,14 @@ describe('languages routes, by role', () => {
         { code: 'de', name: 'Deutsch' },
       ],
       ['edit_language', 'PATCH', '/api/languages/bg', { name: 'Bulgarian' }],
+      // German is there once the role may add it, and only the
+      // administrator may add and order languages
+      [
+        'edit_language',
+        'PUT',
+        '/api/languages/order',
+        { codes: ['bg', 'en', 'de'] },
+      ],
       ['delete_language', 'DELETE', '/api/languages/bg'],
     ]
 
@@ -296,6 +305,78 @@ describe('PATCH /api/languages/:code', () => {
     const cookie = await signInAsAdmin()
     for (const code of ['de', 'xx']) {
       expect((await update(cookie, code, { name: 'X' })).status, code).toBe(404)
+    }
+  })
+})
+
+describe('PUT /api/languages/order', () => {
+  const reorder = (cookie: string, codes: unknown) =>
+    send('PUT', '/api/languages/order', { cookie, body: { codes } })
+
+  it('sets every position at once and sends the languages in order', async () => {
+    const cookie = await signInAsAdmin()
+    await send('POST', '/api/languages', {
+      cookie,
+      body: { code: 'de', name: 'Deutsch' },
+    })
+    const before = await getLanguage(cookie, 'bg')
+
+    const response = await reorder(cookie, ['de', 'en', 'bg'])
+    expect(response.status).toBe(200)
+    const body = await response.json<ListBody>()
+    expect(body.data.map((row) => [row.code, row.position])).toEqual([
+      ['de', 0],
+      ['en', 1],
+      ['bg', 2],
+    ])
+    expect(body.total).toBe(3)
+    // bg moved from 1 to 2
+    expect((await getLanguage(cookie, 'bg')).updatedAt > before.updatedAt).toBe(
+      true,
+    )
+  })
+
+  it('writes only the languages that move', async () => {
+    const cookie = await signInAsAdmin()
+    const before = await getLanguage(cookie, 'en')
+    await reorder(cookie, ['en', 'bg'])
+    expect((await getLanguage(cookie, 'en')).updatedAt).toBe(before.updatedAt)
+  })
+
+  // One statement, with the codes bound twice and the positions as they
+  // are, stays under D1's 100 bound parameters
+  it('orders every language there can be', async () => {
+    const cookie = await signInAsAdmin()
+    for (const code of LANGUAGE_CODES.filter((c) => c !== 'en' && c !== 'bg')) {
+      await send('POST', '/api/languages', {
+        cookie,
+        body: { code, name: code },
+      })
+    }
+    const reversed = [...LANGUAGE_CODES].reverse()
+
+    const response = await reorder(cookie, reversed)
+    expect(response.status).toBe(200)
+    expect(
+      (await response.json<ListBody>()).data.map((row) => row.code),
+    ).toEqual(reversed)
+  })
+
+  it('needs every language once, and no other', async () => {
+    const cookie = await signInAsAdmin()
+    for (const codes of [
+      ['en'],
+      ['en', 'bg', 'de'],
+      ['en', 'en'],
+      ['en', 'xx'],
+      [],
+      'en,bg',
+    ]) {
+      const response = await reorder(cookie, codes)
+      expect(response.status, JSON.stringify(codes)).toBe(400)
+      // An unknown code fails at its place in the list, such as codes.1
+      const { fields } = await response.json<{ fields: Array<string> }>()
+      for (const field of fields) expect(field).toMatch(/^codes/)
     }
   })
 })

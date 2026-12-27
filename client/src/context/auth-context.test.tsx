@@ -49,6 +49,10 @@ const startSignedIn = () => {
   vi.mocked(getCurrentUser).mockResolvedValue(admin)
 }
 
+// The first page loads the route modules, which can take longer than the
+// default second while the other test files run beside this one
+const FIRST_PAGE = { timeout: 5000 }
+
 // The whole app with its real routes, as in main.tsx
 const renderApp = (path = '/') => {
   const queryClient = new QueryClient()
@@ -79,7 +83,11 @@ describe('AuthProvider', () => {
     const router = renderApp()
 
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Sign in as administrator' }),
+      await screen.findByRole(
+        'button',
+        { name: 'Sign in as administrator' },
+        FIRST_PAGE,
+      ),
     )
 
     await waitFor(() => {
@@ -93,7 +101,7 @@ describe('AuthProvider', () => {
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/dashboard')
-    })
+    }, FIRST_PAGE)
     expect(screen.queryByRole('button', { name: /sign in as/i })).toBeNull()
   })
 
@@ -103,7 +111,11 @@ describe('AuthProvider', () => {
     startSignedIn()
     const router = renderApp('/dashboard')
 
-    const menu = await screen.findByRole('button', { name: /Elena Petrova/ })
+    const menu = await screen.findByRole(
+      'button',
+      { name: /Elena Petrova/ },
+      FIRST_PAGE,
+    )
     fireEvent.click(menu)
     // The profile item is a real link, so it opens in a new tab too
     expect(

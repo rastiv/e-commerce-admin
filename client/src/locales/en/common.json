@@ -60,7 +60,8 @@
     "countryRequired": "Select a country",
     "dateInFuture": "The date cannot be in the future",
     "url": "Enter a link that starts with http:// or https://",
-    "tooLong": "Too long"
+    "tooLong": "Too long",
+    "languageRequired": "Select a language"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -156,6 +157,12 @@
   "apiErrors": {
     "email_taken": "This email address is already in use.",
     "name_taken": "This name is already in use.",
+    "code_taken": "This language has already been added.",
+    "default_language": "The default language stays active and cannot be deleted, and only an active language can become the default.",
+    "has_translations_one": "This language has {{count, number}} translation. Deactivate it instead of deleting it.",
+    "has_translations_other": "This language has {{count, number}} translations. Deactivate it instead of deleting it.",
+    "missing_translations_one": "{{count, number}} category has no translation in this language yet.",
+    "missing_translations_other": "{{count, number}} categories have no translation in this language yet.",
     "demo_account": "Demo accounts keep their email, password, role and status.",
     "own_account": "You cannot delete or deactivate your own account, or change its role.",
     "wrong_password": "The current password is not correct.",

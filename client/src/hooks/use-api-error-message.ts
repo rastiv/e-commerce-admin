@@ -6,6 +6,10 @@ import { ApiError } from '@/lib/api-client'
 const API_ERROR_KEYS = {
   email_taken: 'apiErrors.email_taken',
   name_taken: 'apiErrors.name_taken',
+  code_taken: 'apiErrors.code_taken',
+  default_language: 'apiErrors.default_language',
+  has_translations: 'apiErrors.has_translations',
+  missing_translations: 'apiErrors.missing_translations',
   demo_account: 'apiErrors.demo_account',
   own_account: 'apiErrors.own_account',
   wrong_password: 'apiErrors.wrong_password',
@@ -26,10 +30,12 @@ export function useApiErrorMessage() {
 
   return (error: unknown): string => {
     if (error instanceof ApiError) {
+      // A code that sends a count has plural messages
       return t(
         isKnownCode(error.code)
           ? API_ERROR_KEYS[error.code]
           : 'apiErrors.unknown',
+        { count: error.count ?? 0 },
       )
     }
     return error instanceof Error ? error.message : t('error.unknown')

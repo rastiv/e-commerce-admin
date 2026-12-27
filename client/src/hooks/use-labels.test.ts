@@ -46,4 +46,22 @@ describe('useLabels', () => {
     expect(result.current.permissionLabel('fly_plane')).toBe('fly_plane')
     expect(result.current.countryLabel('not a code')).toBe('not a code')
   })
+
+  it('names languages in the active language, with their name in itself', async () => {
+    const { result } = renderHook(() => useLabels())
+    expect(result.current.languageLabel('de')).toBe('German')
+    const option = (code: string) =>
+      result.current.languageOptions.find((o) => o.value === code)?.label
+    expect(option('de')).toBe('German (Deutsch)')
+    // The same name twice is shown once
+    expect(option('en')).toBe('English')
+
+    await act(async () => {
+      await i18n.changeLanguage('bg')
+    })
+    expect(result.current.languageLabel('de')).toBe('немски')
+    expect(option('bg')).toBe('български')
+    const labels = result.current.languageOptions.map((o) => o.label)
+    expect(labels).toEqual([...labels].sort(new Intl.Collator('bg').compare))
+  })
 })

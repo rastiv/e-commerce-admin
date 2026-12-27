@@ -16,6 +16,9 @@ export class ApiError extends Error {
   constructor(
     readonly code: string,
     readonly status?: number,
+    // How many items the error is about, for the codes that send one, such
+    // as has_translations
+    readonly count?: number,
   ) {
     super(code)
     this.name = 'ApiError'
@@ -43,6 +46,14 @@ const codeIn = (data: unknown) =>
     ? data.error
     : undefined
 
+const countIn = (data: unknown) =>
+  typeof data === 'object' &&
+  data !== null &&
+  'count' in data &&
+  typeof data.count === 'number'
+    ? data.count
+    : undefined
+
 apiClient.interceptors.response.use(undefined, (error: unknown) => {
   if (!isAxiosError(error)) return Promise.reject(error)
 
@@ -52,5 +63,7 @@ apiClient.interceptors.response.use(undefined, (error: unknown) => {
   const code = error.response
     ? (codeIn(error.response.data) ?? 'unknown')
     : 'network'
-  return Promise.reject(new ApiError(code, status))
+  return Promise.reject(
+    new ApiError(code, status, countIn(error.response?.data)),
+  )
 })
