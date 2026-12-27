@@ -6,14 +6,23 @@
 // import it.
 
 // The tables the restore replaces, each with a seed_ copy of its demo data
-// (migrations/0004_create_seed_copies.sql). In an order where a table comes
-// before the tables that point to it.
-export const RESTORED_TABLES = ['users', 'customers', 'brands'] as const
+// (migrations/0004_create_seed_copies.sql and later ones), in an order where
+// a table comes before the tables that point to it. Subcategories point to
+// main categories in the same table, which SQLite checks at the end of each
+// statement.
+export const RESTORED_TABLES = [
+  'users',
+  'customers',
+  'brands',
+  'languages',
+  'categories',
+  'category_translations',
+] as const
 
 export const restoreStatements = () => [
   // Every visitor is signed out: the role buttons sign them in again
   'DELETE FROM sessions',
-  // Tables that point to others go first, once there are any
+  // Tables that point to others go first
   ...[...RESTORED_TABLES].reverse().map((table) => `DELETE FROM ${table}`),
   // The ids start again where the demo data's end
   `DELETE FROM sqlite_sequence WHERE name IN (${RESTORED_TABLES.map((table) => `'${table}'`).join(', ')})`,

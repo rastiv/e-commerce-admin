@@ -2,7 +2,15 @@
 import { env, exports as worker } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../src/db'
-import { brands, customers, users } from '../src/db/schema'
+import {
+  brands,
+  categories,
+  categoryTranslations,
+  customers,
+  languages,
+  users,
+} from '../src/db/schema'
+import { toSearch } from '../src/lib/search'
 import { hashPassword, verifyPassword } from '../src/auth/password'
 import { createSession } from '../src/auth/session'
 import { toBase64 } from '../src/lib/encoding'
@@ -148,6 +156,49 @@ export const createBrand = (values: Partial<typeof brands.$inferInsert> = {}) =>
     .values({ name: 'Acme', ...values })
     .returning()
     .get()
+
+// English, the default language, and Bulgarian, as in the demo data. Each
+// test starts with an empty database, so a test with categories adds them.
+export const createLanguages = () =>
+  getDb(env.DB)
+    .insert(languages)
+    .values([
+      { code: 'en', name: 'English', isDefault: true, position: 0 },
+      { code: 'bg', name: 'Български', position: 1 },
+    ])
+    .run()
+
+type TranslationInput = { name: string; description?: string | null }
+
+// A category with its translations, by language, written as the API writes
+// them. The languages must exist.
+export const createCategory = async ({
+  parentId = null,
+  translations = { en: { name: 'Shoes' } },
+}: {
+  parentId?: number | null
+  translations?: Record<string, TranslationInput>
+} = {}) => {
+  const db = getDb(env.DB)
+  const category = await db
+    .insert(categories)
+    .values({ parentId })
+    .returning()
+    .get()
+  await db
+    .insert(categoryTranslations)
+    .values(
+      Object.entries(translations).map(([language, translation]) => ({
+        categoryId: category.id,
+        language,
+        name: translation.name,
+        description: translation.description ?? null,
+        search: toSearch(translation.name),
+      })),
+    )
+    .run()
+  return category
+}
 
 // Whether the user's stored hash matches the password. The demo has no
 // password login, so tests check a password set through the API this way.

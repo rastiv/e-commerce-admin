@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import { brandFields } from '../src/brands/fields'
+import { createCategoryBody } from '../src/categories/fields'
 import { customerFields } from '../src/customers/fields'
 import { seedBrands } from '../seed/brands'
+import { seedCategories } from '../seed/categories'
+import { DEFAULT_LANGUAGE, seedLanguages } from '../seed/languages'
 import {
   CUSTOMER_COUNT,
   generateCustomers,
@@ -117,6 +120,91 @@ describe('seed brands', () => {
     for (const brand of seedBrands) {
       expect(new Date(brand.createdAt).toISOString()).toBe(brand.createdAt)
       expect(brand.updatedAt >= brand.createdAt).toBe(true)
+    }
+  })
+})
+
+describe('seed languages', () => {
+  it('have one default language, which is active', () => {
+    const defaults = seedLanguages.filter((language) => language.isDefault)
+    expect(defaults.map((language) => language.code)).toEqual([
+      DEFAULT_LANGUAGE,
+    ])
+    expect(defaults[0].isActive).toBe(true)
+  })
+
+  it('have unique codes and positions', () => {
+    for (const key of ['code', 'position'] as const) {
+      const values = seedLanguages.map((language) => language[key])
+      expect(new Set(values).size).toBe(values.length)
+    }
+  })
+})
+
+describe('seed categories', () => {
+  const byId = new Map(
+    seedCategories.map((category) => [category.id, category]),
+  )
+  const codes = new Set(seedLanguages.map((language) => language.code))
+
+  it('pass the API rules for categories, with ids from 1', () => {
+    seedCategories.forEach((category, index) => {
+      expect(category.id).toBe(index + 1)
+      const result = createCategoryBody.safeParse(category)
+      expect(result.success, category.translations.en.name).toBe(true)
+    })
+  })
+
+  it('have the default language, and only languages that exist', () => {
+    for (const { translations } of seedCategories) {
+      expect(translations[DEFAULT_LANGUAGE]).toBeDefined()
+      for (const code of Object.keys(translations)) {
+        expect(codes.has(code), code).toBe(true)
+      }
+    }
+  })
+
+  // The restore inserts them in this order, and a subcategory needs its
+  // parent first
+  it('form two levels, each parent a main category listed before it', () => {
+    for (const { id, parentId } of seedCategories) {
+      if (parentId === null) continue
+      expect(parentId).toBeLessThan(id)
+      expect(byId.get(parentId)?.parentId).toBeNull()
+    }
+    const main = seedCategories.filter((category) => category.parentId === null)
+    expect(main.length).toBeGreaterThan(2)
+    for (const { id } of main) {
+      expect(seedCategories.some((category) => category.parentId === id)).toBe(
+        true,
+      )
+    }
+  })
+
+  it('have names that differ under one parent in each language, whatever the case', () => {
+    for (const code of codes) {
+      const names = seedCategories
+        .filter((category) => code in category.translations)
+        .map(
+          (category) =>
+            `${category.parentId ?? 0}:${category.translations[code].name.toLowerCase()}`,
+        )
+      expect(new Set(names).size, code).toBe(names.length)
+    }
+  })
+
+  it('show the fallback with one category left without Bulgarian', () => {
+    expect(
+      seedCategories.filter((category) => !('bg' in category.translations)),
+    ).toHaveLength(1)
+  })
+
+  it('have timestamps in toISOString() format, never updated before created', () => {
+    for (const category of seedCategories) {
+      expect(new Date(category.createdAt).toISOString()).toBe(
+        category.createdAt,
+      )
+      expect(category.updatedAt >= category.createdAt).toBe(true)
     }
   })
 })

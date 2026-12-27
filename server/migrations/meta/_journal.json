@@ -36,6 +36,20 @@
       "when": 1798301157693,
       "tag": "0004_create_seed_copies",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798384088345,
+      "tag": "0005_create_languages_and_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798384089908,
+      "tag": "0006_create_seed_catalog_copies",
+      "breakpoints": true
     }
   ]
 }

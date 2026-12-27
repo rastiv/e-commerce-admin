@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { env } from 'cloudflare:workers'
 
 // Plain SQL on purpose: the database must enforce these rules even for a
@@ -84,5 +84,81 @@ describe('brands table', () => {
     await expect(insertBrand('TRAILFORGE')).rejects.toThrow(
       /UNIQUE constraint failed/,
     )
+  })
+})
+
+describe('languages table', () => {
+  const insertLanguage = (code: string, isDefault: boolean) =>
+    env.DB.prepare(
+      'INSERT INTO languages (code, name, is_default) VALUES (?, ?, ?)',
+    )
+      .bind(code, code, Number(isDefault))
+      .run()
+
+  it('rejects a second default language', async () => {
+    await insertLanguage('en', true)
+    await insertLanguage('bg', false)
+    await expect(insertLanguage('de', true)).rejects.toThrow(
+      /UNIQUE constraint failed/,
+    )
+  })
+})
+
+describe('categories tables', () => {
+  const run = (query: string, ...values: Array<unknown>) =>
+    env.DB.prepare(query)
+      .bind(...values)
+      .run()
+  const insertCategory = (parentId: number | null = null) =>
+    run('INSERT INTO categories (parent_id) VALUES (?)', parentId)
+  const insertTranslation = (categoryId: number, language: string) =>
+    run(
+      'INSERT INTO category_translations (category_id, language, name, search) VALUES (?, ?, ?, ?)',
+      categoryId,
+      language,
+      'Shoes',
+      'shoes',
+    )
+
+  beforeEach(async () => {
+    await run(
+      "INSERT INTO languages (code, name, is_default) VALUES ('en', 'English', 1)",
+    )
+  })
+
+  it('reject a parent or a language that does not exist', async () => {
+    await expect(insertCategory(99)).rejects.toThrow(
+      /FOREIGN KEY constraint failed/,
+    )
+    await insertCategory()
+    await expect(insertTranslation(1, 'xx')).rejects.toThrow(
+      /FOREIGN KEY constraint failed/,
+    )
+  })
+
+  it('keep one translation per category and language', async () => {
+    await insertCategory()
+    await insertTranslation(1, 'en')
+    await expect(insertTranslation(1, 'en')).rejects.toThrow(
+      /UNIQUE constraint failed/,
+    )
+  })
+
+  it('delete the translations with their category', async () => {
+    await insertCategory()
+    await insertTranslation(1, 'en')
+    await run('DELETE FROM categories WHERE id = 1')
+    const left = await env.DB.prepare(
+      'SELECT count(*) AS n FROM category_translations',
+    ).first<{ n: number }>()
+    expect(left?.n).toBe(0)
+  })
+
+  it('keep a language that has translations', async () => {
+    await insertCategory()
+    await insertTranslation(1, 'en')
+    await expect(
+      run("DELETE FROM languages WHERE code = 'en'"),
+    ).rejects.toThrow(/FOREIGN KEY constraint failed/)
   })
 })

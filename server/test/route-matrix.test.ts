@@ -38,6 +38,11 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['POST', '/api/brands', 'add_brand'],
   ['PATCH', '/api/brands/:id', 'edit_brand'],
   ['DELETE', '/api/brands/:id', 'delete_brand'],
+  ['GET', '/api/categories', 'view_categories'],
+  ['GET', '/api/categories/:id', 'view_categories'],
+  ['POST', '/api/categories', 'add_category'],
+  ['PATCH', '/api/categories/:id', 'edit_category'],
+  ['DELETE', '/api/categories/:id', 'delete_category'],
 ]
 
 const PROTECTED = ROUTES.filter(([, , access]) => access !== 'public')

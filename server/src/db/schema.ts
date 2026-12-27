@@ -3,11 +3,13 @@ import {
   check,
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
+import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 // Timestamps are ISO 8601 text, in the same format as
 // Date.prototype.toISOString(), such as '2026-12-26T09:30:00.000Z'. Text in
@@ -132,3 +134,83 @@ export const brands = sqliteTable(
 )
 
 export type BrandRow = typeof brands.$inferSelect
+
+// The languages that the catalog's content is written in, such as product
+// and category names. The interface has its own, fixed languages, in the
+// client's translation files: a language added here translates the catalog,
+// and the interface shows it in English until it has files of its own.
+export const languages = sqliteTable(
+  'languages',
+  {
+    // A BCP 47 language tag, such as 'en' or 'bg'
+    code: text('code').primaryKey(),
+    // Named in itself, such as English or Български
+    name: text('name').notNull(),
+    // The language every item must have, and that the app shows where an
+    // item lacks the one asked for
+    isDefault: integer('is_default', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    // An inactive language keeps its translations but leaves the forms
+    isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+    // The order of the languages in the forms
+    position: integer('position').notNull().default(0),
+    ...timestamps,
+  },
+  // At most one default language. The API keeps one.
+  (table) => [
+    uniqueIndex('languages_default_unique')
+      .on(table.isDefault)
+      .where(sql`${table.isDefault} = 1`),
+  ],
+)
+
+export type LanguageRow = typeof languages.$inferSelect
+
+// The catalog's categories, in two levels: main categories, such as Shoes,
+// and their subcategories, such as Running. Their names and descriptions
+// are in category_translations.
+export const categories = sqliteTable(
+  'categories',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    // NULL for a main category. A subcategory's parent is a main category,
+    // which the API checks, as SQLite cannot. The key keeps a category with
+    // subcategories from being deleted.
+    parentId: integer('parent_id').references(
+      (): AnySQLiteColumn => categories.id,
+    ),
+    ...timestamps,
+  },
+  (table) => [index('categories_parent_id_idx').on(table.parentId)],
+)
+
+export type CategoryRow = typeof categories.$inferSelect
+
+// A category's name and description in one language, one row per
+// language. The default language is required, which the API checks. Where
+// a value is missing in a language, the app shows the default one.
+//
+// A name is unique under its parent in each language. The API checks that,
+// as this table does not know the parent.
+export const categoryTranslations = sqliteTable(
+  'category_translations',
+  {
+    categoryId: integer('category_id')
+      .notNull()
+      .references(() => categories.id, { onDelete: 'cascade' }),
+    // A language with translations cannot be deleted
+    language: text('language')
+      .notNull()
+      .references(() => languages.code),
+    name: text('name').notNull(),
+    description: text('description'),
+    // The name in lower case, to search and sort by. SQLite's lower(), LIKE
+    // and NOCASE fold only ASCII letters, so "Обувки" would not match
+    // "обувки". The API and the seed script fill it in.
+    search: text('search').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.categoryId, table.language] })],
+)
+
+export type CategoryTranslationRow = typeof categoryTranslations.$inferSelect
