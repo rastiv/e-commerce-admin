@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { DialogDescription } from '@radix-ui/react-dialog'
 import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
