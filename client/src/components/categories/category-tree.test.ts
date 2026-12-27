@@ -1,80 +1,53 @@
 import { describe, expect, it } from 'vitest'
-import {
-  buildCategoryTree,
-  filterCategoryTree,
-  reorderLevel,
-} from './category-tree'
-import type { Category } from '@/types/category'
+import { category } from '@/test/fake-categories-api'
+import { loadedCategories, moveInPages } from './category-tree'
+import type { LevelData } from './category-tree'
 
-const category = (
-  id: number,
-  name: string,
-  parentId: number | null = null,
-  position = 0,
-): Category => ({
-  id,
-  name,
-  parentId,
-  position,
-  description: null,
-  parent: null,
-  childCount: 0,
-  missingLanguages: [],
-  createdAt: '2026-01-05T08:00:00.000Z',
-  updatedAt: '2026-01-05T08:00:00.000Z',
-})
+// Two pages of a level: A, B, C, then D, E
+const DATA: LevelData = {
+  pages: [
+    {
+      data: [category(1, 'A'), category(2, 'B'), category(3, 'C')],
+      total: 6,
+    },
+    { data: [category(4, 'D'), category(5, 'E')], total: 6 },
+  ],
+  pageParams: [1, 2],
+}
 
-// In the list's order, each level by position, with the levels mixed
-const CATEGORIES = [
-  category(2, 'Облекло'),
-  category(1, 'Обувки', null, 1),
-  category(4, 'Тениски', 2),
-  category(3, 'Бягане', 1),
-  category(5, 'Тенис', 1, 1),
-]
+const names = (data: LevelData | undefined) =>
+  data?.pages.map((page) => page.data.map((item) => item.name).join(''))
 
-const names = (tree: ReturnType<typeof buildCategoryTree>) =>
-  tree.map((main) => [main.name, main.children.map((child) => child.name)])
-
-describe('buildCategoryTree', () => {
-  it('nests the subcategories under their main categories, keeping the order', () => {
-    expect(names(buildCategoryTree(CATEGORIES))).toEqual([
-      ['Облекло', ['Тениски']],
-      ['Обувки', ['Бягане', 'Тенис']],
+describe('loadedCategories', () => {
+  it('joins the loaded pages in their order', () => {
+    expect(loadedCategories(DATA).map((item) => item.name)).toEqual([
+      'A',
+      'B',
+      'C',
+      'D',
+      'E',
     ])
+    expect(loadedCategories(undefined)).toEqual([])
   })
 })
 
-describe('reorderLevel', () => {
-  it('gives one level its new order and leaves the others', () => {
-    const list = reorderLevel(CATEGORIES, [5, 3])
-    expect(names(buildCategoryTree(list))).toEqual([
-      ['Облекло', ['Тениски']],
-      ['Обувки', ['Тенис', 'Бягане']],
-    ])
-    expect(list.find((c) => c.id === 5)?.position).toBe(0)
-    expect(list.find((c) => c.id === 3)?.position).toBe(1)
-  })
-})
-
-describe('filterCategoryTree', () => {
-  const tree = buildCategoryTree(CATEGORIES)
-
-  it('keeps the matches with their main categories, ignoring the case of Cyrillic', () => {
-    expect(names(filterCategoryTree(tree, 'ТЕНИ', 'bg'))).toEqual([
-      ['Облекло', ['Тениски']],
-      ['Обувки', ['Тенис']],
-    ])
+describe('moveInPages', () => {
+  it('moves a category before or after another, across pages', () => {
+    expect(names(moveInPages(DATA, 5, { beforeId: 2 }))).toEqual(['AEB', 'CD'])
+    expect(names(moveInPages(DATA, 1, { afterId: 4 }))).toEqual(['BCD', 'AE'])
   })
 
-  it('keeps all the subcategories of a main category that matches', () => {
-    expect(names(filterCategoryTree(tree, ' обувки ', 'bg'))).toEqual([
-      ['Обувки', ['Бягане', 'Тенис']],
-    ])
+  it('keeps each page its length, so the next page starts where it did', () => {
+    const moved = moveInPages(DATA, 2, { afterId: 5 })
+    expect(moved?.pages.map((page) => page.data.length)).toEqual([3, 2])
+    expect(moved?.pageParams).toEqual([1, 2])
   })
 
-  it('shows the whole tree without a search, and nothing without a match', () => {
-    expect(filterCategoryTree(tree, '', 'bg')).toBe(tree)
-    expect(filterCategoryTree(tree, 'xyz', 'bg')).toEqual([])
+  it('gives nothing for a move that keeps the order or cannot be made', () => {
+    expect(moveInPages(DATA, 2, { afterId: 1 })).toBeUndefined()
+    expect(moveInPages(DATA, 2, { beforeId: 3 })).toBeUndefined()
+    expect(moveInPages(DATA, 2, { beforeId: 2 })).toBeUndefined()
+    expect(moveInPages(DATA, 9, { beforeId: 1 })).toBeUndefined()
+    expect(moveInPages(DATA, 1, { beforeId: 9 })).toBeUndefined()
   })
 })

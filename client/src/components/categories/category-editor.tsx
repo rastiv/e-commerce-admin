@@ -6,9 +6,9 @@ import { useLabels } from '@/hooks/use-labels'
 import { Form } from '../ui/form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { CMInput } from '../common/cm-input'
-import { CMSelect } from '../common/cm-select'
 import { CMTextarea } from '../common/cm-textarea'
 import { FormFooter } from '../common/form-footer'
+import { CategoryParentField } from './category-parent-field'
 import type { FieldErrors, UseFormReturn } from 'react-hook-form'
 import type { CatalogLanguage } from '@/types/language'
 import type { CategoryFormType } from '@/schemas/category-form'
@@ -18,7 +18,10 @@ type CategoryEditorProps = {
   form: UseFormReturn<CategoryFormType>
   // The active languages, in their order, one tab each
   languages: Array<CatalogLanguage>
-  parentOptions: Array<{ value: string; label: string }>
+  // The category being edited, which cannot go under itself
+  categoryId?: number
+  // Its parent, or the one chosen for a new subcategory
+  initialParent?: { id: number; name: string } | null
   // A category with subcategories stays a main category
   parentLocked?: boolean
   isEditMode?: boolean
@@ -33,7 +36,8 @@ export function CategoryEditor({
   title,
   form,
   languages,
-  parentOptions,
+  categoryId,
+  initialParent,
   parentLocked = false,
   isEditMode = false,
   isPending,
@@ -69,10 +73,9 @@ export function CategoryEditor({
           className="space-y-6 mb-6"
         >
           <div className="space-y-2">
-            <CMSelect
-              inputName="parentId"
-              label={t('fields.parent')}
-              data={parentOptions}
+            <CategoryParentField
+              exceptId={categoryId}
+              initialParent={initialParent}
               disabled={parentLocked}
             />
             {parentLocked && (

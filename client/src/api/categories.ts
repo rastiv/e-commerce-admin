@@ -1,53 +1,85 @@
-import { queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 import type { Category, CategoryBody, CategoryDetails } from '@/types/category'
 
-type CategoriesList = { data: Array<Category>; total: number }
+export type CategoryPage = { data: Array<Category>; total: number }
 
-// The most the API sends in one page
-const PAGE_SIZE = 100
+// How many categories one request brings: a shop may have thousands, so
+// the tree loads a level, or a search, a part at a time
+export const PAGE_SIZE = 50
+// The choices for the main category field
+const OPTIONS_SIZE = 20
 
-const getPage = async (lang: string, page: number) => {
-  const { data } = await apiClient.get<CategoriesList>('/categories', {
-    params: { page, limit: PAGE_SIZE, sort: 'position', lang },
-  })
+const getPage = async (params: Record<string, string | number>) => {
+  const { data } = await apiClient.get<CategoryPage>('/categories', { params })
   return data
 }
 
-// Every category, in the order of its level, with its name in the
-// language asked for. The tree shows them all at once, so a page past the first is fetched only when
-// there are more than one page holds.
-export const getCategories = async (lang: string): Promise<Array<Category>> => {
-  const first = await getPage(lang, 1)
-  const pages = Math.ceil(first.total / PAGE_SIZE)
-  const rest = await Promise.all(
-    Array.from({ length: Math.max(pages - 1, 0) }, (_, index) =>
-      getPage(lang, index + 2),
-    ),
-  )
-  return [first, ...rest].flatMap((page) => page.data)
-}
+// The next page while some of the level is not loaded yet
+const nextPage = (last: CategoryPage, pages: Array<CategoryPage>) =>
+  pages.length * PAGE_SIZE < last.total ? pages.length + 1 : undefined
 
-export const categoriesQueryOptions = (lang: string) =>
-  queryOptions({
-    queryKey: ['categories', { lang }],
-    queryFn: () => getCategories(lang),
+// One level of the tree in its order: the main categories when parentId is
+// null, or a main category's subcategories
+export const categoryLevelQueryOptions = (
+  lang: string,
+  parentId: number | null,
+) =>
+  infiniteQueryOptions({
+    queryKey: ['categories', 'level', { lang, parentId }],
+    queryFn: ({ pageParam }) =>
+      getPage({
+        parentId: parentId ?? 'none',
+        sort: 'position',
+        page: pageParam,
+        limit: PAGE_SIZE,
+        lang,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: nextPage,
   })
 
-// In the default language, with all its translations
+// The categories of every level whose name has the text, by name. The
+// server searches, so the tree need not load every category.
+export const categorySearchQueryOptions = (lang: string, q: string) =>
+  infiniteQueryOptions({
+    queryKey: ['categories', 'search', { lang, q }],
+    queryFn: ({ pageParam }) =>
+      getPage({ q, sort: 'name', page: pageParam, limit: PAGE_SIZE, lang }),
+    initialPageParam: 1,
+    getNextPageParam: nextPage,
+  })
+
+// The main categories a category may go under: the first ones in their
+// order, or those whose name has the text, by name
+export const mainCategoryOptionsQueryOptions = (lang: string, q: string) =>
+  queryOptions({
+    queryKey: ['categories', 'options', { lang, q }],
+    queryFn: () =>
+      getPage({
+        parentId: 'none',
+        ...(q ? { q, sort: 'name' } : { sort: 'position' }),
+        limit: OPTIONS_SIZE,
+        lang,
+      }),
+  })
+
+// With its names in the language asked for, and all its translations
 export const getCategory = async (
   categoryId: number,
+  lang: string,
 ): Promise<CategoryDetails> => {
   const { data } = await apiClient.get<{ category: CategoryDetails }>(
     `/categories/${categoryId}`,
+    { params: { lang } },
   )
   return data.category
 }
 
-export const categoryQueryOptions = (categoryId: number) =>
+export const categoryQueryOptions = (categoryId: number, lang: string) =>
   queryOptions({
-    queryKey: ['category', { categoryId }],
-    queryFn: () => getCategory(categoryId),
+    queryKey: ['category', { categoryId, lang }],
+    queryFn: () => getCategory(categoryId, lang),
   })
 
 export const createCategory = async (
@@ -71,13 +103,16 @@ export const editCategory = async ({
   return data.category
 }
 
-// The ids of every category of one level, in the new order: the main
-// categories when parentId is null
-export const reorderCategories = async (order: {
-  parentId: number | null
-  ids: Array<number>
-}): Promise<void> => {
-  await apiClient.put('/categories/order', order)
+// Just before or just after another category of its level
+export type CategoryMove = { id: number } & (
+  { beforeId: number } | { afterId: number }
+)
+
+export const moveCategory = async ({
+  id,
+  ...place
+}: CategoryMove): Promise<void> => {
+  await apiClient.post(`/categories/${id}/move`, place)
 }
 
 export const deleteCategory = async (categoryId: number): Promise<void> => {

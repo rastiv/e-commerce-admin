@@ -43,7 +43,7 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['GET', '/api/categories/:id', 'view_categories'],
   ['POST', '/api/categories', 'add_category'],
   ['PATCH', '/api/categories/:id', 'edit_category'],
-  ['PUT', '/api/categories/order', 'edit_category'],
+  ['POST', '/api/categories/:id/move', 'edit_category'],
   ['DELETE', '/api/categories/:id', 'delete_category'],
 
   ['GET', '/api/languages', 'view_languages'],

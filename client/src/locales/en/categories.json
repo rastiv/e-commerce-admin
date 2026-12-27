@@ -6,6 +6,11 @@
   "empty": "No categories available",
   "noMatches": "No category matches the search",
   "search": "Search categories",
+  "results": "Search results",
+  "loading": "Loading…",
+  "loadFailed": "The categories could not be loaded.",
+  "retry": "Try again",
+  "showMore": "Show {{count, number}} more",
   "missing": "No {{language}}",
   "subcategories_one": "{{count, number}} subcategory",
   "subcategories_other": "{{count, number}} subcategories",
@@ -13,6 +18,7 @@
   "fields": {
     "parent": "Main category",
     "noParent": "None, this is a main category",
+    "parentSearch": "Search main categories…",
     "languages": "Languages",
     "name": "Name",
     "description": "Description"

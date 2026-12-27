@@ -18,7 +18,7 @@ import { getDb } from '../db'
 import { categories, categoryTranslations, languages } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import {
-  categoryOrderBody,
+  categoryMoveBody,
   createCategoryBody,
   languageCode,
   updateCategoryBody,
@@ -391,59 +391,81 @@ categoriesRoutes.post(
   },
 )
 
-// A new order for one level: the main categories, or the subcategories of
-// one. Only the categories that move are written.
-categoriesRoutes.put(
-  '/order',
+// Moves a category just before or just after another of its level. Only
+// the categories between its old and its new place shift, by one, in the
+// same statement, so a long level costs few writes.
+categoriesRoutes.post(
+  '/:id/move',
   requirePermission(PERMISSIONS.EDIT_CATEGORY),
   async (c) => {
-    const body = await readJson(c, categoryOrderBody)
+    const id = readId(c.req.param('id'))
+    if (!id) return notFound(c)
+    const body = await readJson(c, categoryMoveBody)
     if (body.response) return body.response
-    const { parentId, ids } = body.data
+    const isBefore = 'beforeId' in body.data
+    const targetId =
+      'beforeId' in body.data ? body.data.beforeId : body.data.afterId
+    const field = isBefore ? 'beforeId' : 'afterId'
 
     const db = getDb(c.env.DB)
-    const current = new Map(
-      (
-        await db
-          .select({ id: categories.id, position: categories.position })
-          .from(categories)
-          .where(
-            parentId === null
-              ? isNull(categories.parentId)
-              : eq(categories.parentId, parentId),
-          )
-          .all()
-      ).map((row) => [row.id, row.position]),
-    )
-    // Every category of the level, each once, and no other. A parent that
-    // does not exist or has no subcategories has an empty level.
-    if (ids.length !== current.size || ids.some((id) => !current.has(id))) {
-      return invalidFields(c, ['ids'])
+    const place = {
+      parentId: categories.parentId,
+      position: categories.position,
+    }
+    const [current, target] = await Promise.all([
+      db.select(place).from(categories).where(eq(categories.id, id)).get(),
+      db
+        .select(place)
+        .from(categories)
+        .where(eq(categories.id, targetId))
+        .get(),
+    ])
+    if (!current) return notFound(c)
+    // The neighbour must be another category of the same level
+    if (!target || targetId === id || target.parentId !== current.parentId) {
+      return invalidFields(c, [field])
     }
 
-    const moved = ids
-      .map((id, position) => ({ id, position }))
-      .filter(({ id, position }) => current.get(id) !== position)
-    if (moved.length > 0) {
-      // One statement. The ids and positions are whole numbers that zod and
-      // the server checked, so they go in as they are, which keeps a long
-      // level under D1's 100 bound parameters.
-      const raw = (value: number) => sql.raw(String(value))
-      const position = sql.join(
-        moved.map((row) => sql`WHEN ${raw(row.id)} THEN ${raw(row.position)}`),
-        sql` `,
-      )
+    const from = current.position
+    const to = target.position
+    // Up: the categories from the new place to the old one shift down by
+    // one. Down: those after the old place up to the new one shift up.
+    const movingUp = from > to
+    const newPosition = movingUp
+      ? isBefore
+        ? to
+        : to + 1
+      : isBefore
+        ? to - 1
+        : to
+    const between = movingUp
+      ? and(
+          isBefore
+            ? sql`${categories.position} >= ${to}`
+            : sql`${categories.position} > ${to}`,
+          sql`${categories.position} < ${from}`,
+        )
+      : and(
+          sql`${categories.position} > ${from}`,
+          isBefore
+            ? sql`${categories.position} < ${to}`
+            : sql`${categories.position} <= ${to}`,
+        )
+
+    if (newPosition !== from) {
       await db
         .update(categories)
         .set({
-          position: sql`CASE ${categories.id} ${position} END`,
+          position: sql`CASE WHEN ${categories.id} = ${id} THEN ${newPosition} ELSE ${categories.position} ${sql.raw(movingUp ? '+' : '-')} 1 END`,
           updatedAt: new Date().toISOString(),
         })
         .where(
-          sql`${categories.id} IN (${sql.join(
-            moved.map((row) => raw(row.id)),
-            sql`, `,
-          )})`,
+          and(
+            current.parentId === null
+              ? isNull(categories.parentId)
+              : eq(categories.parentId, current.parentId),
+            or(eq(categories.id, id), between),
+          ),
         )
         .run()
     }

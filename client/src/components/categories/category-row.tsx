@@ -55,18 +55,23 @@ export type CategoryPermissions = {
 
 type CategoryRowProps = CategoryPermissions & {
   category: Category
-  // Whether it can be dragged now: not while a search hides part of its
-  // level
+  // Whether it can be dragged, or moved with its menu: not in search
+  // results, which mix the levels
   canDrag: boolean
-  // Its place in its whole level, for Move up and Move down
+  canMove: boolean
+  // Its place among the loaded categories of its level, for Move up and
+  // Move down
   isFirst: boolean
   isLast: boolean
+  // In search results, a flat list: no indent and no toggle, and a
+  // subcategory's main category before its name
+  flat?: boolean
   // Only for a main category with subcategories: whether they show
   expanded?: boolean
   onToggle?: () => void
   onMove: (offset: -1 | 1) => void
   onDelete: () => void
-  // The subcategories, nested under the row
+  // The subcategories, nested under the row while it is open
   children?: ReactNode
 }
 
@@ -76,8 +81,10 @@ type CategoryRowProps = CategoryPermissions & {
 export function CategoryRow({
   category,
   canDrag,
+  canMove,
   isFirst,
   isLast,
+  flat = false,
   expanded,
   onToggle,
   onMove,
@@ -149,7 +156,7 @@ export function CategoryRow({
       <div
         className={cn(
           'bg-background flex items-center gap-2 py-2 pr-3',
-          isMain ? 'pl-2' : 'pl-11',
+          isMain || flat ? 'pl-2' : 'pl-11',
         )}
       >
         {canEdit && (
@@ -170,6 +177,7 @@ export function CategoryRow({
         )}
 
         {isMain &&
+          !flat &&
           (onToggle ? (
             <Button
               variant="ghost"
@@ -191,6 +199,12 @@ export function CategoryRow({
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {flat && category.parent && (
+              <span className="text-muted-foreground">
+                {category.parent.name}
+                <ChevronRight aria-hidden className="ml-1 inline size-3.5" />
+              </span>
+            )}
             {canEdit ? (
               <Link
                 to="/categories/$categoryId"
@@ -267,7 +281,7 @@ export function CategoryRow({
                   {t('actions.addSubcategory')}
                 </DropdownMenuLinkItem>
               )}
-              {canEdit && (
+              {canEdit && canMove && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -297,12 +311,9 @@ export function CategoryRow({
         )}
       </div>
 
-      {children && (
-        <ul
-          id={childrenId}
-          hidden={expanded === false}
-          className="border-t divide-y"
-        >
+      {/* There while closed, as the toggle points to it */}
+      {onToggle && (
+        <ul id={childrenId} hidden={!expanded} className="border-t divide-y">
           {children}
         </ul>
       )}

@@ -49,12 +49,6 @@ describe('categories routes, by role', () => {
       ['view_categories', 'GET', '/api/categories'],
       ['view_categories', 'GET', `/api/categories/${target.id}`],
       [
-        'edit_category',
-        'PUT',
-        '/api/categories/order',
-        { parentId: null, ids: [target.id] },
-      ],
-      [
         'add_category',
         'POST',
         '/api/categories',
@@ -574,8 +568,6 @@ describe('the order of categories', () => {
         await send('GET', `/api/categories?sort=position${query}`, { cookie })
       ).json<ListBody>()
     ).data.map((row) => row.name)
-  const reorder = (cookie: string, body: unknown) =>
-    send('PUT', '/api/categories/order', { cookie, body })
   const positionsOf = async () =>
     (
       await env.DB.prepare(
@@ -601,43 +593,108 @@ describe('the order of categories', () => {
     expect(await names(cookie, '&parentId=none')).toEqual(['Shoes', 'Clothing'])
   })
 
-  it('reorders one level, writing only the categories that move', async () => {
-    const cookie = await signInAsAdmin()
-    const ids: Array<number> = []
-    for (const name of ['Shoes', 'Clothing', 'Outdoor']) {
-      ids.push((await create(cookie, { translations: { en: { name } } })).id)
+  // Five main categories, A to E, at the positions given, which may leave
+  // gaps, as deletes do. Every row gets an old time, so a write shows.
+  const seedLevel = async (cookie: string, positions = [0, 1, 2, 3, 4]) => {
+    const ids: Record<string, number> = {}
+    for (const name of ['A', 'B', 'C', 'D', 'E']) {
+      // Two letters, as a name has at least two
+      ids[name] = (
+        await create(cookie, { translations: { en: { name: name.repeat(2) } } })
+      ).id
     }
-    const sub = await create(cookie, {
-      parentId: ids[0],
-      translations: { en: { name: 'Running' } },
-    })
-    // An old time on every row, so a write shows whatever the clock says
+    for (const [index, name] of ['A', 'B', 'C', 'D', 'E'].entries()) {
+      await env.DB.prepare('UPDATE categories SET position = ? WHERE id = ?')
+        .bind(positions[index], ids[name])
+        .run()
+    }
     await env.DB.prepare(
       "UPDATE categories SET updated_at = '2026-01-01T00:00:00.000Z'",
     ).run()
-    const before = await positionsOf()
+    return ids
+  }
+  // The main categories' first letters, in their order
+  const letters = async (cookie: string) =>
+    (await names(cookie, '&parentId=none')).map((name) => name[0])
+  const move = (cookie: string, id: number, body: unknown) =>
+    send('POST', `/api/categories/${id}/move`, { cookie, body })
+  // The names of the rows the move wrote
+  const written = async (ids: Record<string, number>) => {
+    const changed = new Set(
+      (await positionsOf())
+        .filter((row) => row.updatedAt !== '2026-01-01T00:00:00.000Z')
+        .map((row) => row.id),
+    )
+    return Object.keys(ids).filter((name) => changed.has(ids[name]))
+  }
 
-    const response = await reorder(cookie, {
-      parentId: null,
-      ids: [ids[0], ids[2], ids[1]],
-    })
-    expect(response.status).toBe(204)
-    expect(await names(cookie, '&parentId=none')).toEqual([
-      'Shoes',
-      'Outdoor',
-      'Clothing',
-    ])
+  it.each([
+    [
+      'D before B',
+      'D',
+      { beforeId: 'B' },
+      ['A', 'D', 'B', 'C', 'E'],
+      ['B', 'C', 'D'],
+    ],
+    [
+      'D after A',
+      'D',
+      { afterId: 'A' },
+      ['A', 'D', 'B', 'C', 'E'],
+      ['B', 'C', 'D'],
+    ],
+    [
+      'B after D',
+      'B',
+      { afterId: 'D' },
+      ['A', 'C', 'D', 'B', 'E'],
+      ['B', 'C', 'D'],
+    ],
+    [
+      'B before E',
+      'B',
+      { beforeId: 'E' },
+      ['A', 'C', 'D', 'B', 'E'],
+      ['B', 'C', 'D'],
+    ],
+    [
+      'A after E',
+      'A',
+      { afterId: 'E' },
+      ['B', 'C', 'D', 'E', 'A'],
+      ['A', 'B', 'C', 'D', 'E'],
+    ],
+  ] as const)(
+    'moves %s, writing only the categories in between',
+    async (_label, name, place, order, writes) => {
+      const cookie = await signInAsAdmin()
+      const ids = await seedLevel(cookie)
+      const [[key, neighbour]] = Object.entries(place)
+      const response = await move(cookie, ids[name], { [key]: ids[neighbour] })
+      expect(response.status).toBe(204)
+      expect(await letters(cookie)).toEqual(order)
+      expect(await written(ids)).toEqual(writes)
+    },
+  )
 
-    const after = await positionsOf()
-    const changed = after
-      .filter((row, index) => row.updatedAt !== before[index].updatedAt)
-      .map((row) => row.id)
-    expect(changed.sort()).toEqual([ids[1], ids[2]].sort())
-    // The subcategories keep their own order
-    expect(after.find((row) => row.id === sub.id)?.position).toBe(0)
+  it('keeps the order right across gaps in the positions', async () => {
+    const cookie = await signInAsAdmin()
+    const ids = await seedLevel(cookie, [0, 3, 4, 9, 12])
+
+    await move(cookie, ids.E, { beforeId: ids.B })
+    expect(await letters(cookie)).toEqual(['A', 'E', 'B', 'C', 'D'])
+    await move(cookie, ids.A, { afterId: ids.C })
+    expect(await letters(cookie)).toEqual(['E', 'B', 'C', 'A', 'D'])
   })
 
-  it('refuses a list that is not exactly the level', async () => {
+  it('writes nothing for a category already in that place', async () => {
+    const cookie = await signInAsAdmin()
+    const ids = await seedLevel(cookie)
+    expect((await move(cookie, ids.B, { afterId: ids.A })).status).toBe(204)
+    expect(await written(ids)).toEqual([])
+  })
+
+  it('moves a subcategory among its siblings only', async () => {
     const cookie = await signInAsAdmin()
     const shoes = await create(cookie, {
       translations: { en: { name: 'Shoes' } },
@@ -645,36 +702,45 @@ describe('the order of categories', () => {
     const clothing = await create(cookie, {
       translations: { en: { name: 'Clothing' } },
     })
-    const running = await create(cookie, {
-      parentId: shoes.id,
-      translations: { en: { name: 'Running' } },
-    })
+    const sub = async (parentId: number, name: string) =>
+      (await create(cookie, { parentId, translations: { en: { name } } })).id
+    const running = await sub(shoes.id, 'Running')
+    const trail = await sub(shoes.id, 'Trail')
+    const shorts = await sub(clothing.id, 'Shorts')
 
-    for (const body of [
-      // One missing
-      { parentId: null, ids: [shoes.id] },
-      // One from another level
-      { parentId: null, ids: [shoes.id, clothing.id, running.id] },
-      // A main category under a parent
-      { parentId: shoes.id, ids: [clothing.id] },
-      // A parent with no subcategories, or none at all
-      { parentId: 999, ids: [running.id] },
-    ]) {
-      const response = await reorder(cookie, body)
+    await move(cookie, trail, { beforeId: running })
+    expect(await names(cookie, `&parentId=${shoes.id}`)).toEqual([
+      'Trail',
+      'Running',
+    ])
+
+    // A neighbour from another level, the category itself, or none
+    for (const [body, field] of [
+      [{ beforeId: shorts }, 'beforeId'],
+      [{ afterId: shoes.id }, 'afterId'],
+      [{ afterId: trail }, 'afterId'],
+      [{ beforeId: 999 }, 'beforeId'],
+    ] as const) {
+      const response = await move(cookie, trail, body)
       expect(response.status, JSON.stringify(body)).toBe(400)
-      expect((await response.json<ErrorBody>()).fields).toEqual(['ids'])
+      expect((await response.json<ErrorBody>()).fields).toEqual([field])
     }
+  })
 
+  it('refuses a body with no neighbour or both, and a missing category', async () => {
+    const cookie = await signInAsAdmin()
+    const ids = await seedLevel(cookie)
     for (const body of [
-      { parentId: null, ids: [] },
-      { parentId: null, ids: [shoes.id, shoes.id] },
-      { ids: [shoes.id, clothing.id] },
-      { parentId: null, ids: ['1'] },
+      {},
+      { beforeId: ids.A, afterId: ids.C },
+      { beforeId: '1' },
+      { beforeId: 0 },
     ]) {
-      const response = await reorder(cookie, body)
+      const response = await move(cookie, ids.B, body)
       expect(response.status, JSON.stringify(body)).toBe(400)
       expect((await response.json<ErrorBody>()).error).toBe('invalid_request')
     }
+    expect((await move(cookie, 999, { beforeId: ids.A })).status).toBe(404)
   })
 
   it('puts a category that moves to another parent last there', async () => {

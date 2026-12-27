@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import i18n, { translationKey } from '@/lib/i18n'
-import { categoriesQueryOptions } from '@/api/categories'
+import { categoryLevelQueryOptions } from '@/api/categories'
 import { CategoriesScreen } from '@/components/categories/categories-screen'
 
 export const Route = createFileRoute('/_protected/categories/')({
@@ -11,9 +11,10 @@ export const Route = createFileRoute('/_protected/categories/')({
     }
   },
   loader: async ({ context: { queryClient } }) => {
-    // In the interface language, as the screen asks for it
-    await queryClient.ensureQueryData(
-      categoriesQueryOptions(i18n.resolvedLanguage ?? 'en'),
+    // The first main categories, in the interface language, as the screen
+    // asks for them
+    await queryClient.ensureInfiniteQueryData(
+      categoryLevelQueryOptions(i18n.resolvedLanguage ?? 'en', null),
     )
     return {
       crumbs: [
