@@ -1,42 +1,62 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
+  keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQueryClient,
-  useSuspenseQuery,
 } from '@tanstack/react-query'
 import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
-import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder'
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge'
-import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index'
 import { Plus, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import {
-  categoriesQueryOptions,
+  categoryLevelQueryOptions,
+  categorySearchQueryOptions,
   deleteCategory,
-  reorderCategories,
+  moveCategory,
 } from '@/api/categories'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
+import { Spinner } from '../common/spinner'
+import { CategoryLevel } from './category-level'
 import { CategoryRow, isCategoryDragData } from './category-row'
-import {
-  buildCategoryTree,
-  filterCategoryTree,
-  reorderLevel,
-} from './category-tree'
+import { loadedCategories, moveInPages } from './category-tree'
 import { useListLanguage } from './use-category-data'
+import type { Query } from '@tanstack/react-query'
 import type { Category } from '@/types/category'
+import type { CategoryPermissions } from './category-row'
+import type { LevelMove } from './category-level'
+
+// Where a move puts the category, without its id and level
+const placeOf = (move: LevelMove) =>
+  'beforeId' in move ? { beforeId: move.beforeId } : { afterId: move.afterId }
+
+// The queries a move in a level changes: that level in every language, and
+// the main category choices, which list the first main categories in order
+const changedByMove = (parentId: number | null) => (query: Query) => {
+  const [root, kind, params] = query.queryKey as [
+    string,
+    string,
+    { parentId?: number | null },
+  ]
+  if (root !== 'categories') return false
+  if (kind === 'level') return params.parentId === parentId
+  return kind === 'options' && parentId === null
+}
 
 // The categories as a tree of two levels, each level in its own order,
-// with the names in the interface language. There are few enough to show
-// them all, so the search filters the tree as it is typed, keeping the main
-// category of each match. A category is dragged by its handle within its
-// level, or moved with its menu, which also works with the keyboard.
+// with the names in the interface language. A shop may have thousands, so
+// the tree loads the main categories a part at a time, a main category's
+// subcategories once it is opened, and searches on the server. A category
+// is dragged by its handle within its level, or moved with its menu, which
+// also works with the keyboard.
 export function CategoriesScreen() {
   const { t } = useTranslation(['categories', 'common'])
   const { hasPermission } = useAuth()
@@ -44,64 +64,57 @@ export function CategoriesScreen() {
   const apiErrorMessage = useApiErrorMessage()
   const { dialog: confirmDialog, confirm } = useConfirmDialog()
   const lang = useListLanguage()
-  const { queryKey } = categoriesQueryOptions(lang)
-  const { data: categories } = useSuspenseQuery(categoriesQueryOptions(lang))
-  const [query, setQuery] = useState('')
-  // The main categories whose subcategories are hidden
-  const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
+  const [search, setSearch] = useState('')
+  const q = useDebounce(search.trim(), 300)
+  // The main categories whose subcategories show
+  const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set())
 
-  const permissions = {
+  const permissions: CategoryPermissions = {
     canAdd: hasPermission(PERMISSIONS.ADD_CATEGORY),
     canEdit: hasPermission(PERMISSIONS.EDIT_CATEGORY),
     canDelete: hasPermission(PERMISSIONS.DELETE_CATEGORY),
   }
 
-  const tree = useMemo(() => buildCategoryTree(categories), [categories])
-  const shown = filterCategoryTree(tree, query, lang)
-  const isSearching = query.trim() !== ''
-
-  // A category's level: the main categories, or a main category's
-  // subcategories, whatever the search shows
-  const levelOf = (parentId: number | null) =>
-    (parentId === null
-      ? tree
-      : (tree.find((main) => main.id === parentId)?.children ?? [])
-    ).map((category) => category.id)
-
-  // The new order shows at once, and goes back if the API refuses it
-  const { mutate: saveOrder } = useMutation({
-    mutationFn: reorderCategories,
-    onMutate: async ({ ids }) => {
-      await queryClient.cancelQueries({ queryKey })
-      const previous = queryClient.getQueryData(queryKey)
-      if (previous)
-        queryClient.setQueryData(queryKey, reorderLevel(previous, ids))
-      return { previous }
-    },
-    onError: (err, _order, context) => {
-      queryClient.setQueryData(queryKey, context?.previous)
-      toast.error(t('toast.reorderFailed', { message: apiErrorMessage(err) }))
-    },
-    // The lists in the other languages have the old order
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: ['categories'] }),
-  })
-
-  const move = (
-    parentId: number | null,
-    startIndex: number,
-    finishIndex: number,
-  ) => {
-    const level = levelOf(parentId)
-    if (startIndex === finishIndex || finishIndex < 0) return
-    if (finishIndex >= level.length) return
-    saveOrder({
-      parentId,
-      ids: reorder({ list: level, startIndex, finishIndex }),
+  const toggle = (id: number) => {
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
     })
   }
 
-  // A row dropped on another row of its level
+  // The new place shows at once, and goes back if the API refuses it
+  const { mutate: saveMove } = useMutation({
+    mutationFn: ({ parentId: _parentId, ...move }: LevelMove) =>
+      moveCategory(move),
+    onMutate: async (move) => {
+      const { queryKey } = categoryLevelQueryOptions(lang, move.parentId)
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData(queryKey)
+      const next = previous && moveInPages(previous, move.id, placeOf(move))
+      if (next) queryClient.setQueryData(queryKey, next)
+      return { queryKey, previous }
+    },
+    onError: (err, _move, context) => {
+      if (context) queryClient.setQueryData(context.queryKey, context.previous)
+      toast.error(t('toast.reorderFailed', { message: apiErrorMessage(err) }))
+    },
+    onSettled: (_data, _err, move) =>
+      queryClient.invalidateQueries({
+        predicate: changedByMove(move.parentId),
+      }),
+  })
+
+  // Only a move that changes the order goes to the API
+  const move = (levelMove: LevelMove) => {
+    const data = queryClient.getQueryData(
+      categoryLevelQueryOptions(lang, levelMove.parentId).queryKey,
+    )
+    if (data && !moveInPages(data, levelMove.id, placeOf(levelMove))) return
+    saveMove(levelMove)
+  }
+
+  // A row dropped on another row of its level goes before or after it
   useEffect(
     () =>
       monitorForElements({
@@ -118,31 +131,16 @@ export function CategoriesScreen() {
           ) {
             return
           }
-          const { parentId } = source.data
-          const level = levelOf(parentId)
-          const startIndex = level.indexOf(source.data.id)
+          const { id, parentId } = source.data
           move(
-            parentId,
-            startIndex,
-            getReorderDestinationIndex({
-              startIndex,
-              indexOfTarget: level.indexOf(target.data.id),
-              closestEdgeOfTarget: extractClosestEdge(target.data),
-              axis: 'vertical',
-            }),
+            extractClosestEdge(target.data) === 'top'
+              ? { id, parentId, beforeId: target.data.id }
+              : { id, parentId, afterId: target.data.id },
           )
         },
       }),
-    [tree],
+    [lang],
   )
-
-  const toggle = (id: number) => {
-    setCollapsed((current) => {
-      const next = new Set(current)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
-  }
 
   const { mutate: remove } = useMutation({
     mutationFn: deleteCategory,
@@ -215,72 +213,116 @@ export function CategoriesScreen() {
         />
         <Input
           type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
           placeholder={t('common:table.search')}
           aria-label={t('search')}
           className="pl-9"
         />
       </div>
 
-      {shown.length === 0 ? (
-        <p className="text-muted-foreground py-8 text-center">
-          {isSearching ? t('noMatches') : t('empty')}
-        </p>
+      {q ? (
+        <SearchResults
+          lang={lang}
+          q={q}
+          onDelete={handleDelete}
+          {...permissions}
+        />
       ) : (
         <ul
           aria-label={t('title')}
           className="divide-y overflow-hidden rounded-lg border"
         >
-          {shown.map((main) => {
-            // A search shows every match
-            const expanded = isSearching || !collapsed.has(main.id)
-            const hasChildren = main.children.length > 0
-            const mains = levelOf(null)
-            const index = mains.indexOf(main.id)
-            const children = levelOf(main.id)
-            return (
-              <CategoryRow
-                key={main.id}
-                category={main}
-                // Not while a search hides part of the level
-                canDrag={permissions.canEdit && !isSearching}
-                isFirst={index === 0}
-                isLast={index === mains.length - 1}
-                onMove={(offset) => move(null, index, index + offset)}
-                expanded={expanded}
-                onToggle={
-                  hasChildren && !isSearching
-                    ? () => toggle(main.id)
-                    : undefined
-                }
-                onDelete={() => handleDelete(main)}
-                {...permissions}
-              >
-                {hasChildren &&
-                  main.children.map((child) => {
-                    const childIndex = children.indexOf(child.id)
-                    return (
-                      <CategoryRow
-                        key={child.id}
-                        category={child}
-                        canDrag={permissions.canEdit && !isSearching}
-                        isFirst={childIndex === 0}
-                        isLast={childIndex === children.length - 1}
-                        onMove={(offset) =>
-                          move(main.id, childIndex, childIndex + offset)
-                        }
-                        onDelete={() => handleDelete(child)}
-                        {...permissions}
-                      />
-                    )
-                  })}
-              </CategoryRow>
-            )
-          })}
+          <CategoryLevel
+            lang={lang}
+            parentId={null}
+            expanded={expanded}
+            onToggle={toggle}
+            onMove={move}
+            onDelete={handleDelete}
+            {...permissions}
+          />
         </ul>
       )}
       {confirmDialog}
     </div>
+  )
+}
+
+type SearchResultsProps = CategoryPermissions & {
+  lang: string
+  q: string
+  onDelete: (category: Category) => void
+}
+
+// The matches of every level as one list, by name, each subcategory with
+// its main category. They cannot be moved here, as the levels are mixed.
+function SearchResults({
+  lang,
+  q,
+  onDelete,
+  ...permissions
+}: SearchResultsProps) {
+  const { t } = useTranslation('categories')
+  const query = useInfiniteQuery({
+    ...categorySearchQueryOptions(lang, q),
+    // The last results stay while the next ones load
+    placeholderData: keepPreviousData,
+  })
+  const categories = loadedCategories(query.data)
+
+  // A failed refresh keeps the results it had
+  if (!query.data) {
+    return query.isError ? (
+      <p className="text-destructive py-8 text-center">{t('loadFailed')}</p>
+    ) : (
+      <div className="flex justify-center py-8">
+        <Spinner size={24} />
+      </div>
+    )
+  }
+  if (categories.length === 0) {
+    return (
+      <p className="text-muted-foreground py-8 text-center">{t('noMatches')}</p>
+    )
+  }
+
+  const total = query.data.pages.at(-1)?.total ?? categories.length
+
+  return (
+    <ul
+      aria-label={t('results')}
+      aria-busy={query.isFetching}
+      className="divide-y overflow-hidden rounded-lg border"
+    >
+      {categories.map((category) => (
+        <CategoryRow
+          key={category.id}
+          category={category}
+          canDrag={false}
+          canMove={false}
+          isFirst
+          isLast
+          flat
+          onMove={() => undefined}
+          onDelete={() => onDelete(category)}
+          {...permissions}
+        />
+      ))}
+      {query.hasNextPage && (
+        <li className="py-1 pl-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground"
+            disabled={query.isFetchingNextPage}
+            onClick={() => query.fetchNextPage()}
+          >
+            {query.isFetchingNextPage && <Spinner size={14} />}
+            {t('showMore', { count: total - categories.length })}
+          </Button>
+        </li>
+      )}
+    </ul>
   )
 }

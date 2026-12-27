@@ -1,6 +1,7 @@
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
@@ -20,7 +21,7 @@ import {
   toCategoryFormValues,
 } from '@/schemas/category-form'
 import { CategoryEditor } from './category-editor'
-import { useFormLanguages, useParentOptions } from './use-category-data'
+import { useFormLanguages, useListLanguage } from './use-category-data'
 import type { QueryClient } from '@tanstack/react-query'
 import type { CategoryFormType } from '@/schemas/category-form'
 
@@ -42,11 +43,14 @@ export function CategoryCreateScreen() {
   // with a search of any shape, which one would refuse.
   const search: { parentId?: number | string } = useSearch({ strict: false })
   const parentId = Number(search.parentId)
+  const lang = useListLanguage()
   const { languages, defaultLanguage } = useFormLanguages()
-  const parentOptions = useParentOptions()
-  const knownParent = parentOptions.some(
-    (option) => option.value === String(parentId),
-  )
+  // Loaded with the page. Only a main category can be a parent.
+  const { data: parent } = useQuery({
+    ...categoryQueryOptions(parentId, lang),
+    enabled: Number.isInteger(parentId) && parentId > 0,
+  })
+  const knownParent = parent?.parentId === null
 
   const form = useForm<CategoryFormType>({
     resolver: zodResolver(categoryFormSchema(defaultLanguage)),
@@ -78,7 +82,7 @@ export function CategoryCreateScreen() {
       title={t('create')}
       form={form}
       languages={languages}
-      parentOptions={parentOptions}
+      initialParent={knownParent ? parent : null}
       isPending={isPending}
       onSubmit={(values) => mutate(toCategoryBody(values))}
     />
@@ -91,9 +95,9 @@ export function CategoryEditScreen() {
   const id = Number(categoryId)
   const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
-  const { data: category } = useSuspenseQuery(categoryQueryOptions(id))
+  const lang = useListLanguage()
+  const { data: category } = useSuspenseQuery(categoryQueryOptions(id, lang))
   const { languages, defaultLanguage } = useFormLanguages()
-  const parentOptions = useParentOptions(id)
 
   const form = useForm<CategoryFormType>({
     resolver: zodResolver(categoryFormSchema(defaultLanguage)),
@@ -103,7 +107,7 @@ export function CategoryEditScreen() {
   const { mutate, isPending } = useMutation({
     mutationFn: editCategory,
     onSuccess: async (updated) => {
-      queryClient.setQueryData(categoryQueryOptions(id).queryKey, updated)
+      queryClient.setQueryData(categoryQueryOptions(id, lang).queryKey, updated)
       form.reset(toCategoryFormValues(languages, updated))
       toast.success(t('toast.updated'))
       await refreshLists(queryClient)
@@ -118,7 +122,8 @@ export function CategoryEditScreen() {
       title={t('edit')}
       form={form}
       languages={languages}
-      parentOptions={parentOptions}
+      categoryId={id}
+      initialParent={category.parent}
       // The API keeps a category with subcategories at the top
       parentLocked={category.childCount > 0}
       isEditMode

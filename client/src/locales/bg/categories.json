@@ -6,6 +6,11 @@
   "empty": "Няма категории",
   "noMatches": "Няма категория, която да отговаря на търсенето",
   "search": "Търсене на категории",
+  "results": "Резултати от търсенето",
+  "loading": "Зареждане…",
+  "loadFailed": "Категориите не можаха да се заредят.",
+  "retry": "Опитай пак",
+  "showMore": "Покажи още {{count, number}}",
   "missing": "Без {{language}}",
   "subcategories_one": "{{count, number}} подкатегория",
   "subcategories_other": "{{count, number}} подкатегории",
@@ -13,6 +18,7 @@
   "fields": {
     "parent": "Основна категория",
     "noParent": "Няма, това е основна категория",
+    "parentSearch": "Търсене на основна категория…",
     "languages": "Езици",
     "name": "Име",
     "description": "Описание"

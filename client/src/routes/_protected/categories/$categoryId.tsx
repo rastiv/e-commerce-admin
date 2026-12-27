@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import i18n, { translationKey } from '@/lib/i18n'
-import { categoriesQueryOptions, categoryQueryOptions } from '@/api/categories'
+import { categoryQueryOptions } from '@/api/categories'
 import { languagesQueryOptions } from '@/api/languages'
 import { CategoryEditScreen } from '@/components/categories/category-screen'
 
@@ -11,14 +11,13 @@ export const Route = createFileRoute('/_protected/categories/$categoryId')({
       throw redirect({ to: '/unauthorized' })
     }
   },
-  // The form needs the category, the languages and the main categories
+  // The form needs the category and the languages
   loader: async ({ params: { categoryId }, context: { queryClient } }) => {
     await Promise.all([
-      queryClient.ensureQueryData(categoryQueryOptions(Number(categoryId))),
-      queryClient.ensureQueryData(languagesQueryOptions()),
       queryClient.ensureQueryData(
-        categoriesQueryOptions(i18n.resolvedLanguage ?? 'en'),
+        categoryQueryOptions(Number(categoryId), i18n.resolvedLanguage ?? 'en'),
       ),
+      queryClient.ensureQueryData(languagesQueryOptions()),
     ])
     return {
       crumbs: [

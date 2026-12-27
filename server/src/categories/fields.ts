@@ -35,17 +35,15 @@ export const createCategoryBody = z.object({
   translations: z.record(languageCode, categoryTranslation),
 })
 
-// The new order of one level: the ids of every category under the parent,
-// or of every main category when parentId is null, each once. The route
-// checks that they are exactly that level.
-export const categoryOrderBody = z.object({
-  parentId: z.number().int().positive().nullable(),
-  ids: z
-    .array(z.number().int().positive())
-    .min(1)
-    .max(1000)
-    .refine((ids) => new Set(ids).size === ids.length),
-})
+// Where a category moves within its level: just before or just after
+// another category of the same level, one of the two. A level may be too
+// long to send whole, so a move names only its neighbour. The route checks
+// that the neighbour is in the same level.
+const neighbourId = z.number().int().positive()
+export const categoryMoveBody = z.union([
+  z.strictObject({ beforeId: neighbourId }),
+  z.strictObject({ afterId: neighbourId }),
+])
 
 // Only the sent keys change. In translations, a language that is left out
 // keeps its translation, and null removes it, except for the default one.
