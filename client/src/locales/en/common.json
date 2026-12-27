@@ -105,7 +105,8 @@
     "yes": "Yes",
     "cancel": "Cancel",
     "delete": "Delete",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "ok": "OK"
   },
   "fields": {
     "email": "Email",
@@ -148,7 +149,9 @@
   "crumbs": {
     "createUser": "Create user",
     "createCustomer": "Create customer",
-    "createBrand": "Create brand"
+    "createBrand": "Create brand",
+    "createCategory": "Create category",
+    "editCategory": "Edit category"
   },
   "genders": {
     "male": "Male",
@@ -157,6 +160,7 @@
   "apiErrors": {
     "email_taken": "This email address is already in use.",
     "name_taken": "This name is already in use.",
+    "has_children": "This category has subcategories. Move or delete them first.",
     "code_taken": "This language has already been added.",
     "default_language": "The default language stays active and cannot be deleted, and only an active language can become the default.",
     "has_translations_one": "This language has {{count, number}} translation. Deactivate it instead of deleting it.",

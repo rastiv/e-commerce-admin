@@ -11,6 +11,7 @@ type Category = Record<string, unknown> & {
   name: string
   description: string | null
   childCount: number
+  missingLanguages: Array<string>
   parent: { id: number; name: string } | null
   updatedAt: string
 }
@@ -116,6 +117,7 @@ describe('GET /api/categories', () => {
         'createdAt',
         'description',
         'id',
+        'missingLanguages',
         'name',
         'parent',
         'parentId',
@@ -154,6 +156,31 @@ describe('GET /api/categories', () => {
         'Pickleball',
       ])
     }
+  })
+
+  it('names the active languages a category has no translation in', async () => {
+    const cookie = await signInAsAdmin()
+    const { shoes } = await seedTree()
+    await env.DB.prepare(
+      "INSERT INTO languages (code, name, position) VALUES ('de', 'Deutsch', 2), ('fr', 'Français', 3)",
+    ).run()
+    await env.DB.prepare(
+      "UPDATE languages SET is_active = 0 WHERE code = 'fr'",
+    ).run()
+
+    const byName = new Map(
+      (await list(cookie)).data.map((row) => [row.name, row]),
+    )
+    // In the languages' order, without the inactive French
+    expect(byName.get('Pickleball')?.missingLanguages).toEqual(['bg', 'de'])
+    expect(byName.get('Shoes')?.missingLanguages).toEqual(['de'])
+
+    const response = await send('GET', `/api/categories/${shoes.id}`, {
+      cookie,
+    })
+    expect(
+      (await response.json<CategoryBody>()).category.missingLanguages,
+    ).toEqual(['de'])
   })
 
   it('lists the main categories, or the subcategories of one', async () => {

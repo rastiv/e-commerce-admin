@@ -72,6 +72,13 @@ const selectFields = {
     sql<number>`(SELECT count(*) FROM categories AS child WHERE child.parent_id = ${categories.id})`.as(
       'child_count',
     ),
+  // The active languages it has no translation in, in their order, as a
+  // JSON array. The badge in the list needs no languages list, which only
+  // some roles may read.
+  missingLanguages:
+    sql<string>`(SELECT json_group_array(code) FROM (SELECT missing.code FROM languages AS missing WHERE missing.is_active = 1 AND NOT EXISTS (SELECT 1 FROM category_translations AS present WHERE present.category_id = ${categories.id} AND present.language = missing.code) ORDER BY missing.position, missing.code))`.as(
+      'missing_languages',
+    ),
   createdAt: categories.createdAt,
   updatedAt: categories.updatedAt,
 }
@@ -119,6 +126,7 @@ type CategoryListRow = {
   description: string | null
   parentName: string | null
   childCount: number
+  missingLanguages: string
   createdAt: string
   updatedAt: string
 }
@@ -135,6 +143,7 @@ const toApiCategory = (row: CategoryListRow) => ({
       ? { id: row.parentId, name: row.parentName }
       : null,
   childCount: row.childCount,
+  missingLanguages: JSON.parse(row.missingLanguages) as Array<string>,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 })

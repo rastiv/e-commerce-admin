@@ -1,0 +1,47 @@
+{
+  "title": "Categories",
+  "create": "Create category",
+  "edit": "Edit category",
+  "empty": "No categories available",
+  "noMatches": "No category matches the search",
+  "search": "Search categories",
+  "missing": "No {{language}}",
+  "subcategories_one": "{{count, number}} subcategory",
+  "subcategories_other": "{{count, number}} subcategories",
+  "parentLocked": "A category with subcategories stays a main category.",
+  "fields": {
+    "parent": "Main category",
+    "noParent": "None, this is a main category",
+    "languages": "Languages",
+    "name": "Name",
+    "description": "Description"
+  },
+  "tabs": {
+    "noTranslation": "(no translation)",
+    "hasErrors": "(has errors)"
+  },
+  "actions": {
+    "menu": "Actions for {{name}}",
+    "toggle": "Show or hide the subcategories of {{name}}",
+    "edit": "Edit category",
+    "addSubcategory": "Add subcategory",
+    "delete": "Delete"
+  },
+  "delete": {
+    "title": "Delete category",
+    "description": "Are you sure you want to delete"
+  },
+  "cannotDelete": {
+    "title": "Cannot delete category",
+    "description_one": "It has {{count, number}} subcategory. Move it under another main category or delete it first.",
+    "description_other": "It has {{count, number}} subcategories. Move them under another main category or delete them first."
+  },
+  "toast": {
+    "created": "Category added successfully",
+    "createFailed": "Failed to add category. {{message}}",
+    "updated": "Category updated successfully",
+    "updateFailed": "Failed to update category. {{message}}",
+    "deleted": "Category deleted successfully",
+    "deleteFailed": "Failed to delete category. {{message}}"
+  }
+}

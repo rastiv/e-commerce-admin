@@ -17,6 +17,8 @@ type ConfirmOptions = {
   confirmText?: string
   cancelText?: string
   variant?: 'default' | 'destructive'
+  // Only the confirm button, for a message that needs no choice
+  hideCancel?: boolean
 }
 
 export function useConfirmDialog() {
@@ -54,9 +56,11 @@ export function useConfirmDialog() {
           )}
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={handleCancel}>
-            {options.cancelText || t('dialog.cancel')}
-          </Button>
+          {!options.hideCancel && (
+            <Button variant="outline" onClick={handleCancel}>
+              {options.cancelText || t('dialog.cancel')}
+            </Button>
+          )}
           <Button
             variant={options.variant ?? 'default'}
             onClick={handleConfirm}

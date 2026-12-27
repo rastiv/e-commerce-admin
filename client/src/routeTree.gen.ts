@@ -19,6 +19,8 @@ import { Route as ProtectedBrandsIndexRouteImport } from './routes/_protected/br
 import { Route as ProtectedBrandsBrandIdRouteImport } from './routes/_protected/brands/$brandId'
 import { Route as ProtectedBrandsCreateRouteImport } from './routes/_protected/brands/create'
 import { Route as ProtectedCategoriesIndexRouteImport } from './routes/_protected/categories/index'
+import { Route as ProtectedCategoriesCategoryIdRouteImport } from './routes/_protected/categories/$categoryId'
+import { Route as ProtectedCategoriesCreateRouteImport } from './routes/_protected/categories/create'
 import { Route as ProtectedCustomersIndexRouteImport } from './routes/_protected/customers/index'
 import { Route as ProtectedCustomersCustomerIdRouteImport } from './routes/_protected/customers/$customerId'
 import { Route as ProtectedCustomersCreateRouteImport } from './routes/_protected/customers/create'
@@ -78,6 +80,18 @@ const ProtectedCategoriesIndexRoute =
   ProtectedCategoriesIndexRouteImport.update({
     id: '/categories/',
     path: '/categories/',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedCategoriesCategoryIdRoute =
+  ProtectedCategoriesCategoryIdRouteImport.update({
+    id: '/categories/$categoryId',
+    path: '/categories/$categoryId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedCategoriesCreateRoute =
+  ProtectedCategoriesCreateRouteImport.update({
+    id: '/categories/create',
+    path: '/categories/create',
     getParentRoute: () => ProtectedRoute,
   } as any)
 const ProtectedCustomersIndexRoute = ProtectedCustomersIndexRouteImport.update({
@@ -141,6 +155,8 @@ export interface FileRoutesByFullPath {
   '/unauthorized': typeof ProtectedUnauthorizedRoute
   '/brands/$brandId': typeof ProtectedBrandsBrandIdRoute
   '/brands/create': typeof ProtectedBrandsCreateRoute
+  '/categories/$categoryId': typeof ProtectedCategoriesCategoryIdRoute
+  '/categories/create': typeof ProtectedCategoriesCreateRoute
   '/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/customers/create': typeof ProtectedCustomersCreateRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
@@ -162,6 +178,8 @@ export interface FileRoutesByTo {
   '/unauthorized': typeof ProtectedUnauthorizedRoute
   '/brands/$brandId': typeof ProtectedBrandsBrandIdRoute
   '/brands/create': typeof ProtectedBrandsCreateRoute
+  '/categories/$categoryId': typeof ProtectedCategoriesCategoryIdRoute
+  '/categories/create': typeof ProtectedCategoriesCreateRoute
   '/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/customers/create': typeof ProtectedCustomersCreateRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
@@ -185,6 +203,8 @@ export interface FileRoutesById {
   '/_protected/unauthorized': typeof ProtectedUnauthorizedRoute
   '/_protected/brands/$brandId': typeof ProtectedBrandsBrandIdRoute
   '/_protected/brands/create': typeof ProtectedBrandsCreateRoute
+  '/_protected/categories/$categoryId': typeof ProtectedCategoriesCategoryIdRoute
+  '/_protected/categories/create': typeof ProtectedCategoriesCreateRoute
   '/_protected/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/_protected/customers/create': typeof ProtectedCustomersCreateRoute
   '/_protected/users/$userId': typeof ProtectedUsersUserIdRoute
@@ -208,6 +228,8 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/brands/$brandId'
     | '/brands/create'
+    | '/categories/$categoryId'
+    | '/categories/create'
     | '/customers/$customerId'
     | '/customers/create'
     | '/users/$userId'
@@ -229,6 +251,8 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/brands/$brandId'
     | '/brands/create'
+    | '/categories/$categoryId'
+    | '/categories/create'
     | '/customers/$customerId'
     | '/customers/create'
     | '/users/$userId'
@@ -251,6 +275,8 @@ export interface FileRouteTypes {
     | '/_protected/unauthorized'
     | '/_protected/brands/$brandId'
     | '/_protected/brands/create'
+    | '/_protected/categories/$categoryId'
+    | '/_protected/categories/create'
     | '/_protected/customers/$customerId'
     | '/_protected/customers/create'
     | '/_protected/users/$userId'
@@ -342,6 +368,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedCategoriesIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/categories/$categoryId': {
+      id: '/_protected/categories/$categoryId'
+      path: '/categories/$categoryId'
+      fullPath: '/categories/$categoryId'
+      preLoaderRoute: typeof ProtectedCategoriesCategoryIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/categories/create': {
+      id: '/_protected/categories/create'
+      path: '/categories/create'
+      fullPath: '/categories/create'
+      preLoaderRoute: typeof ProtectedCategoriesCreateRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/customers/': {
       id: '/_protected/customers/'
       path: '/customers'
@@ -422,6 +462,8 @@ interface ProtectedRouteChildren {
   ProtectedUnauthorizedRoute: typeof ProtectedUnauthorizedRoute
   ProtectedBrandsBrandIdRoute: typeof ProtectedBrandsBrandIdRoute
   ProtectedBrandsCreateRoute: typeof ProtectedBrandsCreateRoute
+  ProtectedCategoriesCategoryIdRoute: typeof ProtectedCategoriesCategoryIdRoute
+  ProtectedCategoriesCreateRoute: typeof ProtectedCategoriesCreateRoute
   ProtectedCustomersCustomerIdRoute: typeof ProtectedCustomersCustomerIdRoute
   ProtectedCustomersCreateRoute: typeof ProtectedCustomersCreateRoute
   ProtectedUsersUserIdRoute: typeof ProtectedUsersUserIdRoute
@@ -443,6 +485,8 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedUnauthorizedRoute: ProtectedUnauthorizedRoute,
   ProtectedBrandsBrandIdRoute: ProtectedBrandsBrandIdRoute,
   ProtectedBrandsCreateRoute: ProtectedBrandsCreateRoute,
+  ProtectedCategoriesCategoryIdRoute: ProtectedCategoriesCategoryIdRoute,
+  ProtectedCategoriesCreateRoute: ProtectedCategoriesCreateRoute,
   ProtectedCustomersCustomerIdRoute: ProtectedCustomersCustomerIdRoute,
   ProtectedCustomersCreateRoute: ProtectedCustomersCreateRoute,
   ProtectedUsersUserIdRoute: ProtectedUsersUserIdRoute,
