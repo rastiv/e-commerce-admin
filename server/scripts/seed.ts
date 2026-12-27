@@ -166,12 +166,13 @@ const languages = insert(
 
 const categories = insert(
   'seed_categories',
-  ['id', 'parent_id', 'created_at', 'updated_at'],
+  ['id', 'parent_id', 'created_at', 'updated_at', 'position'],
   seedCategories.map((category) => [
     category.id,
     category.parentId,
     category.createdAt,
     category.updatedAt,
+    category.position,
   ]),
 )
 

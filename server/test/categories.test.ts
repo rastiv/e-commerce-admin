@@ -8,6 +8,7 @@ type Translation = { name: string; description: string | null }
 type Category = Record<string, unknown> & {
   id: number
   parentId: number | null
+  position: number
   name: string
   description: string | null
   childCount: number
@@ -47,6 +48,12 @@ describe('categories routes, by role', () => {
     const calls: Array<[string, string, string, unknown?]> = [
       ['view_categories', 'GET', '/api/categories'],
       ['view_categories', 'GET', `/api/categories/${target.id}`],
+      [
+        'edit_category',
+        'PUT',
+        '/api/categories/order',
+        { parentId: null, ids: [target.id] },
+      ],
       [
         'add_category',
         'POST',
@@ -121,6 +128,7 @@ describe('GET /api/categories', () => {
         'name',
         'parent',
         'parentId',
+        'position',
         'updatedAt',
       ].sort(),
     )
@@ -551,6 +559,153 @@ describe('PATCH /api/categories/:id', () => {
       translations: { en: { name: 'Bags' } },
     })
     expect(response.status).toBe(404)
+  })
+})
+
+describe('the order of categories', () => {
+  const create = async (cookie: string, body: unknown) => {
+    const response = await send('POST', '/api/categories', { cookie, body })
+    expect(response.status).toBe(201)
+    return (await response.json<CategoryBody>()).category
+  }
+  const names = async (cookie: string, query = '') =>
+    (
+      await (
+        await send('GET', `/api/categories?sort=position${query}`, { cookie })
+      ).json<ListBody>()
+    ).data.map((row) => row.name)
+  const reorder = (cookie: string, body: unknown) =>
+    send('PUT', '/api/categories/order', { cookie, body })
+  const positionsOf = async () =>
+    (
+      await env.DB.prepare(
+        'SELECT id, position, updated_at AS updatedAt FROM categories ORDER BY id',
+      ).all<{ id: number; position: number; updatedAt: string }>()
+    ).results
+
+  it('puts a new category last in its level', async () => {
+    const cookie = await signInAsAdmin()
+    const shoes = await create(cookie, {
+      translations: { en: { name: 'Shoes' } },
+    })
+    const clothing = await create(cookie, {
+      translations: { en: { name: 'Clothing' } },
+    })
+    const running = await create(cookie, {
+      parentId: shoes.id,
+      translations: { en: { name: 'Running' } },
+    })
+    expect([shoes.position, clothing.position, running.position]).toEqual([
+      0, 1, 0,
+    ])
+    expect(await names(cookie, '&parentId=none')).toEqual(['Shoes', 'Clothing'])
+  })
+
+  it('reorders one level, writing only the categories that move', async () => {
+    const cookie = await signInAsAdmin()
+    const ids: Array<number> = []
+    for (const name of ['Shoes', 'Clothing', 'Outdoor']) {
+      ids.push((await create(cookie, { translations: { en: { name } } })).id)
+    }
+    const sub = await create(cookie, {
+      parentId: ids[0],
+      translations: { en: { name: 'Running' } },
+    })
+    // An old time on every row, so a write shows whatever the clock says
+    await env.DB.prepare(
+      "UPDATE categories SET updated_at = '2026-01-01T00:00:00.000Z'",
+    ).run()
+    const before = await positionsOf()
+
+    const response = await reorder(cookie, {
+      parentId: null,
+      ids: [ids[0], ids[2], ids[1]],
+    })
+    expect(response.status).toBe(204)
+    expect(await names(cookie, '&parentId=none')).toEqual([
+      'Shoes',
+      'Outdoor',
+      'Clothing',
+    ])
+
+    const after = await positionsOf()
+    const changed = after
+      .filter((row, index) => row.updatedAt !== before[index].updatedAt)
+      .map((row) => row.id)
+    expect(changed.sort()).toEqual([ids[1], ids[2]].sort())
+    // The subcategories keep their own order
+    expect(after.find((row) => row.id === sub.id)?.position).toBe(0)
+  })
+
+  it('refuses a list that is not exactly the level', async () => {
+    const cookie = await signInAsAdmin()
+    const shoes = await create(cookie, {
+      translations: { en: { name: 'Shoes' } },
+    })
+    const clothing = await create(cookie, {
+      translations: { en: { name: 'Clothing' } },
+    })
+    const running = await create(cookie, {
+      parentId: shoes.id,
+      translations: { en: { name: 'Running' } },
+    })
+
+    for (const body of [
+      // One missing
+      { parentId: null, ids: [shoes.id] },
+      // One from another level
+      { parentId: null, ids: [shoes.id, clothing.id, running.id] },
+      // A main category under a parent
+      { parentId: shoes.id, ids: [clothing.id] },
+      // A parent with no subcategories, or none at all
+      { parentId: 999, ids: [running.id] },
+    ]) {
+      const response = await reorder(cookie, body)
+      expect(response.status, JSON.stringify(body)).toBe(400)
+      expect((await response.json<ErrorBody>()).fields).toEqual(['ids'])
+    }
+
+    for (const body of [
+      { parentId: null, ids: [] },
+      { parentId: null, ids: [shoes.id, shoes.id] },
+      { ids: [shoes.id, clothing.id] },
+      { parentId: null, ids: ['1'] },
+    ]) {
+      const response = await reorder(cookie, body)
+      expect(response.status, JSON.stringify(body)).toBe(400)
+      expect((await response.json<ErrorBody>()).error).toBe('invalid_request')
+    }
+  })
+
+  it('puts a category that moves to another parent last there', async () => {
+    const cookie = await signInAsAdmin()
+    const shoes = await create(cookie, {
+      translations: { en: { name: 'Shoes' } },
+    })
+    const clothing = await create(cookie, {
+      translations: { en: { name: 'Clothing' } },
+    })
+    await create(cookie, {
+      parentId: shoes.id,
+      translations: { en: { name: 'Running' } },
+    })
+    const shorts = await create(cookie, {
+      parentId: clothing.id,
+      translations: { en: { name: 'Shorts' } },
+    })
+
+    const moved = await send('PATCH', `/api/categories/${shorts.id}`, {
+      cookie,
+      body: { parentId: shoes.id },
+    })
+    expect((await moved.json<CategoryBody>()).category.position).toBe(1)
+
+    // A change of name keeps its place
+    const renamed = await send('PATCH', `/api/categories/${shorts.id}`, {
+      cookie,
+      body: { translations: { en: { name: 'Running shorts' } } },
+    })
+    expect((await renamed.json<CategoryBody>()).category.position).toBe(1)
   })
 })
 

@@ -1,5 +1,6 @@
 {
   "title": "Categories",
+  "reorderHint": "Drag a category by its handle, or use its menu, to change the order within its level.",
   "create": "Create category",
   "edit": "Edit category",
   "empty": "No categories available",
@@ -23,8 +24,11 @@
   "actions": {
     "menu": "Actions for {{name}}",
     "toggle": "Show or hide the subcategories of {{name}}",
+    "dragHandle": "Drag {{name}} to reorder",
     "edit": "Edit category",
     "addSubcategory": "Add subcategory",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "delete": "Delete"
   },
   "delete": {
@@ -41,6 +45,7 @@
     "createFailed": "Failed to add category. {{message}}",
     "updated": "Category updated successfully",
     "updateFailed": "Failed to update category. {{message}}",
+    "reorderFailed": "Failed to change the order. {{message}}",
     "deleted": "Category deleted successfully",
     "deleteFailed": "Failed to delete category. {{message}}"
   }

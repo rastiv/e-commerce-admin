@@ -114,6 +114,7 @@ const loadSeedCopies = async () => {
       insert('seed_categories', {
         id: category.id,
         parent_id: category.parentId,
+        position: category.position,
         created_at: category.createdAt,
         updated_at: category.updatedAt,
       }),

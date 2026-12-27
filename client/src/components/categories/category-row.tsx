@@ -1,5 +1,22 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, Ellipsis, Pencil, Plus, Trash } from 'lucide-react'
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine'
+import {
+  draggable,
+  dropTargetForElements,
+} from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge'
+import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronRight,
+  Ellipsis,
+  GripVertical,
+  Pencil,
+  Plus,
+  Trash,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLabels } from '@/hooks/use-labels'
 import { cn } from '@/lib/utils'
@@ -14,7 +31,21 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import type { ReactNode } from 'react'
+import type { Edge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/types'
 import type { Category } from '@/types/category'
+
+// What a dragged row carries. A row takes a drop only from its own level,
+// which the parent tells.
+export type CategoryDragData = {
+  type: 'category'
+  id: number
+  parentId: number | null
+}
+
+export const isCategoryDragData = (
+  data: Record<string | symbol, unknown>,
+): data is CategoryDragData =>
+  data.type === 'category' && typeof data.id === 'number'
 
 export type CategoryPermissions = {
   canAdd: boolean
@@ -24,20 +55,32 @@ export type CategoryPermissions = {
 
 type CategoryRowProps = CategoryPermissions & {
   category: Category
+  // Whether it can be dragged now: not while a search hides part of its
+  // level
+  canDrag: boolean
+  // Its place in its whole level, for Move up and Move down
+  isFirst: boolean
+  isLast: boolean
   // Only for a main category with subcategories: whether they show
   expanded?: boolean
   onToggle?: () => void
+  onMove: (offset: -1 | 1) => void
   onDelete: () => void
   // The subcategories, nested under the row
   children?: ReactNode
 }
 
 // One category in the tree: its name, the languages it has no translation
-// in, its description, and its menu
+// in, its description, and its menu. A main category is dragged with its
+// subcategories.
 export function CategoryRow({
   category,
+  canDrag,
+  isFirst,
+  isLast,
   expanded,
   onToggle,
+  onMove,
   onDelete,
   canAdd,
   canEdit,
@@ -46,18 +89,86 @@ export function CategoryRow({
 }: CategoryRowProps) {
   const { t } = useTranslation(['categories', 'common'])
   const { languageLabel } = useLabels()
-  const isMain = category.parentId === null
-  const childrenId = `category-${category.id}-children`
+  const { id, parentId } = category
+  const isMain = parentId === null
+  const childrenId = `category-${id}-children`
   const showMenu = canEdit || canDelete || (isMain && canAdd)
+  const itemRef = useRef<HTMLLIElement>(null)
+  const handleRef = useRef<HTMLButtonElement>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  // The edge of this row that a dragged row would be dropped at
+  const [closestEdge, setClosestEdge] = useState<Edge | null>(null)
+
+  useEffect(() => {
+    const item = itemRef.current
+    const handle = handleRef.current
+    if (!canDrag || !item || !handle) return
+    const data: CategoryDragData = { type: 'category', id, parentId }
+
+    return combine(
+      draggable({
+        element: item,
+        dragHandle: handle,
+        getInitialData: () => data,
+        onDragStart: () => setIsDragging(true),
+        onDrop: () => setIsDragging(false),
+      }),
+      dropTargetForElements({
+        element: item,
+        // Only a row of the same level. A subcategory dragged over another
+        // main category's subcategories goes nowhere.
+        canDrop: ({ source }) =>
+          isCategoryDragData(source.data) &&
+          source.data.parentId === parentId &&
+          source.data.id !== id,
+        getData: ({ input, element }) =>
+          attachClosestEdge(data, {
+            input,
+            element,
+            allowedEdges: ['top', 'bottom'],
+          }),
+        onDrag: ({ self }) => setClosestEdge(extractClosestEdge(self.data)),
+        onDragLeave: () => setClosestEdge(null),
+        onDrop: () => setClosestEdge(null),
+      }),
+    )
+  }, [canDrag, id, parentId])
 
   return (
-    <li>
+    <li ref={itemRef} className={cn('relative', isDragging && 'opacity-40')}>
+      {closestEdge && (
+        <div
+          aria-hidden
+          className={cn(
+            'bg-brand absolute inset-x-0 z-10 h-0.5',
+            closestEdge === 'top' ? '-top-px' : '-bottom-px',
+          )}
+        />
+      )}
+
       <div
         className={cn(
-          'flex items-center gap-2 py-2 pr-3',
+          'bg-background flex items-center gap-2 py-2 pr-3',
           isMain ? 'pl-2' : 'pl-11',
         )}
       >
+        {canEdit && (
+          <button
+            ref={handleRef}
+            type="button"
+            className={cn(
+              'text-muted-foreground hover:text-foreground cursor-grab rounded-sm p-1 active:cursor-grabbing',
+              // Kept in place, so the rows stay lined up during a search
+              !canDrag && 'invisible',
+            )}
+            aria-label={t('actions.dragHandle', { name: category.name })}
+            // The menu moves a category with the keyboard
+            tabIndex={-1}
+          >
+            <GripVertical className="size-4" />
+          </button>
+        )}
+
         {isMain &&
           (onToggle ? (
             <Button
@@ -83,7 +194,7 @@ export function CategoryRow({
             {canEdit ? (
               <Link
                 to="/categories/$categoryId"
-                params={{ categoryId: String(category.id) }}
+                params={{ categoryId: String(id) }}
                 className={cn('hover:underline', isMain && 'font-medium')}
               >
                 {category.name}
@@ -138,7 +249,7 @@ export function CategoryRow({
                   render={
                     <Link
                       to="/categories/$categoryId"
-                      params={{ categoryId: String(category.id) }}
+                      params={{ categoryId: String(id) }}
                     />
                   }
                 >
@@ -149,15 +260,28 @@ export function CategoryRow({
               {isMain && canAdd && (
                 <DropdownMenuLinkItem
                   render={
-                    <Link
-                      to="/categories/create"
-                      search={{ parentId: category.id }}
-                    />
+                    <Link to="/categories/create" search={{ parentId: id }} />
                   }
                 >
                   <Plus />
                   {t('actions.addSubcategory')}
                 </DropdownMenuLinkItem>
+              )}
+              {canEdit && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    disabled={isFirst}
+                    onClick={() => onMove(-1)}
+                  >
+                    <ArrowUp />
+                    {t('actions.moveUp')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={isLast} onClick={() => onMove(1)}>
+                    <ArrowDown />
+                    {t('actions.moveDown')}
+                  </DropdownMenuItem>
+                </>
               )}
               {canDelete && (
                 <>

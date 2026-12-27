@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '@/lib/i18n'
-import { deleteCategory } from '@/api/categories'
+import { deleteCategory, reorderCategories } from '@/api/categories'
 import { CategoriesScreen } from './categories-screen'
 import type { ComponentProps } from 'react'
 import type * as CategoriesApi from '@/api/categories'
@@ -23,6 +23,7 @@ const category = (
   id,
   name,
   parentId: null,
+  position: 0,
   description: null,
   parent: null,
   childCount: 0,
@@ -32,17 +33,22 @@ const category = (
   ...extra,
 })
 
-// As the API sends them, sorted by name
+// As the API sends them, each level by position
 const CATEGORIES = [
-  category(2, 'Clothing'),
-  category(24, 'Pickleball', { parentId: 1, missingLanguages: ['bg'] }),
-  category(3, 'Running', { parentId: 1 }),
   category(1, 'Shoes', { childCount: 2, description: 'All footwear' }),
+  category(3, 'Running', { parentId: 1 }),
+  category(2, 'Clothing', { position: 1 }),
+  category(24, 'Pickleball', {
+    parentId: 1,
+    position: 1,
+    missingLanguages: ['bg'],
+  }),
 ]
 
 vi.mock('@/api/categories', async (importOriginal) => ({
   ...(await importOriginal<typeof CategoriesApi>()),
   deleteCategory: vi.fn(() => Promise.resolve()),
+  reorderCategories: vi.fn(() => Promise.resolve()),
 }))
 
 // A plain link, as the screen is rendered without a router
@@ -100,7 +106,7 @@ const openMenu = (name: string) => {
 describe('CategoriesScreen', () => {
   it('shows the main categories with their subcategories under them', () => {
     renderScreen()
-    expect(shownNames()).toEqual(['Clothing', 'Shoes', 'Pickleball', 'Running'])
+    expect(shownNames()).toEqual(['Shoes', 'Running', 'Pickleball', 'Clothing'])
     expect(screen.getByText('2 subcategories')).toBeTruthy()
     expect(screen.getByText('All footwear')).toBeTruthy()
   })
@@ -123,7 +129,7 @@ describe('CategoriesScreen', () => {
 
     fireEvent.click(toggle)
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    expect(shownNames()).toEqual(['Clothing', 'Shoes'])
+    expect(shownNames()).toEqual(['Shoes', 'Clothing'])
 
     fireEvent.click(toggle)
     expect(shownNames()).toHaveLength(4)
@@ -138,6 +144,47 @@ describe('CategoriesScreen', () => {
 
     fireEvent.change(search, { target: { value: 'nothing' } })
     expect(screen.getByText('No category matches the search')).toBeTruthy()
+  })
+
+  it('moves a category within its level with its menu', async () => {
+    renderScreen()
+    openMenu('Running')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move down' }))
+
+    await waitFor(() => {
+      expect(reorderCategories).toHaveBeenCalledWith(
+        { parentId: 1, ids: [24, 3] },
+        expect.anything(),
+      )
+    })
+    // At once, before the API answers
+    expect(shownNames()).toEqual(['Shoes', 'Pickleball', 'Running', 'Clothing'])
+  })
+
+  it('moves a main category with its subcategories', async () => {
+    renderScreen()
+    openMenu('Clothing')
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move up' }))
+
+    await waitFor(() => {
+      expect(reorderCategories).toHaveBeenCalledWith(
+        { parentId: null, ids: [2, 1] },
+        expect.anything(),
+      )
+    })
+    expect(shownNames()).toEqual(['Clothing', 'Shoes', 'Running', 'Pickleball'])
+  })
+
+  it('cannot move the first of a level up or the last one down', async () => {
+    renderScreen()
+    openMenu('Pickleball')
+    const down = await screen.findByRole('menuitem', { name: 'Move down' })
+    expect(down.hasAttribute('data-disabled')).toBe(true)
+    expect(
+      screen
+        .getByRole('menuitem', { name: 'Move up' })
+        .hasAttribute('data-disabled'),
+    ).toBe(false)
   })
 
   it('offers a new subcategory only under a main category', async () => {

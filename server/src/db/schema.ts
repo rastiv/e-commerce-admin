@@ -180,9 +180,16 @@ export const categories = sqliteTable(
     parentId: integer('parent_id').references(
       (): AnySQLiteColumn => categories.id,
     ),
+    // The order among the categories of the same parent, the same in every
+    // language. The positions of one level need not follow on from each
+    // other: only their order counts.
+    position: integer('position').notNull().default(0),
     ...timestamps,
   },
-  (table) => [index('categories_parent_id_idx').on(table.parentId)],
+  // A level in its order. It also serves the lookups by parent alone.
+  (table) => [
+    index('categories_parent_position_idx').on(table.parentId, table.position),
+  ],
 )
 
 export type CategoryRow = typeof categories.$inferSelect

@@ -187,6 +187,16 @@ describe('seed categories', () => {
     }
   })
 
+  it('number each level in its order, from 0', () => {
+    const levels = new Map<number | null, Array<number>>()
+    for (const { parentId, position } of seedCategories) {
+      levels.set(parentId, [...(levels.get(parentId) ?? []), position])
+    }
+    for (const [parentId, positions] of levels) {
+      expect(positions, String(parentId)).toEqual(positions.map((_, i) => i))
+    }
+  })
+
   it('have names that differ under one parent in each language, whatever the case', () => {
     for (const code of codes) {
       const names = seedCategories
