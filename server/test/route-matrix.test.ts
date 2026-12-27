@@ -38,19 +38,27 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['POST', '/api/brands', 'add_brand'],
   ['PATCH', '/api/brands/:id', 'edit_brand'],
   ['DELETE', '/api/brands/:id', 'delete_brand'],
+
   ['GET', '/api/categories', 'view_categories'],
   ['GET', '/api/categories/:id', 'view_categories'],
   ['POST', '/api/categories', 'add_category'],
   ['PATCH', '/api/categories/:id', 'edit_category'],
   ['DELETE', '/api/categories/:id', 'delete_category'],
+
+  ['GET', '/api/languages', 'view_languages'],
+  ['GET', '/api/languages/:code', 'view_languages'],
+  ['POST', '/api/languages', 'add_language'],
+  ['PATCH', '/api/languages/:code', 'edit_language'],
+  ['DELETE', '/api/languages/:code', 'delete_language'],
 ]
 
 const PROTECTED = ROUTES.filter(([, , access]) => access !== 'public')
 
-// An id that does not exist, so a request that gets in changes nothing.
+// An id or a language code that does not exist, so a request that gets in
+// changes nothing.
 // The body is empty, so it fails validation after the permission check.
 const requestTo = (method: string, path: string, cookie?: string) =>
-  send(method, path.replace(':id', '999999'), {
+  send(method, path.replace(':id', '999999').replace(':code', 'mt'), {
     cookie,
     body: method === 'GET' ? undefined : {},
   })
