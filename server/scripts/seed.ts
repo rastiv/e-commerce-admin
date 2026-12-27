@@ -9,8 +9,11 @@ import { pbkdf2Sync, randomBytes } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { seedBrands } from '../seed/brands.ts'
+import { seedCategories } from '../seed/categories.ts'
 import { seedCustomers } from '../seed/customers.ts'
+import { seedLanguages } from '../seed/languages.ts'
 import { seedUsers } from '../seed/users.ts'
+import { toSearch } from '../src/lib/search.ts'
 import {
   RESTORED_TABLES,
   restoreStatements,
@@ -139,6 +142,53 @@ const brands = insert(
   ]),
 )
 
+const languages = insert(
+  'seed_languages',
+  [
+    'code',
+    'name',
+    'is_default',
+    'is_active',
+    'position',
+    'created_at',
+    'updated_at',
+  ],
+  seedLanguages.map((language) => [
+    language.code,
+    language.name,
+    language.isDefault,
+    language.isActive,
+    language.position,
+    language.createdAt,
+    language.updatedAt,
+  ]),
+)
+
+const categories = insert(
+  'seed_categories',
+  ['id', 'parent_id', 'created_at', 'updated_at'],
+  seedCategories.map((category) => [
+    category.id,
+    category.parentId,
+    category.createdAt,
+    category.updatedAt,
+  ]),
+)
+
+const categoryTranslations = insert(
+  'seed_category_translations',
+  ['category_id', 'language', 'name', 'description', 'search'],
+  seedCategories.flatMap((category) =>
+    Object.entries(category.translations).map(([language, translation]) => [
+      category.id,
+      language,
+      translation.name,
+      translation.description,
+      toSearch(translation.name),
+    ]),
+  ),
+)
+
 // The demo data keeps its ids, so the demo accounts keep theirs
 const clearCopies = RESTORED_TABLES.map(
   (table) => `DELETE FROM seed_${table};`,
@@ -156,6 +206,12 @@ ${customers}
 
 ${brands}
 
+${languages}
+
+${categories}
+
+${categoryTranslations}
+
 -- The same restore as the nightly cron (src/restore/statements.ts)
 ${restore}
 `
@@ -164,5 +220,5 @@ const output = path.join(import.meta.dirname, '..', '.wrangler', 'seed.sql')
 mkdirSync(path.dirname(output), { recursive: true })
 writeFileSync(output, sql)
 console.log(
-  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers and ${seedBrands.length} brands to ${output}`,
+  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers, ${seedBrands.length} brands, ${seedLanguages.length} languages and ${seedCategories.length} categories to ${output}`,
 )

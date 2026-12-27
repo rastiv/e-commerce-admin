@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Hono } from 'hono'
 import { env } from 'cloudflare:workers'
-import {
-  PERMISSIONS,
-  ROLE_IDS,
-  ROLE_PERMISSIONS,
-} from 'shopdesk-shared/roles'
+import { PERMISSIONS, ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import { requireAuth, requirePermission } from '../src/auth/middleware'
 import { createUser, login, withCookie } from './helpers'
 import type { Role } from 'shopdesk-shared/roles'

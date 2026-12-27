@@ -2,7 +2,7 @@
 
 Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is in progress. Every screen that works now runs on the new API: sign-in, users, the profile, customers and brands. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is in progress: categories have their API, and their screens come next. Every screen that works now runs on the new API: sign-in, users, the profile, customers and brands. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
 
 ## Features
 
@@ -12,7 +12,7 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 - English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
 - Light and dark themes, and a layout that works on phones.
 
-Products, categories, orders, discounts, languages and the dashboard cards are placeholders for now.
+Products, the categories screen, orders, discounts, languages and the dashboard cards are placeholders for now.
 
 ## Tech stack
 
@@ -32,10 +32,10 @@ You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](ht
 The repository is a pnpm workspace with three parts:
 
 - `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers and brands, and checks the permissions of every request.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands and categories, and checks the permissions of every request.
 - `shared/`: the roles and permissions, and the country codes, used by both the app and the API.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers and 20 brands, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands and 27 categories, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install
@@ -108,7 +108,7 @@ The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/sr
 1. **Foundation** (done): fix the build and lint, add tests, upgrade the dependencies, add English and Bulgarian.
 2. **Backend, login and RBAC**: a Hono API on Cloudflare Workers with a D1 database, sessions in cookies, and permissions checked on the server, with tests for every role.
 3. **Base UI** (done): move the UI components from Radix UI to [Base UI](https://base-ui.com), before the catalog adds new screens.
-4. **Catalog**: categories and products with content in both languages, and image uploads to R2.
+4. **Catalog**: categories and products with content in English and Bulgarian, languages managed from the admin panel, and image uploads to R2.
 5. **Sales**: orders, discounts and a dashboard with real figures.
 6. **Release 1.0.0**: a public demo with seeded data that a nightly job restores.
 

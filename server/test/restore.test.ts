@@ -6,12 +6,22 @@ import {
   waitOnExecutionContext,
 } from 'cloudflare:test'
 import worker from '../src/index'
+import { toSearch } from '../src/lib/search'
 import { RESTORED_TABLES } from '../src/restore/statements'
 import { restoreDemoData } from '../src/restore/restore'
 import { seedBrands } from '../seed/brands'
+import { seedCategories } from '../seed/categories'
 import { seedCustomers } from '../seed/customers'
+import { seedLanguages } from '../seed/languages'
 import { seedUsers } from '../seed/users'
-import { countSessions, createBrand, createUser, login } from './helpers'
+import {
+  countSessions,
+  createBrand,
+  createCategory,
+  createLanguages,
+  createUser,
+  login,
+} from './helpers'
 
 const columnsOf = async (table: string) =>
   (
@@ -24,6 +34,12 @@ const countOf = async (table: string) =>
       n: number
     }>()
   )?.n
+
+const seedCategoryTranslations = seedCategories.flatMap((category) =>
+  Object.entries(category.translations).map(
+    ([language, translation]) => [category.id, language, translation] as const,
+  ),
+)
 
 // Loads the real demo data into the seed_ copies, as `pnpm run db:seed`
 // does. The password hash only has to be text here.
@@ -83,6 +99,34 @@ const loadSeedCopies = async () => {
         updated_at: brand.updatedAt,
       }),
     ),
+    ...seedLanguages.map((language) =>
+      insert('seed_languages', {
+        code: language.code,
+        name: language.name,
+        is_default: language.isDefault,
+        is_active: language.isActive,
+        position: language.position,
+        created_at: language.createdAt,
+        updated_at: language.updatedAt,
+      }),
+    ),
+    ...seedCategories.map((category) =>
+      insert('seed_categories', {
+        id: category.id,
+        parent_id: category.parentId,
+        created_at: category.createdAt,
+        updated_at: category.updatedAt,
+      }),
+    ),
+    ...seedCategoryTranslations.map(([categoryId, language, translation]) =>
+      insert('seed_category_translations', {
+        category_id: categoryId,
+        language,
+        name: translation.name,
+        description: translation.description,
+        search: toSearch(translation.name),
+      }),
+    ),
   ])
 }
 
@@ -98,10 +142,22 @@ describe('the seed_ copies', () => {
 describe('restoreDemoData', () => {
   it('puts the demo data back and removes what visitors changed', async () => {
     await loadSeedCopies()
-    // A visitor's changes: a new user who is signed in, and a new brand
+    // A visitor's changes: a new user who is signed in, a new brand, and a
+    // new subcategory under a new main category
     await createUser({ email: 'visitor@example.com' })
     await login('visitor@example.com')
     await createBrand({ name: 'Visitor brand' })
+    await createLanguages()
+    const main = await createCategory({
+      translations: { en: { name: 'Visitor category' } },
+    })
+    await createCategory({
+      parentId: main.id,
+      translations: {
+        en: { name: 'Visitor subcategory' },
+        bg: { name: 'Подкатегория' },
+      },
+    })
 
     const result = await restoreDemoData(env.DB)
 
@@ -131,7 +187,13 @@ describe('restoreDemoData', () => {
     const result = await restoreDemoData(env.DB)
     if (!result.restored) throw new Error('Not restored')
 
-    const rows = seedUsers.length + seedCustomers.length + seedBrands.length
+    const rows =
+      seedUsers.length +
+      seedCustomers.length +
+      seedBrands.length +
+      seedLanguages.length +
+      seedCategories.length +
+      seedCategoryTranslations.length
     // Each row is deleted and inserted again, with its index entries
     expect(result.rowsWritten).toBeGreaterThanOrEqual(rows)
     expect(result.rowsWritten).toBeLessThan(50_000)
@@ -145,7 +207,14 @@ describe('restoreDemoData', () => {
 
     expect(result).toEqual({
       restored: false,
-      emptyCopies: ['seed_users', 'seed_customers', 'seed_brands'],
+      emptyCopies: [
+        'seed_users',
+        'seed_customers',
+        'seed_brands',
+        'seed_languages',
+        'seed_categories',
+        'seed_category_translations',
+      ],
     })
     expect(await countOf('users')).toBe(1)
     expect(await countSessions()).toBe(1)
