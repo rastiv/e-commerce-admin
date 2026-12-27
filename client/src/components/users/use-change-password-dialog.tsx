@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { DialogClose, DialogDescription } from '@radix-ui/react-dialog'
 import { LoaderCircleIcon } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -8,7 +7,9 @@ import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -133,10 +134,11 @@ export function useChangePasswordDialog() {
             )}
 
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="outline" disabled={isPending}>
-                  {t('common:dialog.cancel')}
-                </Button>
+              <DialogClose
+                disabled={isPending}
+                render={<Button type="button" variant="outline" />}
+              >
+                {t('common:dialog.cancel')}
               </DialogClose>
               <Button type="submit" disabled={isPending}>
                 {isPending && <LoaderCircleIcon className="animate-spin" />}{' '}
