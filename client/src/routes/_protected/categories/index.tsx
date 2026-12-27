@@ -1,7 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
-import { translationKey } from '@/lib/i18n'
-import { UnderConstruction } from '@/components/common/under-construction'
+import i18n, { translationKey } from '@/lib/i18n'
+import { categoriesQueryOptions } from '@/api/categories'
+import { CategoriesScreen } from '@/components/categories/categories-screen'
 
 export const Route = createFileRoute('/_protected/categories/')({
   beforeLoad: ({ context: { auth } }) => {
@@ -9,16 +10,16 @@ export const Route = createFileRoute('/_protected/categories/')({
       throw redirect({ to: '/unauthorized' })
     }
   },
-  loader: () => {
+  loader: async ({ context: { queryClient } }) => {
+    // In the interface language, as the screen asks for it
+    await queryClient.ensureQueryData(
+      categoriesQueryOptions(i18n.resolvedLanguage ?? 'en'),
+    )
     return {
       crumbs: [
         { pathname: '/categories', labelKey: translationKey('nav.categories') },
       ],
     }
   },
-  component: RouteComponent,
+  component: CategoriesScreen,
 })
-
-function RouteComponent() {
-  return <UnderConstruction titleKey="nav.categories" />
-}
