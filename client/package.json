@@ -20,6 +20,8 @@
     "check": "prettier --write . && eslint --fix"
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.2",
+    "@atlaskit/pragmatic-drag-and-drop-hitbox": "^3.0.1",
     "@base-ui/react": "^1.10.0",
     "@hookform/resolvers": "^7.0.29",
     "@tailwindcss/vite": "^4.3.5",

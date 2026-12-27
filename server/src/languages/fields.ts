@@ -29,3 +29,12 @@ export const updateLanguageBody = z.object({
   // making another language the default, so there is always one.
   isDefault: z.literal(true).optional(),
 })
+
+// Every language's code, in the new order. The positions become 0, 1, 2
+// and so on.
+export const languageOrderBody = z.object({
+  codes: z
+    .array(z.enum(LANGUAGE_CODES))
+    .min(1)
+    .refine((codes) => new Set(codes).size === codes.length),
+})

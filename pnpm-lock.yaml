@@ -241,6 +241,12 @@ importers:
 
   client:
     dependencies:
+      '@atlaskit/pragmatic-drag-and-drop':
+        specifier: ^4.0.2
+        version: 4.0.2
+      '@atlaskit/pragmatic-drag-and-drop-hitbox':
+        specifier: ^3.0.1
+        version: 3.0.1
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -437,6 +443,12 @@ importers:
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
 packages:
+
+  '@atlaskit/pragmatic-drag-and-drop-hitbox@3.0.1':
+    resolution: {integrity: sha512-PgIwk3q90KCR/vzPpBsOV3JQcvZ6nrnD/uzqC74UBuh9e6Ck+FNYxUC0vWIgZp2JunAq1mqchAQ2mZwWTGazzQ==}
+
+  '@atlaskit/pragmatic-drag-and-drop@4.0.2':
+    resolution: {integrity: sha512-ssmWpA0s+75v2VeWj0AYrybI+imf6SG0TJYjnV/t852/svtUobUqY+EF7pkTQmbqdnyMqeOvJI/HDDtK2RIOTQ==}
 
   '@babel/code-frame@7.29.20':
     resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
@@ -2057,6 +2069,9 @@ packages:
   bcp-47@3.0.1:
     resolution: {integrity: sha512-yQfnwU37ZGoP8z+g4rKCp9JtsrFWlWxI3xJXo/M47HX5YBibBzFjlYUUho7gtaOdZ+mtEqEpbJbw68nI6WoKqA==}
 
+  bind-event-listener@3.0.0:
+    resolution: {integrity: sha512-PJvH288AWQhKs2v9zyfYdPzlPqf5bXbGMmhmUIY9x4dAUGIWgomO771oBQNwJnMQSnUIXhKu6sgzpBRXTlvb8Q==}
+
   brace-expansion@5.1.6:
     resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
     engines: {node: 20 || >=22}
@@ -2897,6 +2912,9 @@ packages:
     resolution: {integrity: sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==}
     engines: {node: '>=22'}
 
+  raf-schd@4.0.3:
+    resolution: {integrity: sha512-tQkJl2GRWh83ui2DiPTJz9wEiMN20syf+5oKfB03yYP7ioZcJwsIK8FjrtLwH1m7C7e+Tt2yYBlrOpdT+dyeIQ==}
+
   react-day-picker@10.0.3:
     resolution: {integrity: sha512-FIKiz+fa1xZfxaPV16vTuVwFMjGh+XCNcRNVht7wIyXjHUc+9ITlWAB5AqfuTMbAo0RKsl/9Vp0coWPJjVxBAA==}
     engines: {node: '>=18'}
@@ -3392,6 +3410,17 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@atlaskit/pragmatic-drag-and-drop-hitbox@3.0.1':
+    dependencies:
+      '@atlaskit/pragmatic-drag-and-drop': 4.0.2
+      '@babel/runtime': 7.29.20
+
+  '@atlaskit/pragmatic-drag-and-drop@4.0.2':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      bind-event-listener: 3.0.0
+      raf-schd: 4.0.3
 
   '@babel/code-frame@7.29.20':
     dependencies:
@@ -4695,6 +4724,8 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
+  bind-event-listener@3.0.0: {}
+
   brace-expansion@5.1.6:
     dependencies:
       balanced-match: 4.0.4
@@ -5423,6 +5454,8 @@ snapshots:
   qified@0.13.4:
     dependencies:
       hookified: 3.3.1
+
+  raf-schd@4.0.3: {}
 
   react-day-picker@10.0.3(@types/react@19.3.4)(react@19.3.1):
     dependencies:

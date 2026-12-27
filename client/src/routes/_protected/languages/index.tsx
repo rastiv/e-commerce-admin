@@ -1,24 +1,23 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
+import { languagesQueryOptions } from '@/api/languages'
+import { LanguagesScreen } from '@/components/languages/languages-screen'
 import { translationKey } from '@/lib/i18n'
-import { UnderConstruction } from '@/components/common/under-construction'
 
 export const Route = createFileRoute('/_protected/languages/')({
-  beforeLoad: ({ context }) => {
-    if (!context.auth.hasPermission(PERMISSIONS.VIEW_LANGUAGES)) {
+  beforeLoad: ({ context: { auth } }) => {
+    if (!auth.hasPermission(PERMISSIONS.VIEW_LANGUAGES)) {
       throw redirect({ to: '/unauthorized' })
     }
   },
-  loader: () => {
+  // The screen waits for the list, which is short
+  loader: async ({ context: { queryClient } }) => {
+    await queryClient.ensureQueryData(languagesQueryOptions())
     return {
       crumbs: [
         { pathname: '/languages', labelKey: translationKey('nav.languages') },
       ],
     }
   },
-  component: RouteComponent,
+  component: LanguagesScreen,
 })
-
-function RouteComponent() {
-  return <UnderConstruction titleKey="nav.languages" />
-}

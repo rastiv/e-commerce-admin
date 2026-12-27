@@ -1,0 +1,47 @@
+{
+  "title": "Languages",
+  "reorderHint": "Drag a language by its handle, or use its menu, to change the order.",
+  "create": "Add language",
+  "edit": "Edit language",
+  "empty": "No languages available",
+  "default": "Default",
+  "inactive": "Inactive",
+  "translations_one": "{{count, number}} translation",
+  "translations_other": "{{count, number}} translations",
+  "fields": {
+    "code": "Language",
+    "name": "Native name"
+  },
+  "actions": {
+    "menu": "Actions for {{name}}",
+    "dragHandle": "Drag {{name}} to reorder",
+    "edit": "Edit name",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "makeDefault": "Make default",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete"
+  },
+  "makeDefault": {
+    "title": "Make default language",
+    "description": "{{name}} becomes the default language. Every item must have a translation in it, and it is shown wherever a translation is missing.",
+    "confirm": "Make default"
+  },
+  "delete": {
+    "title": "Delete language",
+    "description": "Are you sure you want to delete"
+  },
+  "toast": {
+    "created": "Language added successfully",
+    "createFailed": "Failed to add language. {{message}}",
+    "updated": "Language updated successfully",
+    "updateFailed": "Failed to update language. {{message}}",
+    "madeDefault": "{{name}} is now the default language",
+    "activated": "{{name}} is active",
+    "deactivated": "{{name}} is inactive",
+    "reorderFailed": "Failed to change the order. {{message}}",
+    "deleted": "Language deleted successfully",
+    "deleteFailed": "Failed to delete language. {{message}}"
+  }
+}

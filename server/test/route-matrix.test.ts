@@ -48,6 +48,7 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['GET', '/api/languages', 'view_languages'],
   ['GET', '/api/languages/:code', 'view_languages'],
   ['POST', '/api/languages', 'add_language'],
+  ['PUT', '/api/languages/order', 'edit_language'],
   ['PATCH', '/api/languages/:code', 'edit_language'],
   ['DELETE', '/api/languages/:code', 'delete_language'],
 ]

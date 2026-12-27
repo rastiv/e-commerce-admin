@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COUNTRY_CODES } from '@/lib/countries'
+import { LANGUAGE_CODES, languageAutonym } from '@/lib/languages'
 import type enCommon from '@/locales/en/common.json'
 import type enUsers from '@/locales/en/users.json'
 
@@ -9,8 +10,8 @@ type PermissionKey = `permissions.${keyof typeof enUsers.permissions}`
 type AvatarKey = `avatars.${keyof typeof enCommon.avatars}`
 type GenderKey = `genders.${keyof typeof enCommon.genders}`
 
-// Roles, permissions, avatars, genders and countries are stored as ids,
-// such as 'view_users' or 'DE', and shown by their translated label.
+// Roles, permissions, avatars, genders, countries and languages are stored
+// as ids, such as 'view_users', 'DE' or 'de', and shown by their translated label.
 // The ids come from the data, so the keys are cast; i18n.test.ts checks
 // that every id has a label. An unknown id is shown as it is.
 export function useLabels() {
@@ -40,6 +41,37 @@ export function useLabels() {
     })).sort((a, b) => collator.compare(a.label, b.label))
   }, [countryNames, language])
 
+  // Language names too, in the active language, such as German or немски
+  const languageNames = useMemo(
+    () => new Intl.DisplayNames([language], { type: 'language' }),
+    [language],
+  )
+  const languageLabel = (code: string) => {
+    try {
+      return languageNames.of(code) ?? code
+    } catch {
+      // Not a valid language code
+      return code
+    }
+  }
+
+  // Each with its name in itself where that differs, such as
+  // "German (Deutsch)", so either name finds it
+  const languageOptions = useMemo(() => {
+    const collator = new Intl.Collator(language)
+    // "български" and "Български" are the same name
+    const sameName = new Intl.Collator(language, { sensitivity: 'accent' })
+    return LANGUAGE_CODES.map((value) => {
+      const name = languageNames.of(value) ?? value
+      const autonym = languageAutonym(value)
+      return {
+        value,
+        label:
+          sameName.compare(name, autonym) === 0 ? name : `${name} (${autonym})`,
+      }
+    }).sort((a, b) => collator.compare(a.label, b.label))
+  }, [languageNames, language])
+
   return {
     roleLabel: (role: string) =>
       t(`roles.${role}` as RoleKey, { defaultValue: role }),
@@ -58,5 +90,8 @@ export function useLabels() {
     countryLabel,
     // Sorted by name in the active language
     countryOptions,
+    languageLabel,
+    // Sorted by name in the active language
+    languageOptions,
   }
 }
