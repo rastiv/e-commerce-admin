@@ -104,7 +104,13 @@ describe('AuthProvider', () => {
     const router = renderApp('/dashboard')
 
     const menu = await screen.findByRole('button', { name: /Elena Petrova/ })
-    fireEvent.keyDown(menu, { key: 'Enter' })
+    fireEvent.click(menu)
+    // The profile item is a real link, so it opens in a new tab too
+    expect(
+      (
+        await screen.findByRole('menuitem', { name: 'Your profile' })
+      ).getAttribute('href'),
+    ).toBe('/profile')
     // Every page the router opens from here on
     const opened: Array<string> = []
     router.subscribe('onResolved', ({ toLocation }) => {

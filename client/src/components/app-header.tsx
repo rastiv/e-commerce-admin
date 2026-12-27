@@ -19,6 +19,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
@@ -55,30 +56,32 @@ export function AppHeader() {
         <LanguageSwitcher />
         <ThemeSwitcher />
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="flex gap-2 items-center pl-1 pr-1 font-normal"
-            >
-              <Avatar
-                name={currentUser?.avatar ?? ''}
-                fallback={`${currentUser?.firstName.charAt(0) ?? 'U'}${currentUser?.lastName.charAt(0) ?? 'N'}`}
-                size="sm"
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                className="flex gap-2 items-center pl-1 pr-1 font-normal"
               />
-              <div className="hidden items-center gap-1 lg:flex">
-                <div className="flex flex-col items-start mt-0.5">
-                  <span className="leading-3.5">{`${currentUser?.firstName} ${currentUser?.lastName}`}</span>
-                  <span className="text-xs text-neutral-400">
-                    {currentUser?.email ?? ''}
-                  </span>
-                </div>
-                {isLoading ? (
-                  <LoaderCircleIcon className="animate-spin" />
-                ) : (
-                  <ChevronsUpDown className="ml-auto size-4 hidden md:block" />
-                )}
+            }
+          >
+            <Avatar
+              name={currentUser?.avatar ?? ''}
+              fallback={`${currentUser?.firstName.charAt(0) ?? 'U'}${currentUser?.lastName.charAt(0) ?? 'N'}`}
+              size="sm"
+            />
+            <div className="hidden items-center gap-1 lg:flex">
+              <div className="flex flex-col items-start mt-0.5">
+                <span className="leading-3.5">{`${currentUser?.firstName} ${currentUser?.lastName}`}</span>
+                <span className="text-xs text-neutral-400">
+                  {currentUser?.email ?? ''}
+                </span>
               </div>
-            </Button>
+              {isLoading ? (
+                <LoaderCircleIcon className="animate-spin" />
+              ) : (
+                <ChevronsUpDown className="ml-auto size-4 hidden md:block" />
+              )}
+            </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-52 rounded-lg" sideOffset={4}>
             <DropdownMenuItem className="flex lg:hidden">
@@ -91,12 +94,10 @@ export function AppHeader() {
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator className="block lg:hidden" />
-            <DropdownMenuItem>
-              <Link to="/profile" className="flex items-center gap-2">
-                <CircleUserRound />
-                {t('userMenu.profile')}
-              </Link>
-            </DropdownMenuItem>
+            <DropdownMenuLinkItem render={<Link to="/profile" />}>
+              <CircleUserRound />
+              {t('userMenu.profile')}
+            </DropdownMenuLinkItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleChangeRole} disabled={isLoading}>
               <Repeat />

@@ -8,6 +8,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
@@ -32,30 +33,32 @@ export function useBrandsTableActions(
 
             return (
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
-                    size="icon"
-                  >
-                    <Ellipsis />
-                    <span className="sr-only">
-                      {t('common:table.openMenu')}
-                    </span>
-                  </Button>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      className="data-popup-open:bg-muted text-muted-foreground flex size-8"
+                      size="icon"
+                    />
+                  }
+                >
+                  <Ellipsis />
+                  <span className="sr-only">{t('common:table.openMenu')}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {hasPermission(PERMISSIONS.EDIT_BRAND) && (
                     <>
-                      <Link
-                        to="/brands/$brandId"
-                        params={{ brandId: id.toString() }}
+                      <DropdownMenuLinkItem
+                        render={
+                          <Link
+                            to="/brands/$brandId"
+                            params={{ brandId: id.toString() }}
+                          />
+                        }
                       >
-                        <DropdownMenuItem>
-                          <Pencil />
-                          {t('actions.edit')}
-                        </DropdownMenuItem>
-                      </Link>
+                        <Pencil />
+                        {t('actions.edit')}
+                      </DropdownMenuLinkItem>
                       {hasPermission(PERMISSIONS.DELETE_BRAND) && (
                         <DropdownMenuSeparator />
                       )}

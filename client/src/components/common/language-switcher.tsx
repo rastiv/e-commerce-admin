@@ -19,17 +19,19 @@ export function LanguageSwitcher({ className }: { className?: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className={className}
-          aria-label={t('language.change')}
-          title={t('language.change')}
-        >
-          <Languages />
-          <span className="uppercase">{current}</span>
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className={className}
+            aria-label={t('language.change')}
+            title={t('language.change')}
+          />
+        }
+      >
+        <Languages />
+        <span className="uppercase">{current}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup
@@ -37,7 +39,13 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           onValueChange={(code) => void setLanguage(code as Language)}
         >
           {languages.map(({ code, name }) => (
-            <DropdownMenuRadioItem key={code} value={code} lang={code}>
+            <DropdownMenuRadioItem
+              key={code}
+              value={code}
+              lang={code}
+              // Picking a language ends the choice, as it did with Radix
+              closeOnClick
+            >
               {name}
             </DropdownMenuRadioItem>
           ))}
