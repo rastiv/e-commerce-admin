@@ -2,13 +2,16 @@
 // in two levels: main categories and their subcategories. Every name is in
 // English and Bulgarian, except one, which shows how the app falls back to
 // the default language, English. Main categories come first, so a parent
-// always comes before its subcategories.
+// always comes before its subcategories. Each level is listed in the order
+// the shop shows it, which gives the positions.
 
 export type SeedTranslation = { name: string; description: string | null }
 
 export type SeedCategory = {
   id: number
   parentId: number | null
+  // The order among the categories of the same parent, from 0
+  position: number
   // By language code. English, the default language, is always there.
   translations: Record<string, SeedTranslation>
   createdAt: string
@@ -24,7 +27,7 @@ const category = (
   [descriptionEn, descriptionBg]: [string | null, string | null],
   createdAt: string,
   updatedAt = createdAt,
-): SeedCategory => ({
+): Omit<SeedCategory, 'position'> => ({
   id,
   parentId,
   translations: {
@@ -43,7 +46,19 @@ const ACCESSORIES = 3
 const EQUIPMENT = 4
 const OUTDOOR = 5
 
-export const seedCategories: Array<SeedCategory> = [
+// Each category's position is its place among the earlier ones of its
+// level
+const withPositions = (
+  list: Array<Omit<SeedCategory, 'position'>>,
+): Array<SeedCategory> =>
+  list.map((item, index) => ({
+    ...item,
+    position: list
+      .slice(0, index)
+      .filter((earlier) => earlier.parentId === item.parentId).length,
+  }))
+
+export const seedCategories: Array<SeedCategory> = withPositions([
   category(
     SHOES,
     null,
@@ -284,4 +299,4 @@ export const seedCategories: Array<SeedCategory> = [
     [null, null],
     '2026-06-09T07:30:00.000Z',
   ),
-]
+])

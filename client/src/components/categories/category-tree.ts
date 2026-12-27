@@ -20,6 +20,19 @@ export const buildCategoryTree = (
   return mains
 }
 
+// The list after a level gets a new order, as the API will send it: each
+// level by position, then by id
+export const reorderLevel = (
+  categories: Array<Category>,
+  ids: Array<number>,
+): Array<Category> =>
+  categories
+    .map((category) => {
+      const position = ids.indexOf(category.id)
+      return position === -1 ? category : { ...category, position }
+    })
+    .sort((a, b) => a.position - b.position || a.id - b.id)
+
 // The categories whose name has the text, whatever its case, with their
 // main categories. A main category that matches keeps all its
 // subcategories, so they show in their place.

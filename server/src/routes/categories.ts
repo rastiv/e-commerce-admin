@@ -18,6 +18,7 @@ import { getDb } from '../db'
 import { categories, categoryTranslations, languages } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import {
+  categoryOrderBody,
   createCategoryBody,
   languageCode,
   updateCategoryBody,
@@ -60,6 +61,7 @@ const search = sql<string>`coalesce(${asked.search}, ${fallback.search})`
 const selectFields = {
   id: categories.id,
   parentId: categories.parentId,
+  position: categories.position,
   name: name.as('name'),
   description: sql<
     string | null
@@ -122,6 +124,7 @@ const selectCategories = (db: Db, lang: string | undefined) => {
 type CategoryListRow = {
   id: number
   parentId: number | null
+  position: number
   name: string
   description: string | null
   parentName: string | null
@@ -136,6 +139,7 @@ type CategoryListRow = {
 const toApiCategory = (row: CategoryListRow) => ({
   id: row.id,
   parentId: row.parentId,
+  position: row.position,
   name: row.name,
   description: row.description,
   parent:
@@ -150,6 +154,8 @@ const toApiCategory = (row: CategoryListRow) => ({
 
 const sortColumns = {
   id: categories.id,
+  // The order of each level, which the tree shows
+  position: categories.position,
   // The name in lower case, so "бягане" and "Обувки" sort as a person
   // expects
   name: search,
@@ -164,7 +170,9 @@ const langQuery = { lang: languageCode.optional() }
 const listQuery = z.object({
   ...pageQuery,
   ...langQuery,
-  sort: z.enum(['id', 'name', 'createdAt', 'updatedAt']).default('id'),
+  sort: z
+    .enum(['id', 'position', 'name', 'createdAt', 'updatedAt'])
+    .default('id'),
   // 'none' lists the main categories, an id the subcategories of one
   parentId: z
     .union([z.literal('none'), z.coerce.number().int().positive()])
@@ -264,6 +272,10 @@ const isNameTaken = async (
   return row !== undefined
 }
 
+// The position after the last category of a level, for one that joins it
+const nextPosition = (parentId: number | null) =>
+  sql<number>`(SELECT coalesce(max(${categories.position}) + 1, 0) FROM ${categories} WHERE ${categories.parentId} IS ${parentId})`
+
 const translationRows = (
   categoryId: number | SQL,
   translations: Record<string, Translation>,
@@ -362,7 +374,8 @@ categoriesRoutes.post(
     const [[{ id }]] = await db.batch([
       db
         .insert(categories)
-        .values({ parentId })
+        // Last in its level
+        .values({ parentId, position: nextPosition(parentId) })
         .returning({ id: categories.id }),
       db
         .insert(categoryTranslations)
@@ -375,6 +388,67 @@ categoriesRoutes.post(
     ])
 
     return c.json({ category: await categoryWithTranslations(db, id) }, 201)
+  },
+)
+
+// A new order for one level: the main categories, or the subcategories of
+// one. Only the categories that move are written.
+categoriesRoutes.put(
+  '/order',
+  requirePermission(PERMISSIONS.EDIT_CATEGORY),
+  async (c) => {
+    const body = await readJson(c, categoryOrderBody)
+    if (body.response) return body.response
+    const { parentId, ids } = body.data
+
+    const db = getDb(c.env.DB)
+    const current = new Map(
+      (
+        await db
+          .select({ id: categories.id, position: categories.position })
+          .from(categories)
+          .where(
+            parentId === null
+              ? isNull(categories.parentId)
+              : eq(categories.parentId, parentId),
+          )
+          .all()
+      ).map((row) => [row.id, row.position]),
+    )
+    // Every category of the level, each once, and no other. A parent that
+    // does not exist or has no subcategories has an empty level.
+    if (ids.length !== current.size || ids.some((id) => !current.has(id))) {
+      return invalidFields(c, ['ids'])
+    }
+
+    const moved = ids
+      .map((id, position) => ({ id, position }))
+      .filter(({ id, position }) => current.get(id) !== position)
+    if (moved.length > 0) {
+      // One statement. The ids and positions are whole numbers that zod and
+      // the server checked, so they go in as they are, which keeps a long
+      // level under D1's 100 bound parameters.
+      const raw = (value: number) => sql.raw(String(value))
+      const position = sql.join(
+        moved.map((row) => sql`WHEN ${raw(row.id)} THEN ${raw(row.position)}`),
+        sql` `,
+      )
+      await db
+        .update(categories)
+        .set({
+          position: sql`CASE ${categories.id} ${position} END`,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(
+          sql`${categories.id} IN (${sql.join(
+            moved.map((row) => raw(row.id)),
+            sql`, `,
+          )})`,
+        )
+        .run()
+    }
+
+    return c.body(null, 204)
   },
 )
 
@@ -423,7 +497,14 @@ categoriesRoutes.patch(
     await db.batch([
       db
         .update(categories)
-        .set({ parentId, updatedAt: new Date().toISOString() })
+        .set({
+          parentId,
+          // A category that moves to another parent goes last there
+          ...(parentId === current.parentId
+            ? {}
+            : { position: nextPosition(parentId) }),
+          updatedAt: new Date().toISOString(),
+        })
         .where(eq(categories.id, id)),
       ...(removed.length
         ? [

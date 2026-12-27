@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { buildCategoryTree, filterCategoryTree } from './category-tree'
+import {
+  buildCategoryTree,
+  filterCategoryTree,
+  reorderLevel,
+} from './category-tree'
 import type { Category } from '@/types/category'
 
 const category = (
   id: number,
   name: string,
   parentId: number | null = null,
+  position = 0,
 ): Category => ({
   id,
   name,
   parentId,
+  position,
   description: null,
   parent: null,
   childCount: 0,
@@ -18,13 +24,13 @@ const category = (
   updatedAt: '2026-01-05T08:00:00.000Z',
 })
 
-// In the list's order, by name, with subcategories mixed in
+// In the list's order, each level by position, with the levels mixed
 const CATEGORIES = [
   category(2, 'Облекло'),
-  category(1, 'Обувки'),
+  category(1, 'Обувки', null, 1),
   category(4, 'Тениски', 2),
   category(3, 'Бягане', 1),
-  category(5, 'Тенис', 1),
+  category(5, 'Тенис', 1, 1),
 ]
 
 const names = (tree: ReturnType<typeof buildCategoryTree>) =>
@@ -36,6 +42,18 @@ describe('buildCategoryTree', () => {
       ['Облекло', ['Тениски']],
       ['Обувки', ['Бягане', 'Тенис']],
     ])
+  })
+})
+
+describe('reorderLevel', () => {
+  it('gives one level its new order and leaves the others', () => {
+    const list = reorderLevel(CATEGORIES, [5, 3])
+    expect(names(buildCategoryTree(list))).toEqual([
+      ['Облекло', ['Тениски']],
+      ['Обувки', ['Тенис', 'Бягане']],
+    ])
+    expect(list.find((c) => c.id === 5)?.position).toBe(0)
+    expect(list.find((c) => c.id === 3)?.position).toBe(1)
   })
 })
 

@@ -11,6 +11,8 @@ export type Category = {
   id: number
   // null for a main category
   parentId: number | null
+  // The order among the categories of the same parent
+  position: number
   name: string
   description: string | null
   parent: { id: number; name: string } | null
