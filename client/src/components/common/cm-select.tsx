@@ -48,12 +48,20 @@ export function CMSelect({
           <FormLabel htmlFor={inputName} className="text-base">
             {label}
           </FormLabel>
-          <Select {...field} onValueChange={field.onChange}>
+          <Select
+            name={field.name}
+            // The form keeps '' for no choice, Base UI null
+            value={field.value || null}
+            onValueChange={(value) => field.onChange(value ?? '')}
+            items={data}
+            disabled={disabled}
+          >
             <FormControl>
               <SelectTrigger
                 id={inputName}
+                ref={field.ref}
+                onBlur={field.onBlur}
                 className="w-full"
-                disabled={disabled}
               >
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>

@@ -34,13 +34,15 @@ export function TableSortGroup({
   return (
     <div className={cn('flex items-center', className)}>
       <Select
-        value={values.sort}
-        onValueChange={(columnId: string) => {
+        value={values.sort || null}
+        onValueChange={(columnId) => {
+          if (!columnId) return
           onChange({
             ...values,
             sort: columnId,
           })
         }}
+        items={sortableColumns}
       >
         <SelectTrigger
           className={cn(

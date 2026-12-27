@@ -48,14 +48,15 @@ export function CustomersTableFilters({
         className="flex-1 border-r-0 rounded-tr-none rounded-br-none md:w-[140px]"
       />
       <Select
-        value={search.gender || ''}
+        value={search.gender || null}
         onValueChange={(value) => {
           onChangeSearch({
             ...search,
-            gender: value as 'male' | 'female' | undefined,
+            gender: value ?? undefined,
             _page: 1,
           })
         }}
+        items={{ male: genderLabel('male'), female: genderLabel('female') }}
       >
         <SelectTrigger className="flex-1 rounded-none md:w-[140px]">
           <SelectValue placeholder={t('columns.gender')} />

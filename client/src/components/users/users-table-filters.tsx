@@ -49,10 +49,14 @@ export function UsersTableFilters({
         className="flex-1 border-r-0 rounded-tr-none rounded-br-none md:w-[140px]"
       />
       <Select
-        value={search.role || ''}
+        value={search.role || null}
         onValueChange={(value) => {
-          onChangeSearch({ ...search, role: value, _page: 1 })
+          onChangeSearch({ ...search, role: value ?? undefined, _page: 1 })
         }}
+        items={Object.values(ROLES).map((role) => ({
+          value: role,
+          label: roleLabel(role),
+        }))}
       >
         <SelectTrigger className="flex-1 rounded-none md:w-[140px]">
           <SelectValue placeholder={t('columns.role')} />

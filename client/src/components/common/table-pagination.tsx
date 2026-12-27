@@ -49,7 +49,9 @@ export function TablePagination({
           </Label>
           <Select
             value={limit.toString()}
-            onValueChange={(value) => onChange(1, +value)}
+            onValueChange={(value) => {
+              if (value) onChange(1, +value)
+            }}
           >
             <SelectTrigger size="sm" className="w-16" id="rows-per-page">
               <SelectValue placeholder={limit} />
