@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import i18n, { LANGUAGE_STORAGE_KEY } from '@/lib/i18n'
 import { LanguageSwitcher } from './language-switcher'
 
@@ -19,10 +19,11 @@ describe('LanguageSwitcher', () => {
     expect(trigger.textContent).toBe('en')
   })
 
-  it('switches to Bulgarian and remembers the choice', () => {
+  it('switches to Bulgarian and remembers the choice', async () => {
     render(<LanguageSwitcher />)
-    // Radix opens the menu on keyboard input in jsdom
-    fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter' })
+    // Base UI opens the menu on click, which Enter on a button becomes in a
+    // browser
+    fireEvent.click(screen.getByRole('button'))
 
     const items = screen.getAllByRole('menuitemradio')
     // Each language is named in itself
@@ -32,6 +33,10 @@ describe('LanguageSwitcher', () => {
     ])
 
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Български' }))
+    // Picking a language closes the menu
+    await waitFor(() => {
+      expect(screen.queryAllByRole('menuitemradio')).toHaveLength(0)
+    })
 
     expect(i18n.resolvedLanguage).toBe('bg')
     expect(document.documentElement.lang).toBe('bg')

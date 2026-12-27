@@ -85,8 +85,9 @@ describe('DataTable', () => {
   it('hides a column from the Columns menu, by its meta name', () => {
     renderTable({})
     const trigger = screen.getByRole('button', { name: /columns/i })
-    // Radix opens the menu on keyboard input in jsdom
-    fireEvent.keyDown(trigger, { key: 'Enter' })
+    // Base UI opens the menu on click, which Enter on a button becomes in a
+    // browser
+    fireEvent.click(trigger)
 
     const items = screen.getAllByRole('menuitemcheckbox')
     // The ID column cannot be hidden, so it is not offered
@@ -100,6 +101,12 @@ describe('DataTable', () => {
     expect(
       JSON.parse(window.localStorage.getItem('tableColumns') ?? '{}'),
     ).toEqual({ people: ['email'] })
+    // The menu stays open, so several columns can be toggled in a row
+    expect(
+      screen
+        .getByRole('menuitemcheckbox', { name: 'Email' })
+        .getAttribute('aria-checked'),
+    ).toBe('false')
   })
 
   it('shows the empty text when there is no data', () => {

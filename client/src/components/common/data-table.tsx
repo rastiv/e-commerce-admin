@@ -132,10 +132,11 @@ export function DataTable<TData extends RowData>({
 
           {!isMobile && selectableColumns.length > 0 && (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild className="flex-1">
-                <Button variant="outline" className="ml-auto">
-                  {t('table.columns')} <ChevronDown />
-                </Button>
+              <DropdownMenuTrigger
+                className="flex-1"
+                render={<Button variant="outline" className="ml-auto" />}
+              >
+                {t('table.columns')} <ChevronDown />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {selectableColumns.map(({ column, name }) => {
