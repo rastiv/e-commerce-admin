@@ -1,7 +1,7 @@
 {
   "name": "shopdesk-shared",
   "version": "1.0.0",
-  "description": "Code that the client and the API share: roles, permissions and country codes",
+  "description": "Code that the client and the API share: roles, permissions, and country and language codes",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,6 +9,7 @@
   },
   "exports": {
     "./countries": "./src/countries.ts",
+    "./languages": "./src/languages.ts",
     "./roles": "./src/roles.ts"
   },
   "scripts": {

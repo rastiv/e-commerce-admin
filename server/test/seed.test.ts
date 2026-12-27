@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
+import { isLanguageCode } from 'shopdesk-shared/languages'
 import { brandFields } from '../src/brands/fields'
 import { createCategoryBody } from '../src/categories/fields'
 import { customerFields } from '../src/customers/fields'
@@ -131,6 +132,11 @@ describe('seed languages', () => {
       DEFAULT_LANGUAGE,
     ])
     expect(defaults[0].isActive).toBe(true)
+  })
+
+  it('have codes from the shared list, as the API accepts only those', () => {
+    for (const { code } of seedLanguages)
+      expect(isLanguageCode(code), code).toBe(true)
   })
 
   it('have unique codes and positions', () => {
