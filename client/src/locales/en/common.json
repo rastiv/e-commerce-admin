@@ -68,7 +68,8 @@
     "sidebarDescription": "Displays the mobile sidebar.",
     "close": "Close",
     "breadcrumb": "Breadcrumb",
-    "more": "More"
+    "more": "More",
+    "showOptions": "Show options"
   },
   "table": {
     "columns": "Columns",
@@ -94,7 +95,6 @@
     "save": "Save",
     "update": "Update",
     "select": "Select",
-    "search": "Search...",
     "notFound": "No item found",
     "selectAvatar": "Select avatar...",
     "pickDate": "Pick date"

@@ -34,6 +34,10 @@ const AvatarForm = ({ disabled = false }: { disabled?: boolean }) => {
   )
 }
 
+// The avatars in the open popover, each a toggle button named by its label
+const avatarButtons = () =>
+  screen.findAllByRole('button', { name: /^Avatar \d$/ })
+
 describe('CMAvatarPicker', () => {
   // The popover's trigger renders the button, which FormControl ties to
   // its label
@@ -43,7 +47,7 @@ describe('CMAvatarPicker', () => {
     expect(trigger.textContent).toContain('Avatar 1')
 
     fireEvent.click(trigger)
-    expect(await screen.findAllByRole('option')).toHaveLength(2)
+    expect(await avatarButtons()).toHaveLength(2)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
 
     fireEvent.keyDown(document.activeElement ?? document.body, {
@@ -58,7 +62,24 @@ describe('CMAvatarPicker', () => {
     expect((trigger as HTMLButtonElement).disabled).toBe(true)
 
     fireEvent.click(trigger)
-    expect(screen.queryAllByRole('option')).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: 'Avatar 2' })).toBeNull()
+  })
+
+  // Pressing the chosen avatar again clears the choice, as before
+  it('picks an avatar and clears it', async () => {
+    render(<AvatarForm />)
+    const trigger = screen.getByRole('select', { name: 'Avatar' })
+    fireEvent.click(trigger)
+
+    const second = await screen.findByRole('button', { name: 'Avatar 2' })
+    expect(second.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(second)
+    expect(second.getAttribute('aria-pressed')).toBe('true')
+    expect(trigger.textContent).toContain('Avatar 2')
+
+    fireEvent.click(second)
+    expect(second.getAttribute('aria-pressed')).toBe('false')
+    expect(trigger.textContent).toContain('Select avatar...')
   })
 })
 
