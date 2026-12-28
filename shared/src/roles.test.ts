@@ -46,6 +46,20 @@ describe('ROLE_PERMISSIONS', () => {
     }
   })
 
+  // The product form lists the brands, the categories and the languages
+  it.each(ROLE_IDS)('lets %s read what its product form needs', (role) => {
+    const permissions = ROLE_PERMISSIONS[role]
+    if (
+      !permissions.includes(PERMISSIONS.ADD_PRODUCT) &&
+      !permissions.includes(PERMISSIONS.EDIT_PRODUCT)
+    ) {
+      return
+    }
+    expect(permissions).toContain(PERMISSIONS.VIEW_BRANDS)
+    expect(permissions).toContain(PERMISSIONS.VIEW_CATEGORIES)
+    expect(permissions).toContain(PERMISSIONS.VIEW_LANGUAGES)
+  })
+
   // Otherwise a manager could create an administrator, or raise their own role
   it.each([ROLES.MANAGER, ROLES.EMPLOYEE, ROLES.GUEST])(
     '%s cannot add, edit or delete users',

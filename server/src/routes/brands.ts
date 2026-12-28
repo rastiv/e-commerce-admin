@@ -9,12 +9,16 @@ import { brandFields } from '../brands/fields'
 import { isUniqueViolation } from '../lib/db-errors'
 import { contains, pageQuery, sortQuery } from '../lib/list'
 import { readId, readJson, readQuery } from '../lib/validation'
+import { countProductsOfBrand } from '../products/count'
 import type { Context } from 'hono'
 import type { BrandRow } from '../db/schema'
 import type { AppEnv } from '../types'
 
 const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
 const nameTaken = (c: Context) => c.json({ error: 'name_taken' }, 409)
+// A brand with products cannot be deleted
+const hasProducts = (c: Context, total: number) =>
+  c.json({ error: 'has_products', count: total }, 409)
 
 // The unique index is on the name with COLLATE NOCASE. SQLite still names
 // the column in the error.
@@ -146,7 +150,11 @@ brandsRoutes.delete(
     const id = readId(c.req.param('id'))
     if (!id) return notFound(c)
 
-    const deleted = await getDb(c.env.DB)
+    const db = getDb(c.env.DB)
+    const total = await countProductsOfBrand(db, id)
+    if (total > 0) return hasProducts(c, total)
+
+    const deleted = await db
       .delete(brands)
       .where(eq(brands.id, id))
       .returning({ id: brands.id })

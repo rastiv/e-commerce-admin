@@ -1,0 +1,115 @@
+import * as z from 'zod'
+import { COLOR_IDS } from 'shopdesk-shared/colors'
+import { languageCode } from '../categories/fields'
+import { AUDIENCES } from '../db/schema'
+
+// The rules for product data that the API accepts. Unknown keys are
+// dropped.
+
+const id = z.number().int().positive()
+
+// A product's name and description in one language. An empty or missing
+// description is stored as NULL, and the app shows the default language's.
+const productTranslation = z.object({
+  name: z.string().trim().min(2).max(150),
+  description: z
+    .string()
+    .trim()
+    .max(2000)
+    .nullish()
+    .transform((value) => (value ? value : null)),
+})
+
+const productVariant = z.object({
+  // The variant to change. One without an id is new.
+  id: id.optional(),
+  // Missing for a product that comes in no colors
+  color: z
+    .enum(COLOR_IDS)
+    .nullish()
+    .transform((value) => value ?? null),
+  // Empty or missing for a product that comes in no sizes
+  size: z
+    .string()
+    .trim()
+    .max(20)
+    .nullish()
+    .transform((value) => (value ? value : null)),
+  // Stored in upper case, so the unique index also ignores case
+  sku: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(3)
+    .max(40)
+    .regex(/^[A-Z0-9][A-Z0-9._-]*$/),
+  stock: z.number().int().min(0).max(100_000),
+})
+
+// Every variant of a product, in the order the colors and sizes show
+const variants = z
+  .array(productVariant)
+  .min(1)
+  .max(200)
+  .superRefine((list, context) => {
+    const refuse = (index: number, key: string) =>
+      context.addIssue({ code: 'custom', path: [index, key] })
+    // The variants all have a color or none has, and the same for sizes
+    const hasColors = list.some((variant) => variant.color !== null)
+    const hasSizes = list.some((variant) => variant.size !== null)
+    const ids = new Set<number>()
+    const skus = new Set<string>()
+    const combinations = new Set<string>()
+
+    list.forEach(({ id: variantId, color, size, sku }, index) => {
+      if (hasColors && color === null) refuse(index, 'color')
+      if (hasSizes && size === null) refuse(index, 'size')
+      // Each color and size once
+      const combination = `${color ?? ''}/${size?.toLowerCase() ?? ''}`
+      if (combinations.has(combination)) {
+        refuse(index, hasSizes ? 'size' : 'color')
+      }
+      combinations.add(combination)
+      if (skus.has(sku)) refuse(index, 'sku')
+      skus.add(sku)
+      if (variantId !== undefined) {
+        if (ids.has(variantId)) refuse(index, 'id')
+        ids.add(variantId)
+      }
+    })
+  })
+
+const fields = {
+  // A main category, which the route checks
+  categoryId: id,
+  // Subcategories, of any main category, which the route checks
+  subcategoryIds: z
+    .array(id)
+    .max(10)
+    .transform((ids) => [...new Set(ids)]),
+  brandId: id,
+  audience: z.enum(AUDIENCES),
+  // In euro cents
+  price: z.number().int().min(0).max(10_000_000),
+  isActive: z.boolean(),
+  variants,
+}
+
+// The default language is required in translations, which the route checks
+export const createProductBody = z.object({
+  ...fields,
+  subcategoryIds: fields.subcategoryIds.default([]),
+  isActive: fields.isActive.default(true),
+  translations: z.record(languageCode, productTranslation),
+})
+
+// Only the sent keys change. In translations, a language that is left out
+// keeps its translation, and null removes it, except for the default one.
+// The subcategories and the variants are sent whole: a variant that is
+// left out is deleted.
+export const updateProductBody = z.object({
+  ...z.object(fields).partial().shape,
+  translations: z
+    .record(languageCode, productTranslation.nullable())
+    .optional(),
+})

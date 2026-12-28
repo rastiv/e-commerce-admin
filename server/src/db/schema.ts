@@ -8,6 +8,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -221,3 +222,123 @@ export const categoryTranslations = sqliteTable(
 )
 
 export type CategoryTranslationRow = typeof categoryTranslations.$inferSelect
+
+// Who a product is for. A field of the product, not a level of the
+// category tree.
+export const AUDIENCES = ['men', 'women', 'unisex', 'kids'] as const
+
+// The shop's products. Their names and descriptions are in
+// product_translations, and their colors, sizes and stock in
+// product_variants.
+export const products = sqliteTable(
+  'products',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    // The main category, such as Shoes. The API checks that it is a main
+    // one. Its subcategories are in product_subcategories. The keys keep a
+    // category or a brand with products from being deleted.
+    categoryId: integer('category_id')
+      .notNull()
+      .references(() => categories.id),
+    brandId: integer('brand_id')
+      .notNull()
+      .references(() => brands.id),
+    audience: text('audience', { enum: AUDIENCES }).notNull(),
+    // In euro cents, as a whole number, so sums are exact. The same for
+    // every color and size.
+    price: integer('price').notNull(),
+    // An inactive product stays in the admin panel but is not for sale
+    isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+    ...timestamps,
+  },
+  (table) => [
+    index('products_category_id_idx').on(table.categoryId),
+    index('products_brand_id_idx').on(table.brandId),
+    check(
+      'products_audience_check',
+      sql.raw(
+        `${table.audience.name} IN (${AUDIENCES.map((a) => `'${a}'`).join(', ')})`,
+      ),
+    ),
+    check('products_price_check', sql.raw(`${table.price.name} >= 0`)),
+  ],
+)
+
+export type ProductRow = typeof products.$inferSelect
+
+// A product's name and description in one language, in the same way as
+// category_translations. Two products may have the same name: the SKU
+// tells them apart.
+export const productTranslations = sqliteTable(
+  'product_translations',
+  {
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    language: text('language')
+      .notNull()
+      .references(() => languages.code),
+    name: text('name').notNull(),
+    description: text('description'),
+    // The name in lower case, to search and sort by
+    search: text('search').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.productId, table.language] })],
+)
+
+// The subcategories a product is also in, none or several, such as Running
+// and Hiking boots. They may be under any main category. The API checks
+// that they are subcategories.
+export const productSubcategories = sqliteTable(
+  'product_subcategories',
+  {
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    categoryId: integer('category_id')
+      .notNull()
+      .references(() => categories.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.productId, table.categoryId] }),
+    // To find the products of a subcategory
+    index('product_subcategories_category_id_idx').on(table.categoryId),
+  ],
+)
+
+// What is in stock: one row per color and size of a product, such as red
+// in 42. Every product has at least one. One that comes in no colors or no
+// sizes, such as a bottle, has NULL there.
+export const productVariants = sqliteTable(
+  'product_variants',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    // An id from shopdesk-shared/colors. The API checks it, so a new color
+    // needs no migration.
+    color: text('color', { enum: COLOR_IDS }),
+    // As it is written on the label, such as 42.5 or XL
+    size: text('size'),
+    // The shop's own code for this color and size. In upper case, so
+    // the unique index also ignores case.
+    sku: text('sku').notNull().unique(),
+    stock: integer('stock').notNull().default(0),
+    // The order of the colors and sizes, as text sorts XL before XS
+    position: integer('position').notNull().default(0),
+  },
+  (table) => [
+    // Each color and size once. An index takes two NULLs for different
+    // values, so they count as empty texts here. CASE and not ifnull(), as
+    // drizzle-kit splits an expression at its commas.
+    uniqueIndex('product_variants_color_size_unique').on(
+      table.productId,
+      sql`CASE WHEN ${table.color} IS NULL THEN '' ELSE ${table.color} END`,
+      sql`CASE WHEN ${table.size} IS NULL THEN '' ELSE ${table.size} END`,
+    ),
+    check('product_variants_stock_check', sql.raw(`${table.stock.name} >= 0`)),
+  ],
+)
+
+export type ProductVariantRow = typeof productVariants.$inferSelect

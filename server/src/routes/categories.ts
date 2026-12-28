@@ -15,7 +15,7 @@ import {
 } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
-import { categories, categoryTranslations, languages } from '../db/schema'
+import { categories, categoryTranslations } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import {
   categoryMoveBody,
@@ -25,19 +25,29 @@ import {
 } from '../categories/fields'
 import { contains, pageQuery } from '../lib/list'
 import { toSearch } from '../lib/search'
+import {
+  applyTranslationChanges,
+  defaultLanguage,
+  languageErrors,
+} from '../lib/translations'
 import { readId, readJson, readQuery } from '../lib/validation'
+import { countProductsInCategory } from '../products/count'
 import type { Context } from 'hono'
 import type { SQL } from 'drizzle-orm'
+import type { Translation } from '../lib/translations'
 import type { AppEnv } from '../types'
 
 type Db = ReturnType<typeof getDb>
-type Translation = { name: string; description: string | null }
 
 const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
 const nameTaken = (c: Context) => c.json({ error: 'name_taken' }, 409)
 // A category with subcategories can be neither deleted nor moved under
 // another one, which would make a third level
 const hasChildren = (c: Context) => c.json({ error: 'has_children' }, 409)
+// Nor can one with products be deleted or change its level, as a product
+// has one main category and any number of subcategories
+const hasProducts = (c: Context, total: number) =>
+  c.json({ error: 'has_products', count: total }, 409)
 // 400 for a rule that zod cannot check, such as a parent that does not
 // exist or a missing default language
 const invalidFields = (c: Context, fields: Array<string>) =>
@@ -50,8 +60,6 @@ const asked = alias(categoryTranslations, 'asked')
 const fallback = alias(categoryTranslations, 'fallback')
 const parentAsked = alias(categoryTranslations, 'parent_asked')
 const parentFallback = alias(categoryTranslations, 'parent_fallback')
-
-const defaultLanguage = sql`(SELECT ${languages.code} FROM ${languages} WHERE ${languages.isDefault} = 1)`
 
 const name = sql<string>`coalesce(${asked.name}, ${fallback.name})`
 const search = sql<string>`coalesce(${asked.search}, ${fallback.search})`
@@ -216,27 +224,6 @@ const isValidParent = async (db: Db, parentId: number, categoryId?: number) => {
     .where(eq(categories.id, parentId))
     .get()
   return row !== undefined && row.parentId === null
-}
-
-// The fields that break a language rule: a language that does not exist,
-// or no translation in the default language
-const languageErrors = async (
-  db: Db,
-  translations: Record<string, unknown>,
-) => {
-  const rows = await db
-    .select({ code: languages.code, isDefault: languages.isDefault })
-    .from(languages)
-    .all()
-  const known = new Set(rows.map((row) => row.code))
-  const errors = Object.keys(translations)
-    .filter((code) => !known.has(code))
-    .map((code) => `translations.${code}`)
-  const defaultCode = rows.find((row) => row.isDefault)?.code
-  if (defaultCode && !translations[defaultCode]) {
-    errors.push(`translations.${defaultCode}.name`)
-  }
-  return errors
 }
 
 // Whether another category under the same parent has one of the names in
@@ -489,18 +476,10 @@ categoriesRoutes.patch(
     const changes = body.data.translations ?? {}
 
     // The translations after the change: null removes a language
-    const translations = await findTranslations(db, id)
-    const changed: Record<string, Translation> = {}
-    const removed: Array<string> = []
-    for (const [language, translation] of Object.entries(changes)) {
-      if (translation) {
-        translations[language] = translation
-        changed[language] = translation
-      } else {
-        delete translations[language]
-        removed.push(language)
-      }
-    }
+    const { translations, changed, removed } = applyTranslationChanges(
+      await findTranslations(db, id),
+      changes,
+    )
 
     const parentId =
       body.data.parentId === undefined ? current.parentId : body.data.parentId
@@ -511,6 +490,10 @@ categoriesRoutes.patch(
     if (errors.length) return invalidFields(c, errors)
     // Its subcategories would become a third level
     if (parentId !== null && current.childCount > 0) return hasChildren(c)
+    if ((parentId === null) !== (current.parentId === null)) {
+      const total = await countProductsInCategory(db, id)
+      if (total > 0) return hasProducts(c, total)
+    }
     // A move or a new name can clash with the names under the parent
     if (await isNameTaken(db, parentId, translations, id)) return nameTaken(c)
 
@@ -575,6 +558,9 @@ categoriesRoutes.delete(
     const current = await findCategory(db, id)
     if (!current) return notFound(c)
     if (current.childCount > 0) return hasChildren(c)
+
+    const total = await countProductsInCategory(db, id)
+    if (total > 0) return hasProducts(c, total)
 
     // Its translations go with it (ON DELETE CASCADE)
     await db.delete(categories).where(eq(categories.id, id)).run()

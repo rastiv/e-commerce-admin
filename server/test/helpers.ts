@@ -8,12 +8,17 @@ import {
   categoryTranslations,
   customers,
   languages,
+  productSubcategories,
+  productTranslations,
+  productVariants,
+  products,
   users,
 } from '../src/db/schema'
 import { toSearch } from '../src/lib/search'
 import { hashPassword, verifyPassword } from '../src/auth/password'
 import { createSession } from '../src/auth/session'
 import { toBase64 } from '../src/lib/encoding'
+import type { Color } from 'shopdesk-shared/colors'
 
 export const PASSWORD = 'Correct-Horse-9'
 
@@ -198,6 +203,71 @@ export const createCategory = async ({
     )
     .run()
   return category
+}
+
+// A product with its translations, variants and subcategories, written as the
+// API writes them. The languages must exist. Without a category or a
+// brand, it gets new ones.
+export const createProduct = async ({
+  translations = { en: { name: 'Tempo running shoes' } },
+  variants = [{ size: '42', sku: 'TEMPO-42', stock: 5 }],
+  subcategoryIds = [],
+  categoryId,
+  brandId,
+  ...values
+}: {
+  translations?: Record<string, TranslationInput>
+  variants?: Array<{
+    color?: Color | null
+    size: string | null
+    sku: string
+    stock: number
+  }>
+  subcategoryIds?: Array<number>
+} & Partial<typeof products.$inferInsert> = {}) => {
+  const db = getDb(env.DB)
+  const product = await db
+    .insert(products)
+    .values({
+      categoryId: categoryId ?? (await createCategory()).id,
+      brandId: brandId ?? (await createBrand()).id,
+      audience: 'unisex',
+      price: 12900,
+      ...values,
+    })
+    .returning()
+    .get()
+  await db
+    .insert(productTranslations)
+    .values(
+      Object.entries(translations).map(([language, translation]) => ({
+        productId: product.id,
+        language,
+        name: translation.name,
+        description: translation.description ?? null,
+        search: toSearch(translation.name),
+      })),
+    )
+    .run()
+  await db
+    .insert(productVariants)
+    .values(
+      variants.map((variant, position) => ({
+        productId: product.id,
+        ...variant,
+        position,
+      })),
+    )
+    .run()
+  if (subcategoryIds.length > 0) {
+    await db
+      .insert(productSubcategories)
+      .values(
+        subcategoryIds.map((id) => ({ productId: product.id, categoryId: id })),
+      )
+      .run()
+  }
+  return product
 }
 
 // Whether the user's stored hash matches the password. The demo has no

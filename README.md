@@ -2,7 +2,7 @@
 
 Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is in progress: the catalog's languages and categories have their screens, with products next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages and categories. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is in progress: the catalog's languages and categories have their screens, and products have their API, with their screens next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages and categories. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
 
 ## Features
 
@@ -14,7 +14,7 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 - English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
 - Light and dark themes, and a layout that works on phones.
 
-Products, orders, discounts and the dashboard cards are placeholders for now.
+The products screen, orders, discounts and the dashboard cards are placeholders for now.
 
 ## Tech stack
 
@@ -34,10 +34,10 @@ You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](ht
 The repository is a pnpm workspace with three parts:
 
 - `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, categories and the catalog's languages, and checks the permissions of every request.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories and the catalog's languages, and checks the permissions of every request.
 - `shared/`: the roles and permissions, and the country codes, used by both the app and the API.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands and 27 categories, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands, 27 categories and 58 products, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install

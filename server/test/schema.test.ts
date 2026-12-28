@@ -162,3 +162,36 @@ describe('categories tables', () => {
     ).rejects.toThrow(/FOREIGN KEY constraint failed/)
   })
 })
+
+describe('product_variants table', () => {
+  it('rejects the same color and size twice, also when one is missing', async () => {
+    await env.DB.batch(
+      [
+        "INSERT INTO languages (code, name, is_default) VALUES ('en', 'English', 1)",
+        'INSERT INTO categories (id) VALUES (1)',
+        "INSERT INTO brands (id, name) VALUES (1, 'Trailforge')",
+        "INSERT INTO products (id, category_id, brand_id, audience, price) VALUES (1, 1, 1, 'men', 100)",
+      ].map((query) => env.DB.prepare(query)),
+    )
+    let sku = 0
+    const insertVariant = (color: string | null, size: string | null) =>
+      env.DB.prepare(
+        'INSERT INTO product_variants (product_id, color, size, sku) VALUES (1, ?, ?, ?)',
+      )
+        .bind(color, size, `SKU-${++sku}`)
+        .run()
+
+    for (const [color, size] of [
+      ['red', '42'],
+      [null, '42'],
+      ['red', null],
+      [null, null],
+    ] as const) {
+      await insertVariant(color, size)
+      await expect(insertVariant(color, size)).rejects.toThrow(
+        /UNIQUE constraint failed/,
+      )
+    }
+    await insertVariant('blue', '42')
+  })
+})
