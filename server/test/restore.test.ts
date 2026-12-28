@@ -13,12 +13,14 @@ import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
 import { seedCustomers } from '../seed/customers'
 import { seedLanguages } from '../seed/languages'
+import { seedProducts } from '../seed/products'
 import { seedUsers } from '../seed/users'
 import {
   countSessions,
   createBrand,
   createCategory,
   createLanguages,
+  createProduct,
   createUser,
   login,
 } from './helpers'
@@ -39,6 +41,22 @@ const seedCategoryTranslations = seedCategories.flatMap((category) =>
   Object.entries(category.translations).map(
     ([language, translation]) => [category.id, language, translation] as const,
   ),
+)
+
+const seedProductTranslations = seedProducts.flatMap((product) =>
+  Object.entries(product.translations).map(
+    ([language, translation]) => [product.id, language, translation] as const,
+  ),
+)
+const seedProductSubcategories = seedProducts.flatMap((product) =>
+  product.subcategoryIds.map((categoryId) => [product.id, categoryId] as const),
+)
+const seedProductVariants = seedProducts.flatMap((product) =>
+  product.variants.map((variant, position) => ({
+    ...variant,
+    product_id: product.id,
+    position,
+  })),
 )
 
 // Loads the real demo data into the seed_ copies, as `pnpm run db:seed`
@@ -128,6 +146,36 @@ const loadSeedCopies = async () => {
         search: toSearch(translation.name),
       }),
     ),
+    ...seedProducts.map((product) =>
+      insert('seed_products', {
+        id: product.id,
+        category_id: product.categoryId,
+        brand_id: product.brandId,
+        audience: product.audience,
+        price: product.price,
+        is_active: product.isActive,
+        created_at: product.createdAt,
+        updated_at: product.updatedAt,
+      }),
+    ),
+    ...seedProductTranslations.map(([productId, language, translation]) =>
+      insert('seed_product_translations', {
+        product_id: productId,
+        language,
+        name: translation.name,
+        description: translation.description,
+        search: toSearch(translation.name),
+      }),
+    ),
+    ...seedProductSubcategories.map(([productId, categoryId]) =>
+      insert('seed_product_subcategories', {
+        product_id: productId,
+        category_id: categoryId,
+      }),
+    ),
+    ...seedProductVariants.map((variant) =>
+      insert('seed_product_variants', variant),
+    ),
   ])
 }
 
@@ -143,21 +191,26 @@ describe('the seed_ copies', () => {
 describe('restoreDemoData', () => {
   it('puts the demo data back and removes what visitors changed', async () => {
     await loadSeedCopies()
-    // A visitor's changes: a new user who is signed in, a new brand, and a
-    // new subcategory under a new main category
+    // A visitor's changes: a new user who is signed in, a new brand, a new
+    // subcategory under a new main category, and a product in both
     await createUser({ email: 'visitor@example.com' })
     await login('visitor@example.com')
-    await createBrand({ name: 'Visitor brand' })
+    const visitorBrand = await createBrand({ name: 'Visitor brand' })
     await createLanguages()
     const main = await createCategory({
       translations: { en: { name: 'Visitor category' } },
     })
-    await createCategory({
+    const sub = await createCategory({
       parentId: main.id,
       translations: {
         en: { name: 'Visitor subcategory' },
         bg: { name: 'Подкатегория' },
       },
+    })
+    await createProduct({
+      categoryId: main.id,
+      subcategoryIds: [sub.id],
+      brandId: visitorBrand.id,
     })
 
     const result = await restoreDemoData(env.DB)
@@ -194,7 +247,11 @@ describe('restoreDemoData', () => {
       seedBrands.length +
       seedLanguages.length +
       seedCategories.length +
-      seedCategoryTranslations.length
+      seedCategoryTranslations.length +
+      seedProducts.length +
+      seedProductTranslations.length +
+      seedProductSubcategories.length +
+      seedProductVariants.length
     // Each row is deleted and inserted again, with its index entries
     expect(result.rowsWritten).toBeGreaterThanOrEqual(rows)
     expect(result.rowsWritten).toBeLessThan(50_000)
@@ -215,6 +272,10 @@ describe('restoreDemoData', () => {
         'seed_languages',
         'seed_categories',
         'seed_category_translations',
+        'seed_products',
+        'seed_product_translations',
+        'seed_product_subcategories',
+        'seed_product_variants',
       ],
     })
     expect(await countOf('users')).toBe(1)

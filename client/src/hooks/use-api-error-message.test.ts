@@ -28,7 +28,7 @@ describe('useApiErrorMessage', () => {
       'This language has 1 translation. Deactivate it instead of deleting it.',
     )
     expect(result.current(new ApiError('missing_translations', 409, 26))).toBe(
-      '26 categories have no translation in this language yet.',
+      '26 categories and products have no translation in this language yet.',
     )
 
     await act(async () => {

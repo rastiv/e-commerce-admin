@@ -5,6 +5,7 @@ import { isLanguageCode } from 'shopdesk-shared/languages'
 import { brandFields } from '../src/brands/fields'
 import { createCategoryBody } from '../src/categories/fields'
 import { customerFields } from '../src/customers/fields'
+import { createProductBody } from '../src/products/fields'
 import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
 import { DEFAULT_LANGUAGE, seedLanguages } from '../seed/languages'
@@ -13,6 +14,7 @@ import {
   generateCustomers,
   seedCustomers,
 } from '../seed/customers'
+import { generateProducts, seedProducts } from '../seed/products'
 import { seedUsers } from '../seed/users'
 
 describe('seed users', () => {
@@ -221,6 +223,93 @@ describe('seed categories', () => {
         category.createdAt,
       )
       expect(category.updatedAt >= category.createdAt).toBe(true)
+    }
+  })
+})
+
+describe('seed products', () => {
+  const parents = new Map(
+    seedCategories.map((category) => [category.id, category.parentId]),
+  )
+  const brandIds = new Set(seedBrands.map((brand) => brand.id))
+  const variants = seedProducts.flatMap((product) => product.variants)
+
+  it('are the same on every run', () => {
+    expect(generateProducts()).toEqual(seedProducts)
+  })
+
+  it('pass the API rules for products, with ids from 1', () => {
+    seedProducts.forEach((product, index) => {
+      expect(product.id).toBe(index + 1)
+      const result = createProductBody.safeParse(product)
+      expect(result.success, product.translations.en.name).toBe(true)
+    })
+  })
+
+  it('have a main category, subcategories and a brand that exist', () => {
+    for (const { categoryId, subcategoryIds, brandId } of seedProducts) {
+      expect(parents.get(categoryId)).toBeNull()
+      for (const id of subcategoryIds) {
+        expect(parents.get(id)).toEqual(expect.any(Number))
+      }
+      expect(brandIds.has(brandId)).toBe(true)
+    }
+  })
+
+  it('fill every category', () => {
+    const used = new Set(
+      seedProducts.flatMap((p) => [p.categoryId, ...p.subcategoryIds]),
+    )
+    for (const { id } of seedCategories)
+      expect(used.has(id), String(id)).toBe(true)
+  })
+
+  it('have names that differ in each language', () => {
+    for (const code of ['en', 'bg']) {
+      const names = seedProducts.flatMap((product) =>
+        code in product.translations ? [product.translations[code].name] : [],
+      )
+      expect(new Set(names).size, code).toBe(names.length)
+    }
+  })
+
+  it('come in several colors, which are not in the name', () => {
+    const colored = seedProducts.filter(
+      (product) => new Set(product.variants.map((v) => v.color)).size > 1,
+    )
+    expect(colored.length).toBeGreaterThan(10)
+    for (const { translations, variants: own } of seedProducts) {
+      for (const { color } of own) {
+        if (color) expect(translations.en.name).not.toContain(color)
+      }
+    }
+  })
+
+  it('have variants with ids from 1 and unique SKUs', () => {
+    expect(variants.map((variant) => variant.id)).toEqual(
+      variants.map((_, index) => index + 1),
+    )
+    expect(new Set(variants.map((variant) => variant.sku)).size).toBe(
+      variants.length,
+    )
+  })
+
+  it('show inactive, sold out and untranslated products', () => {
+    expect(seedProducts.some((product) => !product.isActive)).toBe(true)
+    expect(
+      seedProducts.some((product) =>
+        product.variants.every((variant) => variant.stock === 0),
+      ),
+    ).toBe(true)
+    expect(
+      seedProducts.some((product) => !('bg' in product.translations)),
+    ).toBe(true)
+  })
+
+  it('have timestamps in toISOString() format, never updated before created', () => {
+    for (const product of seedProducts) {
+      expect(new Date(product.createdAt).toISOString()).toBe(product.createdAt)
+      expect(product.updatedAt >= product.createdAt).toBe(true)
     }
   })
 })

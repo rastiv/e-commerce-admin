@@ -12,6 +12,7 @@ import { seedBrands } from '../seed/brands.ts'
 import { seedCategories } from '../seed/categories.ts'
 import { seedCustomers } from '../seed/customers.ts'
 import { seedLanguages } from '../seed/languages.ts'
+import { seedProducts } from '../seed/products.ts'
 import { seedUsers } from '../seed/users.ts'
 import { toSearch } from '../src/lib/search.ts'
 import {
@@ -190,6 +191,68 @@ const categoryTranslations = insert(
   ),
 )
 
+const products = insert(
+  'seed_products',
+  [
+    'id',
+    'category_id',
+    'brand_id',
+    'audience',
+    'price',
+    'is_active',
+    'created_at',
+    'updated_at',
+  ],
+  seedProducts.map((product) => [
+    product.id,
+    product.categoryId,
+    product.brandId,
+    product.audience,
+    product.price,
+    product.isActive,
+    product.createdAt,
+    product.updatedAt,
+  ]),
+)
+
+const productTranslations = insert(
+  'seed_product_translations',
+  ['product_id', 'language', 'name', 'description', 'search'],
+  seedProducts.flatMap((product) =>
+    Object.entries(product.translations).map(([language, translation]) => [
+      product.id,
+      language,
+      translation.name,
+      translation.description,
+      toSearch(translation.name),
+    ]),
+  ),
+)
+
+const productSubcategories = insert(
+  'seed_product_subcategories',
+  ['product_id', 'category_id'],
+  seedProducts.flatMap((product) =>
+    product.subcategoryIds.map((categoryId) => [product.id, categoryId]),
+  ),
+)
+
+const productVariants = insert(
+  'seed_product_variants',
+  ['id', 'product_id', 'color', 'size', 'sku', 'stock', 'position'],
+  seedProducts.flatMap((product) =>
+    product.variants.map((variant, position) => [
+      variant.id,
+      product.id,
+      variant.color,
+      variant.size,
+      variant.sku,
+      variant.stock,
+      position,
+    ]),
+  ),
+)
+
 // The demo data keeps its ids, so the demo accounts keep theirs
 const clearCopies = RESTORED_TABLES.map(
   (table) => `DELETE FROM seed_${table};`,
@@ -213,6 +276,14 @@ ${categories}
 
 ${categoryTranslations}
 
+${products}
+
+${productTranslations}
+
+${productSubcategories}
+
+${productVariants}
+
 -- The same restore as the nightly cron (src/restore/statements.ts)
 ${restore}
 `
@@ -221,5 +292,5 @@ const output = path.join(import.meta.dirname, '..', '.wrangler', 'seed.sql')
 mkdirSync(path.dirname(output), { recursive: true })
 writeFileSync(output, sql)
 console.log(
-  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers, ${seedBrands.length} brands, ${seedLanguages.length} languages and ${seedCategories.length} categories to ${output}`,
+  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories and ${seedProducts.length} products to ${output}`,
 )

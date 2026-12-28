@@ -9,6 +9,7 @@ import { brandsRoutes } from './routes/brands'
 import { categoriesRoutes } from './routes/categories'
 import { languagesRoutes } from './routes/languages'
 import { customersRoutes } from './routes/customers'
+import { productsRoutes } from './routes/products'
 import { profileRoutes } from './routes/profile'
 import { usersRoutes } from './routes/users'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
@@ -42,6 +43,7 @@ app.route('/brands', brandsRoutes)
 app.route('/categories', categoriesRoutes)
 app.route('/languages', languagesRoutes)
 app.route('/customers', customersRoutes)
+app.route('/products', productsRoutes)
 app.route('/profile', profileRoutes)
 app.route('/users', usersRoutes)
 

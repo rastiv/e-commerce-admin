@@ -4,7 +4,13 @@ import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { isLanguageCode } from 'shopdesk-shared/languages'
 import { getDb } from '../db'
-import { categories, categoryTranslations, languages } from '../db/schema'
+import {
+  categories,
+  categoryTranslations,
+  languages,
+  productTranslations,
+  products,
+} from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import {
   createLanguageBody,
@@ -36,8 +42,8 @@ const hasTranslations = (c: Context, total: number) =>
 const missingTranslations = (c: Context, total: number) =>
   c.json({ error: 'missing_translations', count: total }, 409)
 
-// How many translations are in the language. Products will add theirs.
-const translationCount = sql<number>`(SELECT count(*) FROM ${categoryTranslations} WHERE ${categoryTranslations.language} = ${languages.code})`
+// How many translations are in the language, of categories and products
+const translationCount = sql<number>`((SELECT count(*) FROM ${categoryTranslations} WHERE ${categoryTranslations.language} = ${languages.code}) + (SELECT count(*) FROM ${productTranslations} WHERE ${productTranslations.language} = ${languages.code}))`
 
 const selectFields = {
   code: languages.code,
@@ -77,16 +83,23 @@ const listQuery = z.object({
 const findLanguage = (db: Db, code: string) =>
   db.select(selectFields).from(languages).where(eq(languages.code, code)).get()
 
-// How many categories have no translation in the language
+// How many categories and products have no translation in the language
 const countUntranslated = async (db: Db, code: string) => {
-  const row = await db
-    .select({ total: count() })
-    .from(categories)
-    .where(
-      sql`NOT EXISTS (SELECT 1 FROM ${categoryTranslations} WHERE ${categoryTranslations.categoryId} = ${categories.id} AND ${categoryTranslations.language} = ${code})`,
-    )
-    .get()
-  return row?.total ?? 0
+  const [[inCategories], [inProducts]] = await db.batch([
+    db
+      .select({ total: count() })
+      .from(categories)
+      .where(
+        sql`NOT EXISTS (SELECT 1 FROM ${categoryTranslations} WHERE ${categoryTranslations.categoryId} = ${categories.id} AND ${categoryTranslations.language} = ${code})`,
+      ),
+    db
+      .select({ total: count() })
+      .from(products)
+      .where(
+        sql`NOT EXISTS (SELECT 1 FROM ${productTranslations} WHERE ${productTranslations.productId} = ${products.id} AND ${productTranslations.language} = ${code})`,
+      ),
+  ])
+  return inCategories.total + inProducts.total
 }
 
 // The code in the path, such as /languages/bg. Anything else is a language

@@ -15,6 +15,9 @@
     "moduleResolution": "bundler",
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    // The tests import the seed data, whose files run in Node and name the .ts
+    // files they import
+    "allowImportingTsExtensions": true,
 
     /* Linting */
     "skipLibCheck": true,

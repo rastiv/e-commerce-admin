@@ -17,6 +17,10 @@ export const RESTORED_TABLES = [
   'languages',
   'categories',
   'category_translations',
+  'products',
+  'product_translations',
+  'product_subcategories',
+  'product_variants',
 ] as const
 
 export const restoreStatements = () => [
