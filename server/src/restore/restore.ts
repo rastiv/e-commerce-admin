@@ -1,3 +1,4 @@
+import { UPLOAD_PREFIX } from '../lib/images'
 import { RESTORED_TABLES, restoreStatements } from './statements'
 
 export type RestoreResult =
@@ -39,6 +40,19 @@ export const restoreDemoData = async (
   }
 }
 
+// Deletes the images that visitors uploaded. After the database, so no
+// product points to a file that is gone.
+export const deleteUploads = async (bucket: R2Bucket): Promise<number> => {
+  let deleted = 0
+  for (;;) {
+    // Up to 1,000 files, which is also the most that one delete takes
+    const { objects, truncated } = await bucket.list({ prefix: UPLOAD_PREFIX })
+    if (objects.length > 0) await bucket.delete(objects.map(({ key }) => key))
+    deleted += objects.length
+    if (!truncated) return deleted
+  }
+}
+
 // The cron trigger in wrangler.jsonc calls this every night
 export const scheduled: ExportedHandlerScheduledHandler<Env> = async (
   _controller,
@@ -47,7 +61,8 @@ export const scheduled: ExportedHandlerScheduledHandler<Env> = async (
   const result = await restoreDemoData(env.DB)
   // Shows in the Worker's logs, locally in the terminal of `wrangler dev`
   if (result.restored) {
-    console.log(JSON.stringify({ event: 'restore', ...result }))
+    const filesDeleted = await deleteUploads(env.UPLOADS)
+    console.log(JSON.stringify({ event: 'restore', ...result, filesDeleted }))
   } else {
     console.error(
       JSON.stringify({

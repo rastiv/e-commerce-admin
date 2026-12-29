@@ -6,6 +6,7 @@ import { getDb } from './db'
 import { users } from './db/schema'
 import { auth } from './routes/auth'
 import { brandsRoutes } from './routes/brands'
+import { imagesRoutes } from './routes/images'
 import { categoriesRoutes } from './routes/categories'
 import { languagesRoutes } from './routes/languages'
 import { customersRoutes } from './routes/customers'
@@ -41,6 +42,7 @@ app.get('/health', async (c) => {
 app.route('/auth', auth)
 app.route('/brands', brandsRoutes)
 app.route('/categories', categoriesRoutes)
+app.route('/images', imagesRoutes)
 app.route('/languages', languagesRoutes)
 app.route('/customers', customersRoutes)
 app.route('/products', productsRoutes)

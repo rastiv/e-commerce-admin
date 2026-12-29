@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_IMAGES } from 'shopdesk-shared/images'
 import * as z from 'zod'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import { isLanguageCode } from 'shopdesk-shared/languages'
@@ -292,6 +293,23 @@ describe('seed products', () => {
     expect(new Set(variants.map((variant) => variant.sku)).size).toBe(
       variants.length,
     )
+  })
+
+  it('have pictures in each color, drawn in client/public/demo', () => {
+    const files = Object.keys(
+      import.meta.glob('../../client/public/demo/*.svg', { query: '?raw' }),
+    ).map((file) => file.replace('../../client/public/', ''))
+    const keys = seedProducts.flatMap(({ images }) =>
+      images.map(({ key }) => key),
+    )
+    expect([...new Set(keys)].sort()).toEqual(files.sort())
+    for (const { images, variants: own } of seedProducts) {
+      expect(images.length).toBeLessThanOrEqual(MAX_IMAGES)
+      expect(new Set(images.map(({ key }) => key)).size).toBe(images.length)
+      expect([...new Set(images.map(({ color }) => color))]).toEqual([
+        ...new Set(own.map(({ color }) => color)),
+      ])
+    }
   })
 
   it('show inactive, sold out and untranslated products', () => {

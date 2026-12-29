@@ -186,6 +186,7 @@ describe('GET /api/products', () => {
         { id: 1, color: 'red', size: '42', sku: 'RID-42', stock: 3 },
         { id: 2, color: 'navy', size: '42', sku: 'RID-43', stock: 4 },
       ],
+      images: [],
       missingLanguages: [],
       createdAt: expect.any(String),
       updatedAt: expect.any(String),

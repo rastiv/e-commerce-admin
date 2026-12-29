@@ -64,6 +64,13 @@ export const productFormSchema = (defaultLanguage: string) =>
       // whole SKUs.
       baseSku: z.string().trim(),
       variants: z.array(variant),
+      images: z.array(
+        z.object({
+          key: z.string(),
+          url: z.string(),
+          color: z.enum(COLOR_IDS).nullable(),
+        }),
+      ),
     })
     .superRefine((values, ctx) => {
       checkTranslations(values.translations, defaultLanguage, ctx)
@@ -149,6 +156,7 @@ export const toProductFormValues = (
     sku,
     stock: String(stock),
   })) ?? [{ color: null, size: null, sku: newBaseSku, stock: '0' }],
+  images: product?.images ?? [],
 })
 
 // What the API takes, from values the schema has passed, given the
@@ -169,4 +177,5 @@ export const toProductBody = (
     sku: sku.toUpperCase(),
     stock: Number(stock),
   })),
+  images: values.images.map(({ key, color }) => ({ key, color })),
 })

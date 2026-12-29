@@ -16,7 +16,7 @@
     "description": "Описание"
   },
   "actions": {
-    "edit": "Редактирай",
+    "edit": "Промени",
     "delete": "Изтрий"
   },
   "delete": {

@@ -15,7 +15,7 @@
   "actions": {
     "menu": "Actions for {{name}}",
     "dragHandle": "Drag {{name}} to reorder",
-    "edit": "Edit name",
+    "edit": "Rename",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "makeDefault": "Make default",

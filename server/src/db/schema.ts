@@ -341,3 +341,29 @@ export const productVariants = sqliteTable(
 )
 
 export type ProductVariantRow = typeof productVariants.$inferSelect
+
+// The images of a product, up to 10. The first one stands for the product in
+// the list.
+export const productImages = sqliteTable(
+  'product_images',
+  {
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    // Where the file is: uploads/<name> in R2, or demo/<name>, a static file
+    // of the client. src/lib/images.ts turns it into an address.
+    key: text('key').notNull(),
+    // The color it shows, one that the product comes in, or NULL for an
+    // image of the whole product
+    color: text('color', { enum: COLOR_IDS }),
+    position: integer('position').notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.productId, table.key] })],
+)
+
+// Every upload since the last restore, also one that no product uses. It
+// counts them for the daily limit, and tells the API which files exist.
+export const uploads = sqliteTable('uploads', {
+  key: text('key').primaryKey(),
+  createdAt: timestamps.createdAt,
+})

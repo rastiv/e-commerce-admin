@@ -49,6 +49,9 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['GET', '/api/products', 'view_products'],
   ['GET', '/api/products/:id', 'view_products'],
   ['POST', '/api/products', 'add_product'],
+  ['POST', '/api/products/images', 'edit_product'],
+  // As in a shop, whose images anyone can see
+  ['GET', '/api/images/:file', 'public'],
   ['PATCH', '/api/products/:id', 'edit_product'],
   ['DELETE', '/api/products/:id', 'delete_product'],
 

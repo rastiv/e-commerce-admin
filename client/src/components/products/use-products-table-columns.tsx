@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { Ban, Check, ChevronDown } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Ban, Check, ChevronDown, Image } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '@/context/auth-context'
 import { useFormat } from '@/hooks/use-format'
 import { useLabels } from '@/hooks/use-labels'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -13,17 +16,52 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '@/lib/table-features'
 import type { Product } from '@/types/product'
 
+// The main image. The name next to it says what it shows, so it is not read
+// out.
+function ProductThumbnail({ product }: { product: Product }) {
+  const image = product.images.at(0)
+  return image ? (
+    <img
+      src={image.url}
+      alt=""
+      loading="lazy"
+      className="bg-muted size-10 shrink-0 rounded-md border object-contain"
+    />
+  ) : (
+    <span className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md border">
+      <Image aria-hidden className="size-4 opacity-50" />
+    </span>
+  )
+}
+
 // In the table each text keeps to one line, and its title shows the whole of
-// it. A phone has no pointer to show a title with, so there it wraps.
+// it. A phone has no pointer to show a title with, so there it wraps. The name
+// leads to the form, for a role that may edit.
 function ProductName({ product }: { product: Product }) {
+  const { hasPermission } = useAuth()
+  const className = 'max-w-full leading-5 md:truncate'
   return (
-    <div className="flex min-w-0 flex-col items-start gap-1 whitespace-normal">
-      <span title={product.name} className="max-w-full leading-5 md:truncate">
-        {product.name}
-      </span>
-      <span className="text-muted-foreground text-xs">
-        {product.brand.name}
-      </span>
+    <div className="flex min-w-0 items-start gap-3">
+      <ProductThumbnail product={product} />
+      <div className="flex min-w-0 flex-col items-start gap-1 whitespace-normal">
+        {hasPermission(PERMISSIONS.EDIT_PRODUCT) ? (
+          <Link
+            to="/products/$productId"
+            params={{ productId: String(product.id) }}
+            title={product.name}
+            className={cn(className, 'hover:underline')}
+          >
+            {product.name}
+          </Link>
+        ) : (
+          <span title={product.name} className={className}>
+            {product.name}
+          </span>
+        )}
+        <span className="text-muted-foreground text-xs">
+          {product.brand.name}
+        </span>
+      </div>
     </div>
   )
 }
@@ -174,7 +212,11 @@ export function useProductsTableColumns(): {
     {
       id: 'id',
       header: () => <div className="pl-1">{t('columns.id')}</div>,
-      cell: ({ row }) => <div className="pl-1">{row.original.id}</div>,
+      // As high as the picture next to it, so it is level with its middle, also
+      // when a row is opened on a phone
+      cell: ({ row }) => (
+        <div className="flex h-10 items-center pl-1">{row.original.id}</div>
+      ),
       enableHiding: false,
       meta: {
         headerClassName: 'w-11',

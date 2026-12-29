@@ -29,6 +29,10 @@ const PRODUCT: ProductDetails = {
     { id: 1, color: 'red', size: '42', sku: 'T-RED-42', stock: 12 },
     { id: 2, color: 'red', size: '43', sku: 'T-RED-43', stock: 0 },
   ],
+  images: [
+    { key: 'demo/a.svg', url: '/demo/a.svg', color: 'red' },
+    { key: 'demo/b.svg', url: '/demo/b.svg', color: null },
+  ],
   missingLanguages: [],
   createdAt: '2026-05-01T10:00:00.000Z',
   updatedAt: '2026-05-01T10:00:00.000Z',
@@ -89,6 +93,7 @@ describe('the product form', () => {
       price: 12990,
       isActive: true,
       variants: PRODUCT.variants,
+      images: PRODUCT.images.map(({ key, color }) => ({ key, color })),
     })
     expect(values().baseSku).toBe('T')
   })

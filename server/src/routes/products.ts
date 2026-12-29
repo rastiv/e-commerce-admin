@@ -1,24 +1,46 @@
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import * as z from 'zod'
 import { alias } from 'drizzle-orm/sqlite-core'
-import { and, asc, count, desc, eq, inArray, ne, or, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
+import { MAX_IMAGE_BYTES } from 'shopdesk-shared/images'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import {
   brands,
   categories,
   categoryTranslations,
+  productImages,
   productSubcategories,
   productTranslations,
   productVariants,
   products,
+  uploads,
 } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import { languageCode } from '../categories/fields'
 import { createProductBody, updateProductBody } from '../products/fields'
 import { isUniqueViolation } from '../lib/db-errors'
+import {
+  EXTENSIONS,
+  MAX_UPLOADS_PER_DAY,
+  UPLOAD_PREFIX,
+  imageTypeOf,
+  imageUrl,
+} from '../lib/images'
 import { contains, pageQuery } from '../lib/list'
 import { toSearch } from '../lib/search'
 import {
@@ -43,11 +65,10 @@ type Variant = {
   sku: string
   stock: number
 }
+type Image = { key: string; color: Color | null }
 type VariantInput = z.output<typeof createProductBody>['variants'][number]
 
 const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-// Another product already has one of the SKUs
-
 // 400 for a rule that zod cannot check, such as a brand that does not exist
 const invalidFields = (c: Context, fields: Array<string>) =>
   c.json({ error: 'invalid_request', fields }, 400)
@@ -67,6 +88,9 @@ const stock = sql<number>`(SELECT coalesce(sum(variant.stock), 0) FROM product_v
 
 // The colors and sizes in their order, as a JSON array
 const variantsJson = sql<string>`(SELECT json_group_array(json_object('id', id, 'color', color, 'size', size, 'sku', sku, 'stock', stock)) FROM (SELECT * FROM product_variants AS variant WHERE variant.product_id = ${products.id} ORDER BY variant.position, variant.id))`
+
+// The images in their order, as a JSON array
+const imagesJson = sql<string>`(SELECT json_group_array(json_object('key', key, 'color', color)) FROM (SELECT * FROM product_images AS image WHERE image.product_id = ${products.id} ORDER BY image.position))`
 
 // The subcategories with their names in a language, as a JSON array, in
 // the order of the category tree
@@ -123,6 +147,7 @@ const selectProducts = (db: Db, lang: string | undefined) => {
       isActive: products.isActive,
       stock: stock.as('total_stock'),
       variants: variantsJson.as('variants'),
+      images: imagesJson.as('images'),
       missingLanguages: missingLanguages.as('missing_languages'),
       createdAt: products.createdAt,
       updatedAt: products.updatedAt,
@@ -164,6 +189,10 @@ const toApiProduct = (row: ProductListRow) => ({
   isActive: row.isActive,
   stock: row.stock,
   variants: JSON.parse(row.variants) as Array<Variant>,
+  images: (JSON.parse(row.images) as Array<Image>).map((image) => ({
+    ...image,
+    url: imageUrl(image.key),
+  })),
   missingLanguages: JSON.parse(row.missingLanguages) as Array<string>,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
@@ -278,6 +307,33 @@ const referenceErrors = async (
   return errors
 }
 
+// The images whose file is neither an upload nor already the product's own
+const imageErrors = async (
+  db: Db,
+  images: Array<Image>,
+  productId?: number,
+) => {
+  if (images.length === 0) return []
+  const keys = images.map(({ key }) => key)
+  const uploaded = await db
+    .select({ key: uploads.key })
+    .from(uploads)
+    .where(inArray(uploads.key, keys))
+    .all()
+  const own =
+    productId === undefined
+      ? []
+      : await db
+          .select({ key: productImages.key })
+          .from(productImages)
+          .where(eq(productImages.productId, productId))
+          .all()
+  const known = new Set([...uploaded, ...own].map(({ key }) => key))
+  return keys.flatMap((key, index) =>
+    known.has(key) ? [] : [`images.${index}.key`],
+  )
+}
+
 const isSkuTaken = (error: unknown) =>
   isUniqueViolation(error, 'product_variants.sku')
 
@@ -378,6 +434,33 @@ const saveVariants = (
     })
 }
 
+const insertImages = (
+  db: Db,
+  productId: number | SQL,
+  images: Array<Image>,
+) => {
+  const rows = images.map((image, position) => ({ ...image, position }))
+  return db
+    .insert(productImages)
+    .select(
+      sql`SELECT ${productId}, value ->> 'key', value ->> 'color', value ->> 'position' FROM json_each(${JSON.stringify(rows)}) WHERE true`,
+    )
+}
+
+// An image of a color that the product does not come in, or no longer does,
+// stays as one of the whole product
+const clearUnknownImageColors = (db: Db, productId: number | SQL) =>
+  db
+    .update(productImages)
+    .set({ color: null })
+    .where(
+      and(
+        eq(productImages.productId, productId),
+        isNotNull(productImages.color),
+        sql`NOT EXISTS (SELECT 1 FROM product_variants AS variant WHERE variant.product_id = ${productImages.productId} AND variant.color = ${productImages.color})`,
+      ),
+    )
+
 // SQLite checks a unique index row by row, so two variants that swap their
 // colors, sizes or SKUs would clash halfway. The ones that change first get values
 // that no real one can have, as a SKU has no "~".
@@ -471,6 +554,39 @@ productsRoutes.get(
   },
 )
 
+// Takes the bytes of one image as the body, stores them in R2, and answers
+// with the key to send with a product. The file waits there until the
+// nightly restore, whether a product uses it or not. Every role that adds
+// products also edits them, so one permission covers both forms.
+productsRoutes.post(
+  '/images',
+  requirePermission(PERMISSIONS.EDIT_PRODUCT),
+  bodyLimit({
+    maxSize: MAX_IMAGE_BYTES,
+    onError: (c) => c.json({ error: 'payload_too_large' }, 413),
+  }),
+  async (c) => {
+    const bytes = await c.req.arrayBuffer()
+    // By its first bytes, not by what the request says it is
+    const type = imageTypeOf(new Uint8Array(bytes))
+    if (!type) return c.json({ error: 'unsupported_image' }, 415)
+
+    const key = `${UPLOAD_PREFIX}${crypto.randomUUID()}.${EXTENSIONS[type]}`
+    // Counts and inserts in one statement, so uploads at the same time
+    // cannot pass the limit together. Before the file is stored, so a file
+    // always has its row.
+    const { meta } = await c.env.DB.prepare(
+      "INSERT INTO uploads (key) SELECT ? WHERE (SELECT count(*) FROM uploads WHERE created_at >= date('now')) < ?",
+    )
+      .bind(key, MAX_UPLOADS_PER_DAY)
+      .run()
+    if (meta.changes === 0) return c.json({ error: 'upload_limit' }, 429)
+
+    await c.env.UPLOADS.put(key, bytes, { httpMetadata: { contentType: type } })
+    return c.json({ image: { key, url: imageUrl(key) } }, 201)
+  },
+)
+
 productsRoutes.get(
   '/:id',
   requirePermission(PERMISSIONS.VIEW_PRODUCTS),
@@ -492,11 +608,13 @@ productsRoutes.post(
     const body = await readJson(c, createProductBody)
     if (body.response) return body.response
     const db = getDb(c.env.DB)
-    const { translations, variants, subcategoryIds, ...values } = body.data
+    const { translations, variants, subcategoryIds, images, ...values } =
+      body.data
 
     const errors = [
       ...(await languageErrors(db, translations)),
       ...(await referenceErrors(db, body.data)),
+      ...(await imageErrors(db, images)),
       // A new product has no variants to change
       ...variants.flatMap((variant, index) =>
         variant.id === undefined ? [] : [`variants.${index}.id`],
@@ -514,6 +632,8 @@ productsRoutes.post(
         insertTranslations(db, newId, translations),
         insertSubcategories(db, newId, subcategoryIds),
         saveVariants(db, newId, variants),
+        insertImages(db, newId, images),
+        clearUnknownImageColors(db, newId),
       ])
       return c.json({ product: await productDetails(db, id) }, 201)
     } catch (error) {
@@ -543,6 +663,7 @@ productsRoutes.patch(
       translations: changes,
       variants,
       subcategoryIds,
+      images,
       ...values
     } = body.data
 
@@ -552,6 +673,7 @@ productsRoutes.patch(
       changes ?? {},
     )
     if (changes) errors.push(...(await languageErrors(db, translations)))
+    if (images) errors.push(...(await imageErrors(db, images, id)))
     if (variants) {
       // Another product's variant cannot be taken over
       const rows = await db
@@ -618,6 +740,13 @@ productsRoutes.patch(
               saveVariants(db, id, variants),
             ]
           : []),
+        ...(images
+          ? [
+              db.delete(productImages).where(eq(productImages.productId, id)),
+              insertImages(db, id, images),
+            ]
+          : []),
+        ...(images || variants ? [clearUnknownImageColors(db, id)] : []),
       ])
     } catch (error) {
       if (isSkuTaken(error)) return skuTaken(c, db, variants ?? [], id)
@@ -635,7 +764,7 @@ productsRoutes.delete(
     const id = readId(c.req.param('id'))
     if (!id) return notFound(c)
 
-    // Its translations, sizes and subcategories go with it (ON DELETE
+    // Its translations, sizes, subcategories and images go with it (ON DELETE
     // CASCADE)
     const deleted = await getDb(c.env.DB)
       .delete(products)

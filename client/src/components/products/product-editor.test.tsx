@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import i18n from '@/lib/i18n'
 import {
@@ -36,11 +37,35 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useRouter: () => ({ navigate: vi.fn(), history: { go: vi.fn() } }),
 }))
 
-const api = vi.hoisted(() => ({ get: vi.fn() }))
+const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@/lib/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof ApiClient>()),
   apiClient: api,
 }))
+
+// jsdom cannot draw. A file called broken is not an image.
+vi.mock('@/lib/prepare-image', () => ({
+  MAX_SIDE: 1600,
+  loadImage: (url: string) => Promise.resolve(url),
+  prepareImage: (file: File) =>
+    file.name === 'broken.png'
+      ? Promise.reject(new ApiError('unsupported_image'))
+      : Promise.resolve(file),
+}))
+// Its canvas does not work here either
+vi.mock('pixedi', () => ({
+  Pixedi: (props: { image: string; onSave: (image: Blob) => void }) => (
+    <button
+      type="button"
+      onClick={() =>
+        props.onSave(new File(['x'], 'edited.webp', { type: 'image/webp' }))
+      }
+    >
+      Save {props.image}
+    </button>
+  ),
+}))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const SHOES = { id: 1, name: 'Shoes' }
 const OUTDOOR = { id: 2, name: 'Outdoor' }
@@ -66,6 +91,10 @@ const PRODUCT: ProductDetails = {
   variants: [
     { id: 11, color: 'red', size: '42', sku: 'T-RED-42', stock: 12 },
     { id: 12, color: 'navy', size: '42', sku: 'T-NAVY-42', stock: 3 },
+  ],
+  images: [
+    { key: 'demo/a.svg', url: '/demo/a.svg', color: 'red' },
+    { key: 'demo/b.svg', url: '/demo/b.svg', color: null },
   ],
   missingLanguages: ['bg'],
   createdAt: '2026-05-01T10:00:00.000Z',
@@ -157,6 +186,24 @@ const isOpen = (name: string) =>
   screen
     .getByRole('tab', { name: new RegExp(`^${name}`) })
     .getAttribute('aria-selected') === 'true'
+
+const images = () =>
+  screen
+    .queryAllByRole<HTMLImageElement>('img', { name: /^Image / })
+    .map((image) => image.getAttribute('src'))
+
+const chooseFiles = (...names: Array<string>) =>
+  fireEvent.change(screen.getByLabelText('Add images', { selector: 'input' }), {
+    target: {
+      files: names.map((name) => new File(['x'], name, { type: 'image/png' })),
+    },
+  })
+
+// Opens the menu of an image and picks an action
+const imageAction = async (image: string, action: string) => {
+  press(`Actions for ${image}`)
+  fireEvent.click(await screen.findByRole('menuitem', { name: action }))
+}
 
 const skus = () =>
   screen
@@ -387,6 +434,114 @@ describe('ProductEditor', () => {
     )
   })
 
+  it('adds images, and saves them in their order with a color', async () => {
+    api.post.mockImplementation((_url: string, file: File) =>
+      Promise.resolve({
+        data: {
+          image: { key: `uploads/${file.name}`, url: `/api/${file.name}` },
+        },
+      }),
+    )
+    const onSend = renderEditor(PRODUCT)
+    openTab('Media')
+    chooseFiles('c.png', 'broken.png', 'd.png')
+    // Saving waits for the uploads
+    expect(
+      screen.getAllByRole<HTMLButtonElement>('button', { name: 'Update' })[0]
+        .disabled,
+    ).toBe(true)
+    await waitFor(() =>
+      expect(images()).toEqual([
+        '/demo/a.svg',
+        '/demo/b.svg',
+        '/api/c.png',
+        '/api/d.png',
+      ]),
+    )
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+      'broken.png was not uploaded. It is not a JPEG, PNG or WebP image.',
+    )
+
+    await imageAction('Image 4', 'Make main')
+    await imageAction('Image 2', 'Right')
+    await imageAction('Image 4', 'Remove')
+    expect(images()).toEqual(['/api/d.png', '/demo/b.svg', '/demo/a.svg'])
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'Color of Image 1' }))
+    const navy = await screen.findByRole('option', { name: 'Navy' })
+    fireEvent.pointerDown(navy, { pointerType: 'mouse' })
+    fireEvent.click(navy, { detail: 1 })
+    save()
+    await waitFor(() => expect(onSend).toHaveBeenCalled())
+    expect(onSend.mock.calls[0][0].images).toEqual([
+      { key: 'uploads/d.png', color: 'navy' },
+      { key: 'demo/b.svg', color: null },
+      { key: 'demo/a.svg', color: 'red' },
+    ])
+  })
+
+  it('puts an edited image in the place of the old one', async () => {
+    api.post.mockRejectedValueOnce(new ApiError('upload_limit', 429))
+    api.post.mockResolvedValue({
+      data: { image: { key: 'uploads/e.webp', url: '/api/e.webp' } },
+    })
+    const onSend = renderEditor(PRODUCT)
+    openTab('Media')
+    await imageAction('Image 1', 'Edit')
+    const saveEdited = await screen.findByRole('button', {
+      name: 'Save /demo/a.svg',
+    })
+    // Refused, the editor stays open
+    fireEvent.click(saveEdited)
+    await waitFor(() => expect(toast.error).toHaveBeenCalledOnce())
+    expect(screen.getByRole('dialog', { name: 'Edit image' })).toBeTruthy()
+
+    fireEvent.click(saveEdited)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(images()).toEqual(['/api/e.webp', '/demo/b.svg'])
+    save()
+    await waitFor(() => expect(onSend).toHaveBeenCalled())
+    expect(onSend.mock.calls[0][0].images[0]).toEqual({
+      key: 'uploads/e.webp',
+      color: 'red',
+    })
+  })
+
+  it('takes out every image, and brings them back when discarded', async () => {
+    const onSend = renderEditor(PRODUCT)
+    openTab('Media')
+    await imageAction('Image 1', 'Remove')
+    await imageAction('Image 1', 'Remove')
+    expect(images()).toEqual([])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Discard' })[0])
+    expect(images()).toHaveLength(2)
+
+    await imageAction('Image 1', 'Remove')
+    await imageAction('Image 1', 'Remove')
+    save()
+    await waitFor(() => expect(onSend).toHaveBeenCalled())
+    expect(onSend.mock.calls[0][0].images).toEqual([])
+  })
+
+  it('takes 10 images at most', async () => {
+    api.post.mockImplementation((_url: string, file: File) =>
+      Promise.resolve({
+        data: { image: { key: file.name, url: file.name } },
+      }),
+    )
+    renderEditor(PRODUCT)
+    openTab('Media')
+    chooseFiles(...Array.from({ length: 9 }, (_, n) => `${n}.png`))
+    await waitFor(() => expect(images()).toHaveLength(10))
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+      'A product may have up to 10 images.',
+    )
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Add images' })
+        .disabled,
+    ).toBe(true)
+  })
+
   it('shows the description of each language in its editor', () => {
     renderEditor({
       ...PRODUCT,
@@ -441,6 +596,7 @@ describe('ProductEditor', () => {
       price: 8990,
       isActive: true,
       variants: [{ color: 'brown', size: null, sku: 'SUM-1-BROWN', stock: 4 }],
+      images: [],
     })
   })
 })

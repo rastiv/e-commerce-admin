@@ -11,7 +11,7 @@ import { toApiUser } from './user'
 import type { Permission } from 'shopdesk-shared/roles'
 import type { AppEnv } from '../types'
 
-// Every API route except login, logout and health uses one of these. They
+// Every API route except login, logout, health and the uploaded images uses one of these. They
 // answer 401 when no one is signed in and 403 when the role lacks the
 // permission. On success the route reads the user with c.get('user'), and the session
 // with c.get('sessionId').

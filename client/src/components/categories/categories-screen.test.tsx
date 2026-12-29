@@ -172,7 +172,7 @@ describe('CategoriesScreen', () => {
 
     // No moves among the mixed levels of the results
     openMenu('Running')
-    await screen.findByRole('menuitem', { name: 'Edit category' })
+    await screen.findByRole('menuitem', { name: 'Edit' })
     expect(screen.queryByRole('menuitem', { name: 'Move up' })).toBeNull()
   })
 

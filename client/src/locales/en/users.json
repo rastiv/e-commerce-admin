@@ -30,7 +30,7 @@
     "demoEmailLocked": "Demo accounts keep their email."
   },
   "actions": {
-    "edit": "Edit user",
+    "edit": "Edit",
     "changePassword": "Change password",
     "delete": "Delete"
   },

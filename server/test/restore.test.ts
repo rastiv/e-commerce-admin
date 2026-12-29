@@ -59,6 +59,15 @@ const seedProductVariants = seedProducts.flatMap((product) =>
   })),
 )
 
+const seedProductImages = seedProducts.flatMap((product) =>
+  product.images.map(({ key, color }, position) => ({
+    product_id: product.id,
+    key,
+    color,
+    position,
+  })),
+)
+
 // Loads the real demo data into the seed_ copies, as `pnpm run db:seed`
 // does. The password hash only has to be text here.
 const loadSeedCopies = async () => {
@@ -176,6 +185,7 @@ const loadSeedCopies = async () => {
     ...seedProductVariants.map((variant) =>
       insert('seed_product_variants', variant),
     ),
+    ...seedProductImages.map((image) => insert('seed_product_images', image)),
   ])
 }
 
@@ -251,7 +261,8 @@ describe('restoreDemoData', () => {
       seedProducts.length +
       seedProductTranslations.length +
       seedProductSubcategories.length +
-      seedProductVariants.length
+      seedProductVariants.length +
+      seedProductImages.length
     // Each row is deleted and inserted again, with its index entries
     expect(result.rowsWritten).toBeGreaterThanOrEqual(rows)
     expect(result.rowsWritten).toBeLessThan(50_000)
@@ -276,6 +287,7 @@ describe('restoreDemoData', () => {
         'seed_product_translations',
         'seed_product_subcategories',
         'seed_product_variants',
+        'seed_product_images',
       ],
     })
     expect(await countOf('users')).toBe(1)
@@ -287,6 +299,8 @@ describe('the cron trigger', () => {
   it('runs the restore through the Worker', async () => {
     await loadSeedCopies()
     await createBrand({ name: 'Visitor brand' })
+    await env.UPLOADS.put('uploads/visitor.webp', 'image')
+    await env.DB.prepare("INSERT INTO uploads (key) VALUES ('x')").run()
 
     const controller = createScheduledController({ cron: '5 0 * * *' })
     const context = createExecutionContext()
@@ -294,5 +308,16 @@ describe('the cron trigger', () => {
     await waitOnExecutionContext(context)
 
     expect(await countOf('brands')).toBe(seedBrands.length)
+    // The visitors' images are gone, and the daily limit starts again
+    expect((await env.UPLOADS.list()).objects).toEqual([])
+    expect(await countOf('uploads')).toBe(0)
+  })
+
+  it('keeps the uploads when there is no demo data to restore', async () => {
+    await env.UPLOADS.put('uploads/visitor.webp', 'image')
+    const context = createExecutionContext()
+    await worker.scheduled(createScheduledController(), env, context)
+    await waitOnExecutionContext(context)
+    expect((await env.UPLOADS.list()).objects).toHaveLength(1)
   })
 })

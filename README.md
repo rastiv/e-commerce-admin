@@ -2,7 +2,7 @@
 
 Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is in progress: the catalog's languages and categories have their screens, and so do the products, and the image upload is next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages, categories and products. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is done too: languages, categories, and products with their variants and images. Sales come next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages, categories and products. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
 
 ## Features
 
@@ -38,7 +38,7 @@ The repository is a pnpm workspace with three parts:
 - `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories and the catalog's languages, and checks the permissions of every request.
 - `shared/`: the roles and permissions, the country and language codes, and the product colors and audiences, used by both the app and the API.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands, 27 categories and 58 products, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands, 27 categories and 58 products with drawn pictures, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install

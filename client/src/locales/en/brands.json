@@ -16,7 +16,7 @@
     "description": "Description"
   },
   "actions": {
-    "edit": "Edit brand",
+    "edit": "Edit",
     "delete": "Delete"
   },
   "delete": {

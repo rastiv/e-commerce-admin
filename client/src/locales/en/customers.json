@@ -31,7 +31,7 @@
     "switchOn": "Switch on to enable the customer"
   },
   "actions": {
-    "edit": "Edit customer",
+    "edit": "Edit",
     "delete": "Delete"
   },
   "delete": {

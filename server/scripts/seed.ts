@@ -253,6 +253,19 @@ const productVariants = insert(
   ),
 )
 
+const productImages = insert(
+  'seed_product_images',
+  ['product_id', 'key', 'color', 'position'],
+  seedProducts.flatMap((product) =>
+    product.images.map(({ key, color }, position) => [
+      product.id,
+      key,
+      color,
+      position,
+    ]),
+  ),
+)
+
 // The demo data keeps its ids, so the demo accounts keep theirs
 const clearCopies = RESTORED_TABLES.map(
   (table) => `DELETE FROM seed_${table};`,
@@ -283,6 +296,8 @@ ${productTranslations}
 ${productSubcategories}
 
 ${productVariants}
+
+${productImages}
 
 -- The same restore as the nightly cron (src/restore/statements.ts)
 ${restore}

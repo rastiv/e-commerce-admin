@@ -1,6 +1,11 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
-import type { Product, ProductBody, ProductDetails } from '@/types/product'
+import type {
+  Product,
+  ProductBody,
+  ProductDetails,
+  ProductImage,
+} from '@/types/product'
 import type { ProductsPageSearchType } from '@/types/search'
 
 type ProductsPage = { data: Array<Product>; total: number }
@@ -72,6 +77,18 @@ export const nextProductNumberQueryOptions = () =>
       return (data.data.at(0)?.id ?? 0) + 1
     },
   })
+
+// Stores a file, and answers with what the product then points to
+export const uploadProductImage = async (
+  file: Blob,
+): Promise<Omit<ProductImage, 'color'>> => {
+  const { data } = await apiClient.post<{ image: Omit<ProductImage, 'color'> }>(
+    '/products/images',
+    file,
+    { headers: { 'Content-Type': file.type } },
+  )
+  return data.image
+}
 
 export const createProduct = async (
   body: ProductBody,
