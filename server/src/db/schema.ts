@@ -387,6 +387,26 @@ export const settings = sqliteTable(
       .notNull()
       .default(DEFAULT_CURRENCY),
     ...timestamps,
+    // In hundredths of a percent, so 20% is 2000. The prices include it.
+    vatRate: integer('vat_rate').notNull().default(2000),
+    vatNumber: text('vat_number'),
+    // The payment methods are a fixed list, as each needs code of its own in
+    // a real shop. The fee is in cents.
+    cashOnDeliveryActive: integer('cash_on_delivery_active', {
+      mode: 'boolean',
+    })
+      .notNull()
+      .default(true),
+    cashOnDeliveryFee: integer('cash_on_delivery_fee').notNull().default(0),
+    // Active only with an IBAN and its holder, which the API checks
+    bankTransferActive: integer('bank_transfer_active', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    bankHolder: text('bank_holder'),
+    iban: text('iban'),
+    cardActive: integer('card_active', { mode: 'boolean' })
+      .notNull()
+      .default(false),
   },
   (table) => [
     check(
@@ -397,3 +417,35 @@ export const settings = sqliteTable(
 )
 
 export type SettingsRow = typeof settings.$inferSelect
+
+// How an order can be delivered. The names are in
+// shipping_method_translations.
+export const shippingMethods = sqliteTable('shipping_methods', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  // In cents
+  price: integer('price').notNull(),
+  // An order of at least this total, in cents, ships free. NULL for never.
+  freeFrom: integer('free_from'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  // Only the order of the positions counts: they may have gaps
+  position: integer('position').notNull().default(0),
+  ...timestamps,
+})
+
+// One row per language, as for the categories. The default language is
+// required, which the API checks.
+export const shippingMethodTranslations = sqliteTable(
+  'shipping_method_translations',
+  {
+    methodId: integer('method_id')
+      .notNull()
+      .references(() => shippingMethods.id, { onDelete: 'cascade' }),
+    // A language with translations cannot be deleted
+    language: text('language')
+      .notNull()
+      .references(() => languages.code),
+    name: text('name').notNull(),
+    description: text('description'),
+  },
+  (table) => [primaryKey({ columns: [table.methodId, table.language] })],
+)

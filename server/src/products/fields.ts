@@ -3,6 +3,7 @@ import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { MAX_IMAGES } from 'shopdesk-shared/images'
 import { MAX_DESCRIPTION_LENGTH } from 'shopdesk-shared/rich-text'
+import { cents } from '../lib/fields'
 import { languageCode } from '../categories/fields'
 import { cleanRichText, textOf } from '../lib/rich-text'
 
@@ -120,7 +121,7 @@ const fields = {
   brandId: id,
   audience: z.enum(AUDIENCE_IDS),
   // In euro cents
-  price: z.number().int().min(0).max(10_000_000),
+  price: cents,
   isActive: z.boolean(),
   variants,
   images,

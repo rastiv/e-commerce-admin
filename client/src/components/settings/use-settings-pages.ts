@@ -4,7 +4,13 @@ import type { CommonKey } from '@/lib/i18n'
 import type { Permission } from '@/lib/roles'
 
 type SettingsPage = {
-  to: '/settings/general' | '/settings/languages' | '/settings/roles'
+  to:
+    | '/settings/general'
+    | '/settings/languages'
+    | '/settings/taxes'
+    | '/settings/payments'
+    | '/settings/shipping'
+    | '/settings/roles'
   titleKey: CommonKey
   permission: Permission
 }
@@ -20,6 +26,21 @@ const PAGES: Array<SettingsPage> = [
     to: '/settings/languages',
     titleKey: 'nav.languages',
     permission: PERMISSIONS.VIEW_LANGUAGES,
+  },
+  {
+    to: '/settings/taxes',
+    titleKey: 'nav.taxes',
+    permission: PERMISSIONS.VIEW_SETTINGS,
+  },
+  {
+    to: '/settings/payments',
+    titleKey: 'nav.payments',
+    permission: PERMISSIONS.VIEW_SETTINGS,
+  },
+  {
+    to: '/settings/shipping',
+    titleKey: 'nav.shipping',
+    permission: PERMISSIONS.VIEW_SETTINGS,
   },
   {
     to: '/settings/roles',

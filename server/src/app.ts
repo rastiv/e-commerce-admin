@@ -13,6 +13,7 @@ import { customersRoutes } from './routes/customers'
 import { productsRoutes } from './routes/products'
 import { profileRoutes } from './routes/profile'
 import { settingsRoutes } from './routes/settings'
+import { shippingMethodsRoutes } from './routes/shipping-methods'
 import { usersRoutes } from './routes/users'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import type { AppEnv } from './types'
@@ -49,6 +50,7 @@ app.route('/customers', customersRoutes)
 app.route('/products', productsRoutes)
 app.route('/profile', profileRoutes)
 app.route('/settings', settingsRoutes)
+app.route('/shipping-methods', shippingMethodsRoutes)
 app.route('/users', usersRoutes)
 
 // Errors are JSON with a short code, never an HTML page or a stack trace

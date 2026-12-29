@@ -3,6 +3,7 @@ import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { getBaseSku } from '@/components/products/base-sku'
 import { COLOR_IDS } from '@/lib/colors'
 import { translationKey } from '@/lib/i18n'
+import { parsePrice, toPriceText } from '@/lib/price'
 import { MAX_DESCRIPTION_LENGTH } from '@/lib/rich-text'
 import {
   checkTranslations,
@@ -19,19 +20,7 @@ import type { ProductBody, ProductDetails } from '@/types/product'
 
 export const MAX_SUBCATEGORIES = 10
 export const MAX_VARIANTS = 200
-const MAX_PRICE = 10_000_000
 const MAX_STOCK = 100_000
-
-// Euros as typed, with a point or a comma, in whole cents. null for a text
-// that is not a price. The digits are read one part at a time, as
-// 19.99 * 100 is not a whole number.
-export const parsePrice = (text: string): number | null => {
-  const match = /^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(text.trim())
-  if (!match) return null
-  const [, euros, rest = ''] = match
-  const cents = Number(euros) * 100 + Number(rest.padEnd(2, '0'))
-  return cents <= MAX_PRICE ? cents : null
-}
 
 export const isStock = (text: string): boolean =>
   /^\d{1,6}$/.test(text.trim()) && Number(text) <= MAX_STOCK
@@ -146,7 +135,7 @@ export const toProductFormValues = (
     product?.subcategories.map(({ id, name }) => ({ id, name })) ?? [],
   brandId: product?.brand.id ?? null,
   audience: product?.audience ?? '',
-  price: product ? (product.price / 100).toFixed(2) : '',
+  price: product ? toPriceText(product.price) : '',
   isActive: product?.isActive ?? true,
   baseSku: product ? (getBaseSku(product.variants) ?? '') : newBaseSku,
   variants: product?.variants.map(({ id, color, size, sku, stock }) => ({

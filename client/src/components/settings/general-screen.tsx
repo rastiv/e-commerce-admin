@@ -1,21 +1,12 @@
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import {
-  currencyQueryOptions,
-  editSettings,
-  settingsQueryOptions,
-} from '@/api/settings'
+import { settingsQueryOptions } from '@/api/settings'
 import { useAuth } from '@/context/auth-context'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useLabels } from '@/hooks/use-labels'
+import { useSaveSettings } from '@/hooks/use-save-settings'
 import { PERMISSIONS } from '@/lib/roles'
 import { settingsFormSchema } from '@/schemas/settings-form'
 import { CMInput } from '../common/cm-input'
@@ -44,8 +35,6 @@ export function GeneralScreen() {
   const { t } = useTranslation(['settings', 'common'])
   const { hasPermission } = useAuth()
   const { currencyOptions } = useLabels()
-  const apiErrorMessage = useApiErrorMessage()
-  const queryClient = useQueryClient()
   const { dialog, confirm } = useConfirmDialog()
   const { data: settings } = useSuspenseQuery(settingsQueryOptions())
   const disabled = !hasPermission(PERMISSIONS.EDIT_SETTINGS)
@@ -55,18 +44,9 @@ export function GeneralScreen() {
     defaultValues: toFormValues(settings),
   })
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: editSettings,
-    onSuccess: (saved) => {
-      queryClient.setQueryData(settingsQueryOptions().queryKey, saved)
-      queryClient.setQueryData(currencyQueryOptions().queryKey, saved.currency)
-      form.reset(toFormValues(saved))
-      toast.success(t('toast.updated'))
-    },
-    onError: (err) => {
-      toast.error(t('toast.updateFailed', { message: apiErrorMessage(err) }))
-    },
-  })
+  const { mutate, isPending } = useSaveSettings((saved) =>
+    form.reset(toFormValues(saved)),
+  )
 
   const handleSubmit = form.handleSubmit(async (values) => {
     if (values.currency !== settings.currency) {

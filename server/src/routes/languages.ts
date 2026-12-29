@@ -10,6 +10,8 @@ import {
   languages,
   productTranslations,
   products,
+  shippingMethodTranslations,
+  shippingMethods,
 } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import {
@@ -42,8 +44,9 @@ const hasTranslations = (c: Context, total: number) =>
 const missingTranslations = (c: Context, total: number) =>
   c.json({ error: 'missing_translations', count: total }, 409)
 
-// How many translations are in the language, of categories and products
-const translationCount = sql<number>`((SELECT count(*) FROM ${categoryTranslations} WHERE ${categoryTranslations.language} = ${languages.code}) + (SELECT count(*) FROM ${productTranslations} WHERE ${productTranslations.language} = ${languages.code}))`
+// How many translations are in the language, of categories, products and
+// shipping methods
+const translationCount = sql<number>`((SELECT count(*) FROM ${categoryTranslations} WHERE ${categoryTranslations.language} = ${languages.code}) + (SELECT count(*) FROM ${productTranslations} WHERE ${productTranslations.language} = ${languages.code}) + (SELECT count(*) FROM ${shippingMethodTranslations} WHERE ${shippingMethodTranslations.language} = ${languages.code}))`
 
 const selectFields = {
   code: languages.code,
@@ -83,9 +86,10 @@ const listQuery = z.object({
 const findLanguage = (db: Db, code: string) =>
   db.select(selectFields).from(languages).where(eq(languages.code, code)).get()
 
-// How many categories and products have no translation in the language
+// How many categories, products and shipping methods have no translation in
+// the language
 const countUntranslated = async (db: Db, code: string) => {
-  const [[inCategories], [inProducts]] = await db.batch([
+  const [[inCategories], [inProducts], [inShipping]] = await db.batch([
     db
       .select({ total: count() })
       .from(categories)
@@ -98,8 +102,14 @@ const countUntranslated = async (db: Db, code: string) => {
       .where(
         sql`NOT EXISTS (SELECT 1 FROM ${productTranslations} WHERE ${productTranslations.productId} = ${products.id} AND ${productTranslations.language} = ${code})`,
       ),
+    db
+      .select({ total: count() })
+      .from(shippingMethods)
+      .where(
+        sql`NOT EXISTS (SELECT 1 FROM ${shippingMethodTranslations} WHERE ${shippingMethodTranslations.methodId} = ${shippingMethods.id} AND ${shippingMethodTranslations.language} = ${code})`,
+      ),
   ])
-  return inCategories.total + inProducts.total
+  return inCategories.total + inProducts.total + inShipping.total
 }
 
 // The code in the path, such as /languages/bg. Anything else is a language

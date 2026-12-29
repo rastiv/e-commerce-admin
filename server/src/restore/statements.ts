@@ -23,6 +23,8 @@ export const RESTORED_TABLES = [
   'product_subcategories',
   'product_variants',
   'product_images',
+  'shipping_methods',
+  'shipping_method_translations',
 ] as const
 
 export const restoreStatements = () => [

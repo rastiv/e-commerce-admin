@@ -1,21 +1,22 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 import type { Currency } from 'shopdesk-shared/currencies'
-import type { SettingsFormType } from '@/schemas/settings-form'
 import type { ShopSettings } from '@/types/settings'
 
-// The settings as the API sends them: a missing value is null
-type ApiSettings = Omit<ShopSettings, 'email' | 'phone' | 'address'> & {
-  email: string | null
-  phone: string | null
-  address: string | null
-}
+// The texts that may be missing, which the API sends as null
+type OptionalText =
+  'email' | 'phone' | 'address' | 'vatNumber' | 'bankHolder' | 'iban'
+type ApiSettings = Omit<ShopSettings, OptionalText> &
+  Record<OptionalText, string | null>
 
 const fromApiSettings = (settings: ApiSettings): ShopSettings => ({
   ...settings,
   email: settings.email ?? '',
   phone: settings.phone ?? '',
   address: settings.address ?? '',
+  vatNumber: settings.vatNumber ?? '',
+  bankHolder: settings.bankHolder ?? '',
+  iban: settings.iban ?? '',
 })
 
 export const settingsQueryOptions = () =>
@@ -29,8 +30,9 @@ export const settingsQueryOptions = () =>
     },
   })
 
+// Only the sent keys change, so each page sends its own
 export const editSettings = async (
-  values: SettingsFormType,
+  values: Partial<Omit<ShopSettings, 'updatedAt'>>,
 ): Promise<ShopSettings> => {
   const { data } = await apiClient.patch<{ settings: ApiSettings }>(
     '/settings',

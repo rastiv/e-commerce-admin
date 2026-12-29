@@ -33,7 +33,10 @@ import { Route as ProtectedProductsCreateRouteImport } from './routes/_protected
 import { Route as ProtectedSettingsIndexRouteImport } from './routes/_protected/settings/index'
 import { Route as ProtectedSettingsGeneralRouteImport } from './routes/_protected/settings/general'
 import { Route as ProtectedSettingsLanguagesRouteImport } from './routes/_protected/settings/languages'
+import { Route as ProtectedSettingsPaymentsRouteImport } from './routes/_protected/settings/payments'
 import { Route as ProtectedSettingsRolesRouteImport } from './routes/_protected/settings/roles'
+import { Route as ProtectedSettingsShippingRouteImport } from './routes/_protected/settings/shipping'
+import { Route as ProtectedSettingsTaxesRouteImport } from './routes/_protected/settings/taxes'
 import { Route as ProtectedUsersIndexRouteImport } from './routes/_protected/users/index'
 import { Route as ProtectedUsersUserIdRouteImport } from './routes/_protected/users/$userId'
 import { Route as ProtectedUsersCreateRouteImport } from './routes/_protected/users/create'
@@ -165,9 +168,26 @@ const ProtectedSettingsLanguagesRoute =
     path: '/languages',
     getParentRoute: () => ProtectedSettingsRouteRoute,
   } as any)
+const ProtectedSettingsPaymentsRoute =
+  ProtectedSettingsPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => ProtectedSettingsRouteRoute,
+  } as any)
 const ProtectedSettingsRolesRoute = ProtectedSettingsRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
+  getParentRoute: () => ProtectedSettingsRouteRoute,
+} as any)
+const ProtectedSettingsShippingRoute =
+  ProtectedSettingsShippingRouteImport.update({
+    id: '/shipping',
+    path: '/shipping',
+    getParentRoute: () => ProtectedSettingsRouteRoute,
+  } as any)
+const ProtectedSettingsTaxesRoute = ProtectedSettingsTaxesRouteImport.update({
+  id: '/taxes',
+  path: '/taxes',
   getParentRoute: () => ProtectedSettingsRouteRoute,
 } as any)
 const ProtectedUsersIndexRoute = ProtectedUsersIndexRouteImport.update({
@@ -203,7 +223,10 @@ export interface FileRoutesByFullPath {
   '/products/create': typeof ProtectedProductsCreateRoute
   '/settings/general': typeof ProtectedSettingsGeneralRoute
   '/settings/languages': typeof ProtectedSettingsLanguagesRoute
+  '/settings/payments': typeof ProtectedSettingsPaymentsRoute
   '/settings/roles': typeof ProtectedSettingsRolesRoute
+  '/settings/shipping': typeof ProtectedSettingsShippingRoute
+  '/settings/taxes': typeof ProtectedSettingsTaxesRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
   '/users/create': typeof ProtectedUsersCreateRoute
   '/brands/': typeof ProtectedBrandsIndexRoute
@@ -231,7 +254,10 @@ export interface FileRoutesByTo {
   '/products/create': typeof ProtectedProductsCreateRoute
   '/settings/general': typeof ProtectedSettingsGeneralRoute
   '/settings/languages': typeof ProtectedSettingsLanguagesRoute
+  '/settings/payments': typeof ProtectedSettingsPaymentsRoute
   '/settings/roles': typeof ProtectedSettingsRolesRoute
+  '/settings/shipping': typeof ProtectedSettingsShippingRoute
+  '/settings/taxes': typeof ProtectedSettingsTaxesRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
   '/users/create': typeof ProtectedUsersCreateRoute
   '/brands': typeof ProtectedBrandsIndexRoute
@@ -262,7 +288,10 @@ export interface FileRoutesById {
   '/_protected/products/create': typeof ProtectedProductsCreateRoute
   '/_protected/settings/general': typeof ProtectedSettingsGeneralRoute
   '/_protected/settings/languages': typeof ProtectedSettingsLanguagesRoute
+  '/_protected/settings/payments': typeof ProtectedSettingsPaymentsRoute
   '/_protected/settings/roles': typeof ProtectedSettingsRolesRoute
+  '/_protected/settings/shipping': typeof ProtectedSettingsShippingRoute
+  '/_protected/settings/taxes': typeof ProtectedSettingsTaxesRoute
   '/_protected/users/$userId': typeof ProtectedUsersUserIdRoute
   '/_protected/users/create': typeof ProtectedUsersCreateRoute
   '/_protected/brands/': typeof ProtectedBrandsIndexRoute
@@ -293,7 +322,10 @@ export interface FileRouteTypes {
     | '/products/create'
     | '/settings/general'
     | '/settings/languages'
+    | '/settings/payments'
     | '/settings/roles'
+    | '/settings/shipping'
+    | '/settings/taxes'
     | '/users/$userId'
     | '/users/create'
     | '/brands/'
@@ -321,7 +353,10 @@ export interface FileRouteTypes {
     | '/products/create'
     | '/settings/general'
     | '/settings/languages'
+    | '/settings/payments'
     | '/settings/roles'
+    | '/settings/shipping'
+    | '/settings/taxes'
     | '/users/$userId'
     | '/users/create'
     | '/brands'
@@ -351,7 +386,10 @@ export interface FileRouteTypes {
     | '/_protected/products/create'
     | '/_protected/settings/general'
     | '/_protected/settings/languages'
+    | '/_protected/settings/payments'
     | '/_protected/settings/roles'
+    | '/_protected/settings/shipping'
+    | '/_protected/settings/taxes'
     | '/_protected/users/$userId'
     | '/_protected/users/create'
     | '/_protected/brands/'
@@ -539,11 +577,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedSettingsLanguagesRouteImport
       parentRoute: typeof ProtectedSettingsRouteRoute
     }
+    '/_protected/settings/payments': {
+      id: '/_protected/settings/payments'
+      path: '/payments'
+      fullPath: '/settings/payments'
+      preLoaderRoute: typeof ProtectedSettingsPaymentsRouteImport
+      parentRoute: typeof ProtectedSettingsRouteRoute
+    }
     '/_protected/settings/roles': {
       id: '/_protected/settings/roles'
       path: '/roles'
       fullPath: '/settings/roles'
       preLoaderRoute: typeof ProtectedSettingsRolesRouteImport
+      parentRoute: typeof ProtectedSettingsRouteRoute
+    }
+    '/_protected/settings/shipping': {
+      id: '/_protected/settings/shipping'
+      path: '/shipping'
+      fullPath: '/settings/shipping'
+      preLoaderRoute: typeof ProtectedSettingsShippingRouteImport
+      parentRoute: typeof ProtectedSettingsRouteRoute
+    }
+    '/_protected/settings/taxes': {
+      id: '/_protected/settings/taxes'
+      path: '/taxes'
+      fullPath: '/settings/taxes'
+      preLoaderRoute: typeof ProtectedSettingsTaxesRouteImport
       parentRoute: typeof ProtectedSettingsRouteRoute
     }
     '/_protected/users/': {
@@ -573,7 +632,10 @@ declare module '@tanstack/react-router' {
 interface ProtectedSettingsRouteRouteChildren {
   ProtectedSettingsGeneralRoute: typeof ProtectedSettingsGeneralRoute
   ProtectedSettingsLanguagesRoute: typeof ProtectedSettingsLanguagesRoute
+  ProtectedSettingsPaymentsRoute: typeof ProtectedSettingsPaymentsRoute
   ProtectedSettingsRolesRoute: typeof ProtectedSettingsRolesRoute
+  ProtectedSettingsShippingRoute: typeof ProtectedSettingsShippingRoute
+  ProtectedSettingsTaxesRoute: typeof ProtectedSettingsTaxesRoute
   ProtectedSettingsIndexRoute: typeof ProtectedSettingsIndexRoute
 }
 
@@ -581,7 +643,10 @@ const ProtectedSettingsRouteRouteChildren: ProtectedSettingsRouteRouteChildren =
   {
     ProtectedSettingsGeneralRoute: ProtectedSettingsGeneralRoute,
     ProtectedSettingsLanguagesRoute: ProtectedSettingsLanguagesRoute,
+    ProtectedSettingsPaymentsRoute: ProtectedSettingsPaymentsRoute,
     ProtectedSettingsRolesRoute: ProtectedSettingsRolesRoute,
+    ProtectedSettingsShippingRoute: ProtectedSettingsShippingRoute,
+    ProtectedSettingsTaxesRoute: ProtectedSettingsTaxesRoute,
     ProtectedSettingsIndexRoute: ProtectedSettingsIndexRoute,
   }
 

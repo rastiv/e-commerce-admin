@@ -18,6 +18,14 @@ const toApiSettings = (row: SettingsRow) => ({
   phone: row.phone,
   address: row.address,
   currency: row.currency,
+  vatRate: row.vatRate,
+  vatNumber: row.vatNumber,
+  cashOnDeliveryActive: row.cashOnDeliveryActive,
+  cashOnDeliveryFee: row.cashOnDeliveryFee,
+  bankTransferActive: row.bankTransferActive,
+  bankHolder: row.bankHolder,
+  iban: row.iban,
+  cardActive: row.cardActive,
   updatedAt: row.updatedAt,
 })
 
@@ -61,6 +69,17 @@ settingsRoutes.patch(
     if (body.response) return body.response
 
     const db = getDb(c.env.DB)
+    // A customer cannot pay by bank transfer without the account
+    const next = { ...(await readSettings(db)), ...body.data }
+    if (next.bankTransferActive) {
+      const missing = (['bankHolder', 'iban'] as const).filter(
+        (field) => !next[field],
+      )
+      if (missing.length) {
+        return c.json({ error: 'invalid_request', fields: missing }, 400)
+      }
+    }
+
     // .partial() leaves out a missing key, so only sent fields change
     if (Object.keys(body.data).length > 0) {
       await db

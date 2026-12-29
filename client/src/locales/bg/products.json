@@ -107,8 +107,7 @@
     "expandAll": "Разгъни всички",
     "collapseAll": "Свий всички",
     "sizeCount_one": "{{count, number}} размер",
-    "sizeCount_other": "{{count, number}} размера",
-    "priceIn": "Цена ({{currency}})"
+    "sizeCount_other": "{{count, number}} размера"
   },
   "images": {
     "label": "Снимки",

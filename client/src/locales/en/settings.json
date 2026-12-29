@@ -23,5 +23,45 @@
       "edit": "Edit",
       "delete": "Delete"
     }
+  },
+  "taxes": {
+    "title": "Taxes",
+    "vatRate": "VAT (%)",
+    "vatNumber": "VAT number",
+    "example": "{{total}} includes {{vat}} VAT"
+  },
+  "payments": {
+    "title": "Payments",
+    "cashOnDelivery": "Cash on delivery",
+    "fee": "Fee",
+    "bankTransfer": "Bank transfer",
+    "bankHolder": "Account holder",
+    "iban": "IBAN",
+    "card": "Card",
+    "cardHint": "Demo: no real payments",
+    "noneActive": "Turn on at least one method, or customers cannot pay."
+  },
+  "shipping": {
+    "title": "Shipping",
+    "create": "Add method",
+    "edit": "Edit method",
+    "price": "Price",
+    "freeFromField": "Free from",
+    "never": "Never",
+    "free": "Free",
+    "freeFrom": "Free from {{total}}",
+    "inactive": "Inactive",
+    "noneActive": "Turn on at least one method, or orders cannot be delivered.",
+    "menu": "Actions for {{name}}",
+    "dragHandle": "Drag {{name}} to reorder",
+    "deleteTitle": "Delete this method?",
+    "deleted": "Method deleted",
+    "actions": {
+      "edit": "Edit",
+      "moveUp": "Up",
+      "moveDown": "Down",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    }
   }
 }
