@@ -8,6 +8,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
@@ -223,10 +224,6 @@ export const categoryTranslations = sqliteTable(
 
 export type CategoryTranslationRow = typeof categoryTranslations.$inferSelect
 
-// Who a product is for. A field of the product, not a level of the
-// category tree.
-export const AUDIENCES = ['men', 'women', 'unisex', 'kids'] as const
-
 // The shop's products. Their names and descriptions are in
 // product_translations, and their colors, sizes and stock in
 // product_variants.
@@ -243,7 +240,9 @@ export const products = sqliteTable(
     brandId: integer('brand_id')
       .notNull()
       .references(() => brands.id),
-    audience: text('audience', { enum: AUDIENCES }).notNull(),
+    // Who it is for. A field of the product, not a level of the category
+    // tree.
+    audience: text('audience', { enum: AUDIENCE_IDS }).notNull(),
     // In euro cents, as a whole number, so sums are exact. The same for
     // every color and size.
     price: integer('price').notNull(),
@@ -257,7 +256,7 @@ export const products = sqliteTable(
     check(
       'products_audience_check',
       sql.raw(
-        `${table.audience.name} IN (${AUDIENCES.map((a) => `'${a}'`).join(', ')})`,
+        `${table.audience.name} IN (${AUDIENCE_IDS.map((a) => `'${a}'`).join(', ')})`,
       ),
     ),
     check('products_price_check', sql.raw(`${table.price.name} >= 0`)),

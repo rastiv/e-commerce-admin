@@ -8,10 +8,13 @@ import type enUsers from '@/locales/en/users.json'
 type RoleKey = `roles.${keyof typeof enUsers.roles}`
 type PermissionKey = `permissions.${keyof typeof enUsers.permissions}`
 type AvatarKey = `avatars.${keyof typeof enCommon.avatars}`
+type AudienceKey = `audiences.${keyof typeof enCommon.audiences}`
+type ColorKey = `colors.${keyof typeof enCommon.colors}`
 type GenderKey = `genders.${keyof typeof enCommon.genders}`
 
-// Roles, permissions, avatars, genders, countries and languages are stored
-// as ids, such as 'view_users', 'DE' or 'de', and shown by their translated label.
+// Roles, permissions, avatars, genders, audiences, colors, countries and
+// languages are stored as ids, such as 'view_users', 'DE' or 'de', and
+// shown by their translated label.
 // The ids come from the data, so the keys are cast; i18n.test.ts checks
 // that every id has a label. An unknown id is shown as it is.
 export function useLabels() {
@@ -86,6 +89,14 @@ export function useLabels() {
     genderLabel: (gender: string) =>
       t(`common:genders.${gender}` as `common:${GenderKey}`, {
         defaultValue: gender,
+      }),
+    audienceLabel: (audience: string) =>
+      t(`common:audiences.${audience}` as `common:${AudienceKey}`, {
+        defaultValue: audience,
+      }),
+    colorLabel: (color: string) =>
+      t(`common:colors.${color}` as `common:${ColorKey}`, {
+        defaultValue: color,
       }),
     countryLabel,
     // Sorted by name in the active language

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { mainCategoryOptionsQueryOptions } from '@/api/categories'
 import { useDebounce } from '@/hooks/use-debounce'
 import { NO_PARENT } from '@/schemas/category-form'
+import { useListLanguage } from '@/hooks/use-list-language'
 import {
   FormControl,
   FormField,
@@ -21,7 +22,6 @@ import {
   ComboboxList,
   createComboboxItems,
 } from '../ui/combobox'
-import { useListLanguage } from './use-category-data'
 import type { CategoryFormType } from '@/schemas/category-form'
 
 type Option = { value: string; label: string }

@@ -1,0 +1,59 @@
+{
+  "title": "Продукти",
+  "empty": "Няма намерени продукти",
+  "moreSkus": "+{{count, number}}",
+  "soldOutOption": "{{option}} (изчерпано)",
+  "columns": {
+    "id": "ID",
+    "name": "Продукт",
+    "category": "Категория",
+    "sku": "SKU",
+    "audience": "За кого",
+    "variants": "Цветове и размери",
+    "price": "Цена",
+    "stock": "Наличност",
+    "status": "Статус",
+    "createdAt": "Създаден",
+    "updatedAt": "Обновен"
+  },
+  "filters": {
+    "title": "Филтри",
+    "clear": "Изчисти",
+    "clearSearch": "Изчисти търсенето",
+    "show_one": "Покажи {{count, number}} продукт",
+    "show_other": "Покажи {{count, number}} продукта",
+    "search": "Име или SKU…",
+    "brand": "Марка",
+    "color": "Цвят",
+    "all": "Всички",
+    "categoryHint": "Пишете, за да търсите и в подкатегориите"
+  },
+  "sku": {
+    "title": "SKU по цвят и размер",
+    "show": "Покажи всички SKU на {{name}}"
+  },
+  "stock": {
+    "inStock": "В наличност",
+    "soldOut": "Изчерпано",
+    "title": "Наличност по цвят и размер",
+    "show": "Покажи наличността на {{name}}"
+  },
+  "status": {
+    "active": "Активен",
+    "inactive": "Неактивен"
+  },
+  "actions": {
+    "menu": "Действия за {{name}}",
+    "details": "Покажи или скрий подробностите за {{name}}",
+    "delete": "Изтрий"
+  },
+  "delete": {
+    "title": "Изтриване на продукт",
+    "description": "Сигурни ли сте, че искате да изтриете"
+  },
+  "toast": {
+    "deleted": "Продуктът е изтрит",
+    "deleteFailed": "Продуктът не беше изтрит. {{message}}",
+    "loadFailed": "Продуктите не можаха да се заредят. {{message}}"
+  }
+}

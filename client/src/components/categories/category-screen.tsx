@@ -20,8 +20,9 @@ import {
   toCategoryBody,
   toCategoryFormValues,
 } from '@/schemas/category-form'
+import { useListLanguage } from '@/hooks/use-list-language'
 import { CategoryEditor } from './category-editor'
-import { useFormLanguages, useListLanguage } from './use-category-data'
+import { useFormLanguages } from './use-category-data'
 import type { QueryClient } from '@tanstack/react-query'
 import type { CategoryFormType } from '@/schemas/category-form'
 

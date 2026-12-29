@@ -46,6 +46,8 @@ type DataTableProps<TData extends RowData> = {
   columns: Array<ColumnDef<AppTableFeatures, TData>>
   filterComponent?: React.ComponentType<any>
   filterComponentProps?: Record<string, any>
+  // After the sorting and the columns, such as a button that opens filters
+  toolbarEnd?: React.ReactNode
   sortableColumns?: Record<string, string>
   hiddenColumns?: Array<string>
   emptyText?: string
@@ -59,6 +61,7 @@ export function DataTable<TData extends RowData>({
   columns,
   filterComponent: FilterComponent,
   filterComponentProps,
+  toolbarEnd,
   sortableColumns = {},
   hiddenColumns,
   emptyText,
@@ -110,7 +113,7 @@ export function DataTable<TData extends RowData>({
             {...filterComponentProps}
           />
         )}
-        <div className="flex gap-1 w-full md:w-auto">
+        <div className="flex gap-1 w-full md:ml-auto md:w-auto">
           {Object.keys(sortableColumns).length > 0 && (
             <TableSortGroup
               sortableColumns={sortableColumns}
@@ -156,6 +159,8 @@ export function DataTable<TData extends RowData>({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+
+          {toolbarEnd}
         </div>
       </div>
 

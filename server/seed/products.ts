@@ -6,10 +6,9 @@
 import { seedBrands } from './brands.ts'
 import { seedCategories } from './categories.ts'
 import { createRandom } from './random.ts'
+import type { Audience } from 'shopdesk-shared/audiences'
 import type { Color } from 'shopdesk-shared/colors'
 import type { SeedTranslation } from './categories.ts'
-
-type Audience = 'men' | 'women' | 'unisex' | 'kids'
 
 export type SeedVariant = {
   id: number

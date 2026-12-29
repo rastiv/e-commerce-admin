@@ -2,11 +2,11 @@ import { Hono } from 'hono'
 import * as z from 'zod'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { and, asc, count, desc, eq, inArray, or, sql } from 'drizzle-orm'
+import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import {
-  AUDIENCES,
   brands,
   categories,
   categoryTranslations,
@@ -198,7 +198,7 @@ const listQuery = z.object({
   // A main category or a subcategory
   categoryId: queryId,
   brandId: queryId,
-  audience: z.enum(AUDIENCES).optional(),
+  audience: z.enum(AUDIENCE_IDS).optional(),
   active: queryFlag,
   // Whether any color and size is in stock
   inStock: queryFlag,

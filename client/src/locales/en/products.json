@@ -1,0 +1,59 @@
+{
+  "title": "Products",
+  "empty": "No products found",
+  "moreSkus": "+{{count, number}}",
+  "soldOutOption": "{{option}} (sold out)",
+  "columns": {
+    "id": "ID",
+    "name": "Product",
+    "category": "Category",
+    "sku": "SKU",
+    "audience": "For",
+    "variants": "Colors and sizes",
+    "price": "Price",
+    "stock": "Stock",
+    "status": "Status",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at"
+  },
+  "filters": {
+    "title": "Filters",
+    "clear": "Clear filters",
+    "clearSearch": "Clear the search",
+    "show_one": "Show {{count, number}} product",
+    "show_other": "Show {{count, number}} products",
+    "search": "Name or SKU…",
+    "brand": "Brand",
+    "color": "Color",
+    "all": "All",
+    "categoryHint": "Type to search the subcategories too"
+  },
+  "sku": {
+    "title": "SKU by color and size",
+    "show": "Show the SKUs of {{name}}"
+  },
+  "stock": {
+    "inStock": "In stock",
+    "soldOut": "Sold out",
+    "title": "Stock by color and size",
+    "show": "Show the stock of {{name}}"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "actions": {
+    "menu": "Actions for {{name}}",
+    "details": "Show or hide the details of {{name}}",
+    "delete": "Delete"
+  },
+  "delete": {
+    "title": "Delete product",
+    "description": "Are you sure you want to delete"
+  },
+  "toast": {
+    "deleted": "Product deleted successfully",
+    "deleteFailed": "Failed to delete product. {{message}}",
+    "loadFailed": "The products could not be loaded. {{message}}"
+  }
+}

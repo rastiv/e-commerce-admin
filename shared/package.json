@@ -8,6 +8,7 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "exports": {
+    "./audiences": "./src/audiences.ts",
     "./colors": "./src/colors.ts",
     "./countries": "./src/countries.ts",
     "./languages": "./src/languages.ts",

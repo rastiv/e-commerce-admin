@@ -64,6 +64,34 @@ export const mainCategoryOptionsQueryOptions = (lang: string, q: string) =>
       }),
   })
 
+// Under its main category, as two may have a subcategory of the same name
+const toOption = ({ id, name, parent }: Category) => ({
+  id,
+  label: parent ? `${parent.name} › ${name}` : name,
+})
+
+// The choices for a category filter: the main categories in their order,
+// or the categories of every level whose name has the text, by name
+export const categoryOptionsQueryOptions = (lang: string, q: string) => ({
+  queryKey: ['categories', 'filter', { lang, q }],
+  queryFn: async () => {
+    const { data } = await getPage({
+      ...(q ? { q, sort: 'name' } : { parentId: 'none', sort: 'position' }),
+      limit: OPTIONS_SIZE,
+      lang,
+    })
+    return data.map(toOption)
+  },
+})
+
+export const categoryOptionQueryOptions = (
+  lang: string,
+  categoryId: number,
+) => ({
+  queryKey: ['categories', 'filter-option', { lang, categoryId }],
+  queryFn: async () => toOption(await getCategory(categoryId, lang)),
+})
+
 // With its names in the language asked for, and all its translations
 export const getCategory = async (
   categoryId: number,

@@ -1,15 +1,37 @@
+import * as React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
-import type * as React from 'react'
 
 // A dialog that slides in from one side, on Base UI's Dialog, with the
-// parts the app uses: the sidebar on phones
+// parts the app uses: the sidebar on phones, and the products filters
 
+// Keeps the focus inside, as a modal does. Base UI's own scroll lock, which
+// modal={true} adds, is replaced by PageScrollLock.
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  return <SheetPrimitive.Root data-slot="sheet" modal="trap-focus" {...props} />
+}
+
+// Stops the page from scrolling while the sheet is on screen. Base UI's lock
+// hides the scrollbar but keeps its place free (scrollbar-gutter), and
+// nothing can be drawn there, so a sheet on the right would stand off the
+// edge. This one gives that place to the sheet, and pads the page by as
+// much, so it does not move.
+function PageScrollLock() {
+  React.useLayoutEffect(() => {
+    const { style } = document.body
+    const { overflow, paddingRight } = style
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth
+    style.overflow = 'hidden'
+    style.paddingRight = `${scrollbar}px`
+    return () => {
+      style.overflow = overflow
+      style.paddingRight = paddingRight
+    }
+  }, [])
+  return null
 }
 
 // Base UI unmounts the overlay with the sheet, once the sheet's own
@@ -39,6 +61,7 @@ function SheetContent({
   const { t } = useTranslation()
   return (
     <SheetPrimitive.Portal>
+      <PageScrollLock />
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
