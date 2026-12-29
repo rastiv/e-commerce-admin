@@ -12,6 +12,7 @@
     "./colors": "./src/colors.ts",
     "./countries": "./src/countries.ts",
     "./languages": "./src/languages.ts",
+    "./rich-text": "./src/rich-text.ts",
     "./roles": "./src/roles.ts"
   },
   "scripts": {

@@ -28,6 +28,8 @@ import { Route as ProtectedDiscountsIndexRouteImport } from './routes/_protected
 import { Route as ProtectedLanguagesIndexRouteImport } from './routes/_protected/languages/index'
 import { Route as ProtectedOrdersIndexRouteImport } from './routes/_protected/orders/index'
 import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
+import { Route as ProtectedProductsProductIdRouteImport } from './routes/_protected/products/$productId'
+import { Route as ProtectedProductsCreateRouteImport } from './routes/_protected/products/create'
 import { Route as ProtectedUsersIndexRouteImport } from './routes/_protected/users/index'
 import { Route as ProtectedUsersUserIdRouteImport } from './routes/_protected/users/$userId'
 import { Route as ProtectedUsersCreateRouteImport } from './routes/_protected/users/create'
@@ -131,6 +133,17 @@ const ProtectedProductsIndexRoute = ProtectedProductsIndexRouteImport.update({
   path: '/products/',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedProductsProductIdRoute =
+  ProtectedProductsProductIdRouteImport.update({
+    id: '/products/$productId',
+    path: '/products/$productId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedProductsCreateRoute = ProtectedProductsCreateRouteImport.update({
+  id: '/products/create',
+  path: '/products/create',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 const ProtectedUsersIndexRoute = ProtectedUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -159,6 +172,8 @@ export interface FileRoutesByFullPath {
   '/categories/create': typeof ProtectedCategoriesCreateRoute
   '/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/customers/create': typeof ProtectedCustomersCreateRoute
+  '/products/$productId': typeof ProtectedProductsProductIdRoute
+  '/products/create': typeof ProtectedProductsCreateRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
   '/users/create': typeof ProtectedUsersCreateRoute
   '/brands/': typeof ProtectedBrandsIndexRoute
@@ -182,6 +197,8 @@ export interface FileRoutesByTo {
   '/categories/create': typeof ProtectedCategoriesCreateRoute
   '/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/customers/create': typeof ProtectedCustomersCreateRoute
+  '/products/$productId': typeof ProtectedProductsProductIdRoute
+  '/products/create': typeof ProtectedProductsCreateRoute
   '/users/$userId': typeof ProtectedUsersUserIdRoute
   '/users/create': typeof ProtectedUsersCreateRoute
   '/brands': typeof ProtectedBrandsIndexRoute
@@ -207,6 +224,8 @@ export interface FileRoutesById {
   '/_protected/categories/create': typeof ProtectedCategoriesCreateRoute
   '/_protected/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/_protected/customers/create': typeof ProtectedCustomersCreateRoute
+  '/_protected/products/$productId': typeof ProtectedProductsProductIdRoute
+  '/_protected/products/create': typeof ProtectedProductsCreateRoute
   '/_protected/users/$userId': typeof ProtectedUsersUserIdRoute
   '/_protected/users/create': typeof ProtectedUsersCreateRoute
   '/_protected/brands/': typeof ProtectedBrandsIndexRoute
@@ -232,6 +251,8 @@ export interface FileRouteTypes {
     | '/categories/create'
     | '/customers/$customerId'
     | '/customers/create'
+    | '/products/$productId'
+    | '/products/create'
     | '/users/$userId'
     | '/users/create'
     | '/brands/'
@@ -255,6 +276,8 @@ export interface FileRouteTypes {
     | '/categories/create'
     | '/customers/$customerId'
     | '/customers/create'
+    | '/products/$productId'
+    | '/products/create'
     | '/users/$userId'
     | '/users/create'
     | '/brands'
@@ -279,6 +302,8 @@ export interface FileRouteTypes {
     | '/_protected/categories/create'
     | '/_protected/customers/$customerId'
     | '/_protected/customers/create'
+    | '/_protected/products/$productId'
+    | '/_protected/products/create'
     | '/_protected/users/$userId'
     | '/_protected/users/create'
     | '/_protected/brands/'
@@ -431,6 +456,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedProductsIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/products/$productId': {
+      id: '/_protected/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/products/$productId'
+      preLoaderRoute: typeof ProtectedProductsProductIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/products/create': {
+      id: '/_protected/products/create'
+      path: '/products/create'
+      fullPath: '/products/create'
+      preLoaderRoute: typeof ProtectedProductsCreateRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/users/': {
       id: '/_protected/users/'
       path: '/users'
@@ -466,6 +505,8 @@ interface ProtectedRouteChildren {
   ProtectedCategoriesCreateRoute: typeof ProtectedCategoriesCreateRoute
   ProtectedCustomersCustomerIdRoute: typeof ProtectedCustomersCustomerIdRoute
   ProtectedCustomersCreateRoute: typeof ProtectedCustomersCreateRoute
+  ProtectedProductsProductIdRoute: typeof ProtectedProductsProductIdRoute
+  ProtectedProductsCreateRoute: typeof ProtectedProductsCreateRoute
   ProtectedUsersUserIdRoute: typeof ProtectedUsersUserIdRoute
   ProtectedUsersCreateRoute: typeof ProtectedUsersCreateRoute
   ProtectedBrandsIndexRoute: typeof ProtectedBrandsIndexRoute
@@ -489,6 +530,8 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedCategoriesCreateRoute: ProtectedCategoriesCreateRoute,
   ProtectedCustomersCustomerIdRoute: ProtectedCustomersCustomerIdRoute,
   ProtectedCustomersCreateRoute: ProtectedCustomersCreateRoute,
+  ProtectedProductsProductIdRoute: ProtectedProductsProductIdRoute,
+  ProtectedProductsCreateRoute: ProtectedProductsCreateRoute,
   ProtectedUsersUserIdRoute: ProtectedUsersUserIdRoute,
   ProtectedUsersCreateRoute: ProtectedUsersCreateRoute,
   ProtectedBrandsIndexRoute: ProtectedBrandsIndexRoute,

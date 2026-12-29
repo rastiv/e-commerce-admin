@@ -449,7 +449,10 @@ describe('POST /api/products', () => {
     })
     const response = await create(cookie, validBody())
     expect(response.status).toBe(409)
-    expect(await response.json()).toEqual({ error: 'sku_taken' })
+    expect(await response.json()).toEqual({
+      error: 'sku_taken',
+      fields: ['variants.1.sku'],
+    })
     expect(await countOf('products')).toBe(1)
     expect(await countOf('product_variants')).toBe(1)
   })
@@ -500,6 +503,29 @@ describe('PATCH /api/products/:id', () => {
       translations: { en: null },
     })
     expect(refused.status).toBe(400)
+  })
+
+  it('keeps only the allowed formatting of a description', async () => {
+    const { cookie, product } = await setUp()
+    const describeAs = (description: string) =>
+      update(cookie, product.id, {
+        translations: { en: { name: 'Ridge', description } },
+      })
+    const saved = async (description: string) =>
+      (await (await describeAs(description)).json<ProductBody>()).product
+        .description
+
+    expect(
+      await saved(
+        '<p onclick="x()">Deep <strong>lugs</strong><script>x()</script></p>',
+      ),
+    ).toBe('<p>Deep <strong>lugs</strong></p>')
+    // No text is no description
+    expect(await saved('<p> </p>')).toBeNull()
+    // The tags do not count towards the length
+    const longest = `<p><strong>${'a'.repeat(2000)}</strong></p>`
+    expect(await saved(longest)).toBe(longest)
+    expect((await describeAs(`<p>${'a'.repeat(2001)}</p>`)).status).toBe(400)
   })
 
   it('replaces the subcategories', async () => {
@@ -570,10 +596,17 @@ describe('PATCH /api/products/:id', () => {
 
     const taken = await update(cookie, product.id, {
       price: 1,
-      variants: [{ size: '42', sku: 'tempo-42', stock: 1 }],
+      variants: [
+        // Its own, which is not taken
+        { size: '41', sku: product.variants[0].sku, stock: 1 },
+        { size: '42', sku: 'tempo-42', stock: 1 },
+      ],
     })
     expect(taken.status).toBe(409)
-    expect(await taken.json()).toEqual({ error: 'sku_taken' })
+    expect(await taken.json()).toEqual({
+      error: 'sku_taken',
+      fields: ['variants.1.sku'],
+    })
 
     const response = await send('GET', `/api/products/${product.id}`, {
       cookie,

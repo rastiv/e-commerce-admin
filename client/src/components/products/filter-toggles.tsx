@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
+import { toggleChipClassName } from '../common/toggle-chip'
 import type { ReactNode } from 'react'
 
 type FilterTogglesProps<TValue extends string> = {
@@ -36,7 +37,7 @@ export function FilterToggles<TValue extends string>({
           <Toggle
             key={option.value}
             value={option.value}
-            className="hover:bg-accent focus-visible:border-ring focus-visible:ring-ring/50 data-pressed:border-brand data-pressed:bg-brand/10 flex h-8 items-center gap-2 rounded-md border px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]"
+            className={toggleChipClassName}
           >
             {option.icon}
             {option.label}

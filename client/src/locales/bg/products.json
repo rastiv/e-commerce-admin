@@ -1,5 +1,7 @@
 {
   "title": "Продукти",
+  "create": "Нов продукт",
+  "edit": "Редактиране на продукт",
   "empty": "Няма намерени продукти",
   "moreSkus": "+{{count, number}}",
   "soldOutOption": "{{option}} (изчерпано)",
@@ -43,6 +45,7 @@
     "inactive": "Неактивен"
   },
   "actions": {
+    "edit": "Редактирай продукта",
     "menu": "Действия за {{name}}",
     "details": "Покажи или скрий подробностите за {{name}}",
     "delete": "Изтрий"
@@ -52,8 +55,59 @@
     "description": "Сигурни ли сте, че искате да изтриете"
   },
   "toast": {
+    "created": "Продуктът е добавен",
+    "createFailed": "Продуктът не беше добавен. {{message}}",
+    "updated": "Продуктът е обновен",
+    "updateFailed": "Продуктът не беше обновен. {{message}}",
     "deleted": "Продуктът е изтрит",
     "deleteFailed": "Продуктът не беше изтрит. {{message}}",
     "loadFailed": "Продуктите не можаха да се заредят. {{message}}"
+  },
+  "form": {
+    "sections": {
+      "label": "Раздели на продукта",
+      "description": "Описание",
+      "general": "Основни",
+      "variants": "Варианти",
+      "media": "Медия"
+    },
+    "mediaSoon": "Тук ще се добавят снимките на продукта в следващата стъпка.",
+    "category": "Основна категория",
+    "categorySearch": "Търсене на основна категория…",
+    "subcategories": "Подкатегории",
+    "subcategorySearch": "Търсене на подкатегория…",
+    "subcategoryHint": "Пишете, за да търсите в подкатегориите на всички категории",
+    "removeSubcategory": "Премахни {{name}}",
+    "brandSearch": "Търсене на марка…",
+    "selectAudience": "Изберете за кого е",
+    "price": "Цена в евро",
+    "status": "Статус на продукта",
+    "statusHint": "Неактивен продукт не се продава",
+    "baseSku": "Основно SKU",
+    "baseSkuHint": "Попълва се от марката. С него започва SKU на всеки цвят и размер.",
+    "colors": "Цветове",
+    "colorsHint": "Не избирайте, ако продуктът няма цветове",
+    "sizes": "Размери",
+    "sizesHint": "Не добавяйте, ако продуктът няма размери",
+    "addSize": "Например S, M, L",
+    "add": "Добави",
+    "removeSize": "Премахни размер {{size}}",
+    "variant": "Вариант",
+    "noOptions": "Един вариант",
+    "skuOf": "SKU: {{variant}}",
+    "stockOf": "Наличност: {{variant}}",
+    "removeVariant": "Премахни {{variant}}",
+    "restore_one": "Добави липсващата комбинация",
+    "restore_other": "Добави {{count, number}} липсващи комбинации",
+    "fillStock": "Наличност за няколко варианта",
+    "fillFor": "Попълни за",
+    "fillAll": "Всички",
+    "fill": "Попълни",
+    "total": "Обща наличност: {{count, number}}",
+    "groupStock": "Наличност: {{count, number}}",
+    "expandAll": "Разгъни всички",
+    "collapseAll": "Свий всички",
+    "sizeCount_one": "{{count, number}} размер",
+    "sizeCount_other": "{{count, number}} размера"
   }
 }

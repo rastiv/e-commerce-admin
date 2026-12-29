@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
 import { alias } from 'drizzle-orm/sqlite-core'
-import { and, asc, count, desc, eq, inArray, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, ne, or, sql } from 'drizzle-orm'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
@@ -47,7 +47,7 @@ type VariantInput = z.output<typeof createProductBody>['variants'][number]
 
 const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
 // Another product already has one of the SKUs
-const skuTaken = (c: Context) => c.json({ error: 'sku_taken' }, 409)
+
 // 400 for a rule that zod cannot check, such as a brand that does not exist
 const invalidFields = (c: Context, fields: Array<string>) =>
   c.json({ error: 'invalid_request', fields }, 400)
@@ -281,6 +281,34 @@ const referenceErrors = async (
 const isSkuTaken = (error: unknown) =>
   isUniqueViolation(error, 'product_variants.sku')
 
+// 409 with the fields whose SKU another product has. The database names only
+// the index, and stops at the first one, so they are looked up.
+const skuTaken = async (
+  c: Context,
+  db: Db,
+  variants: Array<{ sku: string }>,
+  productId?: number,
+) => {
+  const skus = JSON.stringify(variants.map(({ sku }) => sku))
+  const rows = await db
+    .select({ sku: productVariants.sku })
+    .from(productVariants)
+    .where(
+      and(
+        sql`${productVariants.sku} IN (SELECT value FROM json_each(${skus}))`,
+        productId === undefined
+          ? undefined
+          : ne(productVariants.productId, productId),
+      ),
+    )
+    .all()
+  const taken = new Set(rows.map(({ sku }) => sku))
+  const fields = variants.flatMap(({ sku }, index) =>
+    taken.has(sku) ? [`variants.${index}.sku`] : [],
+  )
+  return c.json({ error: 'sku_taken', fields }, 409)
+}
+
 // The lists go to the database as one JSON text each, which json_each()
 // turns into rows. A statement then binds the same few parameters however
 // long the list is, as D1 allows only 100. An INSERT ... SELECT names the
@@ -489,7 +517,7 @@ productsRoutes.post(
       ])
       return c.json({ product: await productDetails(db, id) }, 201)
     } catch (error) {
-      if (isSkuTaken(error)) return skuTaken(c)
+      if (isSkuTaken(error)) return skuTaken(c, db, variants)
       throw error
     }
   },
@@ -592,7 +620,7 @@ productsRoutes.patch(
           : []),
       ])
     } catch (error) {
-      if (isSkuTaken(error)) return skuTaken(c)
+      if (isSkuTaken(error)) return skuTaken(c, db, variants ?? [], id)
       throw error
     }
 

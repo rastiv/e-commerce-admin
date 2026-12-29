@@ -84,6 +84,42 @@ export const categoryOptionsQueryOptions = (lang: string, q: string) => ({
   },
 })
 
+// The choices for a product's main category
+export const mainCategoryChoicesQueryOptions = (lang: string, q: string) => ({
+  queryKey: ['categories', 'main-choices', { lang, q }],
+  queryFn: async () => {
+    const { data } = await getPage({
+      parentId: 'none',
+      ...(q ? { q, sort: 'name' } : { sort: 'position' }),
+      limit: OPTIONS_SIZE,
+      lang,
+    })
+    return data.map(toOption)
+  },
+})
+
+// The choices for a product's subcategories: those of its main category,
+// or those of any main category whose name has the text. The API cannot
+// leave the main categories out of a search, so they are dropped here.
+export const subcategoryChoicesQueryOptions = (
+  lang: string,
+  q: string,
+  mainCategoryId: number | null,
+) =>
+  queryOptions({
+    queryKey: ['categories', 'subcategories', { lang, q, mainCategoryId }],
+    queryFn: async () => {
+      const { data } = await getPage({
+        ...(q
+          ? { q, sort: 'name', limit: 2 * OPTIONS_SIZE }
+          : { parentId: mainCategoryId ?? 0, sort: 'position', limit: 100 }),
+        lang,
+      })
+      return data.filter(({ parentId }) => parentId !== null)
+    },
+    enabled: q !== '' || mainCategoryId !== null,
+  })
+
 export const categoryOptionQueryOptions = (
   lang: string,
   categoryId: number,

@@ -61,7 +61,13 @@
     "dateInFuture": "The date cannot be in the future",
     "url": "Enter a link that starts with http:// or https://",
     "tooLong": "Too long",
-    "languageRequired": "Select a language"
+    "languageRequired": "Select a language",
+    "price": "Enter a price such as 49.90, up to 100,000",
+    "sku": "Use 3 to 40 Latin letters, digits, dots, dashes or underscores",
+    "skuRepeated": "Another variant has this SKU",
+    "stock": "Enter a whole number from 0 to 100,000",
+    "tooManyVariants": "A product can have at most 200 variants",
+    "skuTaken": "Another product has this SKU"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -146,12 +152,36 @@
     "indian-man": "Indian man",
     "batman-comics": "Batman"
   },
+  "translations": {
+    "languages": "Languages",
+    "name": "Name",
+    "description": "Description",
+    "noTranslation": "(no translation)",
+    "hasErrors": "(has errors)"
+  },
+  "editor": {
+    "toolbar": "Text formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Subheading",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "link": "Link",
+    "linkUrl": "Link address",
+    "linkSave": "Apply",
+    "linkRemove": "Remove link",
+    "linkInvalid": "Enter the address of a site or an email address",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
   "crumbs": {
     "createUser": "Create user",
     "createCustomer": "Create customer",
     "createBrand": "Create brand",
     "createCategory": "Create category",
-    "editCategory": "Edit category"
+    "editCategory": "Edit category",
+    "createProduct": "Create product",
+    "editProduct": "Edit product"
   },
   "genders": {
     "male": "Male",

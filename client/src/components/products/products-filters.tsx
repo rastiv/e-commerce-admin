@@ -12,7 +12,7 @@ import { useListLanguage } from '@/hooks/use-list-language'
 import { COLOR_IDS } from '@/lib/colors'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet'
-import { FilterCombobox } from './filter-combobox'
+import { RemoteCombobox } from '../common/remote-combobox'
 import { FilterToggles } from './filter-toggles'
 import { ColorSwatch } from './product-variants'
 import type { ProductsPageSearchType } from '@/types/search'
@@ -83,7 +83,7 @@ export function ProductsFilters({
               <span className="text-sm font-medium">
                 {t('columns.category')}
               </span>
-              <FilterCombobox
+              <RemoteCombobox
                 label={t('columns.category')}
                 placeholder={t('filters.all')}
                 value={search.categoryId}
@@ -95,7 +95,7 @@ export function ProductsFilters({
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">{t('filters.brand')}</span>
-              <FilterCombobox
+              <RemoteCombobox
                 label={t('filters.brand')}
                 placeholder={t('filters.all')}
                 value={search.brandId}

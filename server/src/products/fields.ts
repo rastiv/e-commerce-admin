@@ -1,7 +1,9 @@
 import * as z from 'zod'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
+import { MAX_DESCRIPTION_LENGTH } from 'shopdesk-shared/rich-text'
 import { languageCode } from '../categories/fields'
+import { cleanRichText, textOf } from '../lib/rich-text'
 
 // The rules for product data that the API accepts. Unknown keys are
 // dropped.
@@ -10,14 +12,19 @@ const id = z.number().int().positive()
 
 // A product's name and description in one language. An empty or missing
 // description is stored as NULL, and the app shows the default language's.
+// The description is HTML, kept to the formatting the editor offers.
 const productTranslation = z.object({
   name: z.string().trim().min(2).max(150),
   description: z
     .string()
-    .trim()
-    .max(2000)
+    // With the tags, so that not too much is cleaned
+    .max(20_000)
     .nullish()
-    .transform((value) => (value ? value : null)),
+    .transform((value) => {
+      const html = value ? cleanRichText(value) : ''
+      return textOf(html).trim() ? html : null
+    })
+    .refine((html) => !html || textOf(html).length <= MAX_DESCRIPTION_LENGTH),
 })
 
 const productVariant = z.object({

@@ -24,14 +24,16 @@
   "license": "MIT",
   "dependencies": {
     "drizzle-orm": "^0.45.4",
-    "shopdesk-shared": "workspace:*",
     "hono": "^5.0.6",
+    "sanitize-html": "^2.19.0",
+    "shopdesk-shared": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@tanstack/eslint-config": "catalog:",
     "@types/node": "catalog:",
+    "@types/sanitize-html": "^2.16.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "catalog:",
     "prettier": "catalog:",
