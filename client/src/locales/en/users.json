@@ -95,6 +95,8 @@
     "view_discounts": "View discounts",
     "add_discount": "Add discount",
     "edit_discount": "Edit discount",
-    "delete_discount": "Delete discount"
+    "delete_discount": "Delete discount",
+    "view_settings": "View settings",
+    "edit_settings": "Edit settings"
   }
 }

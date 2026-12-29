@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CURRENCY_CODES } from 'shopdesk-shared/currencies'
 import { COUNTRY_CODES } from '@/lib/countries'
 import { LANGUAGE_CODES, languageAutonym } from '@/lib/languages'
+import type { Currency } from 'shopdesk-shared/currencies'
 import type enCommon from '@/locales/en/common.json'
 import type enUsers from '@/locales/en/users.json'
 
@@ -58,6 +60,14 @@ export function useLabels() {
     }
   }
 
+  // Currency names too, each with its code, such as "Euro (EUR)"
+  const currencyNames = useMemo(
+    () => new Intl.DisplayNames([language], { type: 'currency' }),
+    [language],
+  )
+  const currencyLabel = (code: Currency) =>
+    `${currencyNames.of(code) ?? code} (${code})`
+
   // Each with its name in itself where that differs, such as
   // "German (Deutsch)", so either name finds it
   const languageOptions = useMemo(() => {
@@ -98,6 +108,11 @@ export function useLabels() {
       t(`common:colors.${color}` as `common:${ColorKey}`, {
         defaultValue: color,
       }),
+    // In the order of the shared list, the euro first
+    currencyOptions: CURRENCY_CODES.map((value) => ({
+      value,
+      label: currencyLabel(value),
+    })),
     countryLabel,
     // Sorted by name in the active language
     countryOptions,

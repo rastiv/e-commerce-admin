@@ -9,6 +9,7 @@ import {
   mainCategoryChoicesQueryOptions,
 } from '@/api/categories'
 import { useLabels } from '@/hooks/use-labels'
+import { useMoney } from '@/hooks/use-money'
 import { useListLanguage } from '@/hooks/use-list-language'
 import { ApiError } from '@/lib/api-client'
 import { translationKey } from '@/lib/i18n'
@@ -95,6 +96,7 @@ export function ProductEditor({
 }: ProductEditorProps) {
   const { t } = useTranslation(['products', 'common'])
   const { audienceLabel } = useLabels()
+  const { currency } = useMoney()
   const lang = useListLanguage()
   const { tab, setTab, showErrorTab } = useTranslationTab(form, languages)
 
@@ -217,7 +219,9 @@ export function ProductEditor({
                 />
                 <CMInput
                   inputName="price"
-                  label={t('form.price')}
+                  label={
+                    currency ? t('form.priceIn', { currency }) : t('form.price')
+                  }
                   inputMode="decimal"
                   autoComplete="off"
                 />

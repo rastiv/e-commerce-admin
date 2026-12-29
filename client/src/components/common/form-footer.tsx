@@ -8,12 +8,15 @@ type FormFooterProps = {
   isEditMode?: boolean
   form: any
   isLoading?: boolean
+  // For a page that no list leads to, such as the settings
+  hideBack?: boolean
 }
 
 export function FormFooter({
   isEditMode = false,
   form,
   isLoading = false,
+  hideBack = false,
 }: FormFooterProps) {
   const { t } = useTranslation()
   const isChanged = Object.keys(form.formState.dirtyFields).length > 0
@@ -40,16 +43,18 @@ export function FormFooter({
 
   const buttons = (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        className="flex items-center gap-2 text-sm"
-        onClick={goBack}
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {t('form.goBack')}
-      </Button>
-      <div className="flex justify-between gap-3">
+      {!hideBack && (
+        <Button
+          type="button"
+          variant="ghost"
+          className="flex items-center gap-2 text-sm"
+          onClick={goBack}
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {t('form.goBack')}
+        </Button>
+      )}
+      <div className="ml-auto flex justify-between gap-3">
         <Button
           type="button"
           variant="outline"

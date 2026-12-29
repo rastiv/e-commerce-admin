@@ -55,6 +55,8 @@ export const PERMISSIONS = {
   ADD_DISCOUNT: 'add_discount',
   EDIT_DISCOUNT: 'edit_discount',
   DELETE_DISCOUNT: 'delete_discount',
+  VIEW_SETTINGS: 'view_settings',
+  EDIT_SETTINGS: 'edit_settings',
 } as const
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -87,6 +89,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     PERMISSIONS.ADD_DISCOUNT,
     PERMISSIONS.EDIT_DISCOUNT,
     PERMISSIONS.DELETE_DISCOUNT,
+    PERMISSIONS.VIEW_SETTINGS,
   ],
 
   [ROLES.EMPLOYEE]: [

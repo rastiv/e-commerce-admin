@@ -14,7 +14,8 @@
     "./languages": "./src/languages.ts",
     "./rich-text": "./src/rich-text.ts",
     "./roles": "./src/roles.ts",
-    "./images": "./src/images.ts"
+    "./images": "./src/images.ts",
+    "./currencies": "./src/currencies.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",

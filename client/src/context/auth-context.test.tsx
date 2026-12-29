@@ -36,6 +36,12 @@ vi.mock('@/api/auth', () => ({
   logout: vi.fn(() => Promise.resolve()),
 }))
 
+// The protected layout loads the currency
+vi.mock('@/lib/api-client', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiClient: { get: () => Promise.resolve({ data: { currency: 'EUR' } }) },
+}))
+
 beforeEach(async () => {
   await i18n.changeLanguage('en')
 })

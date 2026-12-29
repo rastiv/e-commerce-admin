@@ -1,0 +1,27 @@
+{
+  "general": {
+    "title": "General",
+    "shopName": "Shop name",
+    "currency": "Currency"
+  },
+  "currencyChange": {
+    "title": "Change the currency?",
+    "description": "Prices change from {{from}} to {{to}}. The amounts are not converted.",
+    "confirm": "Change currency"
+  },
+  "toast": {
+    "updated": "Settings saved",
+    "updateFailed": "The settings were not saved. {{message}}"
+  },
+  "roles": {
+    "title": "Roles and permissions",
+    "section": "Section",
+    "none": "None",
+    "actions": {
+      "view": "View",
+      "add": "Add",
+      "edit": "Edit",
+      "delete": "Delete"
+    }
+  }
+}

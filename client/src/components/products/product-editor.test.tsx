@@ -565,7 +565,7 @@ describe('ProductEditor', () => {
     press('Brown')
     type('Stock: Brown', '4')
     openTab('General')
-    type('Price in euros', '89,90')
+    type('Price', '89,90')
     await choose('Main category', 'Shoes')
     await choose('Brand', 'Swiftmark')
 

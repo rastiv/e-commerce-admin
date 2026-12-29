@@ -7,6 +7,7 @@ import { brandFields } from '../src/brands/fields'
 import { createCategoryBody } from '../src/categories/fields'
 import { customerFields } from '../src/customers/fields'
 import { createProductBody } from '../src/products/fields'
+import { settingsFields } from '../src/settings/fields'
 import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
 import { DEFAULT_LANGUAGE, seedLanguages } from '../seed/languages'
@@ -16,6 +17,7 @@ import {
   seedCustomers,
 } from '../seed/customers'
 import { generateProducts, seedProducts } from '../seed/products'
+import { seedSettings } from '../seed/settings'
 import { seedUsers } from '../seed/users'
 
 describe('seed users', () => {
@@ -96,6 +98,15 @@ describe('seed customers', () => {
       new Set(seedCustomers.map((customer) => customer.country)).size,
     ).toBeGreaterThan(4)
     expect(seedCustomers.some((customer) => !customer.isActive)).toBe(true)
+  })
+})
+
+describe('seed settings', () => {
+  it('pass the rules of the API unchanged', () => {
+    expect(seedSettings).toMatchObject(
+      z.object(settingsFields).parse(seedSettings),
+    )
+    expect(seedSettings.email).toMatch(/@example\.com$/)
   })
 })
 

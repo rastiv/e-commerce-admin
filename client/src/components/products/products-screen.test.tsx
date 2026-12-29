@@ -110,6 +110,7 @@ beforeEach(async () => {
       '/categories/6': { category },
       '/brands': { data: [brand], total: 1 },
       '/brands/2': { brand },
+      '/settings/currency': { currency: 'EUR' },
     }
     return path in answers
       ? Promise.resolve({ data: answers[path] })

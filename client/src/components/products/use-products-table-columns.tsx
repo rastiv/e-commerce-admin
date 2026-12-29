@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { useFormat } from '@/hooks/use-format'
 import { useLabels } from '@/hooks/use-labels'
+import { useMoney } from '@/hooks/use-money'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
@@ -150,7 +151,8 @@ export function useProductsTableColumns(): {
 } {
   const { t } = useTranslation('products')
   const { audienceLabel } = useLabels()
-  const { formatCurrency, formatDateTime } = useFormat()
+  const { formatDateTime } = useFormat()
+  const { formatMoney } = useMoney()
   const isMobile = useIsMobile()
 
   // The same values for the columns and for the opened row on a phone
@@ -184,7 +186,7 @@ export function useProductsTableColumns(): {
       id: 'price',
       label: t('columns.price'),
       // Stored in cents
-      cell: (product) => formatCurrency(product.price / 100),
+      cell: (product) => formatMoney(product.price),
     },
     {
       id: 'stock',

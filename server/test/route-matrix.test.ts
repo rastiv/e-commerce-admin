@@ -20,6 +20,10 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['PATCH', '/api/profile', 'signed_in'],
   ['PUT', '/api/profile/password', 'signed_in'],
 
+  ['GET', '/api/settings', 'view_settings'],
+  ['GET', '/api/settings/currency', 'signed_in'],
+  ['PATCH', '/api/settings', 'edit_settings'],
+
   ['GET', '/api/users', 'view_users'],
   ['GET', '/api/users/:id', 'view_users'],
   ['POST', '/api/users', 'add_user'],

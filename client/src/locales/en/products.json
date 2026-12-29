@@ -79,7 +79,7 @@
     "removeSubcategory": "Remove {{name}}",
     "brandSearch": "Search brands…",
     "selectAudience": "Select who it is for",
-    "price": "Price in euros",
+    "price": "Price",
     "status": "Product status",
     "statusHint": "An inactive product is not on sale",
     "baseSku": "Base SKU",
@@ -107,7 +107,8 @@
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "sizeCount_one": "{{count, number}} size",
-    "sizeCount_other": "{{count, number}} sizes"
+    "sizeCount_other": "{{count, number}} sizes",
+    "priceIn": "Price ({{currency}})"
   },
   "images": {
     "label": "Images",

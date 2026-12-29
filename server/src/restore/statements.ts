@@ -11,6 +11,7 @@
 // main categories in the same table, which SQLite checks at the end of each
 // statement.
 export const RESTORED_TABLES = [
+  'settings',
   'users',
   'customers',
   'brands',

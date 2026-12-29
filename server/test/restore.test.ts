@@ -14,6 +14,7 @@ import { seedCategories } from '../seed/categories'
 import { seedCustomers } from '../seed/customers'
 import { seedLanguages } from '../seed/languages'
 import { seedProducts } from '../seed/products'
+import { seedSettings } from '../seed/settings'
 import { seedUsers } from '../seed/users'
 import {
   countSessions,
@@ -82,6 +83,16 @@ const loadSeedCopies = async () => {
     )
   }
   await env.DB.batch([
+    insert('seed_settings', {
+      id: 1,
+      shop_name: seedSettings.shopName,
+      email: seedSettings.email,
+      phone: seedSettings.phone,
+      address: seedSettings.address,
+      currency: seedSettings.currency,
+      created_at: seedSettings.createdAt,
+      updated_at: seedSettings.updatedAt,
+    }),
     ...seedUsers.map((user) =>
       insert('seed_users', {
         id: user.id,
@@ -277,6 +288,7 @@ describe('restoreDemoData', () => {
     expect(result).toEqual({
       restored: false,
       emptyCopies: [
+        'seed_settings',
         'seed_users',
         'seed_customers',
         'seed_brands',

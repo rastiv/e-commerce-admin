@@ -79,7 +79,7 @@
     "removeSubcategory": "Премахни {{name}}",
     "brandSearch": "Търсене на марка…",
     "selectAudience": "Изберете за кого е",
-    "price": "Цена в евро",
+    "price": "Цена",
     "status": "Статус на продукта",
     "statusHint": "Неактивен продукт не се продава",
     "baseSku": "Основно SKU",
@@ -107,7 +107,8 @@
     "expandAll": "Разгъни всички",
     "collapseAll": "Свий всички",
     "sizeCount_one": "{{count, number}} размер",
-    "sizeCount_other": "{{count, number}} размера"
+    "sizeCount_other": "{{count, number}} размера",
+    "priceIn": "Цена ({{currency}})"
   },
   "images": {
     "label": "Снимки",

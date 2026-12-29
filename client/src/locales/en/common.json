@@ -22,7 +22,10 @@
     "languages": "Languages",
     "profile": "Profile",
     "unauthorized": "Unauthorized",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "settings": "Settings",
+    "general": "General",
+    "roles": "Roles and permissions"
   },
   "sidebar": {
     "version": "Version: {{version}}"

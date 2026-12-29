@@ -95,6 +95,8 @@
     "view_discounts": "Преглед на отстъпки",
     "add_discount": "Добавяне на отстъпка",
     "edit_discount": "Редактиране на отстъпка",
-    "delete_discount": "Изтриване на отстъпка"
+    "delete_discount": "Изтриване на отстъпка",
+    "view_settings": "Преглед на настройки",
+    "edit_settings": "Редактиране на настройки"
   }
 }
