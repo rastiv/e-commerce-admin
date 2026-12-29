@@ -40,6 +40,14 @@ const SETTINGS: ShopSettings = {
   phone: '',
   address: '',
   currency: 'EUR',
+  vatRate: 2000,
+  vatNumber: '',
+  cashOnDeliveryActive: true,
+  cashOnDeliveryFee: 0,
+  bankTransferActive: false,
+  bankHolder: '',
+  iban: '',
+  cardActive: false,
   updatedAt: '2026-01-05T08:00:00.000Z',
 }
 
@@ -138,9 +146,19 @@ describe('the settings menu', () => {
     expect(pages(ROLES.ADMINISTRATOR)).toEqual([
       'general',
       'languages',
+      'taxes',
+      'payments',
+      'shipping',
       'roles',
     ])
-    expect(pages(ROLES.MANAGER)).toEqual(['general', 'languages', 'roles'])
+    expect(pages(ROLES.MANAGER)).toEqual([
+      'general',
+      'languages',
+      'taxes',
+      'payments',
+      'shipping',
+      'roles',
+    ])
     expect(pages(ROLES.EMPLOYEE)).toEqual(['languages'])
     expect(pages(ROLES.GUEST)).toEqual([])
   })

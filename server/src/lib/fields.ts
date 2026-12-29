@@ -15,3 +15,6 @@ export const optionalText = z
   .max(200)
   .nullish()
   .transform((value) => (value ? value : null))
+
+// Money, in whole cents, up to 100,000.00
+export const cents = z.number().int().min(0).max(10_000_000)

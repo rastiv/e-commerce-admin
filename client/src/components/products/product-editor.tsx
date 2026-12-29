@@ -96,7 +96,7 @@ export function ProductEditor({
 }: ProductEditorProps) {
   const { t } = useTranslation(['products', 'common'])
   const { audienceLabel } = useLabels()
-  const { currency } = useMoney()
+  const { withCurrency } = useMoney()
   const lang = useListLanguage()
   const { tab, setTab, showErrorTab } = useTranslationTab(form, languages)
 
@@ -219,9 +219,7 @@ export function ProductEditor({
                 />
                 <CMInput
                   inputName="price"
-                  label={
-                    currency ? t('form.priceIn', { currency }) : t('form.price')
-                  }
+                  label={withCurrency(t('form.price'))}
                   inputMode="decimal"
                   autoComplete="off"
                 />

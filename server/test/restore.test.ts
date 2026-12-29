@@ -15,6 +15,7 @@ import { seedCustomers } from '../seed/customers'
 import { seedLanguages } from '../seed/languages'
 import { seedProducts } from '../seed/products'
 import { seedSettings } from '../seed/settings'
+import { seedShippingMethods } from '../seed/shipping-methods'
 import { seedUsers } from '../seed/users'
 import {
   countSessions,
@@ -92,7 +93,43 @@ const loadSeedCopies = async () => {
       currency: seedSettings.currency,
       created_at: seedSettings.createdAt,
       updated_at: seedSettings.updatedAt,
+      vat_rate: seedSettings.vatRate,
+      vat_number: seedSettings.vatNumber,
+      cash_on_delivery_active: seedSettings.cashOnDeliveryActive,
+      cash_on_delivery_fee: seedSettings.cashOnDeliveryFee,
+      bank_transfer_active: seedSettings.bankTransferActive,
+      bank_holder: seedSettings.bankHolder,
+      iban: seedSettings.iban,
+      card_active: seedSettings.cardActive,
     }),
+    ...seedShippingMethods.flatMap(
+      ({
+        id,
+        price,
+        freeFrom,
+        isActive,
+        position,
+        translations,
+        ...method
+      }) => [
+        insert('seed_shipping_methods', {
+          id,
+          price,
+          free_from: freeFrom,
+          is_active: isActive,
+          position,
+          created_at: method.createdAt,
+          updated_at: method.updatedAt,
+        }),
+        ...Object.entries(translations).map(([language, translation]) =>
+          insert('seed_shipping_method_translations', {
+            method_id: id,
+            language,
+            ...translation,
+          }),
+        ),
+      ],
+    ),
     ...seedUsers.map((user) =>
       insert('seed_users', {
         id: user.id,
@@ -300,6 +337,8 @@ describe('restoreDemoData', () => {
         'seed_product_subcategories',
         'seed_product_variants',
         'seed_product_images',
+        'seed_shipping_methods',
+        'seed_shipping_method_translations',
       ],
     })
     expect(await countOf('users')).toBe(1)

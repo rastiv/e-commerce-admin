@@ -8,6 +8,7 @@ import { createCategoryBody } from '../src/categories/fields'
 import { customerFields } from '../src/customers/fields'
 import { createProductBody } from '../src/products/fields'
 import { settingsFields } from '../src/settings/fields'
+import { createShippingMethodBody } from '../src/shipping/fields'
 import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
 import { DEFAULT_LANGUAGE, seedLanguages } from '../seed/languages'
@@ -18,6 +19,7 @@ import {
 } from '../seed/customers'
 import { generateProducts, seedProducts } from '../seed/products'
 import { seedSettings } from '../seed/settings'
+import { seedShippingMethods } from '../seed/shipping-methods'
 import { seedUsers } from '../seed/users'
 
 describe('seed users', () => {
@@ -107,6 +109,17 @@ describe('seed settings', () => {
       z.object(settingsFields).parse(seedSettings),
     )
     expect(seedSettings.email).toMatch(/@example\.com$/)
+  })
+})
+
+describe('seed shipping methods', () => {
+  it('pass the rules of the API unchanged, in every language', () => {
+    for (const method of seedShippingMethods) {
+      expect(method).toMatchObject(createShippingMethodBody.parse(method))
+      expect(Object.keys(method.translations).sort()).toEqual(
+        seedLanguages.map(({ code }) => code).sort(),
+      )
+    }
   })
 })
 

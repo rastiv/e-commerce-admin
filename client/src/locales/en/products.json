@@ -107,8 +107,7 @@
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "sizeCount_one": "{{count, number}} size",
-    "sizeCount_other": "{{count, number}} sizes",
-    "priceIn": "Price ({{currency}})"
+    "sizeCount_other": "{{count, number}} sizes"
   },
   "images": {
     "label": "Images",

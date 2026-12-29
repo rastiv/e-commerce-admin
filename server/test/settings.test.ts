@@ -61,6 +61,36 @@ describe('the settings', () => {
     })
   })
 
+  it('need an account before they turn on bank transfers', async () => {
+    const patch = (body: object) =>
+      send('PATCH', '/api/settings', { cookie: admin, body })
+
+    const refused = await patch({ bankTransferActive: true, iban: '' })
+    expect(await refused.json()).toEqual({
+      error: 'invalid_request',
+      fields: ['bankHolder', 'iban'],
+    })
+    // A wrong check digit
+    expect((await patch({ iban: 'BG81BNBG96611020345678' })).status).toBe(400)
+
+    const account = { iban: 'bg80 bnbg 9661 1020 3456 78', bankHolder: 'Shop' }
+    expect((await patch({ bankTransferActive: true, ...account })).status).toBe(
+      200,
+    )
+    expect(await read()).toMatchObject({ iban: 'BG80BNBG96611020345678' })
+    // Nor can the account go while transfers are on
+    expect((await patch({ iban: null })).status).toBe(400)
+  })
+
+  it('keep the VAT rate in whole hundredths of a percent', async () => {
+    const patch = (vatRate: number) =>
+      send('PATCH', '/api/settings', { cookie: admin, body: { vatRate } })
+    expect((await patch(950)).status).toBe(200)
+    expect(await read()).toMatchObject({ vatRate: 950 })
+    expect((await patch(9.5)).status).toBe(400)
+    expect((await patch(5001)).status).toBe(400)
+  })
+
   it('give every role the currency, and nothing else', async () => {
     const { cookie } = await signInAs(ROLES.GUEST)
     const response = await send('GET', '/api/settings/currency', {

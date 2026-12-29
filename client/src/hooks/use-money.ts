@@ -14,5 +14,9 @@ export function useMoney() {
     () => createMoneyFormat(language, currency),
     [language, currency],
   )
-  return { currency, formatMoney }
+  // The label of a field for an amount, such as "Price (EUR)"
+  const withCurrency = (label: string) =>
+    currency ? `${label} (${currency})` : label
+
+  return { formatMoney, withCurrency }
 }

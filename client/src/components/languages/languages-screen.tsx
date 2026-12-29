@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder'
-import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge'
-import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
@@ -22,9 +19,10 @@ import {
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useLabels } from '@/hooks/use-labels'
+import { useSortableList } from '../common/sortable'
 import { Button } from '../ui/button'
 import { LanguageDialog } from './language-dialog'
-import { LanguageListItem, isLanguageDragData } from './language-list-item'
+import { LANGUAGE_DRAG_TYPE, LanguageListItem } from './language-list-item'
 import type { CatalogLanguage } from '@/types/language'
 
 // The dialog stays mounted when it closes, so it can animate out, and
@@ -77,35 +75,10 @@ export function LanguagesScreen() {
     saveOrder(reorder({ list: languages, startIndex, finishIndex }))
   }
 
-  // A row dropped on another row
-  useEffect(
-    () =>
-      monitorForElements({
-        canMonitor: ({ source }) => isLanguageDragData(source.data),
-        onDrop: ({ source, location }) => {
-          // The innermost target, or none when dropped outside the list
-          const target = location.current.dropTargets.at(0)
-          if (
-            !target ||
-            !isLanguageDragData(source.data) ||
-            !isLanguageDragData(target.data)
-          ) {
-            return
-          }
-          const codes = languages.map((language) => language.code)
-          const startIndex = codes.indexOf(source.data.code)
-          move(
-            startIndex,
-            getReorderDestinationIndex({
-              startIndex,
-              indexOfTarget: codes.indexOf(target.data.code),
-              closestEdgeOfTarget: extractClosestEdge(target.data),
-              axis: 'vertical',
-            }),
-          )
-        },
-      }),
-    [languages],
+  useSortableList(
+    LANGUAGE_DRAG_TYPE,
+    languages.map((language) => language.code),
+    move,
   )
 
   const { mutate: change } = useMutation({

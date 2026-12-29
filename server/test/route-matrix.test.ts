@@ -24,6 +24,12 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['GET', '/api/settings/currency', 'signed_in'],
   ['PATCH', '/api/settings', 'edit_settings'],
 
+  ['GET', '/api/shipping-methods', 'view_settings'],
+  ['POST', '/api/shipping-methods', 'edit_settings'],
+  ['PUT', '/api/shipping-methods/order', 'edit_settings'],
+  ['PATCH', '/api/shipping-methods/:id', 'edit_settings'],
+  ['DELETE', '/api/shipping-methods/:id', 'edit_settings'],
+
   ['GET', '/api/users', 'view_users'],
   ['GET', '/api/users/:id', 'view_users'],
   ['POST', '/api/users', 'add_user'],
