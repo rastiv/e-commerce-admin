@@ -36,3 +36,26 @@ export type Product = {
   createdAt: string // ISO 8601 timestamp
   updatedAt: string // ISO 8601 timestamp
 }
+
+// A product's name and description in one language. A missing description
+// is null.
+export type ProductTranslation = { name: string; description: string | null }
+
+// One product, with all its translations by language, for the edit form
+export type ProductDetails = Product & {
+  translations: Record<string, ProductTranslation>
+}
+
+// What the API takes to create or change a product. In a change, null
+// removes a language's translation, a language left out keeps its own, a
+// variant without an id is new, and one left out is deleted.
+export type ProductBody = {
+  translations: Record<string, ProductTranslation | null>
+  categoryId: number
+  subcategoryIds: Array<number>
+  brandId: number
+  audience: Audience
+  price: number
+  isActive: boolean
+  variants: Array<Omit<ProductVariant, 'id'> & { id?: number }>
+}

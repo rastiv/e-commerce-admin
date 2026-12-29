@@ -12,6 +12,7 @@ import i18n from '@/lib/i18n'
 import { ApiError } from '@/lib/api-client'
 import { ROLES, hasPermission } from '@/lib/roles'
 import { ProductsScreen } from './products-screen'
+import type { ComponentProps } from 'react'
 import type { Permission, Role } from '@/lib/roles'
 import type * as ApiClient from '@/lib/api-client'
 import type { Product } from '@/types/product'
@@ -29,6 +30,17 @@ const router = vi.hoisted(() => ({
   navigate: vi.fn(),
 }))
 vi.mock('@tanstack/react-router', () => ({
+  // Written as the address it leads to
+  Link: ({
+    to,
+    params,
+    ...props
+  }: ComponentProps<'a'> & {
+    to: string
+    params?: { productId: string }
+  }) => (
+    <a href={to.replace('$productId', params?.productId ?? '')} {...props} />
+  ),
   useNavigate: () => router.navigate,
   useSearch: () => router.search,
 }))
@@ -352,9 +364,24 @@ describe('ProductsScreen', () => {
     )
   })
 
-  it('has no actions for a role that may not delete', async () => {
+  it('leads to the form, to create a product and to edit one', async () => {
+    await renderScreen()
+    expect(
+      screen
+        .getByRole('button', { name: 'Create product' })
+        .getAttribute('href'),
+    ).toBe('/products/create')
+    fireEvent.click(
+      screen.getByRole('button', { name: `Actions for ${TEMPO.name}` }),
+    )
+    const edit = await screen.findByRole('menuitem', { name: 'Edit product' })
+    expect(edit.getAttribute('href')).toBe('/products/1')
+  })
+
+  it('has no actions for a role that may not change products', async () => {
     role = ROLES.GUEST
     await renderScreen()
+    expect(screen.queryByRole('button', { name: 'Create product' })).toBeNull()
     expect(screen.queryByRole('button', { name: /actions for/i })).toBeNull()
   })
 })

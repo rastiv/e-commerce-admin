@@ -18,6 +18,12 @@ export default defineConfig(async () => {
       }),
     ],
     test: {
+      // sanitize-html is CommonJS and requires an ES module, which the test
+      // runner cannot load file by file. Bundled first, as Wrangler does for
+      // the Worker, it loads.
+      deps: {
+        optimizer: { ssr: { enabled: true, include: ['sanitize-html'] } },
+      },
       setupFiles: ['./test/apply-migrations.ts'],
     },
   }

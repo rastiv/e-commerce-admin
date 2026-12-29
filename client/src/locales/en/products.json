@@ -1,5 +1,7 @@
 {
   "title": "Products",
+  "create": "Create product",
+  "edit": "Edit product",
   "empty": "No products found",
   "moreSkus": "+{{count, number}}",
   "soldOutOption": "{{option}} (sold out)",
@@ -43,6 +45,7 @@
     "inactive": "Inactive"
   },
   "actions": {
+    "edit": "Edit product",
     "menu": "Actions for {{name}}",
     "details": "Show or hide the details of {{name}}",
     "delete": "Delete"
@@ -52,8 +55,59 @@
     "description": "Are you sure you want to delete"
   },
   "toast": {
+    "created": "Product added successfully",
+    "createFailed": "Failed to add product. {{message}}",
+    "updated": "Product updated successfully",
+    "updateFailed": "Failed to update product. {{message}}",
     "deleted": "Product deleted successfully",
     "deleteFailed": "Failed to delete product. {{message}}",
     "loadFailed": "The products could not be loaded. {{message}}"
+  },
+  "form": {
+    "sections": {
+      "label": "Product sections",
+      "description": "Description",
+      "general": "General",
+      "variants": "Variants",
+      "media": "Media"
+    },
+    "mediaSoon": "Product images will be added here in the next step.",
+    "category": "Main category",
+    "categorySearch": "Search main categories…",
+    "subcategories": "Subcategories",
+    "subcategorySearch": "Search subcategories…",
+    "subcategoryHint": "Type to search the subcategories of every category",
+    "removeSubcategory": "Remove {{name}}",
+    "brandSearch": "Search brands…",
+    "selectAudience": "Select who it is for",
+    "price": "Price in euros",
+    "status": "Product status",
+    "statusHint": "An inactive product is not on sale",
+    "baseSku": "Base SKU",
+    "baseSkuHint": "Filled in from the brand. The SKU of each color and size starts with it.",
+    "colors": "Colors",
+    "colorsHint": "Leave them out for a product that comes in no colors",
+    "sizes": "Sizes",
+    "sizesHint": "Leave them out for a product that comes in no sizes",
+    "addSize": "Such as S, M, L",
+    "add": "Add",
+    "removeSize": "Remove size {{size}}",
+    "variant": "Variant",
+    "noOptions": "One variant",
+    "skuOf": "SKU: {{variant}}",
+    "stockOf": "Stock: {{variant}}",
+    "removeVariant": "Remove {{variant}}",
+    "restore_one": "Add the missing combination",
+    "restore_other": "Add the {{count, number}} missing combinations",
+    "fillStock": "Stock for several variants",
+    "fillFor": "Fill for",
+    "fillAll": "All",
+    "fill": "Fill in",
+    "total": "Total stock: {{count, number}}",
+    "groupStock": "Stock: {{count, number}}",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "sizeCount_one": "{{count, number}} size",
+    "sizeCount_other": "{{count, number}} sizes"
   }
 }

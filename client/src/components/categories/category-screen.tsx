@@ -21,8 +21,8 @@ import {
   toCategoryFormValues,
 } from '@/schemas/category-form'
 import { useListLanguage } from '@/hooks/use-list-language'
+import { useFormLanguages } from '@/hooks/use-form-languages'
 import { CategoryEditor } from './category-editor'
-import { useFormLanguages } from './use-category-data'
 import type { QueryClient } from '@tanstack/react-query'
 import type { CategoryFormType } from '@/schemas/category-form'
 

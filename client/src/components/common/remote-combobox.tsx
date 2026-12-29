@@ -11,34 +11,37 @@ import {
   ComboboxList,
   createComboboxItems,
 } from '../ui/combobox'
+import type { ComponentProps } from 'react'
 import type { QueryKey } from '@tanstack/react-query'
 
-export type FilterOption = { id: number; label: string }
+export type RemoteOption = { id: number; label: string }
 
-type FilterComboboxProps = {
-  label: string
+type RemoteComboboxProps = {
+  // Read out, for a field with no visible label of its own
+  label?: string
   placeholder: string
-  // The id in the URL
   value: number | undefined
   onChange: (value: number | undefined) => void
   // The options for what is typed, or the first ones for an empty text
   optionsQuery: (q: string) => {
     queryKey: QueryKey
-    queryFn: () => Promise<Array<FilterOption>>
+    queryFn: () => Promise<Array<RemoteOption>>
   }
-  // The chosen option, as the URL holds only its id
+  // The chosen option, as only its id is kept
   selectedQuery: (id: number) => {
     queryKey: QueryKey
-    queryFn: () => Promise<FilterOption>
+    queryFn: () => Promise<RemoteOption>
   }
   // Shown under the options until something is typed
   hint?: string
+  // From the form: its id, ref and ARIA attributes
+  inputProps?: Omit<ComponentProps<typeof ComboboxInput>, 'triggerLabel'>
 }
 
-// A filter by an item of a list that may be too long to load whole, such as
-// the brands. The server searches it as it is typed. Clearing the text
-// removes the filter.
-export function FilterCombobox({
+// A choice from a list that may be too long to load whole, such as the
+// brands. The server searches it as it is typed. Clearing the text removes
+// the choice.
+export function RemoteCombobox({
   label,
   placeholder,
   value,
@@ -46,7 +49,8 @@ export function FilterCombobox({
   optionsQuery,
   selectedQuery,
   hint,
-}: FilterComboboxProps) {
+  inputProps,
+}: RemoteComboboxProps) {
   const { t } = useTranslation()
   // What was typed, not the chosen name the input shows after a choice
   const [typed, setTyped] = useState('')
@@ -88,7 +92,8 @@ export function FilterCombobox({
       value={value ?? null}
       onValueChange={(next, details) => {
         // With its list closed, Base UI clears the choice on Escape. Here
-        // Escape closes the filters panel instead, and keeps the filter.
+        // the choice stays, and Escape goes on to what is around, such as
+        // the filters panel, which it closes.
         if (details.reason === 'escape-key') {
           details.cancel()
           details.allowPropagation()
@@ -109,12 +114,13 @@ export function FilterCombobox({
       <ComboboxInput
         aria-label={label}
         placeholder={placeholder}
+        {...inputProps}
         triggerLabel={t('a11y.showOptions')}
       />
       <ComboboxContent>
         <ComboboxEmpty>{t('form.notFound')}</ComboboxEmpty>
         <ComboboxList>
-          {(option: FilterOption) => (
+          {(option: RemoteOption) => (
             <ComboboxItem key={option.id} value={option.id}>
               {option.label}
             </ComboboxItem>

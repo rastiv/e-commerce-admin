@@ -18,14 +18,7 @@
   "fields": {
     "parent": "Main category",
     "noParent": "None, this is a main category",
-    "parentSearch": "Search main categories…",
-    "languages": "Languages",
-    "name": "Name",
-    "description": "Description"
-  },
-  "tabs": {
-    "noTranslation": "(no translation)",
-    "hasErrors": "(has errors)"
+    "parentSearch": "Search main categories…"
   },
   "actions": {
     "menu": "Actions for {{name}}",

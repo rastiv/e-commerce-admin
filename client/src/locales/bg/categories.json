@@ -18,14 +18,7 @@
   "fields": {
     "parent": "Основна категория",
     "noParent": "Няма, това е основна категория",
-    "parentSearch": "Търсене на основна категория…",
-    "languages": "Езици",
-    "name": "Име",
-    "description": "Описание"
-  },
-  "tabs": {
-    "noTranslation": "(без превод)",
-    "hasErrors": "(има грешки)"
+    "parentSearch": "Търсене на основна категория…"
   },
   "actions": {
     "menu": "Действия за {{name}}",

@@ -1,13 +1,17 @@
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { deleteProduct, productsQueryOptions } from '@/api/products'
+import { useAuth } from '@/context/auth-context'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
 import { useListLanguage } from '@/hooks/use-list-language'
+import { PERMISSIONS } from '@/lib/roles'
+import { Button } from '../ui/button'
 import { DataTable } from '../common/data-table'
 import { Spinner } from '../common/spinner'
 import { ProductsFilters } from './products-filters'
@@ -22,6 +26,7 @@ export function ProductsScreen() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const apiErrorMessage = useApiErrorMessage()
+  const { hasPermission } = useAuth()
   const lang = useListLanguage()
   const search: ProductsPageSearchType = useSearch({ strict: false })
   const { dialog: confirmDeleteDialog, confirm } = useConfirmDialog()
@@ -94,7 +99,14 @@ export function ProductsScreen() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h3 className="mb-6 text-2xl font-semibold">{t('title')}</h3>
+      <div className="mb-6 flex items-center justify-between">
+        <h3 className="text-2xl font-semibold">{t('title')}</h3>
+        {hasPermission(PERMISSIONS.ADD_PRODUCT) && (
+          <Button nativeButton={false} render={<Link to="/products/create" />}>
+            <Plus /> {t('create')}
+          </Button>
+        )}
+      </div>
 
       <DataTable
         data={products?.data ?? []}
