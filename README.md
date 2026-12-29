@@ -8,7 +8,8 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 
 - A start page with one button per role: administrator, manager, employee and guest. There is no login form: each button signs you in as that role's demo account, and the server checks every request against the role.
 - Users, customers and brands of a shop for sports shoes and clothing, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
-- The languages the catalog is written in: add one from a list, with its name filled in, drag them into the order the forms show them, choose the default, or deactivate one. The default language cannot be deleted, and a language that has translations can only be deactivated.
+- Settings: the shop's name, contacts and currency, the catalog's languages, and a table of what each role may do.
+- The languages the catalog is written in, in the settings: add one from a list, with its name filled in, drag them into the order the forms show them, choose the default, or deactivate one. The default language cannot be deleted, and a language that has translations can only be deactivated.
 - Categories as a tree of main categories and their subcategories, built for a shop with thousands of them: the tree loads a level a part at a time, a main category's subcategories only when you open it, and searches on the server as you type. Drag a category by its handle, or use its menu, to set its place among the others of its level, an order that is the same in every language. A category is written in every active language, one tab each, and the list marks a category that has no translation in one of them. A category with subcategories cannot be deleted.
 - Products in a table with their colors, sizes and stock, with a search by name or SKU and filters by category, brand, audience, color and stock. The list marks what is sold out, and a form creates and edits them, with an SKU and stock for each color and size.
 - A profile page for the signed-in user.
@@ -35,8 +36,8 @@ You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](ht
 The repository is a pnpm workspace with three parts:
 
 - `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories and the catalog's languages, and checks the permissions of every request.
-- `shared/`: the roles and permissions, the country and language codes, and the product colors and audiences, used by both the app and the API.
+- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories, the catalog's languages and the shop's settings, and checks the permissions of every request.
+- `shared/`: the roles and permissions, the country, language and currency codes, and the product colors and audiences, used by both the app and the API.
 
 Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands, 27 categories and 58 products with drawn pictures, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 

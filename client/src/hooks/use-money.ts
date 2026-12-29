@@ -1,0 +1,18 @@
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { currencyQueryOptions } from '@/api/settings'
+import { createMoneyFormat } from '@/lib/format'
+import { useLanguage } from './use-language'
+
+// Money in the shop's currency and the active language. The protected layout
+// loads the currency first. If that failed, the amount shows with no
+// currency, rather than with a wrong one.
+export function useMoney() {
+  const language = useLanguage()
+  const { data: currency } = useQuery(currencyQueryOptions())
+  const formatMoney = useMemo(
+    () => createMoneyFormat(language, currency),
+    [language, currency],
+  )
+  return { currency, formatMoney }
+}

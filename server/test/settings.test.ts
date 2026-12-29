@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ROLES } from 'shopdesk-shared/roles'
+import { send, signInAs } from './helpers'
+
+let admin: string
+
+beforeEach(async () => {
+  admin = (await signInAs(ROLES.ADMINISTRATOR)).cookie
+})
+
+const read = async () => {
+  const response = await send('GET', '/api/settings', { cookie: admin })
+  return (await response.json<{ settings: Record<string, unknown> }>()).settings
+}
+
+describe('the settings', () => {
+  it('are there from the start, in euros', async () => {
+    expect(await read()).toMatchObject({ currency: 'EUR', email: null })
+  })
+
+  it('change only the fields that are sent, and drop unknown ones', async () => {
+    const before = await read()
+    const response = await send('PATCH', '/api/settings', {
+      cookie: admin,
+      body: {
+        currency: 'USD',
+        email: ' Shop@Example.com ',
+        id: 7,
+        createdAt: 'x',
+      },
+    })
+    expect(response.status).toBe(200)
+    expect(await read()).toEqual({
+      ...before,
+      currency: 'USD',
+      email: 'shop@example.com',
+      updatedAt: expect.any(String),
+    })
+  })
+
+  it('store an empty text as null', async () => {
+    const body = { email: '', phone: ' ', address: '' }
+    await send('PATCH', '/api/settings', { cookie: admin, body })
+    expect(await read()).toMatchObject({
+      email: null,
+      phone: null,
+      address: null,
+    })
+  })
+
+  it('refuse what is not valid', async () => {
+    const response = await send('PATCH', '/api/settings', {
+      cookie: admin,
+      // The yen has no hundredths
+      body: { shopName: 'S', email: 'shop', currency: 'JPY' },
+    })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({
+      error: 'invalid_request',
+      fields: ['shopName', 'email', 'currency'],
+    })
+  })
+
+  it('give every role the currency, and nothing else', async () => {
+    const { cookie } = await signInAs(ROLES.GUEST)
+    const response = await send('GET', '/api/settings/currency', {
+      cookie,
+    })
+    expect(await response.json()).toEqual({ currency: 'EUR' })
+  })
+})

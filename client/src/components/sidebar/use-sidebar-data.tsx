@@ -1,7 +1,7 @@
 import {
   House,
-  Languages,
   ListTree,
+  Settings,
   ShoppingCart,
   SquarePercent,
   Tag,
@@ -10,6 +10,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
+import { settingsPagesFor } from '@/components/settings/use-settings-pages'
 import { PERMISSIONS } from '@/lib/roles'
 import type { CommonKey } from '@/lib/i18n'
 import type { LucideIcon } from 'lucide-react'
@@ -81,11 +82,11 @@ export function useSidebarData() {
       icon: SquarePercent,
     })
 
-  hasPermission(PERMISSIONS.VIEW_LANGUAGES) &&
+  settingsPagesFor(hasPermission).length > 0 &&
     sidebarData.push({
-      titleKey: 'nav.languages',
-      to: '/languages',
-      icon: Languages,
+      titleKey: 'nav.settings',
+      to: '/settings',
+      icon: Settings,
     })
 
   return sidebarData

@@ -11,6 +11,7 @@ import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import { AppHeader } from '@/components/app-header'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { NotFound } from '@/components/not-found'
+import { currencyQueryOptions } from '@/api/settings'
 import { translationKey } from '@/lib/i18n'
 import { useAuth } from '@/context/auth-context'
 
@@ -21,10 +22,17 @@ export const Route = createFileRoute('/_protected')({
       throw redirect({ to: '/' })
     }
   },
-  loader: () => ({
-    // Home is the dashboard: / is the landing page with the role buttons
-    crumbs: [{ pathname: '/dashboard', labelKey: translationKey('nav.home') }],
-  }),
+  loader: async ({ context: { queryClient } }) => {
+    // For the prices on every page. It never throws: without a currency they
+    // show as plain amounts (use-money.ts).
+    await queryClient.prefetchQuery(currencyQueryOptions())
+    return {
+      // Home is the dashboard: / is the landing page with the role buttons
+      crumbs: [
+        { pathname: '/dashboard', labelKey: translationKey('nav.home') },
+      ],
+    }
+  },
   component: ProtectedLayout,
   notFoundComponent: NotFound,
 })

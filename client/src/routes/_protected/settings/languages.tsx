@@ -4,7 +4,7 @@ import { languagesQueryOptions } from '@/api/languages'
 import { LanguagesScreen } from '@/components/languages/languages-screen'
 import { translationKey } from '@/lib/i18n'
 
-export const Route = createFileRoute('/_protected/languages/')({
+export const Route = createFileRoute('/_protected/settings/languages')({
   beforeLoad: ({ context: { auth } }) => {
     if (!auth.hasPermission(PERMISSIONS.VIEW_LANGUAGES)) {
       throw redirect({ to: '/unauthorized' })
@@ -15,7 +15,10 @@ export const Route = createFileRoute('/_protected/languages/')({
     await queryClient.ensureQueryData(languagesQueryOptions())
     return {
       crumbs: [
-        { pathname: '/languages', labelKey: translationKey('nav.languages') },
+        {
+          pathname: '/settings/languages',
+          labelKey: translationKey('nav.languages'),
+        },
       ],
     }
   },

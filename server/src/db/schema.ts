@@ -10,6 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
+import { CURRENCY_CODES, DEFAULT_CURRENCY } from 'shopdesk-shared/currencies'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -367,3 +368,32 @@ export const uploads = sqliteTable('uploads', {
   key: text('key').primaryKey(),
   createdAt: timestamps.createdAt,
 })
+
+// The shop's settings, in one row: its id can only be SETTINGS_ID. The
+// migration that creates the table adds the row.
+export const SETTINGS_ID = 1
+
+export const settings = sqliteTable(
+  'settings',
+  {
+    id: integer('id').primaryKey(),
+    shopName: text('shop_name').notNull(),
+    email: text('email'),
+    phone: text('phone'),
+    address: text('address'),
+    // A code from shopdesk-shared/currencies. Prices have no currency of
+    // their own. The API checks it, so a new one needs no migration.
+    currency: text('currency', { enum: CURRENCY_CODES })
+      .notNull()
+      .default(DEFAULT_CURRENCY),
+    ...timestamps,
+  },
+  (table) => [
+    check(
+      'settings_one_row_check',
+      sql.raw(`${table.id.name} = ${SETTINGS_ID}`),
+    ),
+  ],
+)
+
+export type SettingsRow = typeof settings.$inferSelect

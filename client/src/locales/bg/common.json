@@ -22,7 +22,10 @@
     "languages": "Езици",
     "profile": "Профил",
     "unauthorized": "Без достъп",
-    "notFound": "Страницата не е намерена"
+    "notFound": "Страницата не е намерена",
+    "settings": "Настройки",
+    "general": "Основни",
+    "roles": "Роли и права"
   },
   "sidebar": {
     "version": "Версия: {{version}}"

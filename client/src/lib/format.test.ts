@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createFormatters } from './format'
+import { createFormatters, createMoneyFormat } from './format'
 
 const en = createFormatters('en')
 const bg = createFormatters('bg')
@@ -37,11 +37,19 @@ describe('createFormatters', () => {
     expect(plain(en.formatNumber(1234567.891))).toBe('1,234,567.891')
     expect(plain(bg.formatNumber(1234567.891))).toBe('1 234 567,891')
   })
+})
 
-  it('formats money in euros', () => {
-    expect(plain(en.formatCurrency(1234.5))).toBe('€1,234.50')
+describe('createMoneyFormat', () => {
+  it("formats cents in the shop's currency", () => {
+    expect(plain(createMoneyFormat('en', 'EUR')(123450))).toBe('€1,234.50')
+    expect(plain(createMoneyFormat('en', 'USD')(4990))).toBe('$49.90')
+    expect(plain(createMoneyFormat('bg', 'USD')(4990))).toBe('49,90 $')
     // Bulgarian groups digits only from five digits on
-    expect(plain(bg.formatCurrency(1234.5))).toBe('1234,50 €')
-    expect(plain(bg.formatCurrency(12345.5))).toBe('12 345,50 €')
+    expect(plain(createMoneyFormat('bg', 'EUR')(123450))).toBe('1234,50 €')
+    expect(plain(createMoneyFormat('bg', 'EUR')(1234550))).toBe('12 345,50 €')
+  })
+
+  it('shows a plain amount while the currency is not known', () => {
+    expect(createMoneyFormat('en')(4990)).toBe('49.90')
   })
 })

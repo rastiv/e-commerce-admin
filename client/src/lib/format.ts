@@ -1,8 +1,6 @@
 import { parseISODate } from './utils'
+import type { Currency } from 'shopdesk-shared/currencies'
 import type { Language } from './i18n'
-
-// Money is shown in euros: Bulgaria has used the euro since 1 January 2026
-export const CURRENCY = 'EUR'
 
 // The Intl locale behind each app language. English follows British
 // conventions: the day before the month, 24-hour time, and weeks that
@@ -23,10 +21,6 @@ export function createFormatters(language: Language) {
   })
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
   const number = new Intl.NumberFormat(locale)
-  const currency = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: CURRENCY,
-  })
 
   // Show a value that is not a valid date as it is, so one bad record
   // does not break the whole table
@@ -45,6 +39,22 @@ export function createFormatters(language: Language) {
     // UTC midnight, which is the previous day west of Greenwich.
     formatISODate: (value: string) => safely(date, parseISODate(value), value),
     formatNumber: (value: number) => number.format(value),
-    formatCurrency: (value: number) => currency.format(value),
   }
+}
+
+// Money in one language and the shop's currency, from the whole cents that
+// prices are stored in. Get it with useMoney(). With no currency, it is a
+// plain amount.
+export function createMoneyFormat(language: Language, currency?: Currency) {
+  const format = new Intl.NumberFormat(intlLocales[language], {
+    // $ and not US$ or щ.д.: the shop has one currency, so it is clear which
+    ...(currency && {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+    }),
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+  return (cents: number) => format.format(cents / 100)
 }
