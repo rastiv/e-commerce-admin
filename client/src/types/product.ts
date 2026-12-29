@@ -13,6 +13,14 @@ export type ProductVariant = {
   stock: number
 }
 
+// An image of a product, in one of its colors, or of the whole product when
+// the color is null. The API takes the key and gives the address.
+export type ProductImage = {
+  key: string
+  url: string
+  color: Color | null
+}
+
 // A product as a list sends it, with its names in the language asked for,
 // or else in the default language
 export type Product = {
@@ -31,6 +39,8 @@ export type Product = {
   stock: number
   // Color by color, each in the order of the sizes
   variants: Array<ProductVariant>
+  // In their order, the main one first
+  images: Array<ProductImage>
   // The codes of the active languages it has no translation in
   missingLanguages: Array<string>
   createdAt: string // ISO 8601 timestamp
@@ -58,4 +68,5 @@ export type ProductBody = {
   price: number
   isActive: boolean
   variants: Array<Omit<ProductVariant, 'id'> & { id?: number }>
+  images: Array<Omit<ProductImage, 'url'>>
 }

@@ -132,7 +132,7 @@ describe('LanguagesScreen', () => {
   it('keeps the default language from being deactivated or deleted', async () => {
     renderScreen()
     openMenu('English')
-    await screen.findByRole('menuitem', { name: 'Edit name' })
+    await screen.findByRole('menuitem', { name: 'Rename' })
     for (const name of ['Make default', 'Deactivate', 'Delete']) {
       expect(screen.queryByRole('menuitem', { name }), name).toBeNull()
     }

@@ -25,6 +25,16 @@
     },
   ],
 
+  // The images that visitors upload, under uploads/. The restore deletes
+  // them every night. The demo's own images are static files, in
+  // client/public/demo.
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "shopdesk-uploads",
+    },
+  ],
+
   // Puts the demo data back every night at 00:05 UTC, just after D1's daily
   // limits reset (src/restore/restore.ts). Locally, `pnpm run restore` runs
   // it on the running `wrangler dev`.

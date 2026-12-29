@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useFormState } from 'react-hook-form'
-import { CircleAlert, Image } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { brandOptionQueryOptions, brandOptionsQueryOptions } from '@/api/brands'
@@ -22,6 +22,7 @@ import { TranslationTabs, useTranslationTab } from '../common/translation-tabs'
 import { Form } from '../ui/form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { ProductChoiceField } from './product-choice-field'
+import { ProductImagesField } from './product-images-field'
 import { ProductSubcategoriesField } from './product-subcategories-field'
 import { ProductVariantsField } from './product-variants-field'
 import type { FieldErrors, FieldPath, UseFormReturn } from 'react-hook-form'
@@ -43,6 +44,7 @@ const SECTION_OF: Record<keyof ProductFormType, Section> = {
   isActive: 'general',
   baseSku: 'variants',
   variants: 'variants',
+  images: 'media',
 }
 
 // The first field with an error in a tab, in the order they are shown
@@ -98,6 +100,8 @@ export function ProductEditor({
 
   const [section, setSection] = useState<Section>('description')
   const { errors } = useFormState({ control: form.control })
+  // The form waits for the images that are on their way
+  const [uploading, setUploading] = useState(0)
 
   const hasErrors = (
     where: Section,
@@ -232,17 +236,17 @@ export function ProductEditor({
               />
             </TabsContent>
             <TabsContent value="media" keepMounted>
-              <div className="text-muted-foreground flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-12 text-center text-sm">
-                <Image aria-hidden className="size-8 opacity-50" />
-                {t('form.mediaSoon')}
-              </div>
+              <ProductImagesField
+                uploading={uploading}
+                onUploadingChange={setUploading}
+              />
             </TabsContent>
           </Tabs>
 
           <FormFooter
             form={form}
             isEditMode={isEditMode}
-            isLoading={isPending}
+            isLoading={isPending || uploading > 0}
           />
         </form>
       </Form>

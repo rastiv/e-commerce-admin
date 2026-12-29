@@ -24,7 +24,7 @@
     "menu": "Actions for {{name}}",
     "toggle": "Show or hide the subcategories of {{name}}",
     "dragHandle": "Drag {{name}} to reorder",
-    "edit": "Edit category",
+    "edit": "Edit",
     "addSubcategory": "Add subcategory",
     "moveUp": "Move up",
     "moveDown": "Move down",

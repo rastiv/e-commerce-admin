@@ -73,6 +73,7 @@ const TEMPO: Product = {
     { id: 2, color: 'red', size: '43', sku: 'T-RED-43', stock: 0 },
     { id: 3, color: 'navy', size: '42', sku: 'T-NAVY-42', stock: 0 },
   ],
+  images: [{ key: 'demo/a.svg', url: '/demo/a.svg', color: 'red' }],
   missingLanguages: [],
   createdAt: '2026-05-01T10:00:00.000Z',
   updatedAt: '2026-05-01T10:00:00.000Z',
@@ -88,6 +89,7 @@ const BAND: Product = {
   isActive: false,
   stock: 0,
   variants: [{ id: 4, color: null, size: null, sku: 'BAND', stock: 0 }],
+  images: [],
   missingLanguages: ['bg'],
 }
 
@@ -371,10 +373,13 @@ describe('ProductsScreen', () => {
         .getByRole('button', { name: 'Create product' })
         .getAttribute('href'),
     ).toBe('/products/create')
+    expect(
+      screen.getByRole('link', { name: TEMPO.name }).getAttribute('href'),
+    ).toBe('/products/1')
     fireEvent.click(
       screen.getByRole('button', { name: `Actions for ${TEMPO.name}` }),
     )
-    const edit = await screen.findByRole('menuitem', { name: 'Edit product' })
+    const edit = await screen.findByRole('menuitem', { name: 'Edit' })
     expect(edit.getAttribute('href')).toBe('/products/1')
   })
 
@@ -383,5 +388,6 @@ describe('ProductsScreen', () => {
     await renderScreen()
     expect(screen.queryByRole('button', { name: 'Create product' })).toBeNull()
     expect(screen.queryByRole('button', { name: /actions for/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: TEMPO.name })).toBeNull()
   })
 })

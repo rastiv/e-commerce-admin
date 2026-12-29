@@ -7,4 +7,12 @@ declare global {
       TEST_MIGRATIONS: Array<D1Migration>
     }
   }
+
+  // Vite lists the files of a folder when it loads a test
+  interface ImportMeta {
+    glob: (
+      pattern: string,
+      options?: { query?: string },
+    ) => Record<string, () => Promise<unknown>>
+  }
 }

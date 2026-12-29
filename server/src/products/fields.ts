@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
+import { MAX_IMAGES } from 'shopdesk-shared/images'
 import { MAX_DESCRIPTION_LENGTH } from 'shopdesk-shared/rich-text'
 import { languageCode } from '../categories/fields'
 import { cleanRichText, textOf } from '../lib/rich-text'
@@ -86,6 +87,28 @@ const variants = z
     })
   })
 
+// Every image of a product, in their order
+const images = z
+  .array(
+    z.object({
+      // As the upload or the product gave it. The route checks that the file
+      // exists.
+      key: z.string().max(100),
+      color: z
+        .enum(COLOR_IDS)
+        .nullish()
+        .transform((value) => value ?? null),
+    }),
+  )
+  .max(MAX_IMAGES)
+  .superRefine((list, context) => {
+    list.forEach(({ key }, index) => {
+      if (list.findIndex((image) => image.key === key) !== index) {
+        context.addIssue({ code: 'custom', path: [index, 'key'] })
+      }
+    })
+  })
+
 const fields = {
   // A main category, which the route checks
   categoryId: id,
@@ -100,6 +123,7 @@ const fields = {
   price: z.number().int().min(0).max(10_000_000),
   isActive: z.boolean(),
   variants,
+  images,
 }
 
 // The default language is required in translations, which the route checks
@@ -107,13 +131,14 @@ export const createProductBody = z.object({
   ...fields,
   subcategoryIds: fields.subcategoryIds.default([]),
   isActive: fields.isActive.default(true),
+  images: fields.images.default([]),
   translations: z.record(languageCode, productTranslation),
 })
 
 // Only the sent keys change. In translations, a language that is left out
 // keeps its translation, and null removes it, except for the default one.
-// The subcategories and the variants are sent whole: a variant that is
-// left out is deleted.
+// The subcategories, the variants and the images are sent whole: one that
+// is left out is deleted.
 export const updateProductBody = z.object({
   ...z.object(fields).partial().shape,
   translations: z

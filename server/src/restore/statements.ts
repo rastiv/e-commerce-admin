@@ -21,11 +21,14 @@ export const RESTORED_TABLES = [
   'product_translations',
   'product_subcategories',
   'product_variants',
+  'product_images',
 ] as const
 
 export const restoreStatements = () => [
   // Every visitor is signed out: the role buttons sign them in again
   'DELETE FROM sessions',
+  // The files go right after this, in restore.ts
+  'DELETE FROM uploads',
   // Tables that point to others go first
   ...[...RESTORED_TABLES].reverse().map((table) => `DELETE FROM ${table}`),
   // The ids start again where the demo data's end

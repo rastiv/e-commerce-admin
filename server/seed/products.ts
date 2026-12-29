@@ -5,10 +5,12 @@
 // brands.
 import { seedBrands } from './brands.ts'
 import { seedCategories } from './categories.ts'
+import { drawingKey, viewsOf } from './illustrations.ts'
 import { createRandom } from './random.ts'
 import type { Audience } from 'shopdesk-shared/audiences'
 import type { Color } from 'shopdesk-shared/colors'
 import type { SeedTranslation } from './categories.ts'
+import type { Drawing } from './illustrations.ts'
 
 export type SeedVariant = {
   id: number
@@ -16,6 +18,12 @@ export type SeedVariant = {
   size: string | null
   sku: string
   stock: number
+}
+
+export type SeedImage = {
+  key: string
+  color: Color | null
+  drawing: Drawing
 }
 
 export type SeedProduct = {
@@ -31,6 +39,8 @@ export type SeedProduct = {
   translations: Record<string, SeedTranslation>
   // Color by color, each in the order of the sizes
   variants: Array<SeedVariant>
+  // Every view of a color, then the next color
+  images: Array<SeedImage>
   createdAt: string
   updatedAt: string
 }
@@ -108,6 +118,7 @@ type Line = {
   subcategoryIds: Array<number>
   type: [en: string, bg: string | null]
   form: Form
+  drawing: Drawing
   description: [en: string, bg: string] | null
   // null for products that come in no sizes
   sizes: Record<Audience, Array<string>> | null
@@ -120,6 +131,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [6],
     type: ['running shoes', 'обувки за бягане'],
     form: 'plural',
+    drawing: 'shoe',
     description: [
       'Cushioned road running shoes with a breathable mesh upper, for daily kilometers.',
       'Омекотени обувки за бягане по асфалт с дишаща мрежеста горна част, за всекидневните километри.',
@@ -139,6 +151,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [7],
     type: ['training shoes', 'обувки за тренировки'],
     form: 'plural',
+    drawing: 'shoe',
     description: [
       'A flat, stable sole for lifting and a flexible forefoot for everything else.',
       'Плоска и стабилна подметка за вдигане на тежести и гъвкава предна част за всичко останало.',
@@ -155,6 +168,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [6, 8],
     type: ['trail running shoes', 'обувки за планинско бягане'],
     form: 'plural',
+    drawing: 'trail-shoe',
     description: [
       'Deep lugs and a rock plate for steep, muddy ground.',
       'Дълбок грайфер и защитна пластина за стръмен и кален терен.',
@@ -171,6 +185,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [9],
     type: ['basketball shoes', 'баскетболни обувки'],
     form: 'plural',
+    drawing: 'high-top',
     description: [
       'High ankle support and a grippy sole for hard courts.',
       'Висока опора за глезена и подметка с добро сцепление за зала.',
@@ -186,6 +201,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [10],
     type: ['football boots', 'футболни обувки'],
     form: 'plural',
+    drawing: 'football-boot',
     description: [
       'Light boots with molded studs for firm and artificial ground.',
       'Леки обувки с лети бутони за твърд терен и изкуствена трева.',
@@ -201,6 +217,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [11],
     type: ['slides', 'чехли'],
     form: 'plural',
+    drawing: 'slide',
     description: null,
     sizes: SHOE_SIZES,
     models: [
@@ -213,6 +230,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [25],
     type: ['hiking boots', 'туристически обувки'],
     form: 'plural',
+    drawing: 'boot',
     description: [
       'Waterproof boots that hold the ankle on long days with a pack.',
       'Непромокаеми обувки, които държат глезена при дълги преходи с раница.',
@@ -229,6 +247,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [8, 25],
     type: ['approach shoes', 'обувки за подход'],
     form: 'plural',
+    drawing: 'trail-shoe',
     description: [
       'Sticky rubber and a stiff toe for rocky paths and easy scrambling.',
       'Лепкава гума и твърд връх за каменисти пътеки и лесно катерене.',
@@ -241,6 +260,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [12],
     type: ['running T-shirt', 'тениска за бягане'],
     form: 'feminine',
+    drawing: 't-shirt',
     description: [
       'A light T-shirt that dries fast and has flat seams.',
       'Лека тениска, която съхне бързо и е с плоски шевове.',
@@ -257,6 +277,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [13],
     type: ['shorts', 'шорти'],
     form: 'plural',
+    drawing: 'shorts',
     description: null,
     sizes: CLOTHING_SIZES,
     models: [
@@ -270,6 +291,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [14],
     type: ['leggings', 'клин'],
     form: 'masculine',
+    drawing: 'leggings',
     description: [
       'Soft, stretchy and opaque, with a pocket for a phone.',
       'Мек, еластичен и непрозрачен, с джоб за телефон.',
@@ -285,6 +307,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [15],
     type: ['hoodie', 'суитшърт с качулка'],
     form: 'masculine',
+    drawing: 'hoodie',
     description: [
       'A warm hoodie in brushed cotton with a share of recycled fibers.',
       'Топъл суитшърт от ватиран памук с част рециклирани влакна.',
@@ -300,6 +323,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [16],
     type: ['running jacket', 'яке за бягане'],
     form: 'neuter',
+    drawing: 'jacket',
     description: [
       'Stops wind and light rain, and packs into its own pocket.',
       'Спира вятъра и слабия дъжд и се прибира в собствения си джоб.',
@@ -315,6 +339,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [16],
     type: ['shell jacket', 'непромокаемо яке'],
     form: 'neuter',
+    drawing: 'jacket',
     description: [
       'A three-layer shell with taped seams for cold, wet days.',
       'Трислойно яке със запечатани шевове за студени и мокри дни.',
@@ -330,6 +355,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [15, 26],
     type: ['fleece', 'полар'],
     form: 'masculine',
+    drawing: 'jacket',
     description: [
       'A mid layer that keeps warm without weight.',
       'Среден слой, който топли, без да тежи.',
@@ -345,6 +371,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [26],
     type: ['base layer top', 'термоблуза'],
     form: 'feminine',
+    drawing: 'long-sleeve',
     description: null,
     sizes: CLOTHING_SIZES,
     models: [
@@ -357,6 +384,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [17],
     type: ['backpack', 'раница'],
     form: 'feminine',
+    drawing: 'backpack',
     description: [
       'A padded back, a rain cover and room for a water bladder.',
       'Подплатен гръб, дъждобран и място за воден резервоар.',
@@ -372,6 +400,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [17],
     type: ['sports bag', 'спортен сак'],
     form: 'masculine',
+    drawing: 'bag',
     description: null,
     sizes: null,
     models: [['Locker 40 L', 20, 'unisex', 44.9, ['black', 'red']]],
@@ -381,6 +410,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [18],
     type: ['running socks 3-pack', 'комплект 3 чифта чорапи за бягане'],
     form: 'masculine',
+    drawing: 'socks',
     description: [
       'Padded at the heel and toe, with no seam to rub.',
       'Подсилени на петата и пръстите, без шев, който да протрива.',
@@ -396,6 +426,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [19],
     type: ['cap', 'шапка с козирка'],
     form: 'feminine',
+    drawing: 'cap',
     description: null,
     sizes: same(['S/M', 'L/XL']),
     models: [
@@ -408,6 +439,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [20],
     type: ['water bottle', 'бутилка за вода'],
     form: 'feminine',
+    drawing: 'bottle',
     description: null,
     sizes: null,
     models: [
@@ -420,6 +452,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [21],
     type: ['football', 'футболна топка'],
     form: 'feminine',
+    drawing: 'football',
     description: null,
     sizes: same(['4', '5']),
     models: [['Club Match', 6, 'unisex', 29.9, ['white', 'orange']]],
@@ -429,6 +462,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [21],
     type: ['basketball', 'баскетболна топка'],
     form: 'feminine',
+    drawing: 'basketball',
     description: [
       'A composite cover with deep channels, for indoor and outdoor courts.',
       'Композитно покритие с дълбоки канали, за игра в зала и на открито.',
@@ -441,6 +475,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [22],
     type: ['yoga mat', 'постелка за йога'],
     form: 'feminine',
+    drawing: 'mat',
     description: [
       'A 5 mm mat in natural rubber that does not slip.',
       'Постелка от естествен каучук с дебелина 5 мм, която не се хлъзга.',
@@ -453,6 +488,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [23],
     type: ['resistance band', 'тренировъчен ластик'],
     form: 'masculine',
+    drawing: 'band',
     description: null,
     sizes: null,
     models: [
@@ -466,6 +502,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [23],
     type: ['jump rope', 'въже за скачане'],
     form: 'neuter',
+    drawing: 'rope',
     description: null,
     sizes: null,
     models: [['Speedline', 20, 'unisex', 15.9, ['black', 'red']]],
@@ -477,6 +514,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [24],
     type: ['pickleball paddle', null],
     form: 'feminine',
+    drawing: 'paddle',
     description: ['A light paddle with a textured face for more spin.', ''],
     sizes: null,
     models: [['Kitchen Line', 11, 'unisex', 69.9, ['blue', 'orange']]],
@@ -486,6 +524,7 @@ const LINES: Array<Line> = [
     subcategoryIds: [27],
     type: ['trekking poles', 'щеки за преходи'],
     form: 'plural',
+    drawing: 'poles',
     description: [
       'Folding aluminum poles with cork grips.',
       'Сгъваеми алуминиеви щеки с коркови дръжки.',
@@ -556,6 +595,13 @@ export const generateProducts = (seed = 20261228): Array<SeedProduct> => {
         price: Math.round(price * 100),
         isActive: !chance(0.08),
         translations: translationsOf(line, model),
+        images: (colors.length ? colors : [null]).flatMap((color) =>
+          viewsOf(line.drawing).map((drawing) => ({
+            key: drawingKey(drawing, color),
+            color,
+            drawing,
+          })),
+        ),
         stock: (colors.length ? colors : [null]).flatMap((color) =>
           (line.sizes?.[audience] ?? [null]).map((size) => ({
             color,
