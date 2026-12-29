@@ -37,7 +37,9 @@ function ProtectedLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      {/* min-w-0 keeps a wide table scrolling inside its box, instead of
+          widening the page */}
+      <SidebarInset className="min-w-0">
         <AppHeader />
 
         <Breadcrumbs className="bg-background sticky z-10 top-15 h-10 flex shrink-0 items-center px-3 md:hidden" />

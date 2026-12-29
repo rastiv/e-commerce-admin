@@ -9,6 +9,7 @@ import enCustomers from '@/locales/en/customers.json'
 import enBrands from '@/locales/en/brands.json'
 import enLanguages from '@/locales/en/languages.json'
 import enCategories from '@/locales/en/categories.json'
+import enProducts from '@/locales/en/products.json'
 import bgCommon from '@/locales/bg/common.json'
 import bgAuth from '@/locales/bg/auth.json'
 import bgDashboard from '@/locales/bg/dashboard.json'
@@ -17,6 +18,7 @@ import bgCustomers from '@/locales/bg/customers.json'
 import bgBrands from '@/locales/bg/brands.json'
 import bgLanguages from '@/locales/bg/languages.json'
 import bgCategories from '@/locales/bg/categories.json'
+import bgProducts from '@/locales/bg/products.json'
 import type { ParseKeys } from 'i18next'
 
 // Each language is named in itself, so a visitor can find their own
@@ -42,6 +44,7 @@ export const resources = {
     brands: enBrands,
     languages: enLanguages,
     categories: enCategories,
+    products: enProducts,
   },
   bg: {
     common: bgCommon,
@@ -52,6 +55,7 @@ export const resources = {
     brands: bgBrands,
     languages: bgLanguages,
     categories: bgCategories,
+    products: bgProducts,
   },
 } as const
 

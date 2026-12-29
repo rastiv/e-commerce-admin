@@ -2,7 +2,7 @@
 
 Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is in progress: the catalog's languages and categories have their screens, and products have their API, with their screens next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages and categories. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
+The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is in progress: the catalog's languages and categories have their screens, and products have their list, with the form to create and edit them next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages, categories and the products list. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
 
 ## Features
 
@@ -10,11 +10,12 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 - Users, customers and brands of a shop for sports shoes and clothing, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
 - The languages the catalog is written in: add one from a list, with its name filled in, drag them into the order the forms show them, choose the default, or deactivate one. The default language cannot be deleted, and a language that has translations can only be deactivated.
 - Categories as a tree of main categories and their subcategories, built for a shop with thousands of them: the tree loads a level a part at a time, a main category's subcategories only when you open it, and searches on the server as you type. Drag a category by its handle, or use its menu, to set its place among the others of its level, an order that is the same in every language. A category is written in every active language, one tab each, and the list marks a category that has no translation in one of them. A category with subcategories cannot be deleted.
+- Products in a table with their colors, sizes and stock, with a search by name or SKU and filters by category, brand, audience, color and stock. The list marks what is sold out.
 - A profile page for the signed-in user.
 - English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
 - Light and dark themes, and a layout that works on phones.
 
-The products screen, orders, discounts and the dashboard cards are placeholders for now.
+Creating and editing products, orders, discounts and the dashboard cards are placeholders for now.
 
 ## Tech stack
 
@@ -35,7 +36,7 @@ The repository is a pnpm workspace with three parts:
 
 - `client/`: the React app.
 - `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories and the catalog's languages, and checks the permissions of every request.
-- `shared/`: the roles and permissions, and the country codes, used by both the app and the API.
+- `shared/`: the roles and permissions, the country and language codes, and the product colors and audiences, used by both the app and the API.
 
 Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands, 27 categories and 58 products, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 

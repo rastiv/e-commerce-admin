@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { avatars } from '@/components/common/avatar'
 import { customerFormSchema } from '@/schemas/customer-form'
+import { COLOR_IDS } from './colors'
 import { COUNTRY_CODES } from './countries'
 import { PERMISSIONS, ROLES } from './roles'
 import i18n, {
@@ -76,6 +78,15 @@ describe('labels for stored ids', () => {
   it('every gender has a label', () => {
     expect(Object.keys(english.common.genders).sort()).toEqual(
       [...customerFormSchema.shape.gender.unwrap().options].sort(),
+    )
+  })
+
+  it('every audience and color has a label', () => {
+    expect(Object.keys(english.common.audiences).sort()).toEqual(
+      [...AUDIENCE_IDS].sort(),
+    )
+    expect(Object.keys(english.common.colors).sort()).toEqual(
+      [...COLOR_IDS].sort(),
     )
   })
 

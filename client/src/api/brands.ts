@@ -49,6 +49,21 @@ export const brandsQueryOptions = (search: BrandsPageSearchType) =>
     placeholderData: (previousData) => previousData,
   })
 
+// The choices for a brand field or filter: the first ones by name, or
+// those whose name or website has the text
+export const brandOptionsQueryOptions = (q: string) => ({
+  queryKey: ['brands', 'options', { q }],
+  queryFn: async () =>
+    (await getBrands({ q, _sort: 'name', _limit: 20 })).data.map(toOption),
+})
+
+const toOption = (brand: Brand) => ({ id: brand.id, label: brand.name })
+
+export const brandOptionQueryOptions = (brandId: number) => ({
+  queryKey: ['brands', 'option', { brandId }],
+  queryFn: async () => toOption(await getBrand(brandId)),
+})
+
 export const getBrand = async (brandId: number): Promise<Brand> => {
   const { data } = await apiClient.get<{ brand: ApiBrand }>(
     `/brands/${brandId}`,

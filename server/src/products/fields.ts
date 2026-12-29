@@ -1,7 +1,7 @@
 import * as z from 'zod'
+import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { languageCode } from '../categories/fields'
-import { AUDIENCES } from '../db/schema'
 
 // The rules for product data that the API accepts. Unknown keys are
 // dropped.
@@ -88,7 +88,7 @@ const fields = {
     .max(10)
     .transform((ids) => [...new Set(ids)]),
   brandId: id,
-  audience: z.enum(AUDIENCES),
+  audience: z.enum(AUDIENCE_IDS),
   // In euro cents
   price: z.number().int().min(0).max(10_000_000),
   isActive: z.boolean(),

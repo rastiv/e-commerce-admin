@@ -157,6 +157,28 @@
     "male": "Male",
     "female": "Female"
   },
+  "audiences": {
+    "men": "Men",
+    "women": "Women",
+    "unisex": "Unisex",
+    "kids": "Kids"
+  },
+  "colors": {
+    "black": "Black",
+    "white": "White",
+    "grey": "Grey",
+    "beige": "Beige",
+    "brown": "Brown",
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "lime": "Lime",
+    "green": "Green",
+    "blue": "Blue",
+    "navy": "Navy",
+    "purple": "Purple",
+    "pink": "Pink"
+  },
   "apiErrors": {
     "email_taken": "This email address is already in use.",
     "name_taken": "This name is already in use.",
