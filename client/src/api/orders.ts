@@ -1,7 +1,8 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 import { isISODate, parseISODate } from '@/lib/utils'
-import type { Order } from '@/types/order'
+import type { OrderStatus } from 'shopdesk-shared/orders'
+import type { Order, OrderDetails } from '@/types/order'
 import type { OrdersPageSearchType } from '@/types/search'
 
 type OrdersPage = { data: Array<Order>; total: number }
@@ -18,6 +19,10 @@ const dayStart = (day: string | undefined, daysLater = 0) => {
   return date.toISOString()
 }
 
+// Whole cents, or nothing for a text in the URL that is no amount
+export const amountOf = (value: unknown) =>
+  Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : undefined
+
 // The table keeps its state in the URL as _page, _limit, _sort and _order
 const toListParams = (search: OrdersPageSearchType) => ({
   page: search._page,
@@ -27,7 +32,10 @@ const toListParams = (search: OrdersPageSearchType) => ({
   q: search.q || undefined,
   status: search.status,
   paymentStatus: search.paymentStatus,
-  customerId: search.customerId,
+  paymentMethod: search.paymentMethod,
+  shippingMethodId: search.shippingMethodId,
+  minTotal: amountOf(search.minTotal),
+  maxTotal: amountOf(search.maxTotal),
   from: dayStart(search.from),
   // The API leaves this moment out, so the whole last day counts
   to: dayStart(search.to, 1),
@@ -49,6 +57,68 @@ export const ordersQueryOptions = (search: OrdersPageSearchType) =>
     placeholderData: keepPreviousData,
   })
 
+// What the filters offer: the shipping methods, which not every role that sees
+// the orders can read from the settings, and the highest total in cents
+export const orderFiltersQueryOptions = (lang: string) =>
+  queryOptions({
+    queryKey: ['orders', 'filters', { lang }],
+    queryFn: async () => {
+      const { data } = await apiClient.get<{
+        shippingMethods: Array<{ id: number; name: string }>
+        maxTotal: number
+      }>('/orders/filters', { params: { lang } })
+      return data
+    },
+    // Anew each time the panel opens, as the settings may have changed
+    staleTime: 0,
+  })
+
 export const deleteOrder = async (orderId: number): Promise<void> => {
   await apiClient.delete(`/orders/${orderId}`)
+}
+
+// With the names in the language asked for
+export const orderQueryOptions = (orderId: number, lang: string) =>
+  queryOptions({
+    queryKey: ['order', orderId, { lang }],
+    queryFn: async () => {
+      const { data } = await apiClient.get<{ order: OrderDetails }>(
+        `/orders/${orderId}`,
+        { params: { lang } },
+      )
+      return data.order
+    },
+  })
+
+// Each change names the version of the order it was made from. The answers
+// have the names in the default language, so the page loads the order again.
+type Target = Pick<OrderDetails, 'id' | 'version'>
+
+export const setOrderStatus = async (
+  { id, version }: Target,
+  status: OrderStatus,
+): Promise<void> => {
+  await apiClient.post(`/orders/${id}/status`, { version, status })
+}
+
+export const returnOrderItems = async (
+  { id, version }: Target,
+  items: Array<{ id: number; quantity: number }>,
+): Promise<void> => {
+  await apiClient.post(`/orders/${id}/returns`, { version, items })
+}
+
+// Takes all that is due, or gives back all that is owed
+export const settleOrder = async (
+  { id, version }: Target,
+  action: 'pay' | 'refund',
+): Promise<void> => {
+  await apiClient.post(`/orders/${id}/payment`, { version, action })
+}
+
+export const editOrderNote = async (
+  { id, version }: Target,
+  note: string,
+): Promise<void> => {
+  await apiClient.patch(`/orders/${id}`, { version, note })
 }

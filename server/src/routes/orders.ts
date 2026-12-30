@@ -1,5 +1,17 @@
 import { Hono } from 'hono'
-import { and, asc, count, desc, eq, gte, lt, or, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  lt,
+  lte,
+  max,
+  or,
+  sql,
+} from 'drizzle-orm'
 import {
   NEXT_STATUSES,
   canReturn,
@@ -39,10 +51,15 @@ import {
   statusBody,
   updateOrderBody,
 } from '../orders/fields'
+import { findMethods } from './shipping-methods'
 import type { Context } from 'hono'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { SQL } from 'drizzle-orm'
-import type { OrderEvent, PaymentMethod } from 'shopdesk-shared/orders'
+import type {
+  OrderEvent,
+  OrderStatusFilter,
+  PaymentMethod,
+} from 'shopdesk-shared/orders'
 import type {
   OrderEventDetails,
   OrderItemRow,
@@ -73,6 +90,8 @@ const sum = (values: Array<number>) => values.reduce((a, b) => a + b, 0)
 // What a list and the details of an order both send
 const toApiOrder = (order: OrderRow, lang?: string) => ({
   id: order.id,
+  // Goes up with each change. Sent back with one, it must still be this.
+  version: order.version,
   customerId: order.customerId,
   status: order.status,
   paymentMethod: order.paymentMethod,
@@ -327,6 +346,10 @@ const takeStock = (
 const isOutOfStock = (error: unknown) =>
   isCheckViolation(error, 'product_variants_stock_check')
 
+// Whether the user was looking at an older version than the one that was read
+const isStale = (order: OrderRow, version: number | undefined) =>
+  version !== undefined && version !== order.version
+
 // True only while the order is still the one that was read
 const unchanged = ({ id, version }: OrderRow) =>
   sql`EXISTS (SELECT 1 FROM orders AS current WHERE current.id = ${id} AND current.version = ${version})`
@@ -384,6 +407,18 @@ const listQuery = orderListQuery(sortColumns)
 
 export const ordersRoutes = new Hono<AppEnv>()
 
+// isCompleted() from shopdesk-shared/orders in SQL, to filter by it. For these
+// two statuses the balance is what is kept less what is paid.
+const completed = () =>
+  sql`(${orders.status} IN ('delivered', 'partially_returned') AND ${orders.total} - ${orders.returnedTotal} = ${orders.paidTotal} - ${orders.refundedTotal} AND strftime('%Y-%m-%dT%H:%M:%fZ', ${orders.deliveredAt}, '+' || ${orders.returnDays} || ' days') < ${new Date().toISOString()})`
+
+const hasStatus = (status: OrderStatusFilter) => {
+  if (status === 'completed') return completed()
+  return status === 'delivered'
+    ? and(eq(orders.status, status), sql`NOT ${completed()}`)
+    : eq(orders.status, status)
+}
+
 ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
   const query = readQuery(c, listQuery)
   if (query.response) return query.response
@@ -399,11 +434,23 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
           number ? eq(orders.id, Number(number)) : undefined,
         )
       : undefined,
-    filters.status ? eq(orders.status, filters.status) : undefined,
+    filters.status ? hasStatus(filters.status) : undefined,
     filters.paymentStatus
       ? eq(orders.paymentStatus, filters.paymentStatus)
       : undefined,
     filters.customerId ? eq(orders.customerId, filters.customerId) : undefined,
+    filters.paymentMethod
+      ? eq(orders.paymentMethod, filters.paymentMethod)
+      : undefined,
+    filters.shippingMethodId
+      ? eq(orders.shippingMethodId, filters.shippingMethodId)
+      : undefined,
+    filters.minTotal === undefined
+      ? undefined
+      : gte(orders.total, filters.minTotal),
+    filters.maxTotal === undefined
+      ? undefined
+      : lte(orders.total, filters.maxTotal),
     // In the format of the column, so that text compares in time order
     filters.from
       ? gte(orders.createdAt, new Date(filters.from).toISOString())
@@ -463,6 +510,27 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
     total: totalRow.total,
   })
 })
+
+// What the filters of the list offer: the shipping methods, for a role that
+// sees the orders but not the settings, and the highest total. Before /:id,
+// which would take it for a number.
+ordersRoutes.get(
+  '/filters',
+  requirePermission(PERMISSIONS.VIEW_ORDERS),
+  async (c) => {
+    const query = readQuery(c, langQuery)
+    if (query.response) return query.response
+    const db = getDb(c.env.DB)
+    const [methods, [highest]] = await Promise.all([
+      findMethods(db, query.data.lang),
+      db.select({ total: max(orders.total) }).from(orders),
+    ])
+    return c.json({
+      shippingMethods: methods.map(({ id, name }) => ({ id, name })),
+      maxTotal: highest.total ?? 0,
+    })
+  },
+)
 
 ordersRoutes.get(
   '/:id',
@@ -570,21 +638,23 @@ ordersRoutes.patch(
     if (!id) return notFound(c)
     const body = await readJson(c, updateOrderBody)
     if (body.response) return body.response
-    const { items, shippingMethodId, ...values } = body.data
+    const { version, ...data } = body.data
+    const { items, shippingMethodId, ...values } = data
 
     const db = getDb(c.env.DB)
     const found = await readOrder(db, id)
     if (!found) return notFound(c)
     const { order, items: current } = found
+    if (isStale(order, version)) return fail(c, 'order_changed')
     if (
       order.status !== 'new' &&
-      Object.keys(body.data).some((key) => key !== 'note')
+      Object.keys(data).some((key) => key !== 'note')
     ) {
       return fail(c, 'order_locked')
     }
 
     // Nothing to change, and nothing for the history
-    if (!Object.keys(body.data).length) {
+    if (!Object.keys(data).length) {
       return c.json({ order: await orderDetails(db, id) })
     }
 
@@ -673,7 +743,7 @@ ordersRoutes.patch(
         {
           type: 'edited',
           user: c.get('user'),
-          details: { fields: Object.keys(body.data) },
+          details: { fields: Object.keys(data) },
         },
         items
           ? [
@@ -758,6 +828,7 @@ ordersRoutes.post(
     const found = await readOrder(db, id)
     if (!found) return notFound(c)
     const { order, items } = found
+    if (isStale(order, body.data.version)) return fail(c, 'order_changed')
     if (!NEXT_STATUSES[order.status].includes(status)) {
       return fail(c, 'status_not_allowed')
     }
@@ -800,6 +871,7 @@ ordersRoutes.post(
     const found = await readOrder(db, id)
     if (!found) return notFound(c)
     const { order, items } = found
+    if (isStale(order, body.data.version)) return fail(c, 'order_changed')
     if (!canReturn(order.status)) return fail(c, 'status_not_allowed')
     if (isReturnOver(order)) return fail(c, 'return_expired')
 
@@ -890,6 +962,7 @@ ordersRoutes.post(
     const found = await readOrder(db, id)
     if (!found) return notFound(c)
     const { order } = found
+    if (isStale(order, body.data.version)) return fail(c, 'order_changed')
     const isPay = body.data.action === 'pay'
     const balance = orderBalance(order)
     if (isPay ? balance <= 0 : balance >= 0) return fail(c, 'nothing_due')

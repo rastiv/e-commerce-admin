@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { currencyQueryOptions } from '@/api/settings'
 import { createMoneyFormat } from '@/lib/format'
 import { useLanguage } from './use-language'
+import type { Currency } from 'shopdesk-shared/currencies'
 
 // Money in the shop's currency and the active language. The protected layout
 // loads the currency first. If that failed, the amount shows with no
@@ -19,4 +20,14 @@ export function useMoney() {
     currency ? `${label} (${currency})` : label
 
   return { formatMoney, withCurrency }
+}
+
+// Money in a currency of its own, such as an order's, which may no longer be
+// the shop's
+export function useMoneyIn(currency: Currency) {
+  const language = useLanguage()
+  return useMemo(
+    () => createMoneyFormat(language, currency),
+    [language, currency],
+  )
 }

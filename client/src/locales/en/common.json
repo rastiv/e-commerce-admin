@@ -109,7 +109,9 @@
     "clearFilter": "Clear: {{label}}",
     "clearSearch": "Clear the search",
     "all": "All",
-    "details": "Show or hide the details of {{name}}"
+    "details": "Show or hide the details of {{name}}",
+    "from": "From",
+    "to": "To"
   },
   "form": {
     "goBack": "Go back",
@@ -252,6 +254,10 @@
     "method_limit": "There are too many shipping methods. Delete one first.",
     "has_orders_one": "It has {{count, number}} order. Deactivate the customer instead.",
     "has_orders_other": "It has {{count, number}} orders. Deactivate the customer instead.",
-    "order_not_cancelled": "Only a cancelled order with nothing left to refund can be deleted."
+    "order_not_cancelled": "Only a cancelled order with nothing left to refund can be deleted.",
+    "order_changed": "Someone else changed the order. Check it and try again.",
+    "status_not_allowed": "The order can no longer be changed to this status.",
+    "return_expired": "The time for a return is over.",
+    "nothing_due": "There is nothing to pay or to refund."
   }
 }

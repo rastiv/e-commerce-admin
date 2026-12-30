@@ -1,5 +1,6 @@
 import { Link, useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { lastListSearch } from '@/lib/last-list'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,7 +16,6 @@ import type { CommonKey } from '@/lib/i18n'
 // the data, such as a user's name, is shown as it is.
 export type Crumb = {
   pathname: string
-  search?: Record<string, unknown>
 } & (
   { labelKey: CommonKey; label?: never } | { label: string; labelKey?: never }
 )
@@ -43,7 +43,11 @@ export function Breadcrumbs({ className = '' }: BreadcrumbsProps) {
                 <BreadcrumbLink
                   className="max-w-20 truncate md:max-w-none"
                   render={
-                    <Link to={item.pathname} search={item.search ?? {}} />
+                    <Link
+                      to={item.pathname}
+                      // Back to the list as it was left
+                      search={lastListSearch(item.pathname) as never}
+                    />
                   }
                 >
                   {item.labelKey ? t(item.labelKey) : item.label}

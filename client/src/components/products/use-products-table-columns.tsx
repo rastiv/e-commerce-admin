@@ -7,6 +7,7 @@ import { useLabels } from '@/hooks/use-labels'
 import { useMoney } from '@/hooks/use-money'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { PERMISSIONS } from '@/lib/roles'
+import { AMOUNT_COLUMN } from '@/lib/table-features'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
 import { MobileRow } from '../common/mobile-row'
@@ -140,6 +141,7 @@ export function useProductsTableColumns(): {
       label: t('columns.price'),
       // Stored in cents
       cell: (product) => formatMoney(product.price),
+      className: AMOUNT_COLUMN,
     },
     {
       id: 'stock',
@@ -217,6 +219,7 @@ export function useProductsTableColumns(): {
             header: label,
             cell: ({ row }) => cell(row.original),
             meta: {
+              headerClassName: className,
               cellClassName: cn('align-top pt-2.5', className),
               columnName: label,
             },

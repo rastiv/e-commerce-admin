@@ -69,6 +69,17 @@ export function OrdersScreen() {
   })
 
   const handleDelete = async (order: Order) => {
+    // The API refuses it too. A dialog, as the reason needs reading, and there
+    // is nothing to confirm.
+    if (order.status !== 'cancelled' || order.balance !== 0) {
+      await confirm({
+        title: t('cannotDelete'),
+        description: t('common:apiErrors.order_not_cancelled'),
+        confirmText: t('common:dialog.ok'),
+        hideCancel: true,
+      })
+      return
+    }
     const confirmed = await confirm({
       title: t('delete.title'),
       description: (
@@ -109,7 +120,7 @@ export function OrdersScreen() {
             total={orders?.total ?? 0}
           />
         }
-        columns={actions ? [...columns, actions] : columns}
+        columns={[...columns, actions]}
         defaultSort={ORDERS_DEFAULT_SORT}
         sortableColumns={{
           createdAt: t('columns.createdAt'),

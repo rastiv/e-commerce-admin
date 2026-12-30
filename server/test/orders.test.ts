@@ -19,6 +19,7 @@ type Item = {
 }
 type Order = {
   id: number
+  version: number
   status: string
   paymentStatus: string
   shippingName: string
@@ -412,6 +413,40 @@ describe('GET /api/orders', () => {
     expect((await list('to=2026-05-01T10:00:00.000Z')).total).toBe(0)
     expect((await list(`customerId=${customerId}`)).total).toBe(2)
   })
+
+  it('filters by the payment, the shipping and the total', async () => {
+    const { data } = await list('sort=id')
+    const { total } = data[0] as unknown as { total: number }
+    for (const [query, count] of [
+      ['paymentMethod=card', 2],
+      ['paymentMethod=bank_transfer', 0],
+      [`shippingMethodId=${methodId}`, 2],
+      [`shippingMethodId=${methodId + 1}`, 0],
+      // Both ends are included
+      [`minTotal=${total}&maxTotal=${total}`, 2],
+      [`minTotal=${total + 1}`, 0],
+      [`maxTotal=${total - 1}`, 0],
+      ['maxTotal=0', 0],
+    ] as const) {
+      expect([query, (await list(query)).total]).toEqual([query, count])
+    }
+  })
+
+  it('gives the filters to a role without the settings', async () => {
+    const { order } = await call('GET', '/1')
+    const { cookie: guest } = await signInAs('guest')
+    const response = await send('GET', '/api/orders/filters?lang=en', {
+      cookie: guest,
+    })
+    expect(await response.json()).toEqual({
+      // Only what a filter needs
+      shippingMethods: [1, 2].map((id) => ({
+        id,
+        name: expect.any(String),
+      })),
+      maxTotal: order.total,
+    })
+  })
 })
 
 describe('what an order holds on to', () => {
@@ -547,5 +582,68 @@ describe('the time for a return', () => {
       status: 409,
       error: 'return_expired',
     })
+  })
+
+  it('splits the delivered orders in the list from the completed', async () => {
+    const ids = async (status: string) =>
+      (
+        await (
+          await send('GET', `/api/orders?sort=id&status=${status}`, { cookie })
+        ).json<{ data: Array<{ id: number; isCompleted: boolean }> }>()
+      ).data.map(({ id, isCompleted }) => [id, isCompleted])
+    const one = [{ variantId: sizes[0], quantity: 1 }]
+    const make = async (isPaid: boolean, days: number) => {
+      const { id } = await create({ items: one })
+      if (isPaid) await call('POST', `/${id}/payment`, { action: 'pay' })
+      await moveTo(id, 'processing', 'packed', 'shipped', 'delivered')
+      await deliveredDaysAgo(id, days)
+      return id
+    }
+    const over = await make(true, 16)
+    const recent = await make(true, 14)
+    // Something is still owed
+    const unpaid = await make(false, 16)
+
+    expect(await ids('completed')).toEqual([[over, true]])
+    expect(await ids('delivered')).toEqual([
+      [recent, false],
+      [unpaid, false],
+    ])
+  })
+})
+
+describe('a change made from an old version', () => {
+  it('is refused by every action, and changes nothing', async () => {
+    const { id, version, items } = await create()
+    await call('PATCH', `/${id}`, { note: 'Call first' })
+    const { order } = await call('GET', `/${id}`)
+    expect(order.version).toBe(version + 1)
+
+    const old = { version }
+    const refused = { status: 409, error: 'order_changed' }
+    for (const [method, path, change] of [
+      ['PATCH', '', { note: 'Other' }],
+      ['POST', '/status', { status: 'processing' }],
+      ['POST', '/payment', { action: 'pay' }],
+      ['POST', '/returns', { items: [{ id: items[0].id, quantity: 1 }] }],
+    ] as const) {
+      expect(
+        await call(method, `/${id}${path}`, { ...change, ...old }),
+      ).toMatchObject(refused)
+    }
+    expect((await call('GET', `/${id}`)).order).toEqual(order)
+
+    const next = { version: order.version }
+    const { order: paid } = await call('POST', `/${id}/payment`, {
+      action: 'pay',
+      ...next,
+    })
+    expect(paid.paymentStatus).toBe('paid')
+  })
+
+  it('is not listed as a changed field in the history', async () => {
+    const { id, version } = await create()
+    const { order } = await call('PATCH', `/${id}`, { note: 'Hi', version })
+    expect(order.events.at(-1)?.details).toEqual({ fields: ['note'] })
   })
 })

@@ -1,20 +1,31 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ORDER_STATUSES, PAYMENT_STATUSES } from 'shopdesk-shared/orders'
 import {
-  customerOptionQueryOptions,
-  customerOptionsQueryOptions,
-} from '@/api/customers'
+  ORDER_STATUS_FILTERS,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+} from 'shopdesk-shared/orders'
+import { amountOf, orderFiltersQueryOptions } from '@/api/orders'
+import { useListLanguage } from '@/hooks/use-list-language'
 import { isISODate, parseISODate } from '@/lib/utils'
+import { AmountFilter } from '../common/amount-filter'
 import { DateFilter } from '../common/date-filter'
-import { FilterToggles } from '../common/filter-toggles'
+import { FilterSelect } from '../common/filter-select'
 import { FiltersPanel } from '../common/filters-panel'
-import { RemoteCombobox } from '../common/remote-combobox'
+import {
+  OrderStatusIcon,
+  PaymentMethodIcon,
+  PaymentStatusIcon,
+} from './order-badges'
 import type { OrdersPageSearchType } from '@/types/search'
 
 const NO_FILTERS = {
   status: undefined,
   paymentStatus: undefined,
-  customerId: undefined,
+  paymentMethod: undefined,
+  shippingMethodId: undefined,
+  minTotal: undefined,
+  maxTotal: undefined,
   from: undefined,
   to: undefined,
 } satisfies OrdersPageSearchType
@@ -33,7 +44,7 @@ export function OrdersFilters({
   onChangeSearch,
   total,
 }: OrdersFiltersProps) {
-  const { t } = useTranslation(['orders', 'common'])
+  const { t } = useTranslation('orders')
 
   const from = isISODate(search.from) ? search.from : undefined
   const to = isISODate(search.to) ? search.to : undefined
@@ -49,50 +60,89 @@ export function OrdersFilters({
       onClear={() => change(NO_FILTERS)}
       showLabel={t('filters.show', { count: total })}
     >
-      <FilterToggles
+      <FilterSelect
         label={t('columns.status')}
         value={search.status}
         onChange={(status) => change({ status })}
-        options={ORDER_STATUSES.map((status) => ({
+        options={ORDER_STATUS_FILTERS.map((status) => ({
           value: status,
-          label: t(`statuses.${status}`),
+          label:
+            status === 'completed' ? t('completed') : t(`statuses.${status}`),
+          icon: <OrderStatusIcon status={status} />,
         }))}
       />
-      <FilterToggles
+      <FilterSelect
         label={t('columns.payment')}
         value={search.paymentStatus}
         onChange={(paymentStatus) => change({ paymentStatus })}
         options={PAYMENT_STATUSES.map((status) => ({
           value: status,
           label: t(`paymentStatuses.${status}`),
+          icon: <PaymentStatusIcon status={status} />,
         }))}
       />
+      <FilterSelect
+        label={t('filters.paymentMethod')}
+        value={search.paymentMethod}
+        onChange={(paymentMethod) => change({ paymentMethod })}
+        options={PAYMENT_METHODS.map((method) => ({
+          value: method,
+          label: t(`paymentMethods.${method}`),
+          icon: <PaymentMethodIcon method={method} />,
+        }))}
+      />
+      <LoadedFilters search={search} change={change} />
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t('filters.period')}</span>
-        <DateFilter
-          label={t('filters.from')}
-          value={from}
-          onChange={(day) => change({ from: day })}
-          disabled={to ? { after: parseISODate(to) } : undefined}
-        />
-        <DateFilter
-          label={t('filters.to')}
-          value={to}
-          onChange={(day) => change({ to: day })}
-          disabled={from ? { before: parseISODate(from) } : undefined}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{t('columns.customer')}</span>
-        <RemoteCombobox
-          label={t('columns.customer')}
-          placeholder={t('common:table.all')}
-          value={search.customerId}
-          onChange={(customerId) => change({ customerId })}
-          optionsQuery={customerOptionsQueryOptions}
-          selectedQuery={customerOptionQueryOptions}
-        />
+        <div className="grid grid-cols-2 gap-2">
+          <DateFilter
+            label={t('filters.from')}
+            value={from}
+            onChange={(day) => change({ from: day })}
+            disabled={to ? { after: parseISODate(to) } : undefined}
+          />
+          <DateFilter
+            label={t('filters.to')}
+            value={to}
+            onChange={(day) => change({ to: day })}
+            disabled={from ? { before: parseISODate(from) } : undefined}
+          />
+        </div>
       </div>
     </FiltersPanel>
+  )
+}
+
+// The filters whose choices come from the API, loaded once the panel is open
+function LoadedFilters({
+  search,
+  change,
+}: {
+  search: OrdersPageSearchType
+  change: (changes: OrdersPageSearchType) => void
+}) {
+  const { t } = useTranslation('orders')
+  const { data } = useQuery(orderFiltersQueryOptions(useListLanguage()))
+  return (
+    <>
+      <FilterSelect
+        label={t('filters.shippingMethod')}
+        value={search.shippingMethodId}
+        onChange={(shippingMethodId) => change({ shippingMethodId })}
+        options={(data?.shippingMethods ?? []).map(({ id, name }) => ({
+          value: id,
+          label: name,
+        }))}
+      />
+      <AmountFilter
+        label={t('filters.total')}
+        value={{
+          min: amountOf(search.minTotal),
+          max: amountOf(search.maxTotal),
+        }}
+        highest={data?.maxTotal ?? 0}
+        onChange={({ min, max }) => change({ minTotal: min, maxTotal: max })}
+      />
+    </>
   )
 }

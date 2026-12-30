@@ -36,6 +36,7 @@ export function DateFilter({
           render={
             <Button
               variant="outline"
+              aria-label={value && `${label}: ${formatISODate(value)}`}
               className={cn(
                 'w-full justify-start gap-2 px-3 font-normal',
                 !value && 'text-muted-foreground',
@@ -43,11 +44,15 @@ export function DateFilter({
             />
           }
         >
-          <CalendarIcon className="opacity-50" />
-          <span>
-            {label}
-            {value && `: ${formatISODate(value)}`}
-          </span>
+          {value ? (
+            // Two of these fit on a line of a phone without the icon
+            <span className="truncate">{formatISODate(value)}</span>
+          ) : (
+            <>
+              <CalendarIcon className="opacity-50" />
+              {label}
+            </>
+          )}
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0">
           <Calendar

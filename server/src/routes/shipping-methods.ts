@@ -34,7 +34,7 @@ const readId = (text: string) => (/^[1-9]\d{0,14}$/.test(text) ? +text : null)
 // MAX_SHIPPING_METHODS, so each comes with all its translations, for the
 // edit form. The name and description are in the language asked for, or else
 // in the default one.
-const findMethods = async (db: Db, lang?: string, id?: number) => {
+export const findMethods = async (db: Db, lang?: string, id?: number) => {
   const [methods, translations, [fallback]] = await db.batch([
     db
       .select()

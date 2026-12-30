@@ -1,6 +1,7 @@
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { ArrowLeft, Check, LoaderCircleIcon, RefreshCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { lastListSearch } from '@/lib/last-list'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 
@@ -22,20 +23,12 @@ export function FormFooter({
   const isChanged = Object.keys(form.formState.dirtyFields).length > 0
   const router = useRouter()
   const { pathname } = useLocation()
-  const tableState = JSON.parse(
-    window.localStorage.getItem('tableState') ?? '{}',
-  )
 
   const goBack = () => {
-    if (
-      tableState.pathname &&
-      pathname.includes(tableState.pathname) &&
-      Object.keys(tableState.search ?? {}).length > 0
-    ) {
-      router.navigate({
-        to: tableState.pathname,
-        search: tableState.search,
-      })
+    const list = `/${pathname.split('/')[1]}`
+    const search = lastListSearch(list)
+    if (Object.keys(search).length > 0) {
+      router.navigate({ to: list, search: search as never })
     } else {
       router.history.go(-1)
     }

@@ -32,9 +32,10 @@ vi.mock('@tanstack/react-router', () => ({
     to,
     params,
     ...props
-  }: ComponentProps<'a'> & { to: string; params: { customerId: string } }) => (
-    <a href={to.replace('$customerId', params.customerId)} {...props} />
-  ),
+  }: ComponentProps<'a'> & {
+    to: string
+    params: Record<string, string>
+  }) => <a href={to.replace(/\$(\w+)/, (_, key) => params[key])} {...props} />,
   useNavigate: () => router.navigate,
   useSearch: () => router.search,
 }))
@@ -97,11 +98,13 @@ beforeEach(async () => {
   role = ROLES.ADMINISTRATOR
   orders = [DELIVERED, RETURNED, CANCELLED]
   api.get.mockImplementation((path: string) => {
-    const customer = { id: 3, firstName: 'Mira', lastName: 'Ilieva' }
     const answers: Record<string, unknown> = {
       '/orders': { data: orders, total: orders.length },
-      '/customers': { data: [customer], total: 1 },
-      '/customers/3': { customer },
+      '/settings/currency': { currency: 'EUR' },
+      '/orders/filters': {
+        shippingMethods: [{ id: 2, name: 'Home delivery' }],
+        maxTotal: 29870,
+      },
     }
     return path in answers
       ? Promise.resolve({ data: answers[path] })
@@ -132,6 +135,14 @@ const openFilters = async () => {
   return within(await screen.findByRole('dialog', { name: 'Filters' }))
 }
 
+// Base UI ignores a click on an option that had no pointerdown
+const choose = async (select: HTMLElement, name: string) => {
+  fireEvent.click(select)
+  const option = await screen.findByRole('option', { name })
+  fireEvent.pointerDown(option, { pointerType: 'mouse' })
+  fireEvent.click(option)
+}
+
 const requestParams = () =>
   api.get.mock.calls.find(([path]) => path === '/orders')?.[1].params
 
@@ -139,8 +150,8 @@ describe('OrdersScreen', () => {
   it('shows the status, the payment and what is left to settle', async () => {
     await renderScreen()
     const delivered = rowOf('Mira Ilieva')
-    expect(delivered.getByText('Delivered')).toBeTruthy()
     expect(delivered.getByText('Completed')).toBeTruthy()
+    expect(delivered.queryByText('Delivered')).toBeNull()
     expect(delivered.getByText('€129.90')).toBeTruthy()
 
     const returned = rowOf('Jonas Weber')
@@ -164,8 +175,7 @@ describe('OrdersScreen', () => {
 
   it('sends the days of the period as moments, the last one included', async () => {
     await renderScreen({
-      status: 'shipped',
-      customerId: 3,
+      status: 'completed',
       from: '2026-12-01',
       to: '2026-12-05',
       _sort: 'total',
@@ -173,8 +183,7 @@ describe('OrdersScreen', () => {
     })
     // Sofia is two hours ahead of UTC in winter
     expect(requestParams()).toMatchObject({
-      status: 'shipped',
-      customerId: 3,
+      status: 'completed',
       from: '2026-11-30T22:00:00.000Z',
       to: '2026-12-05T22:00:00.000Z',
       sort: 'total',
@@ -182,12 +191,59 @@ describe('OrdersScreen', () => {
     })
     const panel = await openFilters()
     expect(panel.getByRole('button', { name: 'From: 1 Dec 2026' })).toBeTruthy()
-    await waitFor(() =>
-      expect(
-        panel.getByRole<HTMLInputElement>('combobox', { name: 'Customer' })
-          .value,
-      ).toBe('Mira Ilieva'),
+    expect(panel.getByRole('combobox', { name: 'Status' }).textContent).toBe(
+      'Completed',
     )
+    // The search finds the customer
+    expect(panel.queryByRole('combobox', { name: 'Customer' })).toBeNull()
+  })
+
+  it('filters by how the order is paid and delivered', async () => {
+    await renderScreen({ paymentMethod: 'card' })
+    const panel = await openFilters()
+    const payment = panel.getByRole('combobox', { name: 'Payment method' })
+    expect(payment.textContent).toBe('Card')
+    await choose(payment, 'All')
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: '/orders',
+      search: { _page: 1, paymentMethod: undefined },
+    })
+
+    await choose(
+      panel.getByRole('combobox', { name: 'Delivery method' }),
+      'Home delivery',
+    )
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: '/orders',
+      search: { _page: 1, paymentMethod: 'card', shippingMethodId: 2 },
+    })
+  })
+
+  it('filters by an amount up to the highest one', async () => {
+    await renderScreen({ maxTotal: 10000, minTotal: 'x' as never })
+    expect(requestParams()).toMatchObject({
+      minTotal: undefined,
+      maxTotal: 10000,
+    })
+    const panel = await openFilters()
+    const amount = within(panel.getByRole('group', { name: 'Total' }))
+    expect(await amount.findByText('€0.00 – €100.00')).toBeTruthy()
+    const from = amount.getByLabelText<HTMLInputElement>('From')
+    const to = amount.getByLabelText<HTMLInputElement>('To')
+    // The highest total, up to the next step
+    expect(to.max).toBe('30000')
+
+    fireEvent.change(from, { target: { value: '5000' } })
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: '/orders',
+      search: { _page: 1, minTotal: 5000, maxTotal: 10000 },
+    })
+    // At the end there is no limit
+    fireEvent.change(to, { target: { value: '30000' } })
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: '/orders',
+      search: { _page: 1, minTotal: 5000, maxTotal: undefined },
+    })
   })
 
   it('leaves out a day in the URL that is not one', async () => {
@@ -209,7 +265,7 @@ describe('OrdersScreen', () => {
       search: { _page: 1, to: '2026-12-10' },
     })
 
-    fireEvent.click(panel.getByRole('button', { name: 'Packed' }))
+    await choose(panel.getByRole('combobox', { name: 'Status' }), 'Packed')
     expect(router.navigate).toHaveBeenLastCalledWith({
       to: '/orders',
       search: { _page: 1, to: '2026-12-20', status: 'packed' },
@@ -224,7 +280,6 @@ describe('OrdersScreen', () => {
 
   it('deletes only a cancelled order, after a confirmation', async () => {
     await renderScreen()
-    expect(screen.getAllByRole('button', { name: /^Actions/ })).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Actions for order 9' }))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
     const dialog = within(await screen.findByRole('dialog'))
@@ -238,10 +293,19 @@ describe('OrdersScreen', () => {
     expect(toast.success).toHaveBeenCalled()
   })
 
-  it('has no menu for a cancelled order with money to refund', async () => {
-    orders = [{ ...CANCELLED, balance: -500 }]
+  it.each([
+    ['is not cancelled', DELIVERED],
+    ['has money to refund', { ...CANCELLED, balance: -500 }],
+  ])('says why an order that %s cannot be deleted', async (_, order) => {
+    orders = [order]
     await renderScreen()
-    expect(screen.queryByRole('button', { name: /^Actions/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /^Actions/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText(/^Only a cancelled order/)).toBeTruthy()
+    fireEvent.click(dialog.getByRole('button', { name: 'OK' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(api.delete).not.toHaveBeenCalled()
   })
 
   it('leads to the customer only for a role that may open one', async () => {
@@ -251,10 +315,20 @@ describe('OrdersScreen', () => {
     ).toBe('/customers/3')
   })
 
+  it('leads to the page of an order', async () => {
+    await renderScreen()
+    expect(
+      screen.getByRole('link', { name: 'Order 7' }).getAttribute('href'),
+    ).toBe('/orders/7')
+  })
+
   it('is read only for a guest', async () => {
     role = ROLES.GUEST
     await renderScreen()
     expect(screen.queryByRole('link', { name: 'Mira Ilieva' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Actions/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for order 7' }))
+    const view = await screen.findByRole('menuitem', { name: 'View' })
+    expect(view.getAttribute('href')).toBe('/orders/7')
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull()
   })
 })
