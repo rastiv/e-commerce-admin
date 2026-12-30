@@ -1,0 +1,59 @@
+{
+  "title": "Orders",
+  "name": "Order {{id}}",
+  "empty": "No orders found",
+  "completed": "Completed",
+  "toPay": "To pay: {{amount}}",
+  "toRefund": "To refund: {{amount}}",
+  "columns": {
+    "id": "No.",
+    "customer": "Customer",
+    "createdAt": "Date",
+    "status": "Status",
+    "payment": "Payment",
+    "itemCount": "Items",
+    "total": "Total",
+    "updatedAt": "Updated at"
+  },
+  "statuses": {
+    "new": "New",
+    "processing": "Processing",
+    "packed": "Packed",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "partially_returned": "Partially returned",
+    "returned": "Returned"
+  },
+  "paymentStatuses": {
+    "unpaid": "Unpaid",
+    "paid": "Paid",
+    "partially_refunded": "Partially refunded",
+    "refunded": "Refunded"
+  },
+  "paymentMethods": {
+    "cash_on_delivery": "Cash on delivery",
+    "bank_transfer": "Bank transfer",
+    "card": "Card"
+  },
+  "filters": {
+    "search": "Number, name or email…",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "show_one": "Show {{count, number}} order",
+    "show_other": "Show {{count, number}} orders"
+  },
+  "actions": {
+    "menu": "Actions for order {{id}}"
+  },
+  "delete": {
+    "title": "Delete order",
+    "description": "Are you sure you want to delete"
+  },
+  "toast": {
+    "deleted": "Order deleted",
+    "deleteFailed": "The order was not deleted. {{message}}",
+    "loadFailed": "The orders could not be loaded. {{message}}"
+  }
+}

@@ -49,6 +49,8 @@ type DataTableProps<TData extends RowData> = {
   // After the sorting and the columns, such as a button that opens filters
   toolbarEnd?: React.ReactNode
   sortableColumns?: Record<string, string>
+  // How the list comes when the URL does not say
+  defaultSort?: { sort: string; order: 'asc' | 'desc' }
   hiddenColumns?: Array<string>
   emptyText?: string
 }
@@ -63,6 +65,7 @@ export function DataTable<TData extends RowData>({
   filterComponentProps,
   toolbarEnd,
   sortableColumns = {},
+  defaultSort = { sort: 'id', order: 'asc' },
   hiddenColumns,
   emptyText,
 }: DataTableProps<TData>) {
@@ -118,8 +121,8 @@ export function DataTable<TData extends RowData>({
             <TableSortGroup
               sortableColumns={sortableColumns}
               values={{
-                sort: (search as Search)._sort ?? 'id',
-                order: (search as Search)._order ?? 'asc',
+                sort: (search as Search)._sort ?? defaultSort.sort,
+                order: (search as Search)._order ?? defaultSort.order,
               }}
               onChange={({ sort, order }) => {
                 updateSearch({

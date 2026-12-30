@@ -23,6 +23,12 @@ export function parseISODate(value: string) {
   return new Date(year, month - 1, day)
 }
 
+// For a value that may be anything, such as one from the URL
+export const isISODate = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  toISODate(parseISODate(value)) === value
+
 export function removeKeys<T extends object, TKey extends keyof T>(
   obj: T,
   keys: Array<TKey>,

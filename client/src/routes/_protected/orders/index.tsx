@@ -1,7 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { translationKey } from '@/lib/i18n'
-import { UnderConstruction } from '@/components/common/under-construction'
+import { ordersQueryOptions } from '@/api/orders'
+import { OrdersScreen } from '@/components/orders/orders-screen'
 
 export const Route = createFileRoute('/_protected/orders/')({
   beforeLoad: ({ context }) => {
@@ -9,14 +10,12 @@ export const Route = createFileRoute('/_protected/orders/')({
       throw redirect({ to: '/unauthorized' })
     }
   },
-  loader: () => {
+  loader: ({ context: { queryClient }, location: { search } }) => {
+    // Not awaited: the screen shows a spinner, and any error
+    void queryClient.prefetchQuery(ordersQueryOptions(search))
     return {
       crumbs: [{ pathname: '/orders', labelKey: translationKey('nav.orders') }],
     }
   },
-  component: RouteComponent,
+  component: OrdersScreen,
 })
-
-function RouteComponent() {
-  return <UnderConstruction titleKey="nav.orders" />
-}

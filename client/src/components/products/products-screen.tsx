@@ -14,8 +14,8 @@ import { PERMISSIONS } from '@/lib/roles'
 import { Button } from '../ui/button'
 import { DataTable } from '../common/data-table'
 import { Spinner } from '../common/spinner'
+import { TableSearch } from '../common/table-search'
 import { ProductsFilters } from './products-filters'
-import { ProductsSearch } from './products-search'
 import { useProductsTableActions } from './use-products-table-actions'
 import { useProductsTableColumns } from './use-products-table-columns'
 import type { Product } from '@/types/product'
@@ -113,7 +113,8 @@ export function ProductsScreen() {
         tableName="products"
         total={products?.total ?? 0}
         routerKey="/products"
-        filterComponent={ProductsSearch}
+        filterComponent={TableSearch}
+        filterComponentProps={{ label: t('filters.search') }}
         toolbarEnd={
           <ProductsFilters
             search={search}

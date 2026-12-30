@@ -1,0 +1,59 @@
+{
+  "title": "Поръчки",
+  "name": "Поръчка {{id}}",
+  "empty": "Няма намерени поръчки",
+  "completed": "Завършена",
+  "toPay": "За плащане: {{amount}}",
+  "toRefund": "За връщане: {{amount}}",
+  "columns": {
+    "id": "№",
+    "customer": "Клиент",
+    "createdAt": "Дата",
+    "status": "Статус",
+    "payment": "Плащане",
+    "itemCount": "Бройки",
+    "total": "Сума",
+    "updatedAt": "Обновена"
+  },
+  "statuses": {
+    "new": "Нова",
+    "processing": "Обработва се",
+    "packed": "Опакована",
+    "shipped": "Изпратена",
+    "delivered": "Доставена",
+    "cancelled": "Отказана",
+    "partially_returned": "Частично върната",
+    "returned": "Върната"
+  },
+  "paymentStatuses": {
+    "unpaid": "Неплатена",
+    "paid": "Платена",
+    "partially_refunded": "Частично възстановена",
+    "refunded": "Възстановена"
+  },
+  "paymentMethods": {
+    "cash_on_delivery": "Наложен платеж",
+    "bank_transfer": "Банков превод",
+    "card": "Карта"
+  },
+  "filters": {
+    "search": "Номер, име или имейл…",
+    "period": "Период",
+    "from": "От",
+    "to": "До",
+    "show_one": "Покажи {{count, number}} поръчка",
+    "show_other": "Покажи {{count, number}} поръчки"
+  },
+  "actions": {
+    "menu": "Действия за поръчка {{id}}"
+  },
+  "delete": {
+    "title": "Изтриване на поръчка",
+    "description": "Сигурни ли сте, че искате да изтриете"
+  },
+  "toast": {
+    "deleted": "Поръчката е изтрита",
+    "deleteFailed": "Поръчката не беше изтрита. {{message}}",
+    "loadFailed": "Поръчките не можаха да се заредят. {{message}}"
+  }
+}

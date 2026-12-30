@@ -83,6 +83,24 @@ export const customersQueryOptions = (search: CustomersPageSearchType) =>
     placeholderData: (previousData) => previousData,
   })
 
+const toOption = ({ id, firstName, lastName }: Customer) => ({
+  id,
+  label: `${firstName} ${lastName}`,
+})
+
+// The choices for a customer field or filter: the first ones by name, or
+// those whose name, email or city has the text
+export const customerOptionsQueryOptions = (q: string) => ({
+  queryKey: ['customers', 'options', { q }],
+  queryFn: async () =>
+    (await getCustomers({ q, _sort: 'name', _limit: 20 })).data.map(toOption),
+})
+
+export const customerOptionQueryOptions = (customerId: number) => ({
+  queryKey: ['customers', 'option', { customerId }],
+  queryFn: async () => toOption(await getCustomer(customerId)),
+})
+
 export const getCustomer = async (customerId: number): Promise<Customer> => {
   const { data } = await apiClient.get<{ customer: ApiCustomer }>(
     `/customers/${customerId}`,
