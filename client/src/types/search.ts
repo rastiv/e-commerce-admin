@@ -1,5 +1,6 @@
 import type { Audience } from 'shopdesk-shared/audiences'
 import type { Color } from 'shopdesk-shared/colors'
+import type { CustomerSegment, CustomerType } from 'shopdesk-shared/customers'
 import type {
   OrderStatusFilter,
   PaymentMethod,
@@ -19,7 +20,11 @@ export type UsersPageSearchType = BaseSearch & {
 }
 
 export type CustomersPageSearchType = BaseSearch & {
+  // A part of the name, the email or the city
   q?: string
+  segment?: CustomerSegment
+  type?: CustomerType
+  marketingConsent?: boolean
   gender?: 'male' | 'female'
 }
 

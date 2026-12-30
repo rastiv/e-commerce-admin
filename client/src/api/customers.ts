@@ -1,17 +1,18 @@
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 import type {
   Customer,
   CustomerAddress,
-  CustomerForm,
-  CustomersList,
+  CustomerDetails,
+  CustomerWithAddresses,
+  NewCustomer,
 } from '@/types/customers'
 import type { CustomersPageSearchType } from '@/types/search'
 
 // A customer as the API sends it: a missing value is null
-type ApiCustomer = Omit<
-  Customer,
-  'country' | 'city' | 'address' | 'phone' | 'gender' | 'birthDate'
+type FromApi<TCustomer extends Customer> = Omit<
+  TCustomer,
+  'country' | 'city' | 'phone' | 'gender' | 'birthDate'
 > & {
   country: Customer['country'] | null
   city: string | null
@@ -20,50 +21,19 @@ type ApiCustomer = Omit<
   birthDate: string | null
 }
 
-const defaultAddress = ({ addresses }: Pick<Customer, 'addresses'>) =>
-  addresses?.find(({ isDefault }) => isDefault)
-
-const fromApiCustomer = (customer: ApiCustomer): Customer => ({
-  ...customer,
+const optionalValues = (customer: FromApi<Customer>) => ({
   country: customer.country ?? '',
   city: customer.city ?? '',
-  address: defaultAddress(customer)?.address ?? '',
   phone: customer.phone ?? '',
   gender: customer.gender ?? undefined,
   birthDate: customer.birthDate ?? undefined,
 })
 
-// The form has one address, the default one. The others stay as they are.
-const toAddresses = (
-  { firstName, lastName, phone, country, city, address }: CustomerForm,
-  current: Array<CustomerAddress> = [],
-): Array<CustomerAddress> => {
-  const others = current.filter(({ isDefault }) => !isDefault)
-  // Cleared in the form: the next one becomes the default
-  if (!country) {
-    return others.map((other, index) => ({ ...other, isDefault: index === 0 }))
-  }
-  const old = defaultAddress({ addresses: current })
-  const isSamePlace =
-    old?.country === country &&
-    old.city === city &&
-    (old.address ?? '') === (address ?? '')
-  return [
-    {
-      firstName,
-      lastName,
-      phone: phone || null,
-      ...old,
-      country,
-      city,
-      address: address || null,
-      // The form does not show it, and another place has another one
-      postalCode: isSamePlace ? old.postalCode : null,
-      isDefault: true,
-    },
-    ...others,
-  ]
-}
+type OneCustomer = { customer: FromApi<CustomerWithAddresses> }
+const fromAnswer = ({ customer }: OneCustomer): CustomerWithAddresses => ({
+  ...customer,
+  ...optionalValues(customer),
+})
 
 // The fields the API accepts. A missing gender or birth date is sent as
 // null, so that clearing one in the form also clears it in the database.
@@ -75,7 +45,7 @@ const toApiBody = ({
   gender,
   birthDate,
   isActive,
-}: CustomerForm) => ({
+}: CustomerDetails) => ({
   email,
   firstName,
   lastName,
@@ -85,29 +55,38 @@ const toApiBody = ({
   isActive,
 })
 
+type CustomersPage = { data: Array<Customer>; total: number }
+
+// The newest customers come first, unless the URL says otherwise
+export const CUSTOMERS_DEFAULT_SORT = {
+  sort: 'createdAt',
+  order: 'desc',
+} as const
+
 // The table keeps its state in the URL as _page, _limit, _sort and _order
 const toListParams = (search: CustomersPageSearchType) => ({
   page: search._page,
   limit: search._limit,
-  sort: search._sort,
-  order: search._order,
+  sort: search._sort ?? CUSTOMERS_DEFAULT_SORT.sort,
+  order: search._order ?? CUSTOMERS_DEFAULT_SORT.order,
   q: search.q || undefined,
-  gender: search.gender || undefined,
+  segment: search.segment,
+  type: search.type,
+  marketingConsent: search.marketingConsent,
+  gender: search.gender,
 })
 
 export const getCustomers = async (
   search: CustomersPageSearchType,
-): Promise<{ data: Array<CustomersList>; total: number }> => {
+): Promise<CustomersPage> => {
   const { data } = await apiClient.get<{
-    data: Array<ApiCustomer>
+    data: Array<FromApi<Customer>>
     total: number
   }>('/customers', { params: toListParams(search) })
-
   return {
     data: data.data.map((customer) => ({
-      ...fromApiCustomer(customer),
-      avatarFallback:
-        `${customer.firstName.charAt(0)}${customer.lastName.charAt(0)}`.toLocaleUpperCase(),
+      ...customer,
+      ...optionalValues(customer),
     })),
     total: data.total,
   }
@@ -117,47 +96,63 @@ export const customersQueryOptions = (search: CustomersPageSearchType) =>
   queryOptions({
     queryKey: ['customers', search],
     queryFn: () => getCustomers(search),
-    placeholderData: (previousData) => previousData,
+    placeholderData: keepPreviousData,
   })
-
-export const getCustomer = async (customerId: number): Promise<Customer> => {
-  const { data } = await apiClient.get<{ customer: ApiCustomer }>(
-    `/customers/${customerId}`,
-  )
-  return fromApiCustomer(data.customer)
-}
 
 export const customerQueryOptions = (customerId: number) =>
   queryOptions({
-    queryKey: ['customer', { customerId }],
-    queryFn: () => getCustomer(customerId),
+    queryKey: ['customer', customerId],
+    queryFn: async () => {
+      const { data } = await apiClient.get<OneCustomer>(
+        `/customers/${customerId}`,
+      )
+      return fromAnswer(data)
+    },
   })
 
 export const createCustomer = async (
-  values: CustomerForm,
-): Promise<Customer> => {
-  const { data } = await apiClient.post<{ customer: ApiCustomer }>(
-    '/customers',
-    { ...toApiBody(values), addresses: toAddresses(values) },
-  )
-  return fromApiCustomer(data.customer)
+  values: NewCustomer,
+): Promise<CustomerWithAddresses> => {
+  const { firstName, lastName, phone, country, city, address } = values
+  const { data } = await apiClient.post<OneCustomer>('/customers', {
+    ...toApiBody(values),
+    addresses: country
+      ? [
+          {
+            firstName,
+            lastName,
+            phone: phone || null,
+            country,
+            city,
+            address: address || null,
+            isDefault: true,
+          },
+        ]
+      : [],
+  })
+  return fromAnswer(data)
 }
 
-export const editCustomer = async (
-  values: CustomerForm & Pick<Customer, 'id' | 'registeredAt' | 'addresses'>,
-): Promise<Customer> => {
-  const { data } = await apiClient.patch<{ customer: ApiCustomer }>(
-    `/customers/${values.id}`,
-    {
-      ...toApiBody(values),
-      // A guest's address is only in the orders
-      ...(values.registeredAt
-        ? { addresses: toAddresses(values, values.addresses) }
-        : {}),
-    },
+const patchCustomer = async (customerId: number, body: object) => {
+  const { data } = await apiClient.patch<OneCustomer>(
+    `/customers/${customerId}`,
+    body,
   )
-  return fromApiCustomer(data.customer)
+  return fromAnswer(data)
 }
+
+export const editCustomer = (customerId: number, values: CustomerDetails) =>
+  patchCustomer(customerId, toApiBody(values))
+
+// All of them: one that is left out is deleted
+export const saveAddresses = (
+  customerId: number,
+  addresses: Array<CustomerAddress>,
+) => patchCustomer(customerId, { addresses })
+
+// The only change of the consent the API takes: just the customer can give it
+export const withdrawConsent = (customerId: number) =>
+  patchCustomer(customerId, { marketingConsent: false })
 
 export const deleteCustomer = async (customerId: number): Promise<void> => {
   await apiClient.delete(`/customers/${customerId}`)

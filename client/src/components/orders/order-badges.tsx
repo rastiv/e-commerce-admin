@@ -13,6 +13,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
 import type { LucideIcon } from 'lucide-react'
 import type {
@@ -71,13 +72,15 @@ export function PaymentMethodIcon({ method }: { method: PaymentMethod }) {
 // completed, with a second line for one that was returned in part
 export function OrderStatusBadge({
   order,
+  className,
 }: {
   order: Pick<Order, 'status' | 'isCompleted'>
+  className?: string
 }) {
   const { t } = useTranslation('orders')
   const { status, isCompleted } = order
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className={cn('flex flex-col items-start gap-1', className)}>
       <Badge variant="outline" className="text-muted-foreground pl-1">
         <OrderStatusIcon status={isCompleted ? 'completed' : status} />
         {isCompleted ? t('completed') : t(`statuses.${status}`)}

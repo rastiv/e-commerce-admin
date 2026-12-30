@@ -1,9 +1,8 @@
+import type { CustomerSegment } from 'shopdesk-shared/customers'
 import type { CountryCode } from '@/lib/countries'
 
 export type Gender = 'male' | 'female'
 
-// A customer of the shop. Customers do not sign in to this app, so they
-// have no password here.
 export type CustomerAddress = {
   id?: number // none for a new one
   firstName: string
@@ -16,42 +15,46 @@ export type CustomerAddress = {
   isDefault: boolean
 }
 
+// A customer of the shop. Customers do not sign in to this app, so they
+// have no password here.
 export type Customer = {
   id: number
   firstName: string
   lastName: string
   email: string
+  phone: string
+  gender?: Gender
+  birthDate?: string // 'YYYY-MM-DD'
+  isActive: boolean
+  registeredAt: string | null // null for a guest
+  // When the customer agreed to get advertising, or null
+  marketingConsentAt: string | null
   // From the default address, or for a guest from the last order. Empty for a
   // customer with neither.
   country: CountryCode | ''
   city: string
-  address: string
-  phone: string
-  gender?: Gender
-  birthDate?: string // 'YYYY-MM-DD'
+  // Worked out by the API from the orders the customer kept, in cents
+  segment: CustomerSegment
+  orderCount: number
+  spent: number
+  averageOrder: number
+  lastOrderAt: string | null
   createdAt: string // ISO 8601 timestamp
   updatedAt: string // ISO 8601 timestamp
-  isActive: boolean
-  registeredAt: string | null // null for a guest
-  // Only with a single customer, not in the list
-  addresses?: Array<CustomerAddress>
 }
 
-export type CustomersList = Customer & { avatarFallback: string }
+export type CustomerWithAddresses = Customer & {
+  addresses: Array<CustomerAddress>
+}
 
-export type CustomerForm = Omit<
+export type CustomerDetails = Pick<
   Customer,
-  | 'id'
-  | 'country'
-  | 'address'
-  | 'phone'
-  | 'createdAt'
-  | 'updatedAt'
-  | 'registeredAt'
-  | 'addresses'
-> & {
-  // Empty until the user picks one
+  'firstName' | 'lastName' | 'email' | 'gender' | 'birthDate' | 'isActive'
+> & { phone?: string }
+
+// A new customer, with the first address if one is filled in
+export type NewCustomer = CustomerDetails & {
   country: string
+  city: string
   address?: string
-  phone?: string
 }

@@ -1,225 +1,205 @@
-import { Ban, Check, ChevronDown } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { useAuth } from '@/context/auth-context'
-import { PERMISSIONS } from '@/lib/roles'
-import { cn } from '@/lib/utils'
-import { useLabels } from '@/hooks/use-labels'
 import { useFormat } from '@/hooks/use-format'
-import { Button } from '../ui/button'
-import { Badge } from '../ui/badge'
-import type { CustomersList } from '@/types/customers'
+import { useLabels } from '@/hooks/use-labels'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { useMoney } from '@/hooks/use-money'
+import { AMOUNT_COLUMN, TABLE_LINK } from '@/lib/table-features'
+import { cn } from '@/lib/utils'
+import { MobileRow } from '../common/mobile-row'
+import { SegmentBadge, customerName, customerType } from './customer-badges'
+import type { ReactNode } from 'react'
+import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '@/lib/table-features'
-import type { ColumnDef, Row } from '@tanstack/react-table'
+import type { Customer } from '@/types/customers'
 
-function ColumnNameDesktop({
-  row,
-}: {
-  row: Row<AppTableFeatures, CustomersList>
-}) {
-  const { hasPermission } = useAuth()
-  const { id, firstName, lastName, email } = row.original
+const NONE = '–'
 
-  return (
-    <div className="flex flex-col items-start gap-0.5">
-      {hasPermission(PERMISSIONS.EDIT_CUSTOMER) ? (
-        <Link
-          to="/customers/$customerId"
-          params={{ customerId: id.toString() }}
-          className="leading-3.5 underline"
-        >
-          {`${firstName} ${lastName}`}
-        </Link>
-      ) : (
-        <div className="leading-3.5">{`${firstName} ${lastName}`}</div>
-      )}
-
-      <span className="text-xs text-neutral-400">{email}</span>
-    </div>
-  )
-}
-
-function ColumnNameMobile({
-  row,
-}: {
-  row: Row<AppTableFeatures, CustomersList>
-}) {
+function CustomerNameCell({ customer }: { customer: Customer }) {
   const { t } = useTranslation('customers')
-  const { countryLabel, genderLabel } = useLabels()
-  const { formatDateTime, formatISODate } = useFormat()
-  const [expand, setExpand] = useState(false)
-  const {
-    email,
-    isActive,
-    gender,
-    country,
-    city,
-    birthDate,
-    createdAt,
-    updatedAt,
-  } = row.original
-
+  const name = customerName(customer)
   return (
-    <div className="flex flex-col">
-      <div className="flex justify-between items-center">
-        <ColumnNameDesktop row={row} />
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => setExpand(!expand)}
-        >
-          <ChevronDown
-            className={cn('h-4 w-4', expand ? 'rotate-180' : 'rotate-0')}
-          />
-        </Button>
-      </div>
-      <div
-        className={cn(
-          'grid-cols-[90px_1fr] gap-1 text-sm text-neutral-500 py-2',
-          expand ? 'grid' : 'hidden',
-        )}
+    <div className="flex min-w-0 flex-col items-start gap-0.5 whitespace-normal">
+      <Link
+        to="/customers/$customerId"
+        params={{ customerId: String(customer.id) }}
+        title={name}
+        className={cn('max-w-full leading-5 md:truncate', TABLE_LINK)}
       >
-        <div className="font-medium">{t('columns.email')}:</div>
-        <div className="overflow-hidden text-ellipsis">{email}</div>
-        <div className="font-medium">{t('columns.status')}:</div>
-        {isActive && (
-          <div className="text-green-500">{t('status.enabled')}</div>
-        )}
-        {!isActive && (
-          <div className="text-red-500">{t('status.disabled')}</div>
-        )}
-        <div className="font-medium">{t('columns.gender')}:</div>
-        <div>{gender ? genderLabel(gender) : ''}</div>
-        <div className="font-medium">{t('columns.country')}:</div>
-        <div>{countryLabel(String(country))}</div>
-        <div className="font-medium">{t('columns.city')}:</div>
-        <div className="capitalize">{city}</div>
-        <div className="font-medium">{t('columns.birthDate')}:</div>
-        <div>{birthDate ? formatISODate(birthDate) : ''}</div>
-        <div className="font-medium">{t('columns.createdAt')}:</div>
-        <div>{formatDateTime(createdAt)}</div>
-        <div className="font-medium">{t('columns.updatedAt')}:</div>
-        <div>{formatDateTime(updatedAt)}</div>
-      </div>
+        {name}
+      </Link>
+      <span
+        title={customer.email}
+        className="text-muted-foreground max-w-full text-xs break-all md:truncate"
+      >
+        {customer.email}
+      </span>
+      {!customer.isActive && (
+        <span className="text-xs text-red-600 dark:text-red-400">
+          {t('inactive')}
+        </span>
+      )}
     </div>
   )
 }
 
 export function useCustomersTableColumns(): {
-  columns: Array<ColumnDef<AppTableFeatures, CustomersList>>
+  columns: Array<ColumnDef<AppTableFeatures, Customer>>
 } {
   const { t } = useTranslation('customers')
   const { countryLabel, genderLabel } = useLabels()
-  const { formatDateTime, formatISODate } = useFormat()
+  const { formatMomentDay, formatDateTime, formatISODate, formatNumber } =
+    useFormat()
+  const { formatMoney } = useMoney()
   const isMobile = useIsMobile()
 
-  const baseColumns: Array<ColumnDef<AppTableFeatures, CustomersList>> = [
+  // The same values for the columns and for the opened row on a phone
+  const details: Array<{
+    id: string
+    label: string
+    cell: (customer: Customer) => ReactNode
+    className?: string
+  }> = [
     {
-      accessorKey: 'id',
+      id: 'type',
+      label: t('columns.type'),
+      cell: (customer) => t(customerType(customer)),
+    },
+    {
+      id: 'segment',
+      label: t('columns.segment'),
+      cell: ({ segment }) => <SegmentBadge segment={segment} />,
+    },
+    {
+      id: 'orderCount',
+      label: t('columns.orderCount'),
+      cell: ({ orderCount }) => formatNumber(orderCount),
+      className: AMOUNT_COLUMN,
+    },
+    {
+      id: 'spent',
+      label: t('columns.spent'),
+      cell: ({ spent }) => formatMoney(spent),
+      className: AMOUNT_COLUMN,
+    },
+    {
+      id: 'lastOrderAt',
+      label: t('columns.lastOrderAt'),
+      cell: ({ lastOrderAt }) =>
+        lastOrderAt ? formatMomentDay(lastOrderAt) : NONE,
+    },
+    {
+      id: 'consent',
+      label: t('columns.consent'),
+      cell: ({ marketingConsentAt }) =>
+        marketingConsentAt ? (
+          <span title={formatMomentDay(marketingConsentAt)}>
+            <Check
+              aria-hidden
+              className="size-4 text-green-600 dark:text-green-400"
+            />
+            <span className="sr-only">{t('consent.yes')}</span>
+          </span>
+        ) : (
+          <>
+            <span aria-hidden>{NONE}</span>
+            <span className="sr-only">{t('consent.no')}</span>
+          </>
+        ),
+    },
+    {
+      id: 'country',
+      label: t('columns.country'),
+      cell: ({ country }) => (country ? countryLabel(country) : NONE),
+    },
+    {
+      id: 'city',
+      label: t('columns.city'),
+      cell: ({ city }) => city || NONE,
+    },
+    {
+      id: 'gender',
+      label: t('columns.gender'),
+      cell: ({ gender }) => (gender ? genderLabel(gender) : NONE),
+    },
+    {
+      id: 'birthDate',
+      label: t('columns.birthDate'),
+      cell: ({ birthDate }) => (birthDate ? formatISODate(birthDate) : NONE),
+    },
+    {
+      id: 'createdAt',
+      label: t('columns.createdAt'),
+      cell: ({ createdAt }) => formatDateTime(createdAt),
+    },
+    {
+      id: 'updatedAt',
+      label: t('columns.updatedAt'),
+      cell: ({ updatedAt }) => formatDateTime(updatedAt),
+    },
+  ]
+
+  const columns: Array<ColumnDef<AppTableFeatures, Customer>> = [
+    {
+      id: 'id',
       header: () => <div className="pl-1">{t('columns.id')}</div>,
-      cell: ({ row }) => <div className="pl-1">{row.getValue('id')}</div>,
+      cell: ({ row }) => <div className="pl-1">{row.original.id}</div>,
       enableHiding: false,
       meta: {
-        headerClassName: 'w-11',
-        cellClassName: 'w-11 align-top pt-3.5',
+        headerClassName: 'w-12',
+        cellClassName: 'w-12 align-top pt-2.5',
         columnName: t('columns.id'),
       },
     },
     {
-      accessorKey: 'firstName',
+      id: 'name',
       header: t('columns.name'),
-      cell: ({ row }) => {
-        if (isMobile) {
-          return <ColumnNameMobile row={row} />
-        }
-        return <ColumnNameDesktop row={row} />
-      },
+      cell: ({ row: { original: customer } }) =>
+        isMobile ? (
+          <MobileRow
+            name={customerName(customer)}
+            // The segment already shows under the name
+            details={details
+              .filter(({ id }) => id !== 'segment')
+              .map(({ label, cell }) => ({ label, value: cell(customer) }))}
+          >
+            <div className="flex min-w-0 flex-col items-start gap-2">
+              <CustomerNameCell customer={customer} />
+              <SegmentBadge segment={customer.segment} />
+            </div>
+          </MobileRow>
+        ) : (
+          <CustomerNameCell customer={customer} />
+        ),
       enableHiding: false,
       meta: {
+        // Takes the width the other columns leave, and no more, so a long
+        // email is cut instead of widening the table
+        cellClassName: 'align-top pt-2.5 md:w-full md:max-w-0 md:min-w-44',
         columnName: t('columns.name'),
       },
     },
+    ...(isMobile
+      ? []
+      : details.map(
+          ({
+            id,
+            label,
+            cell,
+            className,
+          }): ColumnDef<AppTableFeatures, Customer> => ({
+            id,
+            header: label,
+            cell: ({ row }) => cell(row.original),
+            meta: {
+              headerClassName: className,
+              cellClassName: cn('align-top pt-2.5', className),
+              columnName: label,
+            },
+          }),
+        )),
   ]
 
-  const desktopColumns: Array<ColumnDef<AppTableFeatures, CustomersList>> = [
-    {
-      accessorKey: 'isActive',
-      header: t('columns.status'),
-      cell: ({ row }) =>
-        row.getValue('isActive') ? (
-          <Badge variant="outline" className="pl-1 text-muted-foreground">
-            <Check className="text-green-600 dark:text-green-400" />
-            {t('status.enabled')}
-          </Badge>
-        ) : (
-          <Badge variant="outline" className="pl-1 text-muted-foreground">
-            <Ban className="text-red-600 dark:text-red-400" />
-            {t('status.disabled')}
-          </Badge>
-        ),
-      meta: {
-        columnName: t('columns.status'),
-      },
-    },
-    {
-      accessorKey: 'gender',
-      header: t('columns.gender'),
-      cell: ({ row }) => {
-        const gender = row.getValue<string | undefined>('gender')
-        return <div>{gender ? genderLabel(gender) : ''}</div>
-      },
-      meta: {
-        columnName: t('columns.gender'),
-      },
-    },
-    {
-      accessorKey: 'country',
-      header: t('columns.country'),
-      cell: ({ row }) => (
-        <div>{countryLabel(String(row.getValue('country')))}</div>
-      ),
-      meta: {
-        columnName: t('columns.country'),
-      },
-    },
-    {
-      accessorKey: 'city',
-      header: t('columns.city'),
-      cell: ({ row }) => <div>{row.getValue('city')}</div>,
-      meta: {
-        columnName: t('columns.city'),
-      },
-    },
-    {
-      accessorKey: 'birthDate',
-      header: t('columns.birthDate'),
-      cell: ({ row }) => {
-        const { birthDate } = row.original
-        return <div>{birthDate ? formatISODate(birthDate) : ''}</div>
-      },
-      meta: {
-        columnName: t('columns.birthDate'),
-      },
-    },
-    {
-      accessorKey: 'createdAt',
-      header: t('columns.createdAt'),
-      cell: ({ row }) => <div>{formatDateTime(row.original.createdAt)}</div>,
-      meta: {
-        columnName: t('columns.createdAt'),
-      },
-    },
-    {
-      accessorKey: 'updatedAt',
-      header: t('columns.updatedAt'),
-      cell: ({ row }) => <div>{formatDateTime(row.original.updatedAt)}</div>,
-      meta: {
-        columnName: t('columns.updatedAt'),
-      },
-    },
-  ]
-
-  return { columns: [...baseColumns, ...(!isMobile ? desktopColumns : [])] }
+  return { columns }
 }

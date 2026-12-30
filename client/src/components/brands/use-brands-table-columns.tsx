@@ -7,6 +7,7 @@ import { useFormat } from '@/hooks/use-format'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { TABLE_LINK } from '@/lib/table-features'
 import { Button } from '../ui/button'
 import type { BrandsList } from '@/types/brand'
 import type { AppTableFeatures } from '@/lib/table-features'
@@ -25,7 +26,7 @@ function ColumnNameDesktop({
       <Link
         to="/brands/$brandId"
         params={{ brandId: id.toString() }}
-        className="leading-3.5 underline"
+        className={cn('leading-3.5', TABLE_LINK)}
       >
         {name}
       </Link>

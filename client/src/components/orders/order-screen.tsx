@@ -5,14 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  History,
-  Package,
-  StickyNote,
-  Truck,
-  User,
-} from 'lucide-react'
+import { History, Package, StickyNote, Truck, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NEXT_STATUSES, canReturn, isReturnOver } from 'shopdesk-shared/orders'
 import { toast } from 'sonner'
@@ -33,8 +26,9 @@ import { useListLanguage } from '@/hooks/use-list-language'
 import { useMoneyIn } from '@/hooks/use-money'
 import { lastListSearch } from '@/lib/last-list'
 import { PERMISSIONS } from '@/lib/roles'
+import { BackButton } from '../common/back-button'
+import { SectionCard } from '../common/section-card'
 import { Button } from '../ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import {
   METHOD_ICONS,
   OrderPaymentBadge,
@@ -46,8 +40,6 @@ import { OrderNote } from './order-note'
 import { OrderReturnDialog } from './order-return-dialog'
 import { OrderTotals } from './order-totals'
 import { orderCustomer } from './use-orders-table-columns'
-import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
 import type { OrderStatus } from 'shopdesk-shared/orders'
 
 // The statuses that a button leads to. An order becomes returned, in part or
@@ -56,35 +48,6 @@ type NextStatus = Exclude<
   OrderStatus,
   'new' | 'returned' | 'partially_returned'
 >
-
-// A card with its title in a band of its own, over a light gradient and a
-// faded icon of what the card is about. Both are gray, as color on this page
-// tells the status.
-function Section({
-  title,
-  icon: Icon,
-  children,
-}: {
-  title: string
-  icon: LucideIcon
-  children: ReactNode
-}) {
-  return (
-    <Card className="from-foreground/8 relative isolate gap-4 overflow-hidden bg-linear-to-bl to-transparent to-50% pt-0 pb-5">
-      <Icon
-        aria-hidden
-        strokeWidth={1.5}
-        className="text-foreground pointer-events-none absolute top-2 right-4 -z-10 size-9 opacity-20"
-      />
-      <CardHeader className="bg-foreground/3 border-b px-5 py-3.5 [.border-b]:pb-3.5">
-        <CardTitle className="text-lg leading-6">
-          <h4>{title}</h4>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-5">{children}</CardContent>
-    </Card>
-  )
-}
 
 export function OrderScreen() {
   const { t } = useTranslation(['orders', 'common'])
@@ -120,7 +83,8 @@ export function OrderScreen() {
     },
     // Also after an error, such as a change by someone else
     onSettled: () => {
-      // The stock changes too
+      // The stock and the customer's figures change too
+      queryClient.invalidateQueries({ queryKey: ['customers'], type: 'all' })
       queryClient.invalidateQueries({ queryKey: ['products'], type: 'all' })
       queryClient.invalidateQueries({ queryKey: ['orders'], type: 'all' })
       return queryClient.invalidateQueries({ queryKey: ['order', order.id] })
@@ -222,14 +186,7 @@ export function OrderScreen() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <Link
-        to="/orders"
-        search={lastListSearch('/orders') as never}
-        className="-mb-2 flex items-center gap-2 self-start text-sm font-medium hover:underline"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        {t('title')}
-      </Link>
+      <BackButton list="/orders" />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-3">
@@ -300,19 +257,19 @@ export function OrderScreen() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-6">
-          <Section title={t('page.items')} icon={Package}>
+          <SectionCard title={t('page.items')} icon={Package}>
             <OrderItems order={order} />
             <OrderTotals order={order} />
-          </Section>
-          <Section title={t('page.history')} icon={History}>
+          </SectionCard>
+          <SectionCard title={t('page.history')} icon={History}>
             <OrderHistory order={order} />
-          </Section>
+          </SectionCard>
         </div>
 
         <div className="flex flex-col gap-6">
-          <Section title={t('columns.customer')} icon={User}>
+          <SectionCard title={t('columns.customer')} icon={User}>
             <div className="flex flex-col items-start gap-1 text-sm">
-              {hasPermission(PERMISSIONS.EDIT_CUSTOMER) ? (
+              {hasPermission(PERMISSIONS.VIEW_CUSTOMERS) ? (
                 <Link
                   to="/customers/$customerId"
                   params={{ customerId: String(order.customerId) }}
@@ -326,8 +283,8 @@ export function OrderScreen() {
               <span className="break-all">{order.email}</span>
               {order.phone && <span>{order.phone}</span>}
             </div>
-          </Section>
-          <Section title={t('page.delivery')} icon={Truck}>
+          </SectionCard>
+          <SectionCard title={t('page.delivery')} icon={Truck}>
             <div className="flex flex-col gap-1 text-sm">
               <span className="font-medium">{order.shippingName}</span>
               {order.address && <span>{order.address}</span>}
@@ -343,14 +300,14 @@ export function OrderScreen() {
                 </span>
               )}
             </div>
-          </Section>
-          <Section
+          </SectionCard>
+          <SectionCard
             title={t('columns.payment')}
             icon={METHOD_ICONS[order.paymentMethod]}
           >
             <OrderPaymentBadge order={order} />
-          </Section>
-          <Section title={t('page.note')} icon={StickyNote}>
+          </SectionCard>
+          <SectionCard title={t('page.note')} icon={StickyNote}>
             <OrderNote
               // A saved note, or one that someone else changed
               key={order.note}
@@ -359,7 +316,7 @@ export function OrderScreen() {
               isPending={isPending}
               onSave={(note) => mutate(() => editOrderNote(order, note))}
             />
-          </Section>
+          </SectionCard>
         </div>
       </div>
 

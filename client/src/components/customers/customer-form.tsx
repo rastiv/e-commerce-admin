@@ -8,8 +8,9 @@ import { CMCombobox } from '../common/cm-combobox'
 
 type CustomerFormProps = {
   customerIsActive: boolean
-  // A guest has no address besides those of the orders
-  isGuest?: boolean
+  // Only for a new customer: later the addresses are changed on the page of
+  // the customer
+  withAddress?: boolean
 }
 
 // A birth date can be from 1900 to today, as the API requires
@@ -17,7 +18,7 @@ const FIRST_BIRTH_MONTH = new Date(1900, 0)
 
 export function CustomerForm({
   customerIsActive,
-  isGuest = false,
+  withAddress = false,
 }: CustomerFormProps) {
   const today = new Date()
   const { t } = useTranslation(['customers', 'common'])
@@ -32,7 +33,7 @@ export function CustomerForm({
         <CMInput inputName="lastName" label={t('common:fields.lastName')} />
       </div>
 
-      {!isGuest && (
+      {withAddress && (
         <>
           <div className="flex items-start gap-3 sm:gap-6">
             <CMCombobox

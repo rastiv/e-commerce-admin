@@ -7,6 +7,7 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 ## Features
 
 - A start page with one button per role: administrator, manager, employee and guest. There is no login form: each button signs you in as that role's demo account, and the server checks every request against the role.
+- A page for each customer: what they spent, how often they order, their segment (new, regular, VIP or lapsed), orders, addresses and the consent for advertising. Guests, who ordered without an account, are there too.
 - Users, customers and brands of a shop for sports shoes and clothing, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
 - Settings: the shop's name, contacts and currency, the catalog's languages, the VAT rate, the payment and shipping methods, and a table of what each role may do.
 - The languages the catalog is written in, in the settings: add one from a list, with its name filled in, drag them into the order the forms show them, choose the default, or deactivate one. The default language cannot be deleted, and a language that has translations can only be deactivated.

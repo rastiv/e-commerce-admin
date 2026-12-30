@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLabels } from '@/hooks/use-labels'
+import { TABLE_LINK } from '@/lib/table-features'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -209,7 +210,7 @@ export function CategoryRow({
               <Link
                 to="/categories/$categoryId"
                 params={{ categoryId: String(id) }}
-                className={cn('hover:underline', isMain && 'font-medium')}
+                className={cn(TABLE_LINK, isMain && 'font-medium')}
               >
                 {category.name}
               </Link>

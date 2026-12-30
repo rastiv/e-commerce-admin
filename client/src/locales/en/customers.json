@@ -3,26 +3,59 @@
   "create": "Create customer",
   "edit": "Edit customer",
   "empty": "No customers available",
+  "guest": "Guest",
+  "registered": "Registered",
+  "inactive": "Inactive",
+  "segments": {
+    "no_orders": "No orders",
+    "new": "New",
+    "regular": "Regular",
+    "vip": "VIP",
+    "lapsed": "Lapsed"
+  },
+  "segmentHints": {
+    "no_orders": "Has not ordered yet",
+    "new": "Has one order",
+    "regular": "Two orders or more",
+    "vip": "Has spent {{amount}} or more",
+    "lapsed": "No order for more than {{days, number}} days"
+  },
   "columns": {
     "id": "ID",
     "name": "Name",
-    "email": "Email",
+    "type": "Type",
+    "segment": "Segment",
+    "orderCount": "Orders",
+    "spent": "Spent",
+    "lastOrderAt": "Last order",
+    "consent": "Advertising",
     "status": "Status",
     "gender": "Gender",
     "country": "Country",
     "city": "City",
     "birthDate": "Birth date",
-    "createdAt": "Created at",
-    "updatedAt": "Updated at"
+    "registeredAt": "Registered",
+    "createdAt": "Added",
+    "updatedAt": "Updated"
+  },
+  "consent": {
+    "yes": "Agreed",
+    "no": "Not agreed"
+  },
+  "filters": {
+    "search": "Name, email or city…",
+    "show_one": "Show {{count, number}} customer",
+    "show_other": "Show {{count, number}} customers"
   },
   "status": {
-    "enabled": "Enabled",
-    "disabled": "Disabled"
+    "enabled": "Active",
+    "disabled": "Inactive"
   },
   "fields": {
     "country": "Country",
     "selectCountry": "Select country",
     "city": "City",
+    "postalCode": "Postal code",
     "gender": "Gender",
     "selectGender": "Select gender",
     "birthDate": "Birth date",
@@ -31,12 +64,44 @@
     "switchOn": "Switch on to enable the customer"
   },
   "actions": {
+    "menu": "Actions for {{name}}",
+    "view": "View",
     "edit": "Edit",
     "delete": "Delete"
+  },
+  "page": {
+    "averageOrder": "Average order",
+    "noOrders": "No orders yet",
+    "showMore": "Show {{count, number}} more",
+    "ordersFailed": "The orders could not be loaded",
+    "details": "Details",
+    "addresses": "Addresses",
+    "noAddresses": "No addresses",
+    "guestAddress": "A guest has no saved addresses. The delivery address is in each order.",
+    "consentSince": "Agreed on {{date}}",
+    "noConsent": "Has not agreed to get advertising. Only the customer can agree, in the shop.",
+    "withdraw": "Withdraw consent"
+  },
+  "withdraw": {
+    "title": "Withdraw the consent?",
+    "description": "The customer will get no more advertising. Only the customer can agree again, in the shop.",
+    "confirm": "Withdraw"
+  },
+  "addresses": {
+    "add": "Add address",
+    "edit": "Edit address",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "menu": "Actions for the address in {{city}}",
+    "deleteTitle": "Delete the address?"
   },
   "delete": {
     "title": "Delete customer",
     "description": "Are you sure you want to delete"
+  },
+  "cannotDelete": {
+    "title": "The customer cannot be deleted",
+    "description": "This customer has orders. Disable the customer instead."
   },
   "toast": {
     "created": "Customer added successfully",

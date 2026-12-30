@@ -308,7 +308,7 @@ describe('OrdersScreen', () => {
     expect(api.delete).not.toHaveBeenCalled()
   })
 
-  it('leads to the customer only for a role that may open one', async () => {
+  it('leads to the customer', async () => {
     await renderScreen()
     expect(
       screen.getByRole('link', { name: 'Mira Ilieva' }).getAttribute('href'),
@@ -325,7 +325,6 @@ describe('OrdersScreen', () => {
   it('is read only for a guest', async () => {
     role = ROLES.GUEST
     await renderScreen()
-    expect(screen.queryByRole('link', { name: 'Mira Ilieva' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Actions for order 7' }))
     const view = await screen.findByRole('menuitem', { name: 'View' })
     expect(view.getAttribute('href')).toBe('/orders/7')

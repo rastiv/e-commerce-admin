@@ -90,7 +90,7 @@ function CustomerCreatePage() {
       <h3 className="text-2xl font-semibold">{t('create')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
-          <CustomerForm customerIsActive={customerIsActive} />
+          <CustomerForm customerIsActive={customerIsActive} withAddress />
           <FormFooter form={form} isLoading={isPending} />
         </form>
       </Form>
