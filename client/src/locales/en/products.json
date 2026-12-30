@@ -19,15 +19,11 @@
     "updatedAt": "Updated at"
   },
   "filters": {
-    "title": "Filters",
-    "clear": "Clear filters",
-    "clearSearch": "Clear the search",
     "show_one": "Show {{count, number}} product",
     "show_other": "Show {{count, number}} products",
     "search": "Name or SKU…",
     "brand": "Brand",
     "color": "Color",
-    "all": "All",
     "categoryHint": "Type to find subcategories"
   },
   "sku": {
@@ -47,7 +43,6 @@
   "actions": {
     "edit": "Edit",
     "menu": "Actions for {{name}}",
-    "details": "Show or hide the details of {{name}}",
     "delete": "Delete"
   },
   "delete": {

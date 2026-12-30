@@ -19,15 +19,11 @@
     "updatedAt": "Обновен"
   },
   "filters": {
-    "title": "Филтри",
-    "clear": "Изчисти",
-    "clearSearch": "Изчисти търсенето",
     "show_one": "Покажи {{count, number}} продукт",
     "show_other": "Покажи {{count, number}} продукта",
     "search": "Име или SKU…",
     "brand": "Марка",
     "color": "Цвят",
-    "all": "Всички",
     "categoryHint": "Пишете за подкатегории"
   },
   "sku": {
@@ -47,7 +43,6 @@
   "actions": {
     "edit": "Промени",
     "menu": "Действия за {{name}}",
-    "details": "Покажи или скрий подробностите за {{name}}",
     "delete": "Изтрий"
   },
   "delete": {

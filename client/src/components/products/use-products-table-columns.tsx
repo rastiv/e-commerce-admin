@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Ban, Check, ChevronDown, Image } from 'lucide-react'
+import { Ban, Check, Image } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { useFormat } from '@/hooks/use-format'
@@ -10,7 +9,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
-import { Button } from '../ui/button'
+import { MobileRow } from '../common/mobile-row'
 import { ProductOptions, ProductSku, ProductStock } from './product-variants'
 import type { ReactNode } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -100,52 +99,6 @@ function ProductStatus({ product }: { product: Product }) {
   )
 }
 
-// On a phone a row shows the name, and the rest below it once opened
-function ProductMobile({
-  product,
-  details,
-}: {
-  product: Product
-  details: Array<{ label: string; value: ReactNode }>
-}) {
-  const { t } = useTranslation('products')
-  const [expand, setExpand] = useState(false)
-
-  return (
-    <div className="flex flex-col">
-      <div className="flex items-start justify-between gap-2">
-        <ProductName product={product} />
-        <Button
-          variant="ghost"
-          size="icon"
-          type="button"
-          // Level with the first line of the name, as the actions are
-          className="-mt-1.5 size-8"
-          aria-expanded={expand}
-          onClick={() => setExpand(!expand)}
-        >
-          <ChevronDown
-            className={cn('h-4 w-4', expand ? 'rotate-180' : 'rotate-0')}
-          />
-          <span className="sr-only">
-            {t('actions.details', { name: product.name })}
-          </span>
-        </Button>
-      </div>
-      {expand && (
-        <dl className="grid grid-cols-[100px_1fr] items-start gap-x-2 gap-y-1.5 py-2 text-sm whitespace-normal">
-          {details.map(({ label, value }) => (
-            <div key={label} className="contents">
-              <dt className="text-muted-foreground font-medium">{label}:</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
-  )
-}
-
 export function useProductsTableColumns(): {
   columns: Array<ColumnDef<AppTableFeatures, Product>>
 } {
@@ -231,13 +184,15 @@ export function useProductsTableColumns(): {
       header: t('columns.name'),
       cell: ({ row: { original: product } }) =>
         isMobile ? (
-          <ProductMobile
-            product={product}
+          <MobileRow
+            name={product.name}
             details={details.map(({ label, cell }) => ({
               label,
               value: cell(product),
             }))}
-          />
+          >
+            <ProductName product={product} />
+          </MobileRow>
         ) : (
           <ProductName product={product} />
         ),

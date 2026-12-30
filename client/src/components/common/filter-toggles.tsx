@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
-import { toggleChipClassName } from '../common/toggle-chip'
+import { toggleChipClassName } from './toggle-chip'
 import type { ReactNode } from 'react'
 
 type FilterTogglesProps<TValue extends string> = {
