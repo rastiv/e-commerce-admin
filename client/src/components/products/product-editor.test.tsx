@@ -147,9 +147,7 @@ function Editor({
       languages={LANGUAGES}
       isPending={false}
       error={error}
-      onSubmit={(values) =>
-        onSend(toProductBody(values, product?.translations))
-      }
+      onSubmit={(values) => onSend(toProductBody(values, product))}
     />
   )
 }
@@ -303,8 +301,8 @@ describe('ProductEditor', () => {
     save()
     await waitFor(() => expect(onSend).toHaveBeenCalled())
     expect(onSend.mock.calls[0][0].variants).toEqual([
-      PRODUCT.variants[0],
-      { ...PRODUCT.variants[1], stock: 7 },
+      { ...PRODUCT.variants[0], loadedStock: 12 },
+      { ...PRODUCT.variants[1], stock: 7, loadedStock: 3 },
     ])
   })
 

@@ -68,7 +68,7 @@ const variant = (extra: Partial<ProductFormType['variants'][number]>) => ({
 describe('the product form', () => {
   it('sends an unchanged product as it is', () => {
     expect(errorsOf(values())).toEqual({})
-    expect(toProductBody(values(), PRODUCT.translations)).toEqual({
+    expect(toProductBody(values(), PRODUCT)).toEqual({
       translations: PRODUCT.translations,
       categoryId: 1,
       subcategoryIds: [6],
@@ -76,7 +76,11 @@ describe('the product form', () => {
       audience: 'men',
       price: 12990,
       isActive: true,
-      variants: PRODUCT.variants,
+      // With the stock it was loaded with, so the API saves the difference
+      variants: PRODUCT.variants.map((item) => ({
+        ...item,
+        loadedStock: item.stock,
+      })),
       images: PRODUCT.images.map(({ key, color }) => ({ key, color })),
     })
     expect(values().baseSku).toBe('T')

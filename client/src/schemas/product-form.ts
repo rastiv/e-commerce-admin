@@ -148,13 +148,17 @@ export const toProductFormValues = (
   images: product?.images ?? [],
 })
 
-// What the API takes, from values the schema has passed, given the
-// translations the product had
+// What the API takes, from values the schema has passed, given the product
+// as it was loaded. loadedStock lets the API save only the difference, so
+// what was sold while the form was open stays sold.
 export const toProductBody = (
   values: ProductFormType,
-  existing: Record<string, unknown> = {},
+  product?: Pick<ProductDetails, 'translations' | 'variants'>,
 ): ProductBody => ({
-  translations: toTranslationsBody(values.translations, existing),
+  translations: toTranslationsBody(
+    values.translations,
+    product?.translations ?? {},
+  ),
   categoryId: values.categoryId as number,
   subcategoryIds: values.subcategories.map(({ id }) => id),
   brandId: values.brandId as number,
@@ -165,6 +169,7 @@ export const toProductBody = (
     ...rest,
     sku: sku.toUpperCase(),
     stock: Number(stock),
+    loadedStock: product?.variants.find(({ id }) => id === rest.id)?.stock,
   })),
   images: values.images.map(({ key, color }) => ({ key, color })),
 })

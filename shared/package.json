@@ -17,6 +17,7 @@
     "./images": "./src/images.ts",
     "./currencies": "./src/currencies.ts",
     "./iban": "./src/iban.ts",
+    "./orders": "./src/orders.ts",
     "./vat": "./src/vat.ts"
   },
   "scripts": {

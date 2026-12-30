@@ -67,6 +67,8 @@ export type ProductBody = {
   audience: Audience
   price: number
   isActive: boolean
-  variants: Array<Omit<ProductVariant, 'id'> & { id?: number }>
+  variants: Array<
+    Omit<ProductVariant, 'id'> & { id?: number; loadedStock?: number }
+  >
   images: Array<Omit<ProductImage, 'url'>>
 }

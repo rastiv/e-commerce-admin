@@ -48,6 +48,7 @@ const SETTINGS: ShopSettings = {
   bankHolder: '',
   iban: '',
   cardActive: false,
+  returnDays: 15,
   updatedAt: '2026-01-05T08:00:00.000Z',
 }
 
@@ -114,6 +115,23 @@ describe('GeneralScreen', () => {
     )
     await waitFor(() =>
       expect(client.getQueryData(currencyQueryOptions().queryKey)).toBe('USD'),
+    )
+  })
+
+  it('saves the days for a return as a number, from 1 to 365', async () => {
+    renderGeneral()
+    const days = screen.getByLabelText('Days to return an order')
+    fireEvent.change(days, { target: { value: '0' } })
+    save()
+    expect(await screen.findByText(/from 1 to 365/)).toBeTruthy()
+    expect(api.patch).not.toHaveBeenCalled()
+    fireEvent.change(days, { target: { value: '30' } })
+    save()
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenCalledWith(
+        '/settings',
+        expect.objectContaining({ returnDays: 30 }),
+      ),
     )
   })
 

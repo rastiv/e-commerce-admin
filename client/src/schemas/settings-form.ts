@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { CURRENCY_CODES } from 'shopdesk-shared/currencies'
 import { formatIban, isIban, normalizeIban } from 'shopdesk-shared/iban'
+import { MAX_RETURN_DAYS } from 'shopdesk-shared/orders'
 import { MAX_VAT_RATE } from 'shopdesk-shared/vat'
 import { translationKey } from '@/lib/i18n'
 import { parsePrice, toPriceText } from '@/lib/price'
@@ -30,8 +31,39 @@ export const settingsFormSchema = z.object({
   phone: optionalText,
   address: optionalText,
   currency: z.enum(CURRENCY_CODES),
+  returnDays: z
+    .string()
+    .trim()
+    .refine(
+      (text) =>
+        /^\d{1,3}$/.test(text) &&
+        Number(text) >= 1 &&
+        Number(text) <= MAX_RETURN_DAYS,
+      translationKey('validation.returnDays'),
+    ),
 })
 export type SettingsFormType = z.infer<typeof settingsFormSchema>
+
+export const toSettingsFormValues = ({
+  shopName,
+  email,
+  phone,
+  address,
+  currency,
+  returnDays,
+}: ShopSettings): SettingsFormType => ({
+  shopName,
+  email,
+  phone,
+  address,
+  currency,
+  returnDays: String(returnDays),
+})
+
+export const toSettingsBody = (values: SettingsFormType) => ({
+  ...values,
+  returnDays: Number(values.returnDays),
+})
 
 // A VAT rate as typed, such as 20 or 9,5, in hundredths of a percent, which
 // is how parsePrice reads two decimals. null for a text that is not one.

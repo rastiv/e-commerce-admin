@@ -8,27 +8,16 @@ import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useLabels } from '@/hooks/use-labels'
 import { useSaveSettings } from '@/hooks/use-save-settings'
 import { PERMISSIONS } from '@/lib/roles'
-import { settingsFormSchema } from '@/schemas/settings-form'
+import {
+  settingsFormSchema,
+  toSettingsBody,
+  toSettingsFormValues,
+} from '@/schemas/settings-form'
 import { CMInput } from '../common/cm-input'
 import { CMSelect } from '../common/cm-select'
 import { FormFooter } from '../common/form-footer'
 import { Form } from '../ui/form'
 import type { SettingsFormType } from '@/schemas/settings-form'
-import type { ShopSettings } from '@/types/settings'
-
-const toFormValues = ({
-  shopName,
-  email,
-  phone,
-  address,
-  currency,
-}: ShopSettings): SettingsFormType => ({
-  shopName,
-  email,
-  phone,
-  address,
-  currency,
-})
 
 // Read only for a role that may see the settings but not change them
 export function GeneralScreen() {
@@ -41,11 +30,11 @@ export function GeneralScreen() {
 
   const form = useForm<SettingsFormType>({
     resolver: zodResolver(settingsFormSchema),
-    defaultValues: toFormValues(settings),
+    defaultValues: toSettingsFormValues(settings),
   })
 
   const { mutate, isPending } = useSaveSettings((saved) =>
-    form.reset(toFormValues(saved)),
+    form.reset(toSettingsFormValues(saved)),
   )
 
   const handleSubmit = form.handleSubmit(async (values) => {
@@ -61,7 +50,7 @@ export function GeneralScreen() {
       })
       if (!confirmed) return
     }
-    mutate(values)
+    mutate(toSettingsBody(values))
   })
 
   return (
@@ -102,6 +91,18 @@ export function GeneralScreen() {
             data={currencyOptions}
             disabled={disabled}
           />
+          <div className="space-y-2">
+            <CMInput
+              inputName="returnDays"
+              label={t('general.returnDays')}
+              inputMode="numeric"
+              autoComplete="off"
+              disabled={disabled}
+            />
+            <p className="text-muted-foreground text-sm">
+              {t('general.returnDaysHint')}
+            </p>
+          </div>
           {!disabled && (
             <FormFooter form={form} isLoading={isPending} hideBack />
           )}

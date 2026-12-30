@@ -2,7 +2,9 @@
   "general": {
     "title": "General",
     "shopName": "Shop name",
-    "currency": "Currency"
+    "currency": "Currency",
+    "returnDays": "Days to return an order",
+    "returnDaysHint": "From the delivery. Applies to new orders."
   },
   "currencyChange": {
     "title": "Change the currency?",

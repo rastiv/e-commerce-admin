@@ -3,7 +3,7 @@ import * as z from 'zod'
 import { and, asc, count, desc, eq, or } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
-import { GENDERS, customers } from '../db/schema'
+import { GENDERS, customers, orders } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import { customerFields } from '../customers/fields'
 import { isUniqueViolation } from '../lib/db-errors'
@@ -178,7 +178,15 @@ customersRoutes.delete(
     const id = readId(c.req.param('id'))
     if (!id) return notFound(c)
 
-    const deleted = await getDb(c.env.DB)
+    const db = getDb(c.env.DB)
+    // The sales stay in the reports: deactivate the customer instead
+    const [{ total }] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.customerId, id))
+    if (total > 0) return c.json({ error: 'has_orders', count: total }, 409)
+
+    const deleted = await db
       .delete(customers)
       .where(eq(customers.id, id))
       .returning({ id: customers.id })

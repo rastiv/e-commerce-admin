@@ -419,7 +419,7 @@ const saveVariants = (
   return db
     .insert(productVariants)
     .select(
-      sql`SELECT value ->> 'id', ${productId}, value ->> 'color', value ->> 'size', value ->> 'sku', value ->> 'stock', value ->> 'position' FROM json_each(${JSON.stringify(rows)}) WHERE true`,
+      sql`SELECT value ->> 'id', ${productId}, value ->> 'color', value ->> 'size', value ->> 'sku', CASE WHEN value ->> 'loadedStock' IS NULL THEN value ->> 'stock' ELSE max(0, value ->> 'stock' - value ->> 'loadedStock' + (SELECT variant.stock FROM product_variants AS variant WHERE variant.id = value ->> 'id')) END, value ->> 'position' FROM json_each(${JSON.stringify(rows)}) WHERE true`,
     )
     .onConflictDoUpdate({
       target: productVariants.id,

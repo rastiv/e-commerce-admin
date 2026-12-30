@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { CURRENCY_CODES } from 'shopdesk-shared/currencies'
 import { isIban, normalizeIban } from 'shopdesk-shared/iban'
+import { MAX_RETURN_DAYS } from 'shopdesk-shared/orders'
 import { MAX_VAT_RATE } from 'shopdesk-shared/vat'
 import { cents, email, optionalText } from '../lib/fields'
 
@@ -31,4 +32,6 @@ export const settingsFields = {
     .nullish()
     .transform((value) => (value ? value : null)),
   cardActive: z.boolean(),
+  // How long an order can be returned after it is delivered
+  returnDays: z.number().int().min(1).max(MAX_RETURN_DAYS),
 }

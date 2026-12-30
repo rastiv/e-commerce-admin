@@ -7,12 +7,23 @@ import {
 } from 'cloudflare:test'
 import worker from '../src/index'
 import { toSearch } from '../src/lib/search'
-import { RESTORED_TABLES } from '../src/restore/statements'
+import {
+  MOVED_TABLES,
+  ORDERS_TODAY,
+  RESTORED_TABLES,
+} from '../src/restore/statements'
 import { restoreDemoData } from '../src/restore/restore'
 import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
 import { seedCustomers } from '../seed/customers'
 import { seedLanguages } from '../seed/languages'
+import {
+  SEED_TODAY,
+  seedOrderEvents,
+  seedOrderItems,
+  seedOrders,
+  toColumns,
+} from '../seed/orders'
 import { seedProducts } from '../seed/products'
 import { seedSettings } from '../seed/settings'
 import { seedShippingMethods } from '../seed/shipping-methods'
@@ -83,7 +94,18 @@ const loadSeedCopies = async () => {
       ),
     )
   }
+  // Thousands of rows, so each table in one statement
+  const insertAll = (table: string, rows: Array<object>) => {
+    const all = rows.map(toColumns)
+    const columns = Object.keys(all[0])
+    return env.DB.prepare(
+      `INSERT INTO ${table} (${columns.join(', ')}) SELECT ${columns.map((name) => `value ->> '${name}'`).join(', ')} FROM json_each(?)`,
+    ).bind(JSON.stringify(all))
+  }
   await env.DB.batch([
+    insertAll('seed_orders', seedOrders),
+    insertAll('seed_order_items', seedOrderItems),
+    insertAll('seed_order_events', seedOrderEvents),
     insert('seed_settings', {
       id: 1,
       shop_name: seedSettings.shopName,
@@ -101,6 +123,7 @@ const loadSeedCopies = async () => {
       bank_holder: seedSettings.bankHolder,
       iban: seedSettings.iban,
       card_active: seedSettings.cardActive,
+      return_days: seedSettings.returnDays,
     }),
     ...seedShippingMethods.flatMap(
       ({
@@ -275,13 +298,49 @@ describe('restoreDemoData', () => {
 
     expect(result.restored).toBe(true)
     for (const table of RESTORED_TABLES) {
+      expect(await countOf(table)).toBe(await countOf(`seed_${table}`))
+      // Their dates move, which the next test checks
+      if (table in MOVED_TABLES) continue
       const differences = await env.DB.prepare(
         `SELECT COUNT(*) AS n FROM (SELECT * FROM ${table} EXCEPT SELECT * FROM seed_${table})`,
       ).first<{ n: number }>()
       expect(differences?.n, table).toBe(0)
-      expect(await countOf(table)).toBe(await countOf(`seed_${table}`))
     }
     expect(await countSessions()).toBe(0)
+  })
+
+  it('moves the dates of the orders up to yesterday', async () => {
+    expect(ORDERS_TODAY).toBe(SEED_TODAY)
+    for (const [table, columns] of Object.entries(MOVED_TABLES)) {
+      expect(await columnsOf(table)).toEqual(columns)
+    }
+    await loadSeedCopies()
+    await restoreDemoData(env.DB)
+
+    const today = new Date().toISOString().slice(0, 10)
+    const moved = Date.parse(today) - Date.parse(SEED_TODAY)
+    const move = (value: string | number | null) =>
+      typeof value === 'string'
+        ? new Date(Date.parse(value) + moved).toISOString()
+        : null
+    for (const [table, rows] of [
+      ['orders', seedOrders],
+      ['order_events', seedOrderEvents],
+    ] as const) {
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM ${table} ORDER BY id`,
+      ).all()
+      expect(results).toEqual(
+        rows.map((row) =>
+          Object.fromEntries(
+            Object.entries(toColumns(row)).map(([name, value]) => [
+              name,
+              name.endsWith('_at') ? move(value) : value,
+            ]),
+          ),
+        ),
+      )
+    }
   })
 
   it('lets new rows continue after the demo data, not after the deleted ones', async () => {
@@ -310,7 +369,10 @@ describe('restoreDemoData', () => {
       seedProductTranslations.length +
       seedProductSubcategories.length +
       seedProductVariants.length +
-      seedProductImages.length
+      seedProductImages.length +
+      seedOrders.length +
+      seedOrderItems.length +
+      seedOrderEvents.length
     // Each row is deleted and inserted again, with its index entries
     expect(result.rowsWritten).toBeGreaterThanOrEqual(rows)
     expect(result.rowsWritten).toBeLessThan(50_000)
@@ -339,6 +401,9 @@ describe('restoreDemoData', () => {
         'seed_product_images',
         'seed_shipping_methods',
         'seed_shipping_method_translations',
+        'seed_orders',
+        'seed_order_items',
+        'seed_order_events',
       ],
     })
     expect(await countOf('users')).toBe(1)

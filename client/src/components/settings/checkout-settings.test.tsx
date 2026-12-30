@@ -57,6 +57,7 @@ const SETTINGS: ShopSettings = {
   bankHolder: '',
   iban: '',
   cardActive: false,
+  returnDays: 15,
   updatedAt: '2026-01-05T08:00:00.000Z',
 }
 const method = (id: number, name: string, more = {}): ShippingMethod => ({
