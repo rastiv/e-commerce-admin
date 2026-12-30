@@ -17,5 +17,7 @@ export type ShopSettings = {
   // With no spaces
   iban: string
   cardActive: boolean
+  // How long an order can be returned after it is delivered
+  returnDays: number
   updatedAt: string
 }

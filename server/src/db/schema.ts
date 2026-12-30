@@ -11,6 +11,13 @@ import {
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { CURRENCY_CODES, DEFAULT_CURRENCY } from 'shopdesk-shared/currencies'
+import {
+  DEFAULT_RETURN_DAYS,
+  ORDER_EVENTS,
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+} from 'shopdesk-shared/orders'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -407,6 +414,8 @@ export const settings = sqliteTable(
     cardActive: integer('card_active', { mode: 'boolean' })
       .notNull()
       .default(false),
+    // From the delivery. New orders keep a copy.
+    returnDays: integer('return_days').notNull().default(DEFAULT_RETURN_DAYS),
   },
   (table) => [
     check(
@@ -448,4 +457,164 @@ export const shippingMethodTranslations = sqliteTable(
     description: text('description'),
   },
   (table) => [primaryKey({ columns: [table.methodId, table.language] })],
+)
+
+const oneOf = (column: AnySQLiteColumn, values: ReadonlyArray<string>) =>
+  sql.raw(`${column.name} IN (${values.map((v) => `'${v}'`).join(', ')})`)
+
+// An order keeps a copy of what it was made with: the prices, the currency,
+// the VAT rate, the names and the address. A later change of a product, a
+// customer or the settings then changes no old order.
+export const orders = sqliteTable(
+  'orders',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    // A customer with orders cannot be deleted
+    customerId: integer('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    status: text('status', { enum: ORDER_STATUSES }).notNull().default('new'),
+    paymentMethod: text('payment_method', { enum: PAYMENT_METHODS }).notNull(),
+    // Follows from the totals below (paymentStatusOf in
+    // shopdesk-shared/orders), and is kept to filter by
+    paymentStatus: text('payment_status', { enum: PAYMENT_STATUSES })
+      .notNull()
+      .default('unpaid'),
+    // Who gets it, and where
+    email: text('email').notNull(),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name').notNull(),
+    phone: text('phone'),
+    country: text('country').notNull(),
+    city: text('city').notNull(),
+    // None for an order that is picked up
+    address: text('address'),
+    // The method may be deleted: its names stay
+    shippingMethodId: integer('shipping_method_id').references(
+      () => shippingMethods.id,
+      { onDelete: 'set null' },
+    ),
+    // By language, the default one first
+    shippingNames: text('shipping_names', { mode: 'json' })
+      .$type<Record<string, string>>()
+      .notNull(),
+    currency: text('currency', { enum: CURRENCY_CODES }).notNull(),
+    // In hundredths of a percent, as in the settings
+    vatRate: integer('vat_rate').notNull(),
+    // In cents. The total is the sum of the first three.
+    itemsTotal: integer('items_total').notNull(),
+    shippingPrice: integer('shipping_price').notNull(),
+    paymentFee: integer('payment_fee').notNull(),
+    total: integer('total').notNull(),
+    returnedTotal: integer('returned_total').notNull().default(0),
+    paidTotal: integer('paid_total').notNull().default(0),
+    refundedTotal: integer('refunded_total').notNull().default(0),
+    // How long it can be returned after the delivery
+    returnDays: integer('return_days').notNull(),
+    note: text('note'),
+    // The name and the email in lower case (src/lib/search.ts)
+    search: text('search').notNull(),
+    // Goes up with each change. A change made from an old version is
+    // refused, so two people cannot return the same item twice.
+    version: integer('version').notNull().default(1),
+    ...timestamps,
+    // When each step last happened, NULL for one that did not. The whole
+    // history is in order_events.
+    processedAt: text('processed_at'),
+    packedAt: text('packed_at'),
+    shippedAt: text('shipped_at'),
+    deliveredAt: text('delivered_at'),
+    cancelledAt: text('cancelled_at'),
+    returnedAt: text('returned_at'),
+    paidAt: text('paid_at'),
+    refundedAt: text('refunded_at'),
+  },
+  (table) => [
+    index('orders_customer_id_index').on(table.customerId),
+    check('orders_status_check', oneOf(table.status, ORDER_STATUSES)),
+    check(
+      'orders_payment_method_check',
+      oneOf(table.paymentMethod, PAYMENT_METHODS),
+    ),
+    check(
+      'orders_payment_status_check',
+      oneOf(table.paymentStatus, PAYMENT_STATUSES),
+    ),
+  ],
+)
+
+export type OrderRow = typeof orders.$inferSelect
+
+export const orderItems = sqliteTable(
+  'order_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    // The variant may be deleted: the copies below stay
+    variantId: integer('variant_id').references(() => productVariants.id, {
+      onDelete: 'set null',
+    }),
+    // The product's name by language, the default one first
+    names: text('names', { mode: 'json' })
+      .$type<Record<string, string>>()
+      .notNull(),
+    sku: text('sku').notNull(),
+    color: text('color', { enum: COLOR_IDS }),
+    size: text('size'),
+    // For one piece, in cents
+    price: integer('price').notNull(),
+    quantity: integer('quantity').notNull(),
+    // How many of them came back
+    returnedQuantity: integer('returned_quantity').notNull().default(0),
+  },
+  (table) => [
+    index('order_items_order_id_index').on(table.orderId),
+    // Deleting a variant looks for its order items
+    index('order_items_variant_id_index').on(table.variantId),
+    check(
+      'order_items_quantity_check',
+      sql.raw(
+        `${table.quantity.name} > 0 AND ${table.returnedQuantity.name} BETWEEN 0 AND ${table.quantity.name}`,
+      ),
+    ),
+  ],
+)
+
+export type OrderItemRow = typeof orderItems.$inferSelect
+
+// What a step of the history says besides its name
+export type OrderEventDetails = {
+  // The money of a new order, a payment, a refund or a return, in cents
+  amount?: number
+  // The pieces that came back
+  items?: Array<{ sku: string; quantity: number }>
+  // The fields that an edit changed
+  fields?: Array<string>
+}
+
+// The history of an order. Rows are only added, in the same transaction as
+// the change itself, so the two never differ.
+export const orderEvents = sqliteTable(
+  'order_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    type: text('type', { enum: ORDER_EVENTS }).notNull(),
+    // Who did it. NULL for the customer or the shop itself, such as a card
+    // payment. The user may be deleted: the name stays.
+    userId: integer('user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    userName: text('user_name'),
+    details: text('details', { mode: 'json' }).$type<OrderEventDetails>(),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [
+    index('order_events_order_id_index').on(table.orderId),
+    check('order_events_type_check', oneOf(table.type, ORDER_EVENTS)),
+  ],
 )

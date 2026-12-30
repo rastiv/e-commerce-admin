@@ -26,6 +26,7 @@ const toApiSettings = (row: SettingsRow) => ({
   bankHolder: row.bankHolder,
   iban: row.iban,
   cardActive: row.cardActive,
+  returnDays: row.returnDays,
   updatedAt: row.updatedAt,
 })
 

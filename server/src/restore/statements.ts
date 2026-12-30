@@ -25,7 +25,86 @@ export const RESTORED_TABLES = [
   'product_images',
   'shipping_methods',
   'shipping_method_translations',
+  'orders',
+  'order_items',
+  'order_events',
 ] as const
+
+// The day that the demo orders were made up to, the same as SEED_TODAY in
+// seed/orders.ts, which a test checks
+export const ORDERS_TODAY = '2026-12-30'
+
+// Every column of the tables whose dates move, in the order of the table,
+// which a test checks
+const ORDER_COLUMNS = [
+  'id',
+  'customer_id',
+  'status',
+  'payment_method',
+  'payment_status',
+  'email',
+  'first_name',
+  'last_name',
+  'phone',
+  'country',
+  'city',
+  'address',
+  'shipping_method_id',
+  'shipping_names',
+  'currency',
+  'vat_rate',
+  'items_total',
+  'shipping_price',
+  'payment_fee',
+  'total',
+  'returned_total',
+  'paid_total',
+  'refunded_total',
+  'return_days',
+  'note',
+  'search',
+  'version',
+  'created_at',
+  'updated_at',
+  'processed_at',
+  'packed_at',
+  'shipped_at',
+  'delivered_at',
+  'cancelled_at',
+  'returned_at',
+  'paid_at',
+  'refunded_at',
+]
+export const MOVED_TABLES: Record<string, Array<string>> = {
+  orders: ORDER_COLUMNS,
+  order_events: [
+    'id',
+    'order_id',
+    'type',
+    'user_id',
+    'user_name',
+    'details',
+    'created_at',
+  ],
+}
+
+// The dates of the orders move by the days since ORDERS_TODAY, so the last
+// ones are always from yesterday and the charts never go stale. They move
+// while they are copied, as an UPDATE afterwards would write each row twice.
+const DAYS_SINCE = `CAST(julianday('now', 'start of day') - julianday('${ORDERS_TODAY}') AS INTEGER) || ' days'`
+const copyTable = (table: string) => {
+  const columns = table in MOVED_TABLES ? MOVED_TABLES[table] : null
+  const values = columns
+    ? columns
+        .map((column) =>
+          column.endsWith('_at')
+            ? `strftime('%Y-%m-%dT%H:%M:%fZ', ${column}, ${DAYS_SINCE})`
+            : column,
+        )
+        .join(', ')
+    : '*'
+  return `INSERT INTO ${table} SELECT ${values} FROM seed_${table}`
+}
 
 export const restoreStatements = () => [
   // Every visitor is signed out: the role buttons sign them in again
@@ -37,7 +116,5 @@ export const restoreStatements = () => [
   // The ids start again where the demo data's end
   `DELETE FROM sqlite_sequence WHERE name IN (${RESTORED_TABLES.map((table) => `'${table}'`).join(', ')})`,
   // The copies have the same columns in the same order
-  ...RESTORED_TABLES.map(
-    (table) => `INSERT INTO ${table} SELECT * FROM seed_${table}`,
-  ),
+  ...RESTORED_TABLES.map(copyTable),
 ]

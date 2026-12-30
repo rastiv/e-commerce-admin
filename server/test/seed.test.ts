@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { MAX_IMAGES } from 'shopdesk-shared/images'
 import * as z from 'zod'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
+import {
+  ORDER_STATUSES,
+  orderBalance,
+  paymentStatusOf,
+} from 'shopdesk-shared/orders'
 import { isLanguageCode } from 'shopdesk-shared/languages'
 import { brandFields } from '../src/brands/fields'
 import { createCategoryBody } from '../src/categories/fields'
@@ -17,6 +22,13 @@ import {
   generateCustomers,
   seedCustomers,
 } from '../seed/customers'
+import {
+  SEED_TODAY,
+  generateOrders,
+  seedOrderEvents,
+  seedOrderItems,
+  seedOrders,
+} from '../seed/orders'
 import { generateProducts, seedProducts } from '../seed/products'
 import { seedSettings } from '../seed/settings'
 import { seedShippingMethods } from '../seed/shipping-methods'
@@ -353,5 +365,102 @@ describe('seed products', () => {
       expect(new Date(product.createdAt).toISOString()).toBe(product.createdAt)
       expect(product.updatedAt >= product.createdAt).toBe(true)
     }
+  })
+})
+
+describe('seed orders', () => {
+  const itemsOf = new Map(
+    seedOrders.map(({ id }) => [id, [] as typeof seedOrderItems]),
+  )
+  for (const item of seedOrderItems) itemsOf.get(item.orderId)?.push(item)
+
+  it('are the same on every run', () => {
+    expect(generateOrders()).toEqual({
+      orders: seedOrders,
+      items: seedOrderItems,
+      events: seedOrderEvents,
+    })
+  })
+
+  it('add up, with nothing left to refund after a day or two', () => {
+    for (const order of seedOrders) {
+      const items = itemsOf.get(order.id) ?? []
+      expect(items.length).toBeGreaterThan(0)
+      const total = (count: (item: (typeof items)[number]) => number) =>
+        items.reduce((sum, item) => sum + item.price * count(item), 0)
+      expect(total((item) => item.quantity)).toBe(order.itemsTotal)
+      expect(total((item) => item.returnedQuantity)).toBe(order.returnedTotal)
+      expect(order.total).toBe(
+        order.itemsTotal + order.shippingPrice + order.paymentFee,
+      )
+      expect(order.paymentStatus).toBe(paymentStatusOf(order))
+      const age = Date.parse(SEED_TODAY) - Date.parse(order.updatedAt)
+      if (age > 3 * 24 * 60 * 60 * 1000) {
+        expect(orderBalance(order), `order ${order.id}`).toBe(0)
+      }
+    }
+  })
+
+  it('hold only products and customers that were there already', () => {
+    const products = new Map(
+      seedProducts.flatMap((product) =>
+        product.variants.map(({ id }) => [id, product] as const),
+      ),
+    )
+    for (const order of seedOrders) {
+      const customer = seedCustomers[order.customerId - 1]
+      expect(customer.createdAt < order.createdAt).toBe(true)
+      for (const item of itemsOf.get(order.id) ?? []) {
+        const product = products.get(item.variantId)
+        expect(product && product.createdAt < order.createdAt).toBe(true)
+      }
+    }
+  })
+
+  it('come in every status, with their steps in order and before today', () => {
+    expect(new Set(seedOrders.map(({ status }) => status))).toEqual(
+      new Set(ORDER_STATUSES),
+    )
+    for (const order of seedOrders) {
+      const steps = [
+        order.createdAt,
+        order.processedAt,
+        order.packedAt,
+        order.shippedAt,
+        order.deliveredAt,
+        order.returnedAt,
+      ].filter((time) => time !== null)
+      expect([...steps].sort()).toEqual(steps)
+      expect(order.updatedAt < SEED_TODAY).toBe(true)
+    }
+  })
+
+  it('have a history that ends where the order is', () => {
+    const last = new Map(
+      seedOrderEvents
+        .filter(({ type }) => type !== 'paid' && type !== 'refunded')
+        .map((event) => [event.orderId, event.type]),
+    )
+    for (const { id, status } of seedOrders) {
+      expect(last.get(id)).toBe(
+        status === 'new'
+          ? 'created'
+          : status === 'partially_returned'
+            ? 'returned'
+            : status,
+      )
+    }
+  })
+
+  it('show customers who kept one of three sizes', () => {
+    const tried = seedOrders.filter((order) => {
+      const items = itemsOf.get(order.id) ?? []
+      return (
+        order.status === 'partially_returned' &&
+        items.length === 3 &&
+        new Set(items.map(({ names }) => names.en)).size === 1
+      )
+    })
+    expect(tried.length).toBeGreaterThan(5)
   })
 })

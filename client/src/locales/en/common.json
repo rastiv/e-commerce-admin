@@ -75,7 +75,8 @@
     "tooManyVariants": "A product can have at most 200 variants",
     "skuTaken": "Another product has this SKU",
     "vatRate": "Enter a rate from 0 to 50, such as 20 or 9.5",
-    "iban": "Invalid IBAN"
+    "iban": "Invalid IBAN",
+    "returnDays": "Enter a number of days from 1 to 365"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -242,6 +243,8 @@
     "upload_limit": "The demo has reached its limit of images for today. Try again tomorrow.",
     "network": "The server could not be reached.",
     "unknown": "Something went wrong on the server.",
-    "method_limit": "There are too many shipping methods. Delete one first."
+    "method_limit": "There are too many shipping methods. Delete one first.",
+    "has_orders_one": "It has {{count, number}} order. Deactivate the customer instead.",
+    "has_orders_other": "It has {{count, number}} orders. Deactivate the customer instead."
   }
 }

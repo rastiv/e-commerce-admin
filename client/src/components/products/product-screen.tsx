@@ -125,9 +125,7 @@ export function ProductEditScreen() {
       isEditMode
       isPending={isPending}
       error={error}
-      onSubmit={(values) =>
-        mutate({ id, ...toProductBody(values, product.translations) })
-      }
+      onSubmit={(values) => mutate({ id, ...toProductBody(values, product) })}
     />
   )
 }

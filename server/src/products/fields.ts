@@ -53,6 +53,9 @@ const productVariant = z.object({
     .max(40)
     .regex(/^[A-Z0-9][A-Z0-9._-]*$/),
   stock: z.number().int().min(0).max(100_000),
+  // What the stock was when the form was loaded. With it, only the
+  // difference is saved, so what was sold in the meantime stays sold.
+  loadedStock: z.number().int().min(0).optional(),
 })
 
 // Every variant of a product, in the order the colors and sizes show

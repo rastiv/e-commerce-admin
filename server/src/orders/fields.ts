@@ -1,0 +1,117 @@
+import * as z from 'zod'
+import {
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+} from 'shopdesk-shared/orders'
+import { languageCode } from '../categories/fields'
+import { customerFields } from '../customers/fields'
+import { pageQuery, sortQuery } from '../lib/list'
+import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
+
+// The rules for orders that the API accepts. Unknown keys are dropped, so a
+// price or a total from the client counts for nothing: the API works them
+// out.
+
+const id = z.number().int().positive()
+const quantity = z.number().int().min(1).max(999)
+
+export const MAX_ORDER_ITEMS = 50
+
+const fields = {
+  shippingMethodId: id,
+  paymentMethod: z.enum(PAYMENT_METHODS),
+  // Who gets it. Not always the customer.
+  firstName: customerFields.firstName,
+  lastName: customerFields.lastName,
+  phone: customerFields.phone,
+  country: customerFields.country,
+  city: customerFields.city,
+  address: customerFields.address,
+  note: z
+    .string()
+    .trim()
+    .max(1000)
+    .nullish()
+    .transform((value) => (value ? value : null)),
+}
+
+// Refuses a list that names something twice
+const once =
+  <T>(...keys: Array<keyof T & string>) =>
+  (list: Array<T>, context: z.RefinementCtx) =>
+    list.forEach((item, index) => {
+      for (const key of keys) {
+        if (
+          item[key] !== undefined &&
+          list.findIndex((other) => other[key] === item[key]) !== index
+        ) {
+          context.addIssue({ code: 'custom', path: [index, key] })
+        }
+      }
+    })
+
+const newItem = z.object({ variantId: id, quantity })
+
+export const createOrderBody = z.object({
+  ...fields,
+  customerId: id,
+  items: z
+    .array(newItem)
+    .min(1)
+    .max(MAX_ORDER_ITEMS)
+    .superRefine(once('variantId')),
+})
+
+// Only the sent keys change. The items are sent whole: one with its id stays
+// at the price it was ordered at, one with a variantId is new, and one that
+// is left out is taken out.
+export const updateOrderBody = z.object({
+  ...z.object(fields).partial().shape,
+  items: z
+    .array(
+      z
+        .object({ id: id.optional(), variantId: id.optional(), quantity })
+        .refine(
+          (item) => (item.id === undefined) !== (item.variantId === undefined),
+          {
+            path: ['variantId'],
+          },
+        ),
+    )
+    .min(1)
+    .max(MAX_ORDER_ITEMS)
+    .superRefine(once('id', 'variantId'))
+    .optional(),
+})
+
+export const statusBody = z.object({ status: z.enum(ORDER_STATUSES) })
+
+// pay takes what is still due, and refund gives back what is owed. There is
+// no amount to send.
+export const paymentBody = z.object({ action: z.enum(['pay', 'refund']) })
+
+export const returnBody = z.object({
+  items: z
+    .array(z.object({ id, quantity }))
+    .min(1)
+    .max(MAX_ORDER_ITEMS)
+    .superRefine(once('id')),
+})
+
+export const orderListQuery = <TKey extends string>(
+  sortColumns: Record<TKey, Array<SQLiteColumn>>,
+) =>
+  z.object({
+    ...pageQuery,
+    sort: sortQuery(sortColumns),
+    status: z.enum(ORDER_STATUSES).optional(),
+    paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+    customerId: z.coerce.number().int().positive().optional(),
+    // Moments, as the client knows where a day starts for the user. from
+    // counts itself in, and to does not.
+    from: z.iso.datetime().optional(),
+    to: z.iso.datetime().optional(),
+  })
+
+export const langQuery = z.object({ lang: languageCode.optional() })

@@ -65,6 +65,15 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['PATCH', '/api/products/:id', 'edit_product'],
   ['DELETE', '/api/products/:id', 'delete_product'],
 
+  ['GET', '/api/orders', 'view_orders'],
+  ['GET', '/api/orders/:id', 'view_orders'],
+  ['POST', '/api/orders', 'add_order'],
+  ['PATCH', '/api/orders/:id', 'edit_order'],
+  ['POST', '/api/orders/:id/status', 'edit_order'],
+  ['POST', '/api/orders/:id/returns', 'edit_order'],
+  ['POST', '/api/orders/:id/payment', 'edit_order'],
+  ['DELETE', '/api/orders/:id', 'delete_order'],
+
   ['GET', '/api/languages', 'view_languages'],
   ['GET', '/api/languages/:code', 'view_languages'],
   ['POST', '/api/languages', 'add_language'],

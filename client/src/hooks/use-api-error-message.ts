@@ -8,6 +8,7 @@ const API_ERROR_KEYS = {
   name_taken: 'apiErrors.name_taken',
   has_children: 'apiErrors.has_children',
   has_products: 'apiErrors.has_products',
+  has_orders: 'apiErrors.has_orders',
   sku_taken: 'apiErrors.sku_taken',
   code_taken: 'apiErrors.code_taken',
   default_language: 'apiErrors.default_language',

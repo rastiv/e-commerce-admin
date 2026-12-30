@@ -91,6 +91,17 @@ describe('the settings', () => {
     expect((await patch(5001)).status).toBe(400)
   })
 
+  it('keep the days for a return from 1 to 365', async () => {
+    const patch = (returnDays: number) =>
+      send('PATCH', '/api/settings', { cookie: admin, body: { returnDays } })
+    expect(await read()).toMatchObject({ returnDays: 15 })
+    expect((await patch(30)).status).toBe(200)
+    expect(await read()).toMatchObject({ returnDays: 30 })
+    for (const days of [0, 366, 14.5]) {
+      expect((await patch(days)).status).toBe(400)
+    }
+  })
+
   it('give every role the currency, and nothing else', async () => {
     const { cookie } = await signInAs(ROLES.GUEST)
     const response = await send('GET', '/api/settings/currency', {

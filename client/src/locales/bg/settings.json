@@ -2,7 +2,9 @@
   "general": {
     "title": "Основни",
     "shopName": "Име на магазина",
-    "currency": "Валута"
+    "currency": "Валута",
+    "returnDays": "Срок за връщане (дни)",
+    "returnDaysHint": "От получаването. Важи за новите поръчки."
   },
   "currencyChange": {
     "title": "Смяна на валутата?",

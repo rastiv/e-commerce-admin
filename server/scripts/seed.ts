@@ -12,6 +12,12 @@ import { seedBrands } from '../seed/brands.ts'
 import { seedCategories } from '../seed/categories.ts'
 import { seedCustomers } from '../seed/customers.ts'
 import { seedLanguages } from '../seed/languages.ts'
+import {
+  seedOrderEvents,
+  seedOrderItems,
+  seedOrders,
+  toColumns,
+} from '../seed/orders.ts'
 import { seedProducts } from '../seed/products.ts'
 import { seedSettings } from '../seed/settings.ts'
 import { seedShippingMethods } from '../seed/shipping-methods.ts'
@@ -287,6 +293,7 @@ const settings = insert(
     'bank_holder',
     'iban',
     'card_active',
+    'return_days',
   ],
   [
     [
@@ -306,6 +313,7 @@ const settings = insert(
       seedSettings.bankHolder,
       seedSettings.iban,
       seedSettings.cardActive,
+      seedSettings.returnDays,
     ],
   ],
 )
@@ -344,6 +352,18 @@ const shippingMethodTranslations = insert(
     ]),
   ),
 )
+
+const insertRows = (table: string, rows: Array<object>) => {
+  const columns = rows.map(toColumns)
+  return insert(
+    table,
+    Object.keys(columns[0]),
+    columns.map((row) => Object.values(row)),
+  )
+}
+const orders = insertRows('seed_orders', seedOrders)
+const orderItems = insertRows('seed_order_items', seedOrderItems)
+const orderEvents = insertRows('seed_order_events', seedOrderEvents)
 
 // The demo data keeps its ids, so the demo accounts keep theirs
 const clearCopies = RESTORED_TABLES.map(
@@ -384,6 +404,12 @@ ${productVariants}
 
 ${productImages}
 
+${orders}
+
+${orderItems}
+
+${orderEvents}
+
 -- The same restore as the nightly cron (src/restore/statements.ts)
 ${restore}
 `
@@ -392,5 +418,5 @@ const output = path.join(import.meta.dirname, '..', '.wrangler', 'seed.sql')
 mkdirSync(path.dirname(output), { recursive: true })
 writeFileSync(output, sql)
 console.log(
-  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories and ${seedProducts.length} products to ${output}`,
+  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories, ${seedProducts.length} products and ${seedOrders.length} orders to ${output}`,
 )
