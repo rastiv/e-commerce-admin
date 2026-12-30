@@ -332,7 +332,8 @@ export function OrderScreen() {
               <span className="font-medium">{order.shippingName}</span>
               {order.address && <span>{order.address}</span>}
               <span>
-                {order.city}, {countryLabel(order.country)}
+                {[order.postalCode, order.city].filter(Boolean).join(' ')},{' '}
+                {countryLabel(order.country)}
               </span>
               {order.returnUntil && order.status !== 'returned' && (
                 <span className="text-muted-foreground mt-2">

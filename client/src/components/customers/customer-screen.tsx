@@ -71,6 +71,8 @@ export function CustomerScreen() {
       ...values,
       birthDate: values.birthDate ? toISODate(values.birthDate) : undefined,
       id: Number(customerId),
+      registeredAt: customer.registeredAt,
+      addresses: customer.addresses,
     }
     return mutate(formattedValues)
   })
@@ -80,7 +82,10 @@ export function CustomerScreen() {
       <h3 className="text-2xl font-semibold">{t('edit')}</h3>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
-          <CustomerForm customerIsActive={customerIsActive} />
+          <CustomerForm
+            customerIsActive={customerIsActive}
+            isGuest={!customer.registeredAt}
+          />
           <FormFooter form={form} isLoading={isPending} />
         </form>
       </Form>

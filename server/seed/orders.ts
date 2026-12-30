@@ -1,10 +1,12 @@
 import { orderBalance, paymentStatusOf } from 'shopdesk-shared/orders'
-import { seedCustomers } from './customers.ts'
+import { seedCustomers, seedHomes } from './customers.ts'
+import { SEED_TODAY } from './dates.ts'
 import { seedProducts } from './products.ts'
 import { createRandom } from './random.ts'
 import { seedSettings } from './settings.ts'
 import { seedShippingMethods } from './shipping-methods.ts'
 import { seedUsers } from './users.ts'
+import type { SeedCustomer } from './customers.ts'
 import type {
   OrderEvent,
   OrderStatus,
@@ -14,13 +16,8 @@ import type {
 export const ORDER_COUNT = 1000
 
 const HOUR = 60 * 60 * 1000
-// The orders run up to the start of this day, which stands for today. The
-// restore moves their dates by the days that have passed since
-// (src/restore/statements.ts). The first one comes a few weeks after the
-// shop's first products.
-export const SEED_TODAY = '2026-12-30'
+const DAY = 24 * HOUR
 const END = Date.parse(SEED_TODAY)
-const START = Date.parse('2026-02-01')
 
 export type SeedOrderItem = {
   id: number
@@ -47,6 +44,55 @@ export type SeedOrderEvent = {
 
 const iso = (time: number) => new Date(time).toISOString()
 
+// Who orders and when. As in a real shop, most customers order once or
+// twice, and a small part of them brings most of the orders.
+const planVisits = (count: number, random: () => number) => {
+  const visits: Array<{ customer: SeedCustomer; time: number }> = []
+  const loyal: Array<{ customer: SeedCustomer; left: number }> = []
+  const cameAt = (customer: SeedCustomer) => Date.parse(customer.createdAt)
+  // Any time after the customer came, up to the last minutes of the data
+  const later = (customer: SeedCustomer, end = END - HOUR / 4) =>
+    cameAt(customer) + (end - cameAt(customer)) * random()
+
+  for (const customer of seedCustomers.filter(({ isActive }) => isActive)) {
+    // The first order makes the guest
+    if (customer.registeredAt === null) {
+      visits.push({ customer, time: cameAt(customer) })
+      if (random() < 0.12) visits.push({ customer, time: later(customer) })
+      continue
+    }
+    const kind = random()
+    // Has only an account so far
+    if (kind < 0.1) continue
+    // The others order soon after they register
+    const soon = Math.min(cameAt(customer) + random() * 2 * DAY, END - HOUR / 4)
+    visits.push({ customer, time: soon })
+    if (kind < 0.35) continue
+    if (kind < 0.67) {
+      // One, two or a few more, and some of them then stop
+      const stopsAt = Math.min(cameAt(customer) + 90 * DAY, END - HOUR / 4)
+      const end = random() < 0.4 ? stopsAt : undefined
+      const more = 1 + Math.floor(random() ** 1.5 * 6)
+      for (let n = 0; n < more; n++) {
+        visits.push({ customer, time: later(customer, end) })
+      }
+      continue
+    }
+    // No one orders much more often than every ten days
+    const left = Math.floor((END - cameAt(customer)) / (10 * DAY))
+    loyal.push({ customer, left })
+  }
+  // The loyal ones make the rest
+  while (visits.length < count) {
+    const open = loyal.filter(({ left }) => left > 0)
+    if (!open.length) throw new Error('Too few loyal customers')
+    const one = open[Math.floor(random() * open.length)]
+    one.left--
+    visits.push({ customer: one.customer, time: later(one.customer) })
+  }
+  return visits.sort((a, b) => a.time - b.time)
+}
+
 export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
   const random = createRandom(seed)
   const chance = (probability: number) => random() < probability
@@ -54,11 +100,7 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
   const pick = <T>(items: ReadonlyArray<T>): T =>
     items[Math.floor(random() * items.length)]
 
-  // The shop grows, so there are more orders towards the end
-  const times = Array.from(
-    { length: count },
-    () => START + (END - START) * random() ** 0.65,
-  ).sort((a, b) => a - b)
+  const visits = planVisits(count, random)
 
   // Who works on the orders
   const staff = seedUsers.filter(
@@ -70,17 +112,12 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
   let itemId = 0
   const items: Array<SeedOrderItem> = []
 
-  const orders = times.map((created, index) => {
+  const orders = visits.map(({ customer, time: created }, index) => {
     const id = index + 1
-    // Only what the shop had by then. Some customers and products come
-    // back more often than others.
+    const home = seedHomes.get(customer.id)!
+    // Only what the shop had by then. Some products sell more than others.
     const favorite = <T>(list: Array<T>): T =>
       list[Math.floor(random() ** 1.7 * list.length)]
-    const customer = favorite(
-      seedCustomers.filter(
-        (item) => item.isActive && Date.parse(item.createdAt) < created,
-      ),
-    )
     const onSale = seedProducts.filter(
       (item) => item.isActive && Date.parse(item.createdAt) < created,
     )
@@ -132,9 +169,9 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
     }
     const own = [...lines.values()]
 
-    const method = customer.address
-      ? pick([...seedShippingMethods.slice(0, 2), seedShippingMethods[1]])
-      : pick(seedShippingMethods.slice(0, 3))
+    // To an address, to an office of the courier, or picked up in the shop
+    const place = pick([0, 0, 0, 1, 1, 1, 2])
+    const method = seedShippingMethods[place]
     const paymentMethod: PaymentMethod = pick([
       'card',
       'card',
@@ -303,9 +340,9 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
       firstName: customer.firstName,
       lastName: customer.lastName,
       phone: customer.phone,
-      country: customer.country,
-      city: customer.city,
-      address: customer.address,
+      country: home.country,
+      city: home.city,
+      address: place === 0 ? home.address : null,
       shippingMethodId: method.id,
       shippingNames: Object.fromEntries(
         Object.entries(method.translations).map(([language, { name }]) => [
@@ -333,6 +370,7 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
       returnedAt: time('returned'),
       paidAt: time('paid'),
       refundedAt: time('refunded'),
+      postalCode: place === 0 ? home.postalCode : null,
     }
   })
   return { orders, items, events }

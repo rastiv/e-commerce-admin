@@ -78,6 +78,15 @@ describe('customerFormSchema', () => {
     expect(errorsOf(customerFormSchema, validCustomer)).toEqual({})
   })
 
+  it('accepts one without an address, but not half of one', () => {
+    const none = { ...validCustomer, country: '', city: '' }
+    expect(errorsOf(customerFormSchema, none)).toEqual({})
+    expect(errorsOf(customerFormSchema, { ...none, address: 'A 1' })).toEqual({
+      country: ['validation.countryRequired'],
+      city: ['validation.nameTooShort'],
+    })
+  })
+
   it('accepts an optional birth date', () => {
     expect(
       errorsOf(customerFormSchema, {

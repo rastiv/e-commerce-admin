@@ -10,7 +10,7 @@ import {
 import { isLanguageCode } from 'shopdesk-shared/languages'
 import { brandFields } from '../src/brands/fields'
 import { createCategoryBody } from '../src/categories/fields'
-import { customerFields } from '../src/customers/fields'
+import { createCustomerBody } from '../src/customers/fields'
 import { createProductBody } from '../src/products/fields'
 import { settingsFields } from '../src/settings/fields'
 import { createShippingMethodBody } from '../src/shipping/fields'
@@ -18,12 +18,15 @@ import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
 import { DEFAULT_LANGUAGE, seedLanguages } from '../seed/languages'
 import {
-  CUSTOMER_COUNT,
+  GUEST_COUNT,
+  REGISTERED_COUNT,
   generateCustomers,
+  seedCustomerAddresses,
   seedCustomers,
+  seedHomes,
 } from '../seed/customers'
+import { SEED_TODAY } from '../seed/dates'
 import {
-  SEED_TODAY,
   generateOrders,
   seedOrderEvents,
   seedOrderItems,
@@ -66,16 +69,55 @@ describe('seed users', () => {
 
 describe('seed customers', () => {
   it('are the same on every run', () => {
-    expect(generateCustomers()).toEqual(seedCustomers)
+    expect(generateCustomers()).toEqual({
+      customers: seedCustomers,
+      addresses: seedCustomerAddresses,
+      homes: seedHomes,
+    })
   })
 
   it('pass the API rules for customers', () => {
-    expect(seedCustomers).toHaveLength(CUSTOMER_COUNT)
-    const schema = z.object(customerFields)
     for (const customer of seedCustomers) {
-      const result = schema.safeParse(customer)
+      const result = createCustomerBody.safeParse({
+        ...customer,
+        addresses: seedCustomerAddresses.filter(
+          ({ customerId }) => customerId === customer.id,
+        ),
+      })
       expect(result.success, customer.email).toBe(true)
     }
+  })
+
+  it('are registered or guests, and a guest has an order but no address', () => {
+    const guests = seedCustomers.filter((one) => one.registeredAt === null)
+    expect(guests).toHaveLength(GUEST_COUNT)
+    expect(seedCustomers).toHaveLength(GUEST_COUNT + REGISTERED_COUNT)
+    const withAddress = new Set(
+      seedCustomerAddresses.map(({ customerId }) => customerId),
+    )
+    const withOrder = new Set(seedOrders.map(({ customerId }) => customerId))
+    for (const { id } of guests) {
+      expect(withAddress.has(id)).toBe(false)
+      expect(withOrder.has(id)).toBe(true)
+    }
+    // Some have several, and some of both agreed to get advertising
+    expect(seedCustomerAddresses.length).toBeGreaterThan(withAddress.size)
+    for (const isGuest of [true, false]) {
+      const consents = seedCustomers.filter(
+        (one) => (one.registeredAt === null) === isGuest,
+      )
+      expect(consents.some((one) => one.marketingConsentAt)).toBe(true)
+      expect(consents.some((one) => !one.marketingConsentAt)).toBe(true)
+    }
+  })
+
+  it('mostly order once or twice', () => {
+    const counts = seedCustomers.map(
+      ({ id }) => seedOrders.filter((order) => order.customerId === id).length,
+    )
+    const few = counts.filter((count) => count === 1 || count === 2)
+    expect(few.length).toBeGreaterThan(seedCustomers.length / 2)
+    expect(counts.some((count) => count > 10)).toBe(true)
   })
 
   it('have unique full names', () => {
@@ -87,7 +129,7 @@ describe('seed customers', () => {
 
   it('have ids from 1 and unique lower-case example.com emails', () => {
     expect(seedCustomers.map((customer) => customer.id)).toEqual(
-      Array.from({ length: CUSTOMER_COUNT }, (_, index) => index + 1),
+      Array.from({ length: seedCustomers.length }, (_, index) => index + 1),
     )
     const emails = seedCustomers.map((customer) => customer.email)
     expect(new Set(emails).size).toBe(emails.length)
@@ -109,7 +151,7 @@ describe('seed customers', () => {
     const genders = new Set(seedCustomers.map((customer) => customer.gender))
     expect(genders).toEqual(new Set(['male', 'female', null]))
     expect(
-      new Set(seedCustomers.map((customer) => customer.country)).size,
+      new Set([...seedHomes.values()].map(({ country }) => country)).size,
     ).toBeGreaterThan(4)
     expect(seedCustomers.some((customer) => !customer.isActive)).toBe(true)
   })
@@ -409,7 +451,8 @@ describe('seed orders', () => {
     )
     for (const order of seedOrders) {
       const customer = seedCustomers[order.customerId - 1]
-      expect(customer.createdAt < order.createdAt).toBe(true)
+      // A guest comes with the first order
+      expect(customer.createdAt <= order.createdAt).toBe(true)
       for (const item of itemsOf.get(order.id) ?? []) {
         const product = products.get(item.variantId)
         expect(product && product.createdAt < order.createdAt).toBe(true)

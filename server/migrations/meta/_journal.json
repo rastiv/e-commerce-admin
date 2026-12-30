@@ -127,6 +127,20 @@
       "when": 1798653001671,
       "tag": "0017_create_seed_order_copies",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798664260632,
+      "tag": "0018_add_customer_addresses",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798664262330,
+      "tag": "0019_drop_customer_address_columns",
+      "breakpoints": true
     }
   ]
 }

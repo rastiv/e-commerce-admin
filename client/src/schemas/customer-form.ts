@@ -3,12 +3,12 @@ import { translationKey } from '@/lib/i18n'
 
 // The same rules as the API's, in server/src/customers/fields.ts, checked
 // first here to show the messages next to the fields
-export const customerFormSchema = z.object({
+const customerFields = z.object({
   email: z.email(translationKey('validation.email')),
   firstName: z.string().min(2, translationKey('validation.nameTooShort')),
   lastName: z.string().min(2, translationKey('validation.nameTooShort')),
-  country: z.string().min(2, translationKey('validation.countryRequired')),
-  city: z.string().min(2, translationKey('validation.nameTooShort')),
+  country: z.string(),
+  city: z.string(),
   address: z.string().optional(),
   phone: z.string().optional(),
   gender: z.enum(['male', 'female']).optional(),
@@ -21,4 +21,23 @@ export const customerFormSchema = z.object({
     .optional(),
   isActive: z.boolean(),
 })
+type AddressValues = { country: string; city: string; address?: string }
+const hasAddress = ({ country, city, address }: AddressValues) =>
+  Boolean(country || city || address)
+// Checked together with the other fields, not only once they are valid
+const when = () => true
+
+// A customer may have no address, but one that is started needs its country
+// and city
+export const customerFormSchema = customerFields
+  .refine((values) => !hasAddress(values) || Boolean(values.country), {
+    path: ['country'],
+    error: translationKey('validation.countryRequired'),
+    when,
+  })
+  .refine((values) => !hasAddress(values) || values.city.trim().length >= 2, {
+    path: ['city'],
+    error: translationKey('validation.nameTooShort'),
+    when,
+  })
 export type CustomerFormType = z.infer<typeof customerFormSchema>

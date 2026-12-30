@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { seedBrands } from '../seed/brands.ts'
 import { seedCategories } from '../seed/categories.ts'
-import { seedCustomers } from '../seed/customers.ts'
+import { seedCustomerAddresses, seedCustomers } from '../seed/customers.ts'
 import { seedLanguages } from '../seed/languages.ts'
 import {
   seedOrderEvents,
@@ -101,40 +101,6 @@ const users = insert(
     user.isDefault,
     user.createdAt,
     user.updatedAt,
-  ]),
-)
-
-const customers = insert(
-  'seed_customers',
-  [
-    'id',
-    'email',
-    'first_name',
-    'last_name',
-    'country',
-    'city',
-    'address',
-    'phone',
-    'gender',
-    'birth_date',
-    'is_active',
-    'created_at',
-    'updated_at',
-  ],
-  seedCustomers.map((customer) => [
-    customer.id,
-    customer.email,
-    customer.firstName,
-    customer.lastName,
-    customer.country,
-    customer.city,
-    customer.address,
-    customer.phone,
-    customer.gender,
-    customer.birthDate,
-    customer.isActive,
-    customer.createdAt,
-    customer.updatedAt,
   ]),
 )
 
@@ -361,6 +327,11 @@ const insertRows = (table: string, rows: Array<object>) => {
     columns.map((row) => Object.values(row)),
   )
 }
+const customers = insertRows('seed_customers', seedCustomers)
+const customerAddresses = insertRows(
+  'seed_customer_addresses',
+  seedCustomerAddresses,
+)
 const orders = insertRows('seed_orders', seedOrders)
 const orderItems = insertRows('seed_order_items', seedOrderItems)
 const orderEvents = insertRows('seed_order_events', seedOrderEvents)
@@ -385,6 +356,8 @@ ${shippingMethodTranslations}
 ${users}
 
 ${customers}
+
+${customerAddresses}
 
 ${brands}
 
@@ -418,5 +391,5 @@ const output = path.join(import.meta.dirname, '..', '.wrangler', 'seed.sql')
 mkdirSync(path.dirname(output), { recursive: true })
 writeFileSync(output, sql)
 console.log(
-  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories, ${seedProducts.length} products and ${seedOrders.length} orders to ${output}`,
+  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers with ${seedCustomerAddresses.length} addresses, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories, ${seedProducts.length} products and ${seedOrders.length} orders to ${output}`,
 )

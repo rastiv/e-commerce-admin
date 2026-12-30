@@ -83,6 +83,7 @@ const NEW: OrderDetails = {
   phone: null,
   country: 'BG',
   city: 'Sofia',
+  postalCode: '1000',
   address: '1 Test Street',
   status: 'new',
   paymentMethod: 'card',

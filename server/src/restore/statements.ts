@@ -14,6 +14,7 @@ export const RESTORED_TABLES = [
   'settings',
   'users',
   'customers',
+  'customer_addresses',
   'brands',
   'languages',
   'categories',
@@ -31,7 +32,7 @@ export const RESTORED_TABLES = [
 ] as const
 
 // The day that the demo orders were made up to, the same as SEED_TODAY in
-// seed/orders.ts, which a test checks
+// seed/dates.ts, which a test checks
 export const ORDERS_TODAY = '2026-12-30'
 
 // Every column of the tables whose dates move, in the order of the table,
@@ -74,8 +75,23 @@ const ORDER_COLUMNS = [
   'returned_at',
   'paid_at',
   'refunded_at',
+  'postal_code',
 ]
 export const MOVED_TABLES: Record<string, Array<string>> = {
+  customers: [
+    'id',
+    'email',
+    'first_name',
+    'last_name',
+    'phone',
+    'gender',
+    'birth_date',
+    'is_active',
+    'created_at',
+    'updated_at',
+    'registered_at',
+    'marketing_consent_at',
+  ],
   orders: ORDER_COLUMNS,
   order_events: [
     'id',
@@ -88,7 +104,7 @@ export const MOVED_TABLES: Record<string, Array<string>> = {
   ],
 }
 
-// The dates of the orders move by the days since ORDERS_TODAY, so the last
+// The dates of the orders and of the customers who made them move by the days since ORDERS_TODAY, so the last
 // ones are always from yesterday and the charts never go stale. They move
 // while they are copied, as an UPDATE afterwards would write each row twice.
 const DAYS_SINCE = `CAST(julianday('now', 'start of day') - julianday('${ORDERS_TODAY}') AS INTEGER) || ' days'`

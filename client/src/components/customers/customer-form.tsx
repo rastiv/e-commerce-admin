@@ -8,12 +8,17 @@ import { CMCombobox } from '../common/cm-combobox'
 
 type CustomerFormProps = {
   customerIsActive: boolean
+  // A guest has no address besides those of the orders
+  isGuest?: boolean
 }
 
 // A birth date can be from 1900 to today, as the API requires
 const FIRST_BIRTH_MONTH = new Date(1900, 0)
 
-export function CustomerForm({ customerIsActive }: CustomerFormProps) {
+export function CustomerForm({
+  customerIsActive,
+  isGuest = false,
+}: CustomerFormProps) {
   const today = new Date()
   const { t } = useTranslation(['customers', 'common'])
   const { countryOptions, genderLabel } = useLabels()
@@ -27,17 +32,21 @@ export function CustomerForm({ customerIsActive }: CustomerFormProps) {
         <CMInput inputName="lastName" label={t('common:fields.lastName')} />
       </div>
 
-      <div className="flex items-start gap-3 sm:gap-6">
-        <CMCombobox
-          inputName="country"
-          label={t('fields.country')}
-          placeholder={t('fields.selectCountry')}
-          data={countryOptions}
-        />
-        <CMInput inputName="city" label={t('fields.city')} />
-      </div>
+      {!isGuest && (
+        <>
+          <div className="flex items-start gap-3 sm:gap-6">
+            <CMCombobox
+              inputName="country"
+              label={t('fields.country')}
+              placeholder={t('fields.selectCountry')}
+              data={countryOptions}
+            />
+            <CMInput inputName="city" label={t('fields.city')} />
+          </div>
 
-      <CMInput inputName="address" label={t('common:fields.address')} />
+          <CMInput inputName="address" label={t('common:fields.address')} />
+        </>
+      )}
 
       <CMInput inputName="phone" label={t('common:fields.phone')} />
 

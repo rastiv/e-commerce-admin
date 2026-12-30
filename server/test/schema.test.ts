@@ -56,8 +56,8 @@ describe('users table', () => {
 describe('customers table', () => {
   const insertCustomer = (gender: string | null) =>
     env.DB.prepare(
-      `INSERT INTO customers (email, first_name, last_name, country, city, gender)
-       VALUES ('grace@example.com', 'Grace', 'Hopper', 'US', 'New York', ?)`,
+      `INSERT INTO customers (email, first_name, last_name, gender)
+       VALUES ('grace@example.com', 'Grace', 'Hopper', ?)`,
     )
       .bind(gender)
       .run()

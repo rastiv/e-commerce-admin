@@ -6,6 +6,7 @@ import {
   desc,
   eq,
   gte,
+  isNull,
   lt,
   lte,
   max,
@@ -102,6 +103,7 @@ const toApiOrder = (order: OrderRow, lang?: string) => ({
   phone: order.phone,
   country: order.country,
   city: order.city,
+  postalCode: order.postalCode,
   address: order.address,
   shippingMethodId: order.shippingMethodId,
   shippingName: nameIn(order.shippingNames, lang),
@@ -548,14 +550,29 @@ ordersRoutes.get(
 ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
   const body = await readJson(c, createOrderBody)
   if (body.response) return body.response
-  const { items, customerId, shippingMethodId, ...values } = body.data
+  const {
+    items,
+    customerId,
+    email,
+    marketingConsent,
+    shippingMethodId,
+    ...values
+  } = body.data
 
   const db = getDb(c.env.DB)
-  const [customer, method, shop, variants] = await Promise.all([
+  const [known, method, shop, variants] = await Promise.all([
     db
-      .select({ email: customers.email })
+      .select({
+        id: customers.id,
+        email: customers.email,
+        isActive: customers.isActive,
+      })
       .from(customers)
-      .where(and(eq(customers.id, customerId), eq(customers.isActive, true)))
+      .where(
+        email === undefined
+          ? eq(customers.id, customerId!)
+          : eq(customers.email, email),
+      )
       .get(),
     findShippingMethod(db, shippingMethodId),
     readSettings(db),
@@ -567,11 +584,14 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
   const errors = items.flatMap(({ variantId }, index) =>
     variants.has(variantId) ? [] : [`items.${index}.variantId`],
   )
-  if (!customer) errors.push('customerId')
+  // An email that no customer has is a new guest's
+  const customerEmail = known ? known.email : email
+  const canOrder = known ? known.isActive : customerEmail !== undefined
+  if (!canOrder) errors.push(email === undefined ? 'customerId' : 'email')
   if (!isPaymentActive(values.paymentMethod, shop)) {
     errors.push('paymentMethod')
   }
-  if (!customer || !method || errors.length) {
+  if (customerEmail === undefined || !method || errors.length) {
     return invalidFields(c, [
       ...errors,
       ...(method ? [] : ['shippingMethodId']),
@@ -590,14 +610,46 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
   const shippingPrice = shippingPriceOf(method, itemsTotal)
   const paymentFee = feeOf(values.paymentMethod, shop)
 
+  const customerStatements = [
+    ...(known
+      ? []
+      : [
+          db
+            .insert(customers)
+            .values({
+              email: customerEmail,
+              firstName: values.firstName,
+              lastName: values.lastName,
+              phone: values.phone,
+            })
+            // Another order of the same guest may have just added it
+            .onConflictDoNothing({ target: customers.email }),
+        ]),
+    ...(marketingConsent
+      ? [
+          db
+            .update(customers)
+            .set({ marketingConsentAt: new Date().toISOString() })
+            .where(
+              and(
+                eq(customers.email, customerEmail),
+                isNull(customers.marketingConsentAt),
+              ),
+            ),
+        ]
+      : []),
+  ]
   try {
-    const results = await db.batch([
+    const results = (await db.batch([
+      ...customerStatements,
       db
         .insert(orders)
         .values({
           ...values,
-          customerId,
-          email: customer.email,
+          customerId:
+            known?.id ??
+            sql`(SELECT id FROM customers WHERE email = ${customerEmail})`,
+          email: customerEmail,
           shippingMethodId,
           shippingNames: method.names,
           currency: shop.currency,
@@ -608,7 +660,7 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
           paymentFee,
           total: itemsTotal + shippingPrice + paymentFee,
           search: toSearch(
-            `${values.firstName} ${values.lastName} ${customer.email}`,
+            `${values.firstName} ${values.lastName} ${customerEmail}`,
           ),
         })
         .returning({ id: orders.id }),
@@ -619,9 +671,9 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
         user: c.get('user'),
         details: { amount: itemsTotal + shippingPrice + paymentFee },
       }),
-      ...(takeStock(db, items) as unknown as []),
-    ])
-    const [{ id }] = results[0]
+      ...takeStock(db, items),
+    ] as unknown as [Statement])) as Array<unknown>
+    const [{ id }] = results[customerStatements.length] as [{ id: number }]
     return c.json({ order: await orderDetails(db, id) }, 201)
   } catch (error) {
     if (isOutOfStock(error)) return fail(c, 'out_of_stock')
