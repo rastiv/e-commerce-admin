@@ -1,4 +1,8 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  keepPreviousData,
+  queryOptions,
+} from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 import { isISODate, parseISODate } from '@/lib/utils'
 import type { OrderStatus } from 'shopdesk-shared/orders'
@@ -71,6 +75,31 @@ export const orderFiltersQueryOptions = (lang: string) =>
     },
     // Anew each time the panel opens, as the settings may have changed
     staleTime: 0,
+  })
+
+// How many of a customer's orders load at a time
+const CUSTOMER_ORDERS_SIZE = 5
+
+// The orders of one customer, the newest first
+export const customerOrdersQueryOptions = (customerId: number) =>
+  infiniteQueryOptions({
+    queryKey: ['orders', 'customer', customerId],
+    queryFn: async ({ pageParam }) => {
+      const { data } = await apiClient.get<OrdersPage>('/orders', {
+        params: {
+          customerId,
+          ...ORDERS_DEFAULT_SORT,
+          page: pageParam,
+          limit: CUSTOMER_ORDERS_SIZE,
+        },
+      })
+      return data
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) =>
+      pages.length * CUSTOMER_ORDERS_SIZE < last.total
+        ? pages.length + 1
+        : undefined,
   })
 
 export const deleteOrder = async (orderId: number): Promise<void> => {

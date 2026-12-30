@@ -101,7 +101,11 @@ export type OrderMoney = {
 
 // What the customer owes for what they keep. The shipping and the payment
 // fee stay due after a partial return, but not when everything comes back.
-export const amountDue = ({ status, total, returnedTotal }: OrderMoney) =>
+export const amountDue = ({
+  status,
+  total,
+  returnedTotal,
+}: Pick<OrderMoney, 'status' | 'total' | 'returnedTotal'>) =>
   status === 'cancelled' || status === 'returned' ? 0 : total - returnedTotal
 
 // Above 0 is still to be paid, and below 0 is to be refunded

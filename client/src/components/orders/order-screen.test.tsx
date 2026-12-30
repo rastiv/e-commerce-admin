@@ -31,6 +31,7 @@ vi.mock('@/lib/api-client', async (importOriginal) => ({
 }))
 
 const navigate = vi.hoisted(() => vi.fn())
+const history = vi.hoisted(() => ({ canGoBack: false, back: vi.fn() }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,
@@ -47,6 +48,8 @@ vi.mock('@tanstack/react-router', () => ({
       {...props}
     />
   ),
+  useCanGoBack: () => history.canGoBack,
+  useRouter: () => ({ history }),
   useNavigate: () => navigate,
   useParams: () => ({ orderId: '7' }),
 }))
@@ -130,6 +133,7 @@ let order: OrderDetails
 beforeEach(async () => {
   vi.clearAllMocks()
   localStorage.clear()
+  history.canGoBack = false
   role = ROLES.ADMINISTRATOR
   order = NEW
   api.get.mockImplementation(() => Promise.resolve({ data: { order } }))
@@ -369,16 +373,34 @@ describe('OrderScreen', () => {
   it('is read only for a guest', async () => {
     role = ROLES.GUEST
     await renderScreen(delivered({ balance: -500, note: 'Call first' }))
-    expect(screen.queryAllByRole('button')).toEqual([])
-    // Only the way back to the list
+    expect(buttons()).toEqual(['Go back'])
     expect(
       screen.getAllByRole('link').map((link) => link.getAttribute('href')),
-    ).toEqual(['/orders?'])
+    ).toEqual(['/customers/3?'])
     expect(screen.getByText('Call first')).toBeTruthy()
   })
 
   it('offers only what the status allows', async () => {
     await renderScreen({ ...NEW, status: 'shipped' })
-    expect(buttons()).toEqual(['Return', 'Mark as delivered'])
+    expect(buttons()).toEqual(['Go back', 'Return', 'Mark as delivered'])
+  })
+
+  it('goes back to where the user came from', async () => {
+    history.canGoBack = true
+    await renderScreen()
+    click('Go back')
+    expect(history.back).toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('goes to the list when nothing was open before the page', async () => {
+    rememberList('/orders', { status: 'new' })
+    await renderScreen()
+    click('Go back')
+    expect(history.back).not.toHaveBeenCalled()
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/orders',
+      search: { status: 'new' },
+    })
   })
 })

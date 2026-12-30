@@ -5,7 +5,7 @@ import { useFormat } from '@/hooks/use-format'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useMoneyIn } from '@/hooks/use-money'
 import { PERMISSIONS } from '@/lib/roles'
-import { AMOUNT_COLUMN } from '@/lib/table-features'
+import { AMOUNT_COLUMN, TABLE_LINK } from '@/lib/table-features'
 import { cn } from '@/lib/utils'
 import { MobileRow } from '../common/mobile-row'
 import { OrderPaymentBadge, OrderStatusBadge } from './order-badges'
@@ -26,12 +26,12 @@ function OrderCustomer({ order }: { order: Order }) {
   const className = 'max-w-full leading-5 md:truncate'
   return (
     <div className="flex min-w-0 flex-col items-start gap-0.5 whitespace-normal">
-      {hasPermission(PERMISSIONS.EDIT_CUSTOMER) ? (
+      {hasPermission(PERMISSIONS.VIEW_CUSTOMERS) ? (
         <Link
           to="/customers/$customerId"
           params={{ customerId: String(order.customerId) }}
           title={name}
-          className={cn(className, 'hover:underline')}
+          className={cn(className, TABLE_LINK)}
         >
           {name}
         </Link>
@@ -126,7 +126,7 @@ export function useOrdersTableColumns(): {
           to="/orders/$orderId"
           params={{ orderId: String(order.id) }}
           aria-label={t('name', { id: order.id })}
-          className="pl-1 underline underline-offset-4"
+          className={cn('pl-1', TABLE_LINK)}
         >
           {order.id}
         </Link>

@@ -7,7 +7,7 @@ import { useLabels } from '@/hooks/use-labels'
 import { useMoney } from '@/hooks/use-money'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { PERMISSIONS } from '@/lib/roles'
-import { AMOUNT_COLUMN } from '@/lib/table-features'
+import { AMOUNT_COLUMN, TABLE_LINK } from '@/lib/table-features'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
 import { MobileRow } from '../common/mobile-row'
@@ -50,7 +50,7 @@ function ProductName({ product }: { product: Product }) {
             to="/products/$productId"
             params={{ productId: String(product.id) }}
             title={product.name}
-            className={cn(className, 'hover:underline')}
+            className={cn(className, TABLE_LINK)}
           >
             {product.name}
           </Link>

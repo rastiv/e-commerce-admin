@@ -8,6 +8,7 @@ import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useLabels } from '@/hooks/use-labels'
 import { useFormat } from '@/hooks/use-format'
+import { TABLE_LINK } from '@/lib/table-features'
 import { Avatar } from '../common/avatar'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -30,7 +31,7 @@ function ColumnNameDesktop({ row }: { row: Row<AppTableFeatures, UsersList> }) {
           <Link
             to="/users/$userId"
             params={{ userId: id.toString() }}
-            className="leading-3.5 underline"
+            className={cn('leading-3.5', TABLE_LINK)}
           >
             {`${firstName} ${lastName}`}
           </Link>

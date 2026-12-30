@@ -1,5 +1,5 @@
-import { Ellipsis, Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
+import { Ellipsis, Eye, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
@@ -12,77 +12,67 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
-import type { AppTableFeatures } from '@/lib/table-features'
+import { customerName } from './customer-badges'
 import type { ColumnDef } from '@tanstack/react-table'
-import type { CustomersList } from '@/types/customers'
+import type { AppTableFeatures } from '@/lib/table-features'
+import type { Customer } from '@/types/customers'
 
-export function useCustomerTableActions(
-  onDelete: (customerId: number, name: string) => void,
+export function useCustomersTableActions(
+  onDelete: (customer: Customer) => void,
 ) {
-  const { t } = useTranslation(['customers', 'common'])
+  const { t } = useTranslation('customers')
   const { hasPermission } = useAuth()
+  const canDelete = hasPermission(PERMISSIONS.DELETE_CUSTOMER)
 
-  const actions: ColumnDef<AppTableFeatures, CustomersList> | null =
-    hasPermission(PERMISSIONS.EDIT_CUSTOMER) ||
-    hasPermission(PERMISSIONS.DELETE_CUSTOMER)
-      ? {
-          id: 'actions',
-          enableHiding: false,
-          cell: ({ row }) => {
-            const { id, firstName, lastName } = row.original
-
-            return (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className="data-popup-open:bg-muted text-muted-foreground flex size-8"
-                      size="icon"
-                    />
-                  }
-                >
-                  <Ellipsis />
-                  <span className="sr-only">{t('common:table.openMenu')}</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {hasPermission(PERMISSIONS.EDIT_CUSTOMER) && (
-                    <>
-                      <DropdownMenuLinkItem
-                        render={
-                          <Link
-                            to="/customers/$customerId"
-                            params={{ customerId: id.toString() }}
-                          />
-                        }
-                      >
-                        <Pencil />
-                        {t('actions.edit')}
-                      </DropdownMenuLinkItem>
-                      {hasPermission(PERMISSIONS.DELETE_CUSTOMER) && (
-                        <DropdownMenuSeparator />
-                      )}
-                    </>
-                  )}
-                  {hasPermission(PERMISSIONS.DELETE_CUSTOMER) && (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => onDelete(id, `${firstName} ${lastName}`)}
-                    >
-                      <Trash />
-                      {t('actions.delete')}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
-          },
-          meta: {
-            headerClassName: 'w-12',
-            cellClassName: 'w-12 align-top pt-2.5',
-          },
-        }
-      : null
+  const actions: ColumnDef<AppTableFeatures, Customer> = {
+    id: 'actions',
+    enableHiding: false,
+    cell: ({ row: { original: customer } }) => (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              // Level with the first line of the row
+              className="data-popup-open:bg-muted text-muted-foreground -mt-1 flex size-8"
+              size="icon"
+            />
+          }
+        >
+          <Ellipsis />
+          <span className="sr-only">
+            {t('actions.menu', { name: customerName(customer) })}
+          </span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLinkItem
+            render={
+              <Link
+                to="/customers/$customerId"
+                params={{ customerId: String(customer.id) }}
+              />
+            }
+          >
+            <Eye />
+            {t('actions.view')}
+          </DropdownMenuLinkItem>
+          {canDelete && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => onDelete(customer)}
+              >
+                <Trash />
+                {t('actions.delete')}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+    meta: { headerClassName: 'w-12', cellClassName: 'w-12 align-top' },
+  }
 
   return { actions }
 }

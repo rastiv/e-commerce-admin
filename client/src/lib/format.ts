@@ -32,6 +32,8 @@ export function createFormatters(language: Language) {
     // It is shown in the browser's time zone.
     formatDateTime: (value: string | Date) =>
       safely(dateTime, new Date(value), value),
+    // Only the day of such a moment
+    formatMomentDay: (value: string) => safely(date, new Date(value), value),
     // A day held as a Date at local midnight, such as a date picker value
     formatDate: (value: Date) => safely(date, value, value),
     // A day without a time, stored as 'YYYY-MM-DD', such as a birth date.

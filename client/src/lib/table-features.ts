@@ -17,6 +17,10 @@ export type AppColumnMeta = {
 // apart from the next column.
 export const AMOUNT_COLUMN = 'pr-4 text-right tabular-nums'
 
+// A link in a row, such as the name that opens its page: underlined, the same
+// in every list, so it shows without a hover, as on a phone
+export const TABLE_LINK = 'underline'
+
 // TanStack Table 9 features are opt-in. The tables sort, filter and
 // paginate on the server, so they only need column visibility.
 export const appTableFeatures = tableFeatures({
