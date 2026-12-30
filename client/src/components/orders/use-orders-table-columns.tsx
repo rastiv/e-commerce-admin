@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { useFormat } from '@/hooks/use-format'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { useLanguage } from '@/hooks/use-language'
-import { createMoneyFormat } from '@/lib/format'
+import { useMoneyIn } from '@/hooks/use-money'
 import { PERMISSIONS } from '@/lib/roles'
+import { AMOUNT_COLUMN } from '@/lib/table-features'
 import { cn } from '@/lib/utils'
 import { MobileRow } from '../common/mobile-row'
 import { OrderPaymentBadge, OrderStatusBadge } from './order-badges'
@@ -14,8 +14,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '@/lib/table-features'
 import type { Order } from '@/types/order'
 
-export const orderCustomer = ({ firstName, lastName }: Order) =>
-  `${firstName} ${lastName}`
+export const orderCustomer = ({
+  firstName,
+  lastName,
+}: Pick<Order, 'firstName' | 'lastName'>) => `${firstName} ${lastName}`
 
 // The name leads to the customer, for a role that may open one
 function OrderCustomer({ order }: { order: Order }) {
@@ -52,8 +54,7 @@ function OrderCustomer({ order }: { order: Order }) {
 // what is left to settle, unless it is simply the whole amount.
 function OrderTotal({ order }: { order: Order }) {
   const { t } = useTranslation('orders')
-  const language = useLanguage()
-  const formatMoney = createMoneyFormat(language, order.currency)
+  const formatMoney = useMoneyIn(order.currency)
   const { total, balance } = order
   return (
     <div className="flex flex-col gap-0.5">
@@ -81,11 +82,17 @@ export function useOrdersTableColumns(): {
     id: string
     label: string
     cell: (order: Order) => ReactNode
+    className?: string
   }> = [
     {
       id: 'createdAt',
       label: t('columns.createdAt'),
       cell: (order) => formatDateTime(order.createdAt),
+    },
+    {
+      id: 'updatedAt',
+      label: t('columns.updatedAt'),
+      cell: (order) => formatDateTime(order.updatedAt),
     },
     {
       id: 'status',
@@ -106,11 +113,7 @@ export function useOrdersTableColumns(): {
       id: 'total',
       label: t('columns.total'),
       cell: (order) => <OrderTotal order={order} />,
-    },
-    {
-      id: 'updatedAt',
-      label: t('columns.updatedAt'),
-      cell: (order) => formatDateTime(order.updatedAt),
+      className: AMOUNT_COLUMN,
     },
   ]
 
@@ -118,7 +121,16 @@ export function useOrdersTableColumns(): {
     {
       id: 'id',
       header: () => <div className="pl-1">{t('columns.id')}</div>,
-      cell: ({ row }) => <div className="pl-1">{row.original.id}</div>,
+      cell: ({ row: { original: order } }) => (
+        <Link
+          to="/orders/$orderId"
+          params={{ orderId: String(order.id) }}
+          aria-label={t('name', { id: order.id })}
+          className="pl-1 underline underline-offset-4"
+        >
+          {order.id}
+        </Link>
+      ),
       enableHiding: false,
       meta: {
         headerClassName: 'w-14',
@@ -157,11 +169,20 @@ export function useOrdersTableColumns(): {
     ...(isMobile
       ? []
       : details.map(
-          ({ id, label, cell }): ColumnDef<AppTableFeatures, Order> => ({
+          ({
+            id,
+            label,
+            cell,
+            className,
+          }): ColumnDef<AppTableFeatures, Order> => ({
             id,
             header: label,
             cell: ({ row }) => cell(row.original),
-            meta: { cellClassName: 'align-top pt-2.5', columnName: label },
+            meta: {
+              headerClassName: className,
+              cellClassName: cn('align-top pt-2.5', className),
+              columnName: label,
+            },
           }),
         )),
   ]

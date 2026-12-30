@@ -22,17 +22,11 @@ export const Route = createFileRoute('/_protected/users/create')({
     }
   },
   loader: () => {
-    const tableState = JSON.parse(
-      window.localStorage.getItem('tableState') ?? '{}',
-    )
     return {
       crumbs: [
         {
           pathname: '/users',
           labelKey: translationKey('nav.users'),
-          ...(tableState?.pathname === '/users' && tableState.search
-            ? { search: tableState.search }
-            : {}),
         },
         {
           pathname: '/users/create',

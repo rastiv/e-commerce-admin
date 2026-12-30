@@ -124,3 +124,18 @@ export const isCompleted = (order: OrderMoney & Delivered, now = new Date()) =>
   (order.status === 'delivered' || order.status === 'partially_returned') &&
   isReturnOver(order, now) &&
   orderBalance(order) === 0
+
+// What a list of orders filters by: the statuses, and completed, which people
+// see as one more. A completed order is then no longer among the delivered.
+export const ORDER_STATUS_FILTERS = [
+  'new',
+  'processing',
+  'packed',
+  'shipped',
+  'delivered',
+  'completed',
+  'cancelled',
+  'partially_returned',
+  'returned',
+] as const satisfies ReadonlyArray<OrderStatus | 'completed'>
+export type OrderStatusFilter = (typeof ORDER_STATUS_FILTERS)[number]

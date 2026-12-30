@@ -8,6 +8,7 @@ import { routeTree } from './routeTree.gen'
 
 import { AuthProvider, useAuth } from './context/auth-context'
 import { ThemeProvider } from './context/theme-context'
+import { rememberList } from './lib/last-list'
 // Sets up the translations before the first render
 import './lib/i18n'
 import './styles.css'
@@ -30,21 +31,9 @@ const router = createRouter({
   defaultStaleTime: 1000 * 60 * 5, // 5 minutes
 })
 
-router.subscribe('onBeforeLoad', ({ toLocation: { pathname, search } }) => {
-  if (/^\/[a-zA-Z][a-zA-Z0-9_-]*\/(\d+|create)$/.test(pathname)) {
-    return null
-  }
-  const tableState = {
-    pathname,
-    search,
-    timestamp: Date.now(),
-  }
-  try {
-    window.localStorage.setItem('tableState', JSON.stringify(tableState))
-  } catch (error) {
-    console.warn('Failed to save table state:', error)
-  }
-})
+router.subscribe('onBeforeLoad', ({ toLocation: { pathname, search } }) =>
+  rememberList(pathname, search),
+)
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {

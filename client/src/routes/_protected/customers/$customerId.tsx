@@ -18,17 +18,11 @@ export const Route = createFileRoute('/_protected/customers/$customerId')({
     const customer = await queryClient.ensureQueryData(
       customerQueryOptions(Number(customerId)),
     )
-    const tableState = JSON.parse(
-      window.localStorage.getItem('tableState') ?? '{}',
-    )
     return {
       crumbs: [
         {
           pathname: '/customers',
           labelKey: translationKey('nav.customers'),
-          ...(tableState?.pathname === '/customers' && tableState.search
-            ? { search: tableState.search }
-            : {}),
         },
         {
           pathname: `/customers/${customerId}`,

@@ -1,6 +1,10 @@
 import type { Audience } from 'shopdesk-shared/audiences'
 import type { Color } from 'shopdesk-shared/colors'
-import type { OrderStatus, PaymentStatus } from 'shopdesk-shared/orders'
+import type {
+  OrderStatusFilter,
+  PaymentMethod,
+  PaymentStatus,
+} from 'shopdesk-shared/orders'
 
 type BaseSearch = {
   _page?: number
@@ -36,9 +40,13 @@ export type ProductsPageSearchType = BaseSearch & {
 export type OrdersPageSearchType = BaseSearch & {
   // The number, or a part of the name or the email
   q?: string
-  status?: OrderStatus
+  status?: OrderStatusFilter
   paymentStatus?: PaymentStatus
-  customerId?: number
+  paymentMethod?: PaymentMethod
+  shippingMethodId?: number
+  // In whole cents, both included
+  minTotal?: number
+  maxTotal?: number
   // Days as 'YYYY-MM-DD' in the browser's time zone, both included
   from?: string
   to?: string

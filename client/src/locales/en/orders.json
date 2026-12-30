@@ -42,18 +42,131 @@
     "from": "From",
     "to": "To",
     "show_one": "Show {{count, number}} order",
-    "show_other": "Show {{count, number}} orders"
+    "show_other": "Show {{count, number}} orders",
+    "paymentMethod": "Payment method",
+    "shippingMethod": "Delivery method",
+    "total": "Total"
   },
   "actions": {
-    "menu": "Actions for order {{id}}"
+    "menu": "Actions for order {{id}}",
+    "view": "View",
+    "delete": "Delete"
   },
   "delete": {
     "title": "Delete order",
     "description": "Are you sure you want to delete"
   },
+  "cannotDelete": "The order cannot be deleted",
   "toast": {
     "deleted": "Order deleted",
     "deleteFailed": "The order was not deleted. {{message}}",
-    "loadFailed": "The orders could not be loaded. {{message}}"
+    "loadFailed": "The orders could not be loaded. {{message}}",
+    "updated": "Order updated",
+    "updateFailed": "The order was not updated. {{message}}"
+  },
+  "page": {
+    "items": "Items",
+    "note": "Note",
+    "noNote": "No note",
+    "saveNote": "Save",
+    "history": "History",
+    "delivery": "Delivery",
+    "returned": "Returned: {{count, number}}",
+    "itemsTotal": "Items",
+    "shipping": "Shipping",
+    "paymentFee": "Payment fee",
+    "total": "Total",
+    "vat": "VAT {{rate}}% included",
+    "returnedTotal": "Returned",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "due": "To pay",
+    "owed": "To refund",
+    "settled": "Nothing left to settle",
+    "returnUntil": "Can be returned until {{date}}",
+    "returnOver": "The time for a return ended on {{date}}"
+  },
+  "next": {
+    "processing": "Start processing",
+    "packed": "Mark as packed",
+    "shipped": "Mark as shipped",
+    "delivered": "Mark as delivered",
+    "cancelled": "Cancel order",
+    "return": "Return",
+    "pay": "Mark as paid",
+    "refund": "Refund {{amount}}"
+  },
+  "confirm": {
+    "back": "Back",
+    "final": "This cannot be undone.",
+    "processing": {
+      "title": "Start processing?",
+      "description": "The items, the address and the delivery can no longer be changed."
+    },
+    "packed": {
+      "title": "Is the order packed?",
+      "description": "It is ready for the courier. It can still be cancelled."
+    },
+    "shipped": {
+      "title": "Is the order shipped?",
+      "description": "It can no longer be cancelled, only returned."
+    },
+    "delivered": {
+      "title": "Is the order delivered?",
+      "description_one": "The customer has {{count, number}} day for a return from now.",
+      "description_other": "The customer has {{count, number}} days for a return from now."
+    },
+    "cancelled": {
+      "title": "Cancel the order?",
+      "stock_one": "{{count, number}} item goes back in stock.",
+      "stock_other": "{{count, number}} items go back in stock.",
+      "refund": "{{amount}} is then to be refunded."
+    },
+    "pay": {
+      "title": "Is the order paid?",
+      "description": "The customer paid {{amount}}."
+    },
+    "refund": {
+      "title": "Refund the money?",
+      "description": "The customer gets back {{amount}}."
+    },
+    "noWayBack": "There is no way back to the previous status."
+  },
+  "returns": {
+    "title": "Return items",
+    "description": "How many of each came back? They go back in stock.",
+    "all": "Select all",
+    "more": "One more of {{name}}",
+    "less": "One less of {{name}}",
+    "ofCount": "of {{count, number}}",
+    "toRefund": "To refund to the customer",
+    "toPay": "Left for the customer to pay",
+    "settled": "Nothing to refund",
+    "whole": "Everything is returned, so the shipping is not charged.",
+    "submit_one": "Return {{count, number}} item",
+    "submit_other": "Return {{count, number}} items",
+    "submit_zero": "Return"
+  },
+  "events": {
+    "created": "Created",
+    "edited": "Edited",
+    "processing": "Accepted",
+    "packed": "Packed",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "returned": "Items returned",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "completed": "Completed",
+    "byCustomer": "Customer"
+  },
+  "fields": {
+    "items": "items",
+    "recipient": "recipient",
+    "address": "address",
+    "shipping": "delivery",
+    "payment": "payment",
+    "note": "note"
   }
 }

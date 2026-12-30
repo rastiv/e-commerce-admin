@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import {
   ORDER_STATUSES,
+  ORDER_STATUS_FILTERS,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
 } from 'shopdesk-shared/orders'
@@ -17,6 +18,10 @@ const id = z.number().int().positive()
 const quantity = z.number().int().min(1).max(999)
 
 export const MAX_ORDER_ITEMS = 50
+
+// The version of the order the user was looking at. A change is refused once
+// the order has a newer one, as its amounts and items may differ.
+const version = z.number().int().positive().optional()
 
 const fields = {
   shippingMethodId: id,
@@ -67,6 +72,7 @@ export const createOrderBody = z.object({
 // at the price it was ordered at, one with a variantId is new, and one that
 // is left out is taken out.
 export const updateOrderBody = z.object({
+  version,
   ...z.object(fields).partial().shape,
   items: z
     .array(
@@ -85,13 +91,20 @@ export const updateOrderBody = z.object({
     .optional(),
 })
 
-export const statusBody = z.object({ status: z.enum(ORDER_STATUSES) })
+export const statusBody = z.object({
+  version,
+  status: z.enum(ORDER_STATUSES),
+})
 
 // pay takes what is still due, and refund gives back what is owed. There is
 // no amount to send.
-export const paymentBody = z.object({ action: z.enum(['pay', 'refund']) })
+export const paymentBody = z.object({
+  version,
+  action: z.enum(['pay', 'refund']),
+})
 
 export const returnBody = z.object({
+  version,
   items: z
     .array(z.object({ id, quantity }))
     .min(1)
@@ -105,8 +118,13 @@ export const orderListQuery = <TKey extends string>(
   z.object({
     ...pageQuery,
     sort: sortQuery(sortColumns),
-    status: z.enum(ORDER_STATUSES).optional(),
+    status: z.enum(ORDER_STATUS_FILTERS).optional(),
     paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+    paymentMethod: z.enum(PAYMENT_METHODS).optional(),
+    shippingMethodId: z.coerce.number().int().positive().optional(),
+    // The total in cents, both included
+    minTotal: z.coerce.number().int().min(0).optional(),
+    maxTotal: z.coerce.number().int().min(0).optional(),
     customerId: z.coerce.number().int().positive().optional(),
     // Moments, as the client knows where a day starts for the user. from
     // counts itself in, and to does not.
