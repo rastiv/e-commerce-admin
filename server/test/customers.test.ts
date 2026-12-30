@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
-import { createCustomer, request, send, signInAs } from './helpers'
+import { env } from 'cloudflare:workers'
+import {
+  createAddress,
+  createCustomer,
+  request,
+  send,
+  signInAs,
+} from './helpers'
 import type { Role } from 'shopdesk-shared/roles'
 
 type CustomerBody = { customer: Record<string, unknown> & { id: number } }
@@ -10,13 +17,21 @@ const newCustomer = {
   email: 'Lena.Marsh@Example.com',
   firstName: 'Lena',
   lastName: 'Marsh',
-  country: 'IE',
-  city: 'Cork',
-  address: '',
   phone: '+353 21 000 111',
   gender: 'female',
   birthDate: '1990-02-28',
   isActive: true,
+}
+
+const newAddress = {
+  firstName: 'Lena',
+  lastName: 'Marsh',
+  phone: '',
+  country: 'IE',
+  city: 'Cork',
+  postalCode: 'T12 AB34',
+  address: '1 Test Street',
+  isDefault: true,
 }
 
 const signInAsAdmin = async () => (await signInAs('administrator')).cookie
@@ -33,12 +48,7 @@ describe('customers routes, by role', () => {
       ['view_customers', 'GET', '/api/customers'],
       ['view_customers', 'GET', `/api/customers/${target.id}`],
       ['add_customer', 'POST', '/api/customers', newCustomer],
-      [
-        'edit_customer',
-        'PATCH',
-        `/api/customers/${target.id}`,
-        { city: 'Boston' },
-      ],
+      ['edit_customer', 'PATCH', `/api/customers/${target.id}`, { phone: '1' }],
       ['delete_customer', 'DELETE', `/api/customers/${target.id}`],
     ]
 
@@ -71,29 +81,28 @@ describe('customers routes, by role', () => {
 
 describe('GET /api/customers', () => {
   const seedCustomers = async () => {
-    await createCustomer({
+    const ivo = await createCustomer({
       email: 'ivo@example.com',
       firstName: 'Ivo',
       lastName: 'Dimov',
-      city: 'Plovdiv',
-      country: 'BG',
       gender: 'male',
     })
-    await createCustomer({
+    await createAddress({ customerId: ivo.id, city: 'Plovdiv', country: 'BG' })
+    const ann = await createCustomer({
       email: 'ann@example.com',
       firstName: 'Ann',
       lastName: 'Carter',
-      city: 'Leeds',
-      country: 'GB',
       gender: 'female',
     })
-    await createCustomer({
+    await createAddress({ customerId: ann.id, city: 'Leeds', country: 'GB' })
+    const bo = await createCustomer({
       email: 'bo@example.com',
       firstName: 'Bo',
       lastName: 'Berg',
-      city: 'Malmo',
-      country: 'SE',
     })
+    await createAddress({ customerId: bo.id, city: 'Malmo', country: 'SE' })
+    // Not the default one, so not the one that shows
+    await createAddress({ customerId: bo.id, city: 'Oslo', isDefault: false })
   }
 
   const list = async (cookie: string, query = '') => {
@@ -110,7 +119,7 @@ describe('GET /api/customers', () => {
     expect(body.total).toBe(3)
     expect(Object.keys(body.data[0]).sort()).toEqual(
       [
-        'address',
+        'averageOrder',
         'birthDate',
         'city',
         'country',
@@ -121,7 +130,13 @@ describe('GET /api/customers', () => {
         'id',
         'isActive',
         'lastName',
+        'lastOrderAt',
+        'marketingConsentAt',
+        'orderCount',
         'phone',
+        'registeredAt',
+        'segment',
+        'spent',
         'updatedAt',
       ].sort(),
     )
@@ -164,7 +179,13 @@ describe('GET /api/customers', () => {
 
   it('refuses an unknown sort column or gender', async () => {
     const cookie = await signInAsAdmin()
-    for (const query of ['?sort=password', '?gender=other', '?limit=500']) {
+    for (const query of [
+      '?sort=password',
+      '?gender=other',
+      '?type=other',
+      '?segment=other',
+      '?limit=500',
+    ]) {
       const response = await send('GET', `/api/customers${query}`, { cookie })
       expect(response.status, query).toBe(400)
     }
@@ -182,7 +203,11 @@ describe('customer details', () => {
     const { customer } = await response.json<CustomerBody>()
     expect(customer).toMatchObject({
       email: 'lena.marsh@example.com',
-      address: null,
+      segment: 'no_orders',
+      orderCount: 0,
+      spent: 0,
+      marketingConsentAt: null,
+      addresses: [],
       birthDate: '1990-02-28',
       gender: 'female',
     })
@@ -210,7 +235,7 @@ describe('customer details', () => {
       cookie,
       body: {
         ...newCustomer,
-        country: 'XX',
+        phone: 'x'.repeat(201),
         // February 2023 has 28 days
         birthDate: '2023-02-29',
         gender: 'other',
@@ -219,7 +244,7 @@ describe('customer details', () => {
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({
       error: 'invalid_request',
-      fields: ['country', 'gender', 'birthDate'],
+      fields: ['phone', 'gender', 'birthDate'],
     })
   })
 
@@ -259,12 +284,12 @@ describe('customer details', () => {
     })
     const response = await send('PATCH', `/api/customers/${customer.id}`, {
       cookie,
-      body: { city: 'Boston', gender: null },
+      body: { firstName: 'Ada', gender: null },
     })
     expect(response.status).toBe(200)
     const { customer: updated } = await response.json<CustomerBody>()
     expect(updated).toMatchObject({
-      city: 'Boston',
+      firstName: 'Ada',
       phone: '+1 212 000 000',
       gender: null,
     })
@@ -285,7 +310,7 @@ describe('customer details', () => {
     for (const [method, path, body] of [
       ['GET', '/api/customers/999'],
       ['GET', '/api/customers/abc'],
-      ['PATCH', '/api/customers/999', { city: 'Rome' }],
+      ['PATCH', '/api/customers/999', { firstName: 'Ada' }],
       ['PATCH', '/api/customers/999', {}],
       ['DELETE', '/api/customers/0'],
     ] as Array<[string, string, unknown?]>) {
@@ -302,5 +327,273 @@ describe('customer details', () => {
       headers: { cookie, 'sec-fetch-site': 'cross-site' },
     })
     expect(response.status).toBe(403)
+  })
+})
+
+// An order as it is in the database, with only what the figures need
+const addOrder = (
+  customerId: number,
+  values: {
+    status?: string
+    total?: number
+    returned?: number
+    currency?: string
+    daysAgo?: number
+    city?: string
+  } = {},
+) =>
+  env.DB.prepare(
+    `INSERT INTO orders (customer_id, status, payment_method, email, first_name, last_name, country, city, shipping_names, currency, vat_rate, items_total, shipping_price, payment_fee, total, returned_total, return_days, search, created_at)
+     VALUES (?, ?, 'card', 'a@example.com', 'Al', 'Bo', 'BG', ?, '{}', ?, 2000, 0, 0, 0, ?, ?, 15, '', ?)`,
+  )
+    .bind(
+      customerId,
+      values.status ?? 'delivered',
+      values.city ?? 'Varna',
+      values.currency ?? 'EUR',
+      values.total ?? 5000,
+      values.returned ?? 0,
+      new Date(Date.now() - (values.daysAgo ?? 1) * 86_400_000).toISOString(),
+    )
+    .run()
+
+describe('the figures and segments of customers', () => {
+  const read = async (cookie: string, id: number) => {
+    const response = await send('GET', `/api/customers/${id}`, { cookie })
+    return (await response.json<CustomerBody>()).customer
+  }
+
+  it('count only what the customer kept, in the currency of the shop', async () => {
+    const cookie = await signInAsAdmin()
+    const { id } = await createCustomer()
+    await addOrder(id, { total: 5000, daysAgo: 9 })
+    await addOrder(id, { total: 8001, returned: 2000, daysAgo: 5 })
+    await addOrder(id, { total: 9000, currency: 'USD', daysAgo: 3 })
+    await addOrder(id, { total: 70000, status: 'cancelled' })
+    await addOrder(id, { total: 70000, returned: 65000, status: 'returned' })
+    const customer = await read(cookie, id)
+    expect(customer).toMatchObject({
+      orderCount: 3,
+      spent: 11001,
+      averageOrder: 5501,
+      segment: 'regular',
+    })
+    const age = Date.now() - Date.parse(String(customer.lastOrderAt))
+    expect(Math.round(age / 86_400_000)).toBe(3)
+  })
+
+  it('put each customer in one segment, and filter and sort by it', async () => {
+    const cookie = await signInAsAdmin()
+    const orders: Record<string, Array<Parameters<typeof addOrder>[1]>> = {
+      no_orders: [{ status: 'cancelled' }],
+      new: [{ daysAgo: 179 }],
+      regular: [{ total: 49_999 }, { total: 50_000 }],
+      vip: [{ total: 50_000 }, { total: 50_000 }],
+      // However much it was
+      lapsed: [{ total: 900_000, daysAgo: 181 }],
+    }
+    for (const [segment, list] of Object.entries(orders)) {
+      const { id } = await createCustomer({ email: `${segment}@example.com` })
+      for (const order of list) await addOrder(id, order)
+    }
+    for (const segment of Object.keys(orders)) {
+      const response = await send('GET', `/api/customers?segment=${segment}`, {
+        cookie,
+      })
+      const body = await response.json<ListBody>()
+      expect(body.total, segment).toBe(1)
+      expect(body.data[0]).toMatchObject({
+        email: `${segment}@example.com`,
+        segment,
+      })
+    }
+    const sorted = await send('GET', '/api/customers?sort=spent&order=desc', {
+      cookie,
+    })
+    expect(
+      (await sorted.json<ListBody>()).data.map((one) => one.segment),
+    ).toEqual(['lapsed', 'vip', 'regular', 'new', 'no_orders'])
+  })
+
+  it('tell guests, who show the city of the last order, and the consents', async () => {
+    const cookie = await signInAsAdmin()
+    const guest = await createCustomer({
+      email: 'guest@example.com',
+      registeredAt: null,
+      marketingConsentAt: '2026-05-01T00:00:00.000Z',
+    })
+    await addOrder(guest.id, { city: 'Ruse' })
+    await addOrder(guest.id, { city: 'Varna', status: 'cancelled' })
+    await createCustomer()
+
+    const emails = async (query: string) => {
+      const response = await send('GET', `/api/customers${query}`, { cookie })
+      return (await response.json<ListBody>()).data.map((one) => one.email)
+    }
+    expect(await emails('?type=guest')).toEqual(['guest@example.com'])
+    expect(await emails('?type=registered')).toEqual(['grace@example.com'])
+    expect(await emails('?marketingConsent=true')).toEqual([
+      'guest@example.com',
+    ])
+    expect(await emails('?marketingConsent=false')).toEqual([
+      'grace@example.com',
+    ])
+    expect(await emails('?q=varna')).toEqual(['guest@example.com'])
+    expect(await read(cookie, guest.id)).toMatchObject({
+      country: 'BG',
+      city: 'Varna',
+      registeredAt: null,
+      addresses: [],
+    })
+  })
+})
+
+describe('the addresses of a customer', () => {
+  const patch = async (cookie: string, id: number, body: object) => {
+    const response = await send('PATCH', `/api/customers/${id}`, {
+      cookie,
+      body,
+    })
+    return {
+      status: response.status,
+      ...(await response.json<{
+        fields?: Array<string>
+        customer: CustomerBody['customer'] & {
+          addresses: Array<typeof newAddress & { id: number }>
+        }
+      }>()),
+    }
+  }
+
+  it('are sent whole: changed, added and left out', async () => {
+    const cookie = await signInAsAdmin()
+    const { id } = await createCustomer()
+    const first = await patch(cookie, id, {
+      addresses: [
+        newAddress,
+        { ...newAddress, city: 'Oslo', isDefault: false },
+      ],
+    })
+    expect(first.status).toBe(200)
+    expect(first.customer).toMatchObject({ country: 'IE', city: 'Cork' })
+    const [cork, oslo] = first.customer.addresses
+    expect(cork).toMatchObject({ phone: null, isDefault: true })
+
+    const second = await patch(cookie, id, {
+      addresses: [
+        { ...oslo, isDefault: true },
+        { ...newAddress, city: 'Rome', isDefault: false },
+      ],
+    })
+    expect(second.customer.city).toBe('Oslo')
+    expect(
+      second.customer.addresses.map(({ id: key, city }) => [key, city]),
+    ).toEqual([
+      [oslo.id, 'Oslo'],
+      [expect.any(Number), 'Rome'],
+    ])
+    // Another change leaves them
+    const third = await patch(cookie, id, { firstName: 'Ada' })
+    expect(third.customer.addresses).toEqual(second.customer.addresses)
+    expect((await patch(cookie, id, { addresses: [] })).customer).toMatchObject(
+      { addresses: [], city: null },
+    )
+  })
+
+  it('have one default, and belong to the customer', async () => {
+    const cookie = await signInAsAdmin()
+    const { id } = await createCustomer()
+    const other = await createCustomer({ email: 'other@example.com' })
+    const foreign = await createAddress({ customerId: other.id })
+    for (const [addresses, field] of [
+      [[{ ...newAddress, isDefault: false }], 'addresses'],
+      [[newAddress, newAddress], 'addresses'],
+      [[{ ...newAddress, country: 'XX' }], 'addresses.0.country'],
+      [[{ ...newAddress, id: foreign.id }], 'addresses.0.id'],
+    ] as const) {
+      const result = await patch(cookie, id, { addresses })
+      expect(result.status).toBe(400)
+      expect(result.fields).toEqual([field])
+    }
+    const guest = await createCustomer({
+      email: 'guest@example.com',
+      registeredAt: null,
+    })
+    expect(
+      (await patch(cookie, guest.id, { addresses: [newAddress] })).fields,
+    ).toEqual(['addresses'])
+  })
+
+  it('go with the customer', async () => {
+    const cookie = await signInAsAdmin()
+    const { id } = await createCustomer()
+    await createAddress({ customerId: id })
+    await send('DELETE', `/api/customers/${id}`, { cookie })
+    const left = await env.DB.prepare(
+      'SELECT count(*) AS n FROM customer_addresses',
+    ).first('n')
+    expect(left).toBe(0)
+  })
+})
+
+describe('registering and the consent', () => {
+  it('makes a guest registered, with the same id and orders', async () => {
+    const cookie = await signInAsAdmin()
+    const guest = await createCustomer({
+      email: 'lena.marsh@example.com',
+      registeredAt: null,
+    })
+    await addOrder(guest.id)
+    const body = { ...newCustomer, addresses: [newAddress] }
+    const response = await send('POST', '/api/customers', { cookie, body })
+    expect(response.status).toBe(201)
+    const { customer } = await response.json<CustomerBody>()
+    expect(customer).toMatchObject({
+      id: guest.id,
+      firstName: 'Lena',
+      orderCount: 1,
+      registeredAt: expect.any(String),
+      addresses: [{ city: 'Cork' }],
+    })
+    const again = await send('POST', '/api/customers', { cookie, body })
+    expect(again.status).toBe(409)
+  })
+
+  it('does not bring back a deactivated guest', async () => {
+    const cookie = await signInAsAdmin()
+    await createCustomer({
+      email: 'lena.marsh@example.com',
+      registeredAt: null,
+      isActive: false,
+    })
+    const response = await send('POST', '/api/customers', {
+      cookie,
+      body: newCustomer,
+    })
+    expect(response.status).toBe(409)
+  })
+
+  it('lets the panel take a consent back, but not give one', async () => {
+    const cookie = await signInAsAdmin()
+    const created = await send('POST', '/api/customers', {
+      cookie,
+      body: { ...newCustomer, marketingConsent: true },
+    })
+    const { customer } = await created.json<CustomerBody>()
+    expect(customer.marketingConsentAt).toEqual(expect.any(String))
+
+    const path = `/api/customers/${customer.id}`
+    const off = await send('PATCH', path, {
+      cookie,
+      body: { marketingConsent: false },
+    })
+    expect(
+      (await off.json<CustomerBody>()).customer.marketingConsentAt,
+    ).toBeNull()
+    const on = await send('PATCH', path, {
+      cookie,
+      body: { marketingConsent: true },
+    })
+    expect(on.status).toBe(400)
   })
 })

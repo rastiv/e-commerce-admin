@@ -41,7 +41,7 @@ The repository is a pnpm workspace with three parts:
 - `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories, the catalog's languages and the shop's settings, and checks the permissions of every request.
 - `shared/`: the roles and permissions, the country, language and currency codes, and the product colors and audiences, used by both the app and the API.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 150 customers, 20 brands, 27 categories and 58 products with drawn pictures, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 250 customers, registered and guests, 20 brands, 27 categories, 58 products with drawn pictures and 1,000 orders, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
 
 ```bash
 pnpm install

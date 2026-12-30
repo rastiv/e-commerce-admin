@@ -15,10 +15,10 @@ import {
 import { restoreDemoData } from '../src/restore/restore'
 import { seedBrands } from '../seed/brands'
 import { seedCategories } from '../seed/categories'
-import { seedCustomers } from '../seed/customers'
+import { seedCustomerAddresses, seedCustomers } from '../seed/customers'
+import { SEED_TODAY } from '../seed/dates'
 import { seedLanguages } from '../seed/languages'
 import {
-  SEED_TODAY,
   seedOrderEvents,
   seedOrderItems,
   seedOrders,
@@ -103,6 +103,8 @@ const loadSeedCopies = async () => {
     ).bind(JSON.stringify(all))
   }
   await env.DB.batch([
+    insertAll('seed_customers', seedCustomers),
+    insertAll('seed_customer_addresses', seedCustomerAddresses),
     insertAll('seed_orders', seedOrders),
     insertAll('seed_order_items', seedOrderItems),
     insertAll('seed_order_events', seedOrderEvents),
@@ -168,23 +170,6 @@ const loadSeedCopies = async () => {
         is_default: user.isDefault,
         created_at: user.createdAt,
         updated_at: user.updatedAt,
-      }),
-    ),
-    ...seedCustomers.map((customer) =>
-      insert('seed_customers', {
-        id: customer.id,
-        email: customer.email,
-        first_name: customer.firstName,
-        last_name: customer.lastName,
-        country: customer.country,
-        city: customer.city,
-        address: customer.address,
-        phone: customer.phone,
-        gender: customer.gender,
-        birth_date: customer.birthDate,
-        is_active: customer.isActive,
-        created_at: customer.createdAt,
-        updated_at: customer.updatedAt,
       }),
     ),
     ...seedBrands.map((brand) =>
@@ -309,7 +294,7 @@ describe('restoreDemoData', () => {
     expect(await countSessions()).toBe(0)
   })
 
-  it('moves the dates of the orders up to yesterday', async () => {
+  it('moves the dates of the customers and orders up to yesterday', async () => {
     expect(ORDERS_TODAY).toBe(SEED_TODAY)
     for (const [table, columns] of Object.entries(MOVED_TABLES)) {
       expect(await columnsOf(table)).toEqual(columns)
@@ -324,6 +309,7 @@ describe('restoreDemoData', () => {
         ? new Date(Date.parse(value) + moved).toISOString()
         : null
     for (const [table, rows] of [
+      ['customers', seedCustomers],
       ['orders', seedOrders],
       ['order_events', seedOrderEvents],
     ] as const) {
@@ -335,7 +321,11 @@ describe('restoreDemoData', () => {
           Object.fromEntries(
             Object.entries(toColumns(row)).map(([name, value]) => [
               name,
-              name.endsWith('_at') ? move(value) : value,
+              name.endsWith('_at')
+                ? move(value)
+                : typeof value === 'boolean'
+                  ? Number(value)
+                  : value,
             ]),
           ),
         ),
@@ -361,6 +351,7 @@ describe('restoreDemoData', () => {
     const rows =
       seedUsers.length +
       seedCustomers.length +
+      seedCustomerAddresses.length +
       seedBrands.length +
       seedLanguages.length +
       seedCategories.length +
@@ -390,6 +381,7 @@ describe('restoreDemoData', () => {
         'seed_settings',
         'seed_users',
         'seed_customers',
+        'seed_customer_addresses',
         'seed_brands',
         'seed_languages',
         'seed_categories',

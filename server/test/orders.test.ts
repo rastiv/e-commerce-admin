@@ -27,6 +27,7 @@ type Order = {
   shippingPrice: number
   paymentFee: number
   total: number
+  customerId: number
   returnedTotal: number
   paidTotal: number
   refundedTotal: number
@@ -117,6 +118,76 @@ beforeEach(async () => {
     ),
   ])
   methodId = 1
+})
+
+describe('POST /api/orders by email', () => {
+  const customersNow = async () =>
+    (
+      await env.DB.prepare(
+        'SELECT id, email, registered_at, marketing_consent_at FROM customers ORDER BY id',
+      ).all<{
+        id: number
+        email: string
+        registered_at: string | null
+        marketing_consent_at: string | null
+      }>()
+    ).results
+  const guest = { customerId: undefined, email: 'New.Guest@example.com' }
+
+  it('makes a guest once, and keeps the postal code', async () => {
+    const first = await create({ ...guest, postalCode: '1000' })
+    expect(first).toMatchObject({
+      email: 'new.guest@example.com',
+      postalCode: '1000',
+    })
+    const second = await create({
+      ...guest,
+      marketingConsent: true,
+      items: [{ variantId: sizes[0], quantity: 1 }],
+    })
+    // Not ticked this time, which takes nothing back
+    await create({ ...guest, items: [{ variantId: sizes[0], quantity: 1 }] })
+    const [, added, ...more] = await customersNow()
+    expect(more).toEqual([])
+    expect(added).toMatchObject({
+      id: first.customerId,
+      email: 'new.guest@example.com',
+      registered_at: null,
+      marketing_consent_at: expect.any(String),
+    })
+    expect(second.customerId).toBe(first.customerId)
+  })
+
+  it('goes to the customer who has the email', async () => {
+    const order = await create({ ...guest, email: 'grace@example.com' })
+    expect(order.customerId).toBe(customerId)
+    expect(await customersNow()).toHaveLength(1)
+  })
+
+  it('refuses a deactivated customer, and both or none of the two', async () => {
+    await env.DB.prepare('UPDATE customers SET is_active = 0').run()
+    for (const [more, field] of [
+      [{ ...guest, email: 'grace@example.com' }, 'email'],
+      [{ email: 'grace@example.com' }, 'customerId'],
+      [{ customerId: undefined }, 'customerId'],
+    ] as const) {
+      const response = await send('POST', '/api/orders', {
+        cookie,
+        body: body(more),
+      })
+      expect(response.status).toBe(400)
+      expect(await response.json()).toMatchObject({ fields: [field] })
+    }
+  })
+
+  it('leaves no guest behind when there is no stock', async () => {
+    const response = await send('POST', '/api/orders', {
+      cookie,
+      body: body({ ...guest, items: [{ variantId: sizes[2], quantity: 2 }] }),
+    })
+    expect(response.status).toBe(409)
+    expect(await customersNow()).toHaveLength(1)
+  })
 })
 
 describe('POST /api/orders', () => {

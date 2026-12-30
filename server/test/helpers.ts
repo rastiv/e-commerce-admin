@@ -6,6 +6,7 @@ import {
   brands,
   categories,
   categoryTranslations,
+  customerAddresses,
   customers,
   languages,
   productSubcategories,
@@ -137,7 +138,8 @@ export const signInAs = async (
   return { user, cookie: await login(email) }
 }
 
-// A customer with the required fields filled in
+// A registered customer with the required fields filled in. registeredAt:
+// null makes a guest.
 export const createCustomer = (
   values: Partial<typeof customers.$inferInsert> = {},
 ) =>
@@ -147,8 +149,24 @@ export const createCustomer = (
       email: 'grace@example.com',
       firstName: 'Grace',
       lastName: 'Hopper',
+      registeredAt: '2026-01-01T00:00:00.000Z',
+      ...values,
+    })
+    .returning()
+    .get()
+
+export const createAddress = (
+  values: Pick<typeof customerAddresses.$inferInsert, 'customerId'> &
+    Partial<typeof customerAddresses.$inferInsert>,
+) =>
+  getDb(env.DB)
+    .insert(customerAddresses)
+    .values({
+      firstName: 'Grace',
+      lastName: 'Hopper',
       country: 'US',
       city: 'New York',
+      isDefault: true,
       ...values,
     })
     .returning()

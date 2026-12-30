@@ -12,6 +12,7 @@ const FIELD_GROUPS = {
   phone: 'recipient',
   country: 'address',
   city: 'address',
+  postalCode: 'address',
   address: 'address',
   shippingMethodId: 'shipping',
   paymentMethod: 'payment',

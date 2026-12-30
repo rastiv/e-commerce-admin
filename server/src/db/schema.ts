@@ -92,7 +92,9 @@ export type SessionRow = typeof sessions.$inferSelect
 
 export const GENDERS = ['male', 'female'] as const
 
-// The shop's customers. They do not sign in to this app, so they have no
+// The shop's customers: who has an account in it, and who ordered as a guest,
+// recognised by the email. One table for both, so a guest who registers keeps
+// the row and its orders. They do not sign in to this app, so they have no
 // password. The list is small enough to sort without indexes, which would
 // add to the writes of every insert and of the nightly restore.
 export const customers = sqliteTable(
@@ -103,16 +105,16 @@ export const customers = sqliteTable(
     email: text('email').notNull().unique(),
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
-    // An ISO 3166-1 alpha-2 code from shopdesk-shared/countries
-    country: text('country').notNull(),
-    city: text('city').notNull(),
-    address: text('address'),
     phone: text('phone'),
     gender: text('gender', { enum: GENDERS }),
     // A date without a time, as 'YYYY-MM-DD'
     birthDate: text('birth_date'),
     isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
     ...timestamps,
+    // NULL for a guest
+    registeredAt: text('registered_at'),
+    // When they agreed to get advertising, or NULL without a consent
+    marketingConsentAt: text('marketing_consent_at'),
   },
   (table) => [
     check(
@@ -125,6 +127,40 @@ export const customers = sqliteTable(
 )
 
 export type CustomerRow = typeof customers.$inferSelect
+
+// Where a registered customer gets their orders. A guest has none here: the
+// address of an order is in the order, which copies it.
+export const customerAddresses = sqliteTable(
+  'customer_addresses',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    customerId: integer('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    // Who gets it, not always the customer
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name').notNull(),
+    phone: text('phone'),
+    // An ISO 3166-1 alpha-2 code from shopdesk-shared/countries
+    country: text('country').notNull(),
+    city: text('city').notNull(),
+    postalCode: text('postal_code'),
+    // None for a customer who collects from an office in the city
+    address: text('address'),
+    isDefault: integer('is_default', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+  },
+  (table) => [
+    index('customer_addresses_customer_id_index').on(table.customerId),
+    // At most one default for each customer
+    uniqueIndex('customer_addresses_default_index')
+      .on(table.customerId)
+      .where(sql`${table.isDefault} = 1`),
+  ],
+)
+
+export type CustomerAddressRow = typeof customerAddresses.$inferSelect
 
 // The brands of the shop's products. Not translated: a brand has one name.
 export const brands = sqliteTable(
@@ -528,6 +564,7 @@ export const orders = sqliteTable(
     returnedAt: text('returned_at'),
     paidAt: text('paid_at'),
     refundedAt: text('refunded_at'),
+    postalCode: text('postal_code'),
   },
   (table) => [
     index('orders_customer_id_index').on(table.customerId),

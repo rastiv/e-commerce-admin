@@ -66,6 +66,7 @@ export type OrderDetails = Omit<Order, 'itemCount'> & {
   phone: string | null
   country: string
   city: string
+  postalCode: string | null
   address: string | null
   shippingName: string
   // In hundredths of a percent, included in the prices

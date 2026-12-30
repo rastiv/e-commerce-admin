@@ -6,7 +6,8 @@ import {
   PAYMENT_STATUSES,
 } from 'shopdesk-shared/orders'
 import { languageCode } from '../categories/fields'
-import { customerFields } from '../customers/fields'
+import { addressFields } from '../customers/fields'
+import { email } from '../lib/fields'
 import { pageQuery, sortQuery } from '../lib/list'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -27,12 +28,7 @@ const fields = {
   shippingMethodId: id,
   paymentMethod: z.enum(PAYMENT_METHODS),
   // Who gets it. Not always the customer.
-  firstName: customerFields.firstName,
-  lastName: customerFields.lastName,
-  phone: customerFields.phone,
-  country: customerFields.country,
-  city: customerFields.city,
-  address: customerFields.address,
+  ...addressFields,
   note: z
     .string()
     .trim()
@@ -58,15 +54,25 @@ const once =
 
 const newItem = z.object({ variantId: id, quantity })
 
-export const createOrderBody = z.object({
-  ...fields,
-  customerId: id,
-  items: z
-    .array(newItem)
-    .min(1)
-    .max(MAX_ORDER_ITEMS)
-    .superRefine(once('variantId')),
-})
+// The customer is a known one, by id, or whoever has the email. A new email
+// makes a guest.
+export const createOrderBody = z
+  .object({
+    ...fields,
+    customerId: id.optional(),
+    email: email.optional(),
+    // Ticked at the checkout. Leaving it out takes no consent back.
+    marketingConsent: z.boolean().default(false),
+    items: z
+      .array(newItem)
+      .min(1)
+      .max(MAX_ORDER_ITEMS)
+      .superRefine(once('variantId')),
+  })
+  .refine(
+    (order) => (order.customerId === undefined) !== (order.email === undefined),
+    { path: ['customerId'] },
+  )
 
 // Only the sent keys change. The items are sent whole: one with its id stays
 // at the price it was ordered at, one with a variantId is new, and one that
