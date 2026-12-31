@@ -87,7 +87,7 @@ export function Tasks() {
               className="hover:bg-accent focus-visible:ring-ring/50 flex h-full items-center gap-2.5 px-4 py-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-inset [&_svg]:size-4 [&_svg]:shrink-0"
             >
               {icon}
-              <span className="flex-1">{t(`tasks.${key}`)}</span>
+              <span className="flex-1 leading-4">{t(`tasks.${key}`)}</span>
               <span
                 className={cn(
                   'min-w-4 text-right text-base font-semibold tabular-nums',

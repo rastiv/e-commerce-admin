@@ -18,7 +18,6 @@ import { ApiError } from '@/lib/api-client'
 import { PERMISSIONS } from '@/lib/roles'
 import { DataTable } from '../common/data-table'
 import { Spinner } from '../common/spinner'
-import { TableSearch } from '../common/table-search'
 import { Button } from '../ui/button'
 import { DiscountsFilters } from './discounts-filters'
 import { useDiscountsTableActions } from './use-discounts-table-actions'
@@ -145,15 +144,7 @@ export function DiscountsScreen() {
         tableName={TABLE_NAME}
         total={discounts?.total ?? 0}
         routerKey="/discounts"
-        filterComponent={TableSearch}
-        filterComponentProps={{ label: t('filters.search') }}
-        toolbarEnd={
-          <DiscountsFilters
-            search={search}
-            onChangeSearch={changeSearch}
-            total={discounts?.total ?? 0}
-          />
-        }
+        filterComponent={DiscountsFilters}
         columns={[...columns, actions]}
         defaultSort={DISCOUNTS_DEFAULT_SORT}
         sortableColumns={{

@@ -37,7 +37,7 @@ export function TableSearch({
         placeholder={label}
         value={q}
         onChange={(event) => setQ(event.target.value)}
-        className="px-9"
+        className="px-9 text-ellipsis"
       />
       {q && (
         <button

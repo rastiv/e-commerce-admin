@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
-import { ChartSpline } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { salesQueryOptions } from '@/api/dashboard'
 import { useAuth } from '@/context/auth-context'
@@ -11,7 +10,6 @@ import { useFormat } from '@/hooks/use-format'
 import { useListLanguage } from '@/hooks/use-list-language'
 import { SALES_PERIODS, dayBefore, toSalesPeriod } from '@/lib/sales-period'
 import { cn } from '@/lib/utils'
-import { SectionCard } from '../common/section-card'
 import { Spinner } from '../common/spinner'
 import { toggleChipClassName } from '../common/toggle-chip'
 import { Button } from '../ui/button'
@@ -111,9 +109,7 @@ export function DashboardScreen() {
               isPlaceholderData && 'opacity-50',
             )}
           >
-            <SectionCard title={t('chart.title')} icon={ChartSpline}>
-              <SalesChart columns={data.columns} range={data.range} />
-            </SectionCard>
+            <SalesChart columns={data.columns} range={data.range} />
             <div className="grid gap-4 md:grid-cols-2">
               <TopProducts products={data.products} />
               <TopCustomers customers={data.customers} />

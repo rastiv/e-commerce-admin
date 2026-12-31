@@ -7,7 +7,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { routeTree } from '@/routeTree.gen'
-import { getCurrentUser } from '@/api/auth'
+import { getCurrentUser, logout } from '@/api/auth'
 import i18n from '@/lib/i18n'
 import { AuthProvider, useAuth } from './auth-context'
 
@@ -181,5 +181,18 @@ describe('AuthProvider', () => {
     expect(router.state.location.pathname).toBe('/')
     // Straight there, not through a redirect back to the dashboard
     expect(opened).toEqual(['/'])
+  })
+
+  it('ends the session and returns to the landing page on the logo', async () => {
+    startSignedIn()
+    const router = renderApp('/dashboard')
+    await screen.findByRole('button', { name: /Elena Petrova/ }, FIRST_PAGE)
+
+    fireEvent.click(screen.getAllByRole('link', { name: 'shopdesk' })[0])
+    expect(
+      await screen.findByRole('button', { name: 'Sign in as administrator' }),
+    ).toBeTruthy()
+    expect(logout).toHaveBeenCalled()
+    expect(router.state.location.pathname).toBe('/')
   })
 })

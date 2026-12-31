@@ -42,29 +42,17 @@ function ProductName({ product }: { product: Product }) {
             {product.name}
           </span>
         )}
-        <span className="text-muted-foreground text-xs">
-          {product.brand.name}
-        </span>
+        <ProductOptions product={product} />
       </div>
     </div>
   )
 }
 
-function ProductCategories({ product }: { product: Product }) {
-  const subcategories = product.subcategories.map(({ name }) => name).join(', ')
+// A short name from the data, cut like the product's
+function ShortName({ name }: { name: string }) {
   return (
-    <div className="flex flex-col gap-0.5 whitespace-normal md:max-w-40">
-      <span title={product.category.name} className="md:truncate">
-        {product.category.name}
-      </span>
-      {subcategories && (
-        <span
-          title={subcategories}
-          className="text-muted-foreground text-xs md:truncate"
-        >
-          {subcategories}
-        </span>
-      )}
+    <div title={name} className="whitespace-normal md:max-w-40 md:truncate">
+      {name}
     </div>
   )
 }
@@ -102,7 +90,12 @@ export function useProductsTableColumns(): {
     {
       id: 'category',
       label: t('columns.category'),
-      cell: (product) => <ProductCategories product={product} />,
+      cell: (product) => <ShortName name={product.category.name} />,
+    },
+    {
+      id: 'brand',
+      label: t('columns.brand'),
+      cell: (product) => <ShortName name={product.brand.name} />,
     },
     {
       id: 'sku',
@@ -113,11 +106,6 @@ export function useProductsTableColumns(): {
       id: 'audience',
       label: t('columns.audience'),
       cell: (product) => audienceLabel(product.audience),
-    },
-    {
-      id: 'variants',
-      label: t('columns.variants'),
-      cell: (product) => <ProductOptions product={product} />,
     },
     {
       id: 'price',

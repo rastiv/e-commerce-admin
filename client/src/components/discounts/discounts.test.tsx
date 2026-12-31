@@ -175,8 +175,7 @@ describe('DiscountsScreen', () => {
         status: 'active',
       }),
     })
-    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
-    const select = await screen.findByRole('combobox', { name: 'Status' })
+    const select = screen.getByRole('combobox', { name: 'Status' })
     expect(select.textContent).toBe('Active')
     fireEvent.click(select)
     const option = await screen.findByRole('option', { name: 'Used up' })

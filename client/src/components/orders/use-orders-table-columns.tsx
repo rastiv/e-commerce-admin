@@ -40,12 +40,6 @@ function OrderCustomer({ order }: { order: Order }) {
           {name}
         </span>
       )}
-      <span
-        title={order.email}
-        className="text-muted-foreground max-w-full text-xs break-all md:truncate"
-      >
-        {order.email}
-      </span>
     </div>
   )
 }
@@ -105,6 +99,11 @@ export function useOrdersTableColumns(): {
       cell: (order) => <OrderPaymentBadge order={order} />,
     },
     {
+      id: 'paymentMethod',
+      label: t('columns.paymentMethod'),
+      cell: (order) => t(`paymentMethods.${order.paymentMethod}`),
+    },
+    {
       id: 'itemCount',
       label: t('columns.itemCount'),
       cell: (order) => formatNumber(order.itemCount),
@@ -161,7 +160,7 @@ export function useOrdersTableColumns(): {
       enableHiding: false,
       meta: {
         // Takes the width the other columns leave, and no more, so a long
-        // email is cut instead of widening the table
+        // name is cut instead of widening the table
         cellClassName:
           'max-md:align-top max-md:pt-2.5 md:w-full md:max-w-0 md:min-w-44',
         columnName: t('columns.customer'),

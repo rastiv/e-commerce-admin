@@ -34,7 +34,7 @@ import {
   OrderPaymentBadge,
   OrderStatusBadge,
 } from './order-badges'
-import { OrderHistory } from './order-history'
+import { OrderHistory, lastStepAt } from './order-history'
 import { OrderItems } from './order-items'
 import { OrderNote } from './order-note'
 import { OrderReturnDialog } from './order-return-dialog'
@@ -60,7 +60,7 @@ export function OrderScreen() {
   const apiErrorMessage = useApiErrorMessage()
   const { hasPermission } = useAuth()
   const { countryLabel } = useLabels()
-  const { formatDateTime } = useFormat()
+  const { formatAgo, formatDateTime } = useFormat()
   const formatMoney = useMoneyIn(order.currency)
   const { dialog: confirmDialog, confirm } = useConfirmDialog()
   const [isReturning, setIsReturning] = useState(false)
@@ -257,17 +257,34 @@ export function OrderScreen() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-6">
-          <SectionCard title={t('page.items')} icon={Package}>
+          <SectionCard
+            title={t('page.items')}
+            icon={Package}
+            aside={t('page.pieces', {
+              count: order.items.reduce(
+                (sum, { quantity }) => sum + quantity,
+                0,
+              ),
+            })}
+          >
             <OrderItems order={order} />
             <OrderTotals order={order} />
           </SectionCard>
-          <SectionCard title={t('page.history')} icon={History}>
+          <SectionCard
+            title={t('page.history')}
+            icon={History}
+            aside={formatAgo(lastStepAt(order))}
+          >
             <OrderHistory order={order} />
           </SectionCard>
         </div>
 
         <div className="flex flex-col gap-6">
-          <SectionCard title={t('columns.customer')} icon={User}>
+          <SectionCard
+            title={t('columns.customer')}
+            icon={User}
+            aside={t('common:number', { id: order.customerId })}
+          >
             <div className="flex flex-col items-start gap-1 text-sm">
               {hasPermission(PERMISSIONS.VIEW_CUSTOMERS) ? (
                 <Link
@@ -284,9 +301,12 @@ export function OrderScreen() {
               {order.phone && <span>{order.phone}</span>}
             </div>
           </SectionCard>
-          <SectionCard title={t('page.delivery')} icon={Truck}>
+          <SectionCard
+            title={t('page.delivery')}
+            icon={Truck}
+            aside={order.shippingName}
+          >
             <div className="flex flex-col gap-1 text-sm">
-              <span className="font-medium">{order.shippingName}</span>
               {order.address && <span>{order.address}</span>}
               <span>
                 {[order.postalCode, order.city].filter(Boolean).join(' ')},{' '}
@@ -304,8 +324,11 @@ export function OrderScreen() {
           <SectionCard
             title={t('columns.payment')}
             icon={METHOD_ICONS[order.paymentMethod]}
+            aside={<OrderPaymentBadge order={order} />}
           >
-            <OrderPaymentBadge order={order} />
+            <p className="text-sm">
+              {t(`paymentMethods.${order.paymentMethod}`)}
+            </p>
           </SectionCard>
           <SectionCard title={t('page.note')} icon={StickyNote}>
             <OrderNote

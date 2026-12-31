@@ -80,7 +80,9 @@
     "guestAddress": "Гостът няма запазени адреси. Адресът за доставка е във всяка поръчка.",
     "consentSince": "Съгласие от {{date}}",
     "noConsent": "Няма съгласие за реклама. Дава го само клиентът, в магазина.",
-    "withdraw": "Оттегли съгласието"
+    "withdraw": "Оттегли съгласието",
+    "ordersTotal": "Общо {{count, number}}",
+    "addressCount": "{{count, number}} от {{max, number}}"
   },
   "withdraw": {
     "title": "Оттегляне на съгласието?",

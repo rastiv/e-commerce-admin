@@ -209,6 +209,8 @@ describe('DashboardScreen', () => {
     renderScreen()
     const chart = await screen.findByRole('group', { name: 'Sales over time' })
     const svg = chart.querySelector('svg')!
+    // It draws once it knows its width, and only then a tap finds a point
+    await waitFor(() => expect(svg.querySelector('path')).toBeTruthy())
     // The middle of the 7 days has no orders, and the third one has 4
     const tap = (type: string, target: Element) =>
       fireEvent(

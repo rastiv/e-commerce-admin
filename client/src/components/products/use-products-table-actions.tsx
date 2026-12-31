@@ -35,7 +35,7 @@ export function useProductsTableActions(onDelete: (product: Product) => void) {
                   <Button
                     variant="ghost"
                     // Level with the first line of the name
-                    className="data-popup-open:bg-muted text-muted-foreground -mt-1 flex size-8"
+                    className="data-popup-open:bg-muted text-muted-foreground flex size-8 max-md:-mt-1"
                     size="icon"
                   />
                 }

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
 import {
   Select,
   SelectContent,
@@ -17,6 +18,10 @@ type FilterSelectProps<TValue extends string | number> = {
   value: TValue | undefined
   onChange: (value: TValue | undefined) => void
   options: Array<{ value: TValue; label: string; icon?: ReactNode }>
+  // Above a table and not in the panel: the label shows inside, until
+  // something is chosen
+  inline?: boolean
+  className?: string
 }
 
 // A filter by one of several values, or by none, which is the first choice
@@ -25,6 +30,8 @@ export function FilterSelect<TValue extends string | number>({
   value,
   onChange,
   options,
+  inline = false,
+  className,
 }: FilterSelectProps<TValue>) {
   const { t } = useTranslation()
   const id = useId()
@@ -33,8 +40,8 @@ export function FilterSelect<TValue extends string | number>({
   const selected = optionOf(String(value ?? ALL))
 
   return (
-    <div className="flex flex-col gap-2">
-      <span id={id} className="text-sm font-medium">
+    <div className={cn('flex flex-col gap-2', className)}>
+      <span id={id} className={inline ? 'sr-only' : 'text-sm font-medium'}>
         {label}
       </span>
       <Select
@@ -55,7 +62,9 @@ export function FilterSelect<TValue extends string | number>({
                 </span>
               </>
             ) : (
-              <span className="text-muted-foreground">{t('table.all')}</span>
+              <span className="text-muted-foreground">
+                {inline ? label : t('table.all')}
+              </span>
             )}
           </SelectValue>
         </SelectTrigger>

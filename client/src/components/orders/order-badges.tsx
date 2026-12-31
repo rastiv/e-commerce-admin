@@ -99,18 +99,13 @@ export function OrderStatusBadge({
 export function OrderPaymentBadge({
   order,
 }: {
-  order: Pick<Order, 'paymentStatus' | 'paymentMethod'>
+  order: Pick<Order, 'paymentStatus'>
 }) {
   const { t } = useTranslation('orders')
   return (
-    <div className="flex flex-col items-start gap-1">
-      <Badge variant="outline" className="text-muted-foreground pl-1">
-        <PaymentStatusIcon status={order.paymentStatus} />
-        {t(`paymentStatuses.${order.paymentStatus}`)}
-      </Badge>
-      <span className="text-muted-foreground pl-1 text-xs">
-        {t(`paymentMethods.${order.paymentMethod}`)}
-      </span>
-    </div>
+    <Badge variant="outline" className="text-muted-foreground pl-1">
+      <PaymentStatusIcon status={order.paymentStatus} />
+      {t(`paymentStatuses.${order.paymentStatus}`)}
+    </Badge>
   )
 }

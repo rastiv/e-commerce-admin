@@ -5,10 +5,10 @@ import {
   Repeat,
   User,
 } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
+import { useChangeRole } from '@/hooks/use-change-role'
 import { Logo } from './common/logo'
 import { LanguageSwitcher } from './common/language-switcher'
 import { ThemeSwitcher } from './common/theme-switcher'
@@ -28,17 +28,8 @@ import { Breadcrumbs } from './breadcrumbs'
 
 export function AppHeader() {
   const { t } = useTranslation()
-  const [isLoading, setIsLoading] = useState<boolean>(false)
-  const { currentUser, logout } = useAuth()
-  const navigate = useNavigate()
-
-  // Ends the session and opens the landing page, with its role buttons
-  const handleChangeRole = async () => {
-    setIsLoading(true)
-    await logout()
-    setIsLoading(false)
-    navigate({ to: '/' })
-  }
+  const { currentUser } = useAuth()
+  const { changeRole, isLoading } = useChangeRole()
 
   return (
     <header className="bg-background sticky z-10 top-0 h-15 flex shrink-0 justify-between items-center border-b px-3">
@@ -99,7 +90,7 @@ export function AppHeader() {
               {t('userMenu.profile')}
             </DropdownMenuLinkItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleChangeRole} disabled={isLoading}>
+            <DropdownMenuItem onClick={changeRole} disabled={isLoading}>
               <Repeat />
               {t('userMenu.changeRole')}
             </DropdownMenuItem>

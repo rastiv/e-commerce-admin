@@ -12,6 +12,7 @@
     "createdAt": "Date",
     "status": "Status",
     "payment": "Payment",
+    "paymentMethod": "Payment method",
     "itemCount": "Items",
     "total": "Total",
     "updatedAt": "Updated at"
@@ -87,7 +88,9 @@
     "owed": "To refund",
     "settled": "Nothing left to settle",
     "returnUntil": "Can be returned until {{date}}",
-    "returnOver": "The time for a return ended on {{date}}"
+    "returnOver": "The time for a return ended on {{date}}",
+    "pieces_one": "{{count, number}} piece",
+    "pieces_other": "{{count, number}} pieces"
   },
   "next": {
     "processing": "Start processing",

@@ -170,6 +170,21 @@ describe('OrdersScreen', () => {
     // In the order's own currency
     expect(returned.getByText('To refund: £33.80')).toBeTruthy()
 
+    // Only the name, without the email
+    expect(delivered.queryByText('mira@example.com')).toBeNull()
+  })
+
+  it('hides the payment method until it is chosen', async () => {
+    const headers = () =>
+      screen.getAllByRole('columnheader').map((header) => header.textContent)
+    await renderScreen()
+    expect(headers()).not.toContain('Payment method')
+    expect(screen.queryByText('Cash on delivery')).toBeNull()
+
+    cleanup()
+    window.localStorage.setItem('tableColumns', '{"orders-2":[]}')
+    await renderScreen()
+    expect(headers()[headers().indexOf('Payment') + 1]).toBe('Payment method')
     expect(rowOf('Lena Koch').getByText('Cash on delivery')).toBeTruthy()
   })
 
