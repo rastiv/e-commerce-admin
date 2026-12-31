@@ -2,7 +2,9 @@
 
 Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
-The project is being rebuilt into a full-stack app on Cloudflare, with a Hono API, a D1 database and R2 for uploads. Stage 1 is done: the dependencies are up to date, the client has tests, and the interface is in English and Bulgarian. Stage 2, the new backend, is done except a trial deploy, and stage 3 moved the UI components to Base UI. Stage 4, the catalog, is done too: languages, categories, and products with their variants and images. Sales come next. Every screen that works now runs on the new API: sign-in, users, the profile, customers, brands, languages, categories and products. The old [JSON Server](https://github.com/typicode/json-server) backend is gone. See [Roadmap](#roadmap).
+**Live demo:** https://shopdesk.rastiv.bg, which opens with version 1.0.0. Until then, [run it on your computer](#getting-started).
+
+It is a full-stack app for Cloudflare: a Hono API on Workers, a D1 database and R2 for uploads.
 
 ## Features
 
@@ -21,6 +23,7 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 - Payments: a journal of what was paid and refunded over all the orders, with the totals and the VAT for a month, a quarter or any period, and a CSV file for the accountant.
 - Discounts: promo codes for a percent or an amount off, for everyone or for chosen customer segments, with a period and limits of use. The list shows how often each code was used and what it brought, and leads to its orders.
 - A dashboard: what waits to be done, the sales of a chosen period, and the best products and customers.
+- A REST API with its own documentation, which describes every route and can send requests.
 
 ## Tech stack
 
@@ -35,15 +38,89 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 
 ## Getting started
 
-You need Node.js 22.22.2 or later, 24.15 or later, or 26 or later, and [pnpm](https://pnpm.io/installation). Any recent pnpm will do: it switches to the version the project pins.
+Everything runs on your computer. You need no Cloudflare account, no Docker and no `.env` file: Wrangler, which is installed with the project, simulates the database and the file storage. Run all the commands in the root folder of the project.
 
-The repository is a pnpm workspace with three parts:
+### 1. Install the tools
 
-- `client/`: the React app.
-- `server/`: the new API, a Cloudflare Worker with a local D1 database. It needs no Cloudflare account. It handles sign-in, with sessions in an `HttpOnly` cookie, users, the profile, customers, brands, products, categories, the catalog's languages and the shop's settings, and checks the permissions of every request.
-- `shared/`: the roles and permissions, the country, language and currency codes, and the product colors and audiences, used by both the app and the API.
+- [Git](https://git-scm.com/downloads)
+- [Node.js](https://nodejs.org) 22.22.2 or later, 24.15 or later, or 26 or later. Check it with `node --version`.
+- [pnpm](https://pnpm.io/installation), for example with `npm install --global pnpm`. Any recent version will do: it switches to the one the project pins.
 
-Install everything once from the root, then create the tables of the local database and fill it with the demo data: the users, 250 customers, registered and guests, 20 brands, 27 categories, 58 products with drawn pictures and 1,000 orders, all made up. Run `db:migrate` again after each new migration. `db:seed` puts the demo data back, replacing what is there:
+### 2. Get the code
+
+```bash
+git clone https://github.com/rastiv/shopdesk.git
+cd shopdesk
+```
+
+### 3. Install the packages
+
+```bash
+pnpm install
+```
+
+This installs all three parts of the project at once. Use pnpm and not npm, as the project is a pnpm workspace.
+
+### 4. Create the local database
+
+```bash
+pnpm --filter ./server run db:migrate
+```
+
+This creates the tables. When it lists the migrations and asks whether to continue, answer `y`. The database is a file in `server/.wrangler/`, which Git ignores.
+
+### 5. Seed the database
+
+```bash
+pnpm --filter ./server run db:seed
+```
+
+This fills the tables with the demo data: 8 users, 250 customers, 20 brands, 27 categories, 58 products, 9 discounts and 1,000 orders, all made up. Without this step the role buttons cannot sign you in.
+
+### 6. Start the project
+
+```bash
+pnpm dev
+```
+
+This starts both parts and keeps running. Stop it with `Ctrl+C`.
+
+| Address | What it is |
+| --- | --- |
+| http://localhost:3000 | The app |
+| http://localhost:3000/docs | The documentation of the REST API |
+| http://localhost:3000/api/health | A check that the API and its database work: it answers `{"status":"ok"}` |
+| http://localhost:8787 | The API itself. The app reaches it through port 3000 |
+
+Open http://localhost:3000 and choose a role. There is no password.
+
+### 7. Open the REST API documentation
+
+The documentation starts with the project, so there is nothing else to run. While `pnpm dev` runs:
+
+1. Open http://localhost:3000 and choose a role, such as Administrator. The documentation uses the same session, so its requests are made as that role.
+2. Open http://localhost:3000/docs in the same browser. It describes every route: who may call it, what it takes and what it answers.
+3. Open a route, press **Try it out** and then **Execute**. Requests with a JSON body are filled in with an example that fits the demo data.
+
+The requests are real and change your local data. The next section shows how to put it back.
+
+The page reads `client/public/openapi.json`, which is in the repository. Write it again only after you change a route or its rules:
+
+```bash
+pnpm --filter ./server run docs
+```
+
+## Working with the local database
+
+**Put the demo data back.** While `pnpm dev` runs, in a second terminal:
+
+```bash
+pnpm --filter ./server run restore
+```
+
+This is the job that runs every night at 00:05 UTC in production. It removes what was changed, deletes the uploaded images, moves the dates of the orders up to yesterday, and signs everyone out.
+
+**After you pull new changes,** stop `pnpm dev`, then install, migrate and seed again. The seed replaces all the data:
 
 ```bash
 pnpm install
@@ -51,23 +128,29 @@ pnpm --filter ./server run db:migrate
 pnpm --filter ./server run db:seed
 ```
 
-Start the app and the API with one command:
+**Start from nothing.** Stop `pnpm dev`, delete the folder `server/.wrangler/state`, and repeat steps 4 and 5.
 
-```bash
-pnpm dev
-```
+## When something does not work
 
-This runs the Worker on http://localhost:8787 and the app on http://localhost:3000. To start only one part, run `pnpm dev` in its folder.
+| What you see | What to do |
+| --- | --- |
+| The role buttons show an error | The database has no tables or no data. Do steps 4 and 5 |
+| `/api` requests fail, but the app opens | The API does not run, or not on port 8787. Look at the lines that start with `server` in the terminal of `pnpm dev` |
+| The app opens on port 3001 | Port 3000 is taken, often by an earlier `pnpm dev`. Stop that one and start again |
+| `restore` says that the Worker is not running | Start `pnpm dev` first, and run `restore` in a second terminal |
+| pnpm refuses the version of Node.js | Install one of the versions in step 1 |
 
-Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health. Its documentation is at http://localhost:3000/docs. It covers every route, with examples that fit the demo data, and can send requests as the role you are signed in with.
+## How the project is organized
 
-Every night at 00:05 UTC the Worker puts the demo data back, so what visitors changed goes away and everyone is signed out. To run this restore now, while `pnpm dev` runs:
+The repository is a pnpm workspace with three parts:
 
-```bash
-pnpm --filter ./server run restore
-```
+- `client/`: the React app.
+- `server/`: the REST API, a Cloudflare Worker with a D1 database and R2 for the uploaded images. It keeps sessions in an `HttpOnly` cookie and checks the permissions of every request.
+- `shared/`: what both use, such as the roles and permissions, the rules for orders and discounts, and the country, language and currency codes.
 
-### Scripts
+In development, requests to `/api` go to the Worker through the Vite dev server, so the app and the API share one origin, as they do in production, where one Worker serves both.
+
+## Scripts
 
 Run these in the root, for all parts at once, or in `client/` or `server/`, for one part:
 
@@ -110,26 +193,6 @@ The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/sr
 
 > [!WARNING]
 > Anyone can sign in as any role from the start page, by design: this is a public demo. The API checks the permissions of every request, but the sign-in itself is not meant for a real app.
-
-## Roadmap
-
-1. **Foundation** (done): fix the build and lint, add tests, upgrade the dependencies, add English and Bulgarian.
-2. **Backend, login and RBAC**: a Hono API on Cloudflare Workers with a D1 database, sessions in cookies, and permissions checked on the server, with tests for every role.
-3. **Base UI** (done): move the UI components from Radix UI to [Base UI](https://base-ui.com), before the catalog adds new screens.
-4. **Catalog**: categories and products with content in English and Bulgarian, languages managed from the admin panel, and image uploads to R2.
-5. **Sales**: orders, discounts and a dashboard with real figures.
-6. **Release 1.0.0**: a public demo with seeded data that a nightly job restores.
-
-## Screenshots
-
-These were taken before the English and Bulgarian versions were added, so they do not show the language switcher. The first one shows the old login page, which the start page with the role buttons has replaced.
-
-![Login page](./screenshots/login.jpg)
-![Dashboard](./screenshots/dashboard.jpg)
-![Users, light theme](./screenshots/users-light.jpg)
-![Users, dark theme](./screenshots/users-dark.jpg)
-![Users on a phone](./screenshots/users-mobile.jpg)
-![Editing a customer](./screenshots/customer-edit.jpg)
 
 ## License
 
