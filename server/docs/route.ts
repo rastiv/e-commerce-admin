@@ -12,9 +12,13 @@ export type RouteDoc = {
   // The very schemas that the route reads the request with
   query?: z.ZodObject
   body?: z.ZodType
+  // For a request whose body is a file, the types it may have
+  bodyTypes?: ReadonlyArray<string>
   // The answer when all goes well. No schema is an answer with no body.
   status: number
   response?: z.ZodType
+  // The same for an answer that is a file
+  responseTypes?: ReadonlyArray<string>
   // The other codes it may refuse with
   errors?: Array<ErrorCode>
 }

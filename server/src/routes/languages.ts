@@ -63,7 +63,7 @@ const sortColumns = {
 }
 
 // There are only a few languages, so the list has no search
-const listQuery = z.object({
+export const listQuery = z.object({
   page: pageQuery.page,
   limit: pageQuery.limit,
   order: pageQuery.order,

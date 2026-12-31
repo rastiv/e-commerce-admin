@@ -3,8 +3,11 @@ import { ROLE_IDS, hasPermission } from 'shopdesk-shared/roles'
 import { app } from '../src/app'
 import { accessOf } from '../src/auth/middleware'
 import { brandDocs } from './brands'
+import { categoryDocs } from './categories'
 import { ERRORS, errorSchema } from './errors'
+import { languageDocs } from './languages'
 import { orderDocs } from './orders'
+import { productDocs } from './products'
 import type { Access } from '../src/auth/middleware'
 import type { ErrorCode } from './errors'
 import type { RouteDoc, RouteDocs } from './route'
@@ -12,7 +15,13 @@ import type { RouteDoc, RouteDocs } from './route'
 // Puts together the OpenAPI description of the API, which /docs shows. It is
 // not part of the Worker: `pnpm run docs` writes it to a static file.
 
-export const DOCS: RouteDocs = { ...brandDocs, ...orderDocs }
+export const DOCS: RouteDocs = {
+  ...productDocs,
+  ...categoryDocs,
+  ...brandDocs,
+  ...languageDocs,
+  ...orderDocs,
+}
 
 // Every route of the API with who may call it, read from its guard
 export const ROUTE_ACCESS = new Map<string, Access>()
@@ -48,8 +57,11 @@ const convert = (
   const json = z.toJSONSchema(schema, {
     io,
     override: ({ jsonSchema }) => {
-      // Only our tests are strict. A client must expect new fields.
-      delete jsonSchema.additionalProperties
+      // Only our tests are strict. A client must expect new fields. For a map,
+      // such as the translations, it says what the map holds, and stays.
+      if (jsonSchema.additionalProperties === false) {
+        delete jsonSchema.additionalProperties
+      }
       // What int() adds, which says nothing
       if (jsonSchema.maximum === Number.MAX_SAFE_INTEGER) {
         delete jsonSchema.maximum
@@ -76,6 +88,15 @@ const convert = (
 const jsonContent = (schema: JsonSchema) => ({
   'application/json': { schema },
 })
+
+// A file, sent as it is
+const fileContent = (types: ReadonlyArray<string>) =>
+  Object.fromEntries(
+    types.map((type) => [
+      type,
+      { schema: { type: 'string', format: 'binary' } },
+    ]),
+  )
 
 const accessText = (access: Access) => {
   if (access === 'public') return 'Anyone may call it.'
@@ -134,6 +155,13 @@ const operationOf = (
     },
   ])
 
+  const requestContent = doc.bodyTypes
+    ? fileContent(doc.bodyTypes)
+    : doc.body && jsonContent(convert(doc.body, 'input', components))
+  const responseContent = doc.responseTypes
+    ? fileContent(doc.responseTypes)
+    : doc.response && jsonContent(convert(doc.response, 'output', components))
+
   return {
     tags: [doc.tag],
     summary: doc.summary,
@@ -142,22 +170,13 @@ const operationOf = (
       .join('\n\n'),
     ...(access === 'public' ? { security: [] } : {}),
     ...(parameters.length ? { parameters } : {}),
-    ...(doc.body
-      ? {
-          requestBody: {
-            required: true,
-            content: jsonContent(convert(doc.body, 'input', components)),
-          },
-        }
+    ...(requestContent
+      ? { requestBody: { required: true, content: requestContent } }
       : {}),
     responses: {
       [doc.status]: {
-        description: doc.response ? 'Done.' : 'Done, with no body.',
-        ...(doc.response
-          ? {
-              content: jsonContent(convert(doc.response, 'output', components)),
-            }
-          : {}),
+        description: responseContent ? 'Done.' : 'Done, with no body.',
+        ...(responseContent ? { content: responseContent } : {}),
       },
       ...Object.fromEntries(errorResponses),
     },
@@ -169,6 +188,8 @@ const INTRODUCTION = `The API behind the Shopdesk admin panel, a public demo. Al
 **Signing in.** The session is a cookie. Open the app and choose a role, and the requests sent from this page are made as that role. They change the demo's data.
 
 **Permissions.** The server checks each request. Every route names the permission it needs and the roles that have it.
+
+**Languages.** The catalog is translated. \`lang\` chooses the language of the names, and where it has no translation, the default language shows.
 
 **Money** is in whole cents, and **moments** are ISO 8601 in UTC.
 
