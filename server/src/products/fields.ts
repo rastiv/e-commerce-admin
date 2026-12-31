@@ -3,7 +3,7 @@ import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { MAX_IMAGES } from 'shopdesk-shared/images'
 import { MAX_DESCRIPTION_LENGTH } from 'shopdesk-shared/rich-text'
-import { cents, languageCode } from '../lib/fields'
+import { cents, languageCode, translationsExample } from '../lib/fields'
 import { cleanRichText, textOf } from '../lib/rich-text'
 
 // The rules for product data that the API accepts. Unknown keys are
@@ -29,8 +29,7 @@ const productTranslation = z.object({
 })
 
 const productVariant = z.object({
-  // The variant to change. One without an id is new.
-  id: id.optional(),
+  id: id.optional().describe('The variant to change. Without it, a new one.'),
   // Missing for a product that comes in no colors
   color: z
     .enum(COLOR_IDS)
@@ -50,11 +49,20 @@ const productVariant = z.object({
     .toUpperCase()
     .min(3)
     .max(40)
-    .regex(/^[A-Z0-9][A-Z0-9._-]*$/),
+    .regex(/^[A-Z0-9][A-Z0-9._-]*$/)
+    .meta({
+      description: 'Letters of any case, stored in upper case',
+      examples: ['HOP-0001-BLACK-42'],
+    }),
   stock: z.number().int().min(0).max(100_000),
-  // What the stock was when the form was loaded. With it, only the
-  // difference is saved, so what was sold in the meantime stays sold.
-  loadedStock: z.number().int().min(0).optional(),
+  loadedStock: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      'The stock when it was loaded. With it, only the difference is saved, so what was sold in the meantime stays sold.',
+    ),
 })
 
 // Every variant of a product, in the order the colors and sizes show
@@ -113,13 +121,13 @@ const images = z
   })
 
 const fields = {
-  // A main category, which the route checks
-  categoryId: id,
-  // Subcategories, of any main category, which the route checks
+  // The route checks both
+  categoryId: id.describe('A main category'),
   subcategoryIds: z
     .array(id)
     .max(10)
-    .transform((ids) => [...new Set(ids)]),
+    .transform((ids) => [...new Set(ids)])
+    .describe('Of any main category'),
   brandId: id,
   audience: z.enum(AUDIENCE_IDS),
   // In euro cents
@@ -135,7 +143,9 @@ export const createProductBody = z.object({
   subcategoryIds: fields.subcategoryIds.default([]),
   isActive: fields.isActive.default(true),
   images: fields.images.default([]),
-  translations: z.record(languageCode, productTranslation),
+  translations: z
+    .record(languageCode, productTranslation)
+    .meta(translationsExample),
 })
 
 // Only the sent keys change. In translations, a language that is left out
@@ -146,5 +156,6 @@ export const updateProductBody = z.object({
   ...z.object(fields).partial().shape,
   translations: z
     .record(languageCode, productTranslation.nullable())
-    .optional(),
+    .optional()
+    .meta(translationsExample),
 })

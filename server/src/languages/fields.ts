@@ -11,13 +11,13 @@ const name = z.string().trim().min(1).max(50)
 const position = z.number().int().min(0).max(999)
 
 export const createLanguageBody = z.object({
-  // One of the codes in shopdesk-shared/languages. It cannot change later,
-  // as the translations point to it.
+  // It cannot change later, as the translations point to it
   code: z.enum(LANGUAGE_CODES),
   name,
   isActive: z.boolean().default(true),
-  // After the last language when left out
-  position: position.optional(),
+  position: position
+    .optional()
+    .describe('After the last language when left out'),
 })
 
 // Only the sent keys change

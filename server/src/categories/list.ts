@@ -31,10 +31,12 @@ export const listQuery = z.object({
   // The names are shown, searched and sorted in it
   ...langQuery.shape,
   sort: sortQuery(sortColumns),
-  // 'none' lists the main categories, an id the subcategories of one
   parentId: z
     .union([z.literal('none'), z.coerce.number().int().positive()])
-    .optional(),
+    .optional()
+    .describe(
+      '`none` for the main categories, or the id of one for its subcategories',
+    ),
 })
 
 // A page of the categories, and how many match

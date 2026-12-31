@@ -31,19 +31,6 @@ const NOT_YET = [
   'POST /api/customers',
   'PATCH /api/customers/:id',
   'DELETE /api/customers/:id',
-  'GET /api/categories',
-  'GET /api/categories/:id',
-  'POST /api/categories',
-  'PATCH /api/categories/:id',
-  'POST /api/categories/:id/move',
-  'DELETE /api/categories/:id',
-  'GET /api/products',
-  'GET /api/products/:id',
-  'POST /api/products',
-  'POST /api/products/images',
-  'GET /api/images/:file',
-  'PATCH /api/products/:id',
-  'DELETE /api/products/:id',
   'GET /api/dashboard/sales',
   'GET /api/dashboard/tasks',
   'GET /api/discounts',
@@ -53,12 +40,6 @@ const NOT_YET = [
   'DELETE /api/discounts/:id',
   'GET /api/payments',
   'GET /api/payments/export',
-  'GET /api/languages',
-  'GET /api/languages/:code',
-  'POST /api/languages',
-  'PUT /api/languages/order',
-  'PATCH /api/languages/:code',
-  'DELETE /api/languages/:code',
 ]
 
 describe('the documentation of the API', () => {
@@ -70,6 +51,14 @@ describe('the documentation of the API', () => {
   it('is written to the file that /docs shows', () => {
     // If this fails, run `pnpm run docs` in server/
     expect(committed).toEqual(JSON.parse(JSON.stringify(buildOpenApi())))
+  })
+
+  it('says what the translations hold, not only their languages', () => {
+    expect(committed.components.schemas.Category.properties).toMatchObject({
+      translations: {
+        additionalProperties: { required: ['name', 'description'] },
+      },
+    })
   })
 })
 
@@ -104,6 +93,13 @@ describe('the check of the answers', () => {
     expect(check(409, { error: 'has_products', count: 1 })).toContain(
       'has_products',
     )
+  })
+
+  it('checks a file by its type', () => {
+    const file = (type: string) =>
+      documentedProblem('GET', '/api/images/a.png', 200, 'bytes', type)
+    expect(file('image/png')).toBeNull()
+    expect(file('image/svg+xml')).toContain('image/svg+xml')
   })
 
   it('tells a fixed path from an id, and leaves out other routes', () => {

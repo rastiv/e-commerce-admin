@@ -2,6 +2,7 @@ import * as z from 'zod'
 import { and, count, eq, gte, lte, or, sql } from 'drizzle-orm'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
+import { LOW_STOCK } from 'shopdesk-shared/stock'
 import { brands, products } from '../db/schema'
 import { langQuery } from '../lib/fields'
 import { contains, pageOf, pageQuery, queryFlag, sortQuery } from '../lib/list'
@@ -30,7 +31,6 @@ const sortColumns = {
 }
 
 const queryId = z.coerce.number().int().positive().optional()
-// In cents
 const queryAmount = z.coerce.number().int().min(0).optional()
 
 export const listQuery = z.object({
@@ -38,20 +38,17 @@ export const listQuery = z.object({
   // The names are shown, searched and sorted in it
   ...langQuery.shape,
   sort: sortQuery(sortColumns),
-  // A main category or a subcategory
-  categoryId: queryId,
+  categoryId: queryId.describe('A main category or a subcategory'),
   brandId: queryId,
   audience: z.enum(AUDIENCE_IDS).optional(),
   active: queryFlag,
-  // Whether any color and size is in stock
-  inStock: queryFlag,
-  // Whether it is about to run out, or already has
-  lowStock: queryFlag,
-  // A color that the product comes in
-  color: z.enum(COLOR_IDS).optional(),
-  // Both ends are included
-  minPrice: queryAmount,
-  maxPrice: queryAmount,
+  inStock: queryFlag.describe('Whether any color and size is in stock'),
+  lowStock: queryFlag.describe(
+    `Whether ${LOW_STOCK} pieces or fewer are left, over all the variants`,
+  ),
+  color: z.enum(COLOR_IDS).optional().describe('One that the product comes in'),
+  minPrice: queryAmount.describe('In cents, included'),
+  maxPrice: queryAmount.describe('In cents, included'),
 })
 type ListQuery = z.output<typeof listQuery>
 

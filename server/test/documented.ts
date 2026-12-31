@@ -19,6 +19,7 @@ export const documentedProblem = (
   status: number,
   // undefined for no body
   body: unknown,
+  contentType = 'application/json',
 ) => {
   const path = url.split('?')[0]
   const found = routes.find(
@@ -28,6 +29,11 @@ export const documentedProblem = (
   const { route, doc } = found
 
   if (status === doc.status) {
+    if (doc.responseTypes) {
+      return doc.responseTypes.includes(contentType)
+        ? null
+        : `${route} does not document ${contentType}`
+    }
     if (!doc.response) return body === undefined ? null : `${route}: has a body`
     const { error } = doc.response.safeParse(body)
     return error ? `${route}: ${z.prettifyError(error)}` : null
@@ -54,6 +60,7 @@ export const expectDocumented = async (
     url,
     response.status,
     text === '' ? undefined : isJson ? JSON.parse(text) : text,
+    response.headers.get('content-type') ?? undefined,
   )
   if (problem) throw new Error(problem)
 }

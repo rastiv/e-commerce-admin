@@ -22,7 +22,41 @@ export const ERRORS = {
   name_taken: { status: 409, text: 'Another one has this name.' },
   has_products: {
     status: 409,
-    text: 'Products use it, so it cannot be deleted.',
+    text: 'Products use it, so it cannot be deleted, and a category cannot change its level.',
+    extra: { count },
+  },
+  has_children: {
+    status: 409,
+    text: 'It has subcategories, so it can be neither deleted nor put under another category.',
+  },
+  sku_taken: {
+    status: 409,
+    text: 'Another product has the SKU. `fields` names the variants.',
+    extra: { fields },
+  },
+  payload_too_large: { status: 413, text: 'The file is over 2 MB.' },
+  unsupported_image: {
+    status: 415,
+    text: 'The file is not a JPEG, PNG or WebP image.',
+  },
+  upload_limit: {
+    status: 429,
+    text: 'The uploads for today are used up, for all visitors together.',
+  },
+
+  code_taken: { status: 409, text: 'Another one has this code.' },
+  default_language: {
+    status: 409,
+    text: 'The default language can be neither deactivated nor deleted.',
+  },
+  has_translations: {
+    status: 409,
+    text: 'There are translations in the language, so it cannot be deleted.',
+    extra: { count },
+  },
+  missing_translations: {
+    status: 409,
+    text: 'Not everything is translated into the language, so it cannot be the default.',
     extra: { count },
   },
 
