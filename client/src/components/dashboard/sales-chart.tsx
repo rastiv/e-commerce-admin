@@ -1,31 +1,24 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ChartSpline } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useFormat } from '@/hooks/use-format'
 import { useMoney } from '@/hooks/use-money'
-import { dayBefore, isWholeMonth } from '@/lib/sales-period'
 import { SectionCard } from '../common/section-card'
-import { axisTicks } from './chart-scale'
+import { ChartAxes } from './chart-axes'
+import { ChartDefs } from './chart-defs'
+import {
+  HEIGHT,
+  LABELS_HEIGHT,
+  RIGHT,
+  clamp,
+  layoutChart,
+} from './chart-layout'
+import { ChartTooltip, PeakPoint, ShownMarker } from './chart-point'
+import { ChartTable } from './chart-table'
 import { SalesLine } from './sales-line'
+import { useColumnNames } from './use-column-names'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import type { SalesColumn } from '@/types/dashboard'
 import type { PeriodRange } from '@/lib/sales-period'
-
-// All in pixels, as the chart is drawn at the width it has
-const HEIGHT = 280
-// The least room above the highest line of the axis, and what the amount above
-// the highest point needs
-const MIN_TOP = 8
-const PEAK_SPACE = 30
-// About the width of a digit on the axis, and the space after the text
-const DIGIT_WIDTH = 6
-const AXIS_GAP = 12
-// Room for the glow of the last point
-const RIGHT = 16
-const LABELS_HEIGHT = 30
-const LABEL_SPACE = 60
-const TOOLTIP_WIDTH = 184
-const TOOLTIP_HEIGHT = 92
 
 const useWidth = () => {
   const ref = useRef<HTMLDivElement>(null)
@@ -40,9 +33,6 @@ const useWidth = () => {
   return { ref, width }
 }
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(value, max))
-
 type SalesChartProps = { columns: Array<SalesColumn>; range: PeriodRange }
 
 // Sales over time, a glowing line with one point for each hour, day, week or
@@ -52,14 +42,7 @@ type SalesChartProps = { columns: Array<SalesColumn>; range: PeriodRange }
 export function SalesChart({ columns, range }: SalesChartProps) {
   const { t } = useTranslation('dashboard')
   const { formatMoney, formatMoneyShort } = useMoney()
-  const {
-    formatDate,
-    formatDateTime,
-    formatDayMonth,
-    formatMonth,
-    formatMonthYear,
-    formatTime,
-  } = useFormat()
+  const { nameOf, labelOf } = useColumnNames(range)
   const { ref, width } = useWidth()
   const id = useId()
   const [active, setActive] = useState<number | null>(null)
@@ -75,50 +58,13 @@ export function SalesChart({ columns, range }: SalesChartProps) {
   }, [isActive, ref])
 
   const { bounds, unit } = range
-  const nameOf = (index: number) => {
-    const [start, end] = [bounds[index], bounds[index + 1]]
-    if (unit === 'hour') return `${formatDateTime(start)} – ${formatTime(end)}`
-    if (unit === 'day') return formatDate(start)
-    if (unit === 'month' && isWholeMonth(start, end)) {
-      return formatMonthYear(start)
-    }
-    const last = dayBefore(end)
-    return start < last
-      ? `${formatDate(start)} – ${formatDate(last)}`
-      : formatDate(start)
-  }
-  const labelOf = {
-    hour: formatTime,
-    day: formatDayMonth,
-    week: formatDayMonth,
-    month: formatMonth,
-  }[unit]
-
-  const highest = Math.max(...columns.map(({ sales }) => sales), 0)
-  const ticks = axisTicks(highest)
-  const topTick = ticks[ticks.length - 1]
-  // Only as much room as the texts of this period need
-  const top = Math.max(
-    MIN_TOP,
-    PEAK_SPACE - (1 - highest / topTick) * (HEIGHT - MIN_TOP),
-  )
-  const left =
-    Math.max(...ticks.map((tick) => formatMoneyShort(tick).length)) *
-      DIGIT_WIDTH +
-    AXIS_GAP
-  const yOf = (cents: number) => HEIGHT - (cents / topTick) * (HEIGHT - top)
-
-  const plotWidth = Math.max(width - left - RIGHT, 0)
-  const step = plotWidth / Math.max(columns.length - 1, 1)
-  const xOf = (index: number) => left + step * index
-  // The hours of today that are still to come have no sales to show
-  const now = new Date()
-  const points = columns
-    .filter((_, index) => bounds[index] <= now)
-    .map(({ sales }, index) => ({ x: xOf(index), y: yOf(sales) }))
-  const average =
-    columns.reduce((sum, { sales }) => sum + sales, 0) /
-    Math.max(points.length, 1)
+  const layout = layoutChart({
+    columns,
+    bounds,
+    width,
+    formatTick: formatMoneyShort,
+  })
+  const { highest, top, left, step, yOf, points, average } = layout
   const averageText = t(`chart.average.${unit}`, {
     value: formatMoney(average),
   })
@@ -128,14 +74,6 @@ export function SalesChart({ columns, range }: SalesChartProps) {
     active !== null && active < points.length
       ? { index: active, ...columns[active], ...points[active] }
       : null
-  const peakIndex = columns.findIndex(({ sales }) => sales === highest)
-  const peak = highest > 0 ? points.at(peakIndex) : undefined
-
-  // Only the labels that fit, counted from the last point
-  const labelStep = Math.max(Math.ceil(LABEL_SPACE / step), 1)
-  // A text at the end of a narrow chart would stick out
-  const anchorAt = (x: number, space: number) =>
-    x + space / 2 > width ? 'end' : 'middle'
 
   const handlePointer = (event: PointerEvent<SVGSVGElement>) => {
     const x = event.clientX - event.currentTarget.getBoundingClientRect().left
@@ -205,100 +143,16 @@ export function SalesChart({ columns, range }: SalesChartProps) {
             }}
             className="block touch-pan-y overflow-visible text-xs"
           >
-            <defs>
-              {/* In the units of the chart: a flat line has no height for a
-                gradient or a filter of its own */}
-              <linearGradient
-                id={`${id}-line`}
-                gradientUnits="userSpaceOnUse"
-                x1={0}
-                x2={0}
-                y1={top}
-                y2={HEIGHT}
-              >
-                <stop offset="0" stopColor="var(--chart-1)" />
-                <stop offset="1" stopColor="var(--chart-1)" stopOpacity={0.6} />
-              </linearGradient>
-              <linearGradient
-                id={`${id}-area`}
-                gradientUnits="userSpaceOnUse"
-                x1={0}
-                x2={0}
-                y1={top}
-                y2={HEIGHT}
-              >
-                <stop offset="0" stopColor="var(--chart-1)" stopOpacity={0.3} />
-                <stop
-                  offset="0.6"
-                  stopColor="var(--chart-1)"
-                  stopOpacity={0.08}
-                />
-                <stop offset="1" stopColor="var(--chart-1)" stopOpacity={0} />
-              </linearGradient>
-              <radialGradient id={`${id}-light`}>
-                <stop offset="0" stopColor="var(--brand)" stopOpacity={0.35} />
-                <stop offset="0.4" stopColor="var(--brand)" stopOpacity={0.1} />
-                <stop offset="1" stopColor="var(--brand)" stopOpacity={0} />
-              </radialGradient>
-              <filter
-                id={`${id}-glow`}
-                filterUnits="userSpaceOnUse"
-                x={0}
-                y={0}
-                width={Math.max(width, 1)}
-                height={HEIGHT + LABELS_HEIGHT}
-              >
-                <feGaussianBlur stdDeviation={5} />
-              </filter>
-            </defs>
+            <ChartDefs id={id} top={top} width={width} />
 
             {width > 0 && (
               <>
-                {ticks.map((tick) => {
-                  const y = Math.round(yOf(tick)) - 0.5
-                  return (
-                    <g key={tick}>
-                      <line
-                        x1={left}
-                        x2={width - RIGHT}
-                        y1={y}
-                        y2={y}
-                        className="stroke-border opacity-60"
-                      />
-                      <text
-                        x={left - AXIS_GAP}
-                        y={y}
-                        dy="0.32em"
-                        textAnchor="end"
-                        className="fill-muted-foreground tabular-nums"
-                      >
-                        {formatMoneyShort(tick)}
-                      </text>
-                    </g>
-                  )
-                })}
-                {columns.map(
-                  ({ start }, index) =>
-                    (columns.length - 1 - index) % labelStep === 0 && (
-                      <text
-                        key={start}
-                        x={
-                          anchorAt(xOf(index), LABEL_SPACE) === 'end'
-                            ? width
-                            : xOf(index)
-                        }
-                        y={HEIGHT + 22}
-                        textAnchor={anchorAt(xOf(index), LABEL_SPACE)}
-                        className={
-                          shown?.index === index
-                            ? 'fill-foreground font-medium'
-                            : 'fill-muted-foreground'
-                        }
-                      >
-                        {labelOf(bounds[index])}
-                      </text>
-                    ),
-                )}
+                <ChartAxes
+                  columns={columns}
+                  layout={layout}
+                  labelOf={labelOf}
+                  activeIndex={shown?.index}
+                />
 
                 {highest > 0 && (
                   // Another period is another line, which draws itself again
@@ -311,30 +165,7 @@ export function SalesChart({ columns, range }: SalesChartProps) {
                       stroke={`url(#${id}-line)`}
                       glow={`url(#${id}-glow)`}
                     >
-                      {peak && (
-                        <g
-                          className="animate-in fade-in transition-opacity duration-500"
-                          style={shown ? { opacity: 0 } : undefined}
-                        >
-                          <circle
-                            cx={peak.x}
-                            cy={peak.y}
-                            r={4}
-                            strokeWidth={2}
-                            className="fill-brand stroke-card"
-                          />
-                          {!shown && (
-                            <text
-                              x={clamp(peak.x, left + 32, width - 40)}
-                              y={peak.y - 14}
-                              textAnchor="middle"
-                              className="fill-foreground text-sm font-semibold"
-                            >
-                              {formatMoney(highest)}
-                            </text>
-                          )}
-                        </g>
-                      )}
+                      <PeakPoint layout={layout} isHidden={!!shown} />
                     </SalesLine>
                   </g>
                 )}
@@ -350,39 +181,7 @@ export function SalesChart({ columns, range }: SalesChartProps) {
                   />
                 )}
 
-                {shown && (
-                  <g className="animate-in fade-in pointer-events-none">
-                    <g
-                      strokeDasharray="4 5"
-                      className="stroke-brand opacity-60 *:motion-safe:transition-transform *:motion-safe:duration-200"
-                    >
-                      <line
-                        y1={0}
-                        y2={HEIGHT}
-                        style={{ transform: `translateX(${shown.x}px)` }}
-                      />
-                      <line
-                        x1={left}
-                        x2={width - RIGHT}
-                        style={{ transform: `translateY(${shown.y}px)` }}
-                      />
-                    </g>
-                    <g
-                      style={{
-                        transform: `translate(${shown.x}px, ${shown.y}px)`,
-                      }}
-                      className="motion-safe:transition-transform motion-safe:duration-200"
-                    >
-                      <circle r={80} fill={`url(#${id}-light)`} />
-                      <circle r={5} className="chart-pulse fill-brand" />
-                      <circle
-                        r={5}
-                        strokeWidth={2}
-                        className="stroke-brand fill-white"
-                      />
-                    </g>
-                  </g>
-                )}
+                {shown && <ShownMarker id={id} shown={shown} layout={layout} />}
               </>
             )}
           </svg>
@@ -395,55 +194,18 @@ export function SalesChart({ columns, range }: SalesChartProps) {
         )}
 
         {shown && (
-          <div
-            aria-live="polite"
-            style={{
-              width: TOOLTIP_WIDTH,
-              // Beside the point, on the side with more room
-              transform: `translate(${clamp(
-                shown.x > width / 2
-                  ? shown.x - TOOLTIP_WIDTH - 18
-                  : shown.x + 18,
-                0,
-                width - TOOLTIP_WIDTH,
-              )}px, ${clamp(shown.y + 14, 0, HEIGHT - TOOLTIP_HEIGHT)}px)`,
-            }}
-            className="border-brand/40 bg-popover/70 text-popover-foreground shadow-brand/15 animate-in fade-in pointer-events-none absolute top-0 left-0 rounded-xl border px-4 py-3 text-xs shadow-lg backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200"
-          >
-            <p className="text-lg leading-6 font-semibold">
-              {formatMoney(shown.sales)}
-            </p>
-            <p className="border-foreground/10 mt-2 border-t pt-2">
-              {t('orders', { count: shown.orderCount })}
-            </p>
-            <p className="text-muted-foreground">{nameOf(shown.index)}</p>
-          </div>
+          <ChartTooltip
+            shown={shown}
+            name={nameOf(shown.index)}
+            width={width}
+          />
         )}
 
-        {/* A table cannot be as small as sr-only makes it, so its box hides it */}
-        <div className="sr-only">
-          <table>
-            <caption>
-              {t('chart.title')}. {averageText}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('chart.period')}</th>
-                <th scope="col">{t('sales')}</th>
-                <th scope="col">{t('chart.orders')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {columns.map(({ start, sales, orderCount }, index) => (
-                <tr key={start}>
-                  <th scope="row">{nameOf(index)}</th>
-                  <td>{formatMoney(sales)}</td>
-                  <td>{orderCount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ChartTable
+          columns={columns}
+          averageText={averageText}
+          nameOf={nameOf}
+        />
       </div>
     </SectionCard>
   )
