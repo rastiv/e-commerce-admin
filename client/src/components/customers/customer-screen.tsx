@@ -65,7 +65,7 @@ export function CustomerScreen() {
   const { genderLabel } = useLabels()
   const { formatMomentDay, formatISODate, formatNumber } = useFormat()
   const { formatMoney } = useMoney()
-  const { dialog: confirmDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDialog, confirm, confirmDelete } = useConfirmDialog()
   const [isEditing, setIsEditing] = useState(false)
 
   const name = customerName(customer)
@@ -113,17 +113,10 @@ export function CustomerScreen() {
   })
 
   const handleDelete = async () => {
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">{name}</strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: name,
     })
     if (confirmed) remove()
   }

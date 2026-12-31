@@ -1,16 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { Ellipsis, Eye, Trash } from 'lucide-react'
+import { Eye, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
-import { Button } from '../ui/button'
+import { RowMenu } from '../common/row-menu'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import { customerName } from './customer-badges'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -28,48 +25,35 @@ export function useCustomersTableActions(
     id: 'actions',
     enableHiding: false,
     cell: ({ row: { original: customer } }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger
+      <RowMenu
+        label={t('actions.menu', { name: customerName(customer) })}
+        // On a phone, level with the first line of the row
+        className="max-md:-mt-1"
+      >
+        <DropdownMenuLinkItem
           render={
-            <Button
-              variant="ghost"
-              // On a phone, level with the first line of the row
-              className="data-popup-open:bg-muted text-muted-foreground flex size-8 max-md:-mt-1"
-              size="icon"
+            <Link
+              to="/customers/$customerId"
+              params={{ customerId: String(customer.id) }}
             />
           }
         >
-          <Ellipsis />
-          <span className="sr-only">
-            {t('actions.menu', { name: customerName(customer) })}
-          </span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLinkItem
-            render={
-              <Link
-                to="/customers/$customerId"
-                params={{ customerId: String(customer.id) }}
-              />
-            }
-          >
-            <Eye />
-            {t('actions.view')}
-          </DropdownMenuLinkItem>
-          {canDelete && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => onDelete(customer)}
-              >
-                <Trash />
-                {t('actions.delete')}
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <Eye />
+          {t('actions.view')}
+        </DropdownMenuLinkItem>
+        {canDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => onDelete(customer)}
+            >
+              <Trash />
+              {t('actions.delete')}
+            </DropdownMenuItem>
+          </>
+        )}
+      </RowMenu>
     ),
     meta: { headerClassName: 'w-12', cellClassName: 'w-12 max-md:align-top' },
   }

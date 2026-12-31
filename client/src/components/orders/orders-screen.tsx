@@ -1,16 +1,15 @@
-import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import {
   ORDERS_DEFAULT_SORT,
   deleteOrder,
   ordersQueryOptions,
 } from '@/api/orders'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { useListDelete } from '@/hooks/use-list-delete'
+import { useLoadError } from '@/hooks/use-load-error'
 import { ordersOrigin } from '@/lib/orders-origin'
 import { BackToButton } from '../common/back-button'
 import { DataTable } from '../common/data-table'
@@ -31,11 +30,13 @@ const TABLE_NAME = 'orders-2'
 
 export function OrdersScreen() {
   const { t } = useTranslation(['orders', 'common'])
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const apiErrorMessage = useApiErrorMessage()
   const search: OrdersPageSearchType = useSearch({ strict: false })
-  const { dialog: confirmDeleteDialog, confirm } = useConfirmDialog()
+  const {
+    dialog: confirmDeleteDialog,
+    confirmDelete,
+    explain,
+  } = useConfirmDialog()
 
   const {
     data: orders,
@@ -51,28 +52,16 @@ export function OrdersScreen() {
   const changeSearch = (next: OrdersPageSearchType) =>
     navigate({ to: '/orders', search: next as never })
 
-  // A 401 signs the user out in lib/api-client.ts
-  useEffect(() => {
-    if (error) {
-      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-    }
-  }, [error])
+  useLoadError(error, (message) => t('toast.loadFailed', { message }))
 
-  const { mutate } = useMutation({
-    mutationFn: deleteOrder,
-    onSuccess: () => {
-      toast.success(t('toast.deleted'))
-      // The last order of a page leaves it empty
-      const page = search._page ?? 1
-      if (page > 1 && orders?.data.length === 1) {
-        changeSearch({ ...search, _page: page - 1 })
-      }
-    },
-    onError: (err) => {
-      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
-    },
-    // Also after an error, such as an order that someone else deleted
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+  const remove = useListDelete({
+    deleteItem: deleteOrder,
+    to: '/orders',
+    search,
+    rowCount: orders?.data.length,
+    refresh: ['orders'],
+    deletedText: t('toast.deleted'),
+    toFailedText: (message) => t('toast.deleteFailed', { message }),
   })
 
   const handleDelete = async (order: Order) => {
@@ -81,33 +70,26 @@ export function OrdersScreen() {
     const isCancelled = order.status === 'cancelled'
     // A cancelled order is unpaid only if no money ever came in
     if (!isCancelled || order.paymentStatus !== 'unpaid') {
-      await confirm({
-        title: t('cannotDelete'),
-        description: t(
+      await explain(
+        t('cannotDelete'),
+        t(
           isCancelled
             ? 'common:apiErrors.has_payments'
             : 'common:apiErrors.order_not_cancelled',
         ),
-        confirmText: t('common:dialog.ok'),
-        hideCancel: true,
-      })
+      )
       return
     }
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
+      description: t('delete.description'),
+      name: (
         <>
-          {t('delete.description')}
-          <strong className="block font-semibold">
-            {t('name', { id: order.id })}, {orderCustomer(order)}
-          </strong>
+          {t('name', { id: order.id })}, {orderCustomer(order)}
         </>
       ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
     })
-    if (confirmed) mutate(order.id)
+    if (confirmed) remove(order.id)
   }
 
   const { columns } = useOrdersTableColumns()

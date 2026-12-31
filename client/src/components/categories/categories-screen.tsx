@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   keepPreviousData,
@@ -6,8 +6,6 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query'
-import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
-import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge'
 import { Plus, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +25,7 @@ import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Spinner } from '../common/spinner'
 import { CategoryLevel } from './category-level'
-import { CategoryRow, isCategoryDragData } from './category-row'
+import { CategoryRow } from './category-row'
 import { loadedCategories, moveInPages } from './category-tree'
 import type { Query } from '@tanstack/react-query'
 import type { Category } from '@/types/category'
@@ -62,7 +60,7 @@ export function CategoriesScreen() {
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
-  const { dialog: confirmDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDialog, confirmDelete, explain } = useConfirmDialog()
   const lang = useListLanguage()
   const [search, setSearch] = useState('')
   const q = useDebounce(search.trim(), 300)
@@ -114,34 +112,6 @@ export function CategoriesScreen() {
     saveMove(levelMove)
   }
 
-  // A row dropped on another row of its level goes before or after it
-  useEffect(
-    () =>
-      monitorForElements({
-        canMonitor: ({ source }) => isCategoryDragData(source.data),
-        onDrop: ({ source, location }) => {
-          // The innermost row that takes the drop, or none when dropped
-          // outside its level
-          const target = location.current.dropTargets.at(0)
-          if (
-            !target ||
-            !isCategoryDragData(source.data) ||
-            !isCategoryDragData(target.data) ||
-            source.data.parentId !== target.data.parentId
-          ) {
-            return
-          }
-          const { id, parentId } = source.data
-          move(
-            extractClosestEdge(target.data) === 'top'
-              ? { id, parentId, beforeId: target.data.id }
-              : { id, parentId, afterId: target.data.id },
-          )
-        },
-      }),
-    [lang],
-  )
-
   const { mutate: remove } = useMutation({
     mutationFn: deleteCategory,
     onSuccess: () => toast.success(t('toast.deleted')),
@@ -160,30 +130,19 @@ export function CategoriesScreen() {
     // parent. A dialog, as the reason needs reading, and there is nothing
     // to confirm.
     if (category.childCount > 0) {
-      await confirm({
-        title: t('cannotDelete.title'),
-        description: (
-          <>
-            <strong className="block font-semibold">{category.name}</strong>
-            {t('cannotDelete.description', { count: category.childCount })}
-          </>
-        ),
-        confirmText: t('common:dialog.ok'),
-        hideCancel: true,
-      })
+      await explain(
+        t('cannotDelete.title'),
+        <>
+          <strong className="block font-semibold">{category.name}</strong>
+          {t('cannotDelete.description', { count: category.childCount })}
+        </>,
+      )
       return
     }
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">{category.name}</strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: category.name,
     })
     if (confirmed) remove(category.id)
   }

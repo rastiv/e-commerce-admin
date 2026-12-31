@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { useQuery } from '@tanstack/react-query'
+import { Link, useSearch } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
@@ -9,7 +7,8 @@ import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { brandsQueryOptions, deleteBrand } from '@/api/brands'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
+import { useListDelete } from '@/hooks/use-list-delete'
+import { useLoadError } from '@/hooks/use-load-error'
 import { Button } from '../ui/button'
 import { Spinner } from '../common/spinner'
 import { DataTable } from '../common/data-table'
@@ -21,12 +20,9 @@ import type { BrandsPageSearchType } from '@/types/search'
 export function BrandsScreen() {
   const { t } = useTranslation(['brands', 'common'])
   const { hasPermission } = useAuth()
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const apiErrorMessage = useApiErrorMessage()
   const search: BrandsPageSearchType = useSearch({ strict: false })
 
-  const { dialog: confirmDeleteDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDeleteDialog, confirmDelete } = useConfirmDialog()
 
   const {
     data: brands,
@@ -39,49 +35,25 @@ export function BrandsScreen() {
     'updatedAt',
   ])
 
-  // A 401 signs the user out in lib/api-client.ts
-  useEffect(() => {
-    if (error) {
-      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-    }
-  }, [error])
+  useLoadError(error, (message) => t('toast.loadFailed', { message }))
 
-  const { mutate } = useMutation({
-    mutationFn: deleteBrand,
-    onSuccess: () => {
-      toast.success(t('toast.deleted'))
-      // The last brand of a page leaves it empty
-      const page = search._page ?? 1
-      if (page > 1 && brands?.data.length === 1) {
-        navigate({
-          to: '/brands',
-          search: { ...search, _page: page - 1 } as never,
-        })
-      }
-    },
-    onError: (err) => {
-      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
-    },
-    // Also after an error, such as a brand that someone else deleted
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['brands'] }),
+  const remove = useListDelete({
+    deleteItem: deleteBrand,
+    to: '/brands',
+    search,
+    rowCount: brands?.data.length,
+    refresh: ['brands'],
+    deletedText: t('toast.deleted'),
+    toFailedText: (message) => t('toast.deleteFailed', { message }),
   })
 
   const handleDelete = async (brandId: number, name: string) => {
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">{name}</strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: name,
     })
-    if (confirmed) {
-      mutate(brandId)
-    }
+    if (confirmed) remove(brandId)
   }
 
   const { columns } = useBrandsTableColumns()

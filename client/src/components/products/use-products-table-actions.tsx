@@ -1,16 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { Ellipsis, Pencil, Trash } from 'lucide-react'
+import { Pencil, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
-import { Button } from '../ui/button'
+import { RowMenu } from '../common/row-menu'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '@/lib/table-features'
@@ -29,48 +26,35 @@ export function useProductsTableActions(onDelete: (product: Product) => void) {
           id: 'actions',
           enableHiding: false,
           cell: ({ row: { original: product } }) => (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    // Level with the first line of the name
-                    className="data-popup-open:bg-muted text-muted-foreground flex size-8 max-md:-mt-1"
-                    size="icon"
-                  />
-                }
-              >
-                <Ellipsis />
-                <span className="sr-only">
-                  {t('actions.menu', { name: product.name })}
-                </span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {canEdit && (
-                  <DropdownMenuLinkItem
-                    render={
-                      <Link
-                        to="/products/$productId"
-                        params={{ productId: String(product.id) }}
-                      />
-                    }
-                  >
-                    <Pencil />
-                    {t('actions.edit')}
-                  </DropdownMenuLinkItem>
-                )}
-                {canEdit && canDelete && <DropdownMenuSeparator />}
-                {canDelete && (
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => onDelete(product)}
-                  >
-                    <Trash />
-                    {t('actions.delete')}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <RowMenu
+              label={t('actions.menu', { name: product.name })}
+              // On a phone, level with the first line of the row
+              className="max-md:-mt-1"
+            >
+              {canEdit && (
+                <DropdownMenuLinkItem
+                  render={
+                    <Link
+                      to="/products/$productId"
+                      params={{ productId: String(product.id) }}
+                    />
+                  }
+                >
+                  <Pencil />
+                  {t('actions.edit')}
+                </DropdownMenuLinkItem>
+              )}
+              {canEdit && canDelete && <DropdownMenuSeparator />}
+              {canDelete && (
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDelete(product)}
+                >
+                  <Trash />
+                  {t('actions.delete')}
+                </DropdownMenuItem>
+              )}
+            </RowMenu>
           ),
           meta: {
             headerClassName: 'w-12',

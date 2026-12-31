@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 
 type ConfirmOptions = {
   title?: string
@@ -32,6 +32,38 @@ export function useConfirmDialog() {
       setOptions(opts)
       setOpen(true)
       setResolve(() => res)
+    })
+
+  // Asks before an item is deleted, with its name in bold
+  const confirmDelete = ({
+    title,
+    description,
+    name,
+  }: {
+    title: string
+    description?: string
+    name: ReactNode
+  }) =>
+    confirm({
+      title,
+      description: (
+        <>
+          {description}
+          <strong className="block font-semibold">{name}</strong>
+        </>
+      ),
+      confirmText: t('dialog.delete'),
+      variant: 'destructive',
+    })
+
+  // Says why something cannot be done. A dialog and not a toast, as the
+  // reason needs reading, and there is nothing to confirm.
+  const explain = (title: string, description: string | JSX.Element) =>
+    confirm({
+      title,
+      description,
+      confirmText: t('dialog.ok'),
+      hideCancel: true,
     })
 
   const handleConfirm = () => {
@@ -72,5 +104,5 @@ export function useConfirmDialog() {
     </Dialog>
   )
 
-  return { dialog, confirm }
+  return { dialog, confirm, confirmDelete, explain }
 }

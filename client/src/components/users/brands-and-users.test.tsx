@@ -74,7 +74,8 @@ const userOf = (id: number, firstName: string) => ({
   updatedAt: TIME,
 })
 
-// One item on the second page
+// What was added, and one item on the second page
+let added: Array<ReturnType<typeof brandOf>>
 let names: Record<string, string>
 let listError: ApiError | null
 
@@ -83,10 +84,19 @@ beforeEach(async () => {
   window.localStorage.clear()
   names = { brand: 'Trailforge', user: 'Nora' }
   listError = null
+  added = []
+  api.post.mockImplementation((_path: string, body: { name: string }) => {
+    added = [brandOf(12, body.name)]
+    return Promise.resolve({ data: { brand: added[0] } })
+  })
   api.delete.mockResolvedValue({})
   api.get.mockImplementation((path: string) => {
     const item = {
-      '/brands': () => ({ data: [brandOf(11, names.brand)], total: 11 }),
+      '/brands': () => ({
+        data: [brandOf(11, names.brand), ...added],
+        total: 11,
+      }),
+      '/brands/12': () => ({ brand: added[0] }),
       '/brands/11': () => ({ brand: brandOf(11, names.brand) }),
       '/users': () => ({ data: [userOf(11, names.user)], total: 11 }),
       '/users/11': () => ({ user: userOf(11, names.user) }),
@@ -180,6 +190,25 @@ describe.each([
     const errors = vi.mocked(toast.error).mock.calls.length
     // One for each list that was asked for
     expect(errors).toBe(2)
+  })
+})
+
+describe('a new brand', () => {
+  it('is in the list at once, also when the list was just open', async () => {
+    const router = open('/brands')
+    await screen.findByRole('link', { name: 'Trailforge' })
+    await router.navigate({ to: '/brands/create' })
+    fireEvent.change(await screen.findByLabelText('Brand name'), {
+      target: { value: 'Northwind Run' },
+    })
+    fireEvent.submit(document.querySelector('form') as HTMLFormElement)
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/brands/12'),
+    )
+    await router.navigate({ to: '/brands' })
+    expect(
+      await screen.findByRole('link', { name: 'Northwind Run' }),
+    ).toBeTruthy()
   })
 })
 
