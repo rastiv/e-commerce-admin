@@ -26,20 +26,8 @@ const NOT_YET = [
   'PATCH /api/users/:id',
   'PUT /api/users/:id/password',
   'DELETE /api/users/:id',
-  'GET /api/customers',
-  'GET /api/customers/:id',
-  'POST /api/customers',
-  'PATCH /api/customers/:id',
-  'DELETE /api/customers/:id',
   'GET /api/dashboard/sales',
   'GET /api/dashboard/tasks',
-  'GET /api/discounts',
-  'GET /api/discounts/:id',
-  'POST /api/discounts',
-  'PATCH /api/discounts/:id',
-  'DELETE /api/discounts/:id',
-  'GET /api/payments',
-  'GET /api/payments/export',
 ]
 
 describe('the documentation of the API', () => {

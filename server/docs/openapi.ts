@@ -4,9 +4,12 @@ import { app } from '../src/app'
 import { accessOf } from '../src/auth/middleware'
 import { brandDocs } from './brands'
 import { categoryDocs } from './categories'
+import { customerDocs } from './customers'
+import { discountDocs } from './discounts'
 import { ERRORS, errorSchema } from './errors'
 import { languageDocs } from './languages'
 import { orderDocs } from './orders'
+import { paymentDocs } from './payments'
 import { productDocs } from './products'
 import type { Access } from '../src/auth/middleware'
 import type { ErrorCode } from './errors'
@@ -21,6 +24,9 @@ export const DOCS: RouteDocs = {
   ...brandDocs,
   ...languageDocs,
   ...orderDocs,
+  ...paymentDocs,
+  ...customerDocs,
+  ...discountDocs,
 }
 
 // Every route of the API with who may call it, read from its guard
@@ -70,7 +76,9 @@ const convert = (
         delete jsonSchema.minimum
       }
       // The format says it, and the pattern fills a screen
-      if (jsonSchema.format === 'date-time') delete jsonSchema.pattern
+      if (jsonSchema.format === 'date-time' || jsonSchema.format === 'date') {
+        delete jsonSchema.pattern
+      }
     },
   })
   const { $schema, $defs, ...rest } = JSON.parse(

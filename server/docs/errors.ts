@@ -60,6 +60,18 @@ export const ERRORS = {
     extra: { count },
   },
 
+  email_taken: { status: 409, text: 'Another one has this email.' },
+  has_orders: {
+    status: 409,
+    text: 'There are orders with it, so it cannot be deleted.',
+    extra: { count },
+  },
+  export_limit: {
+    status: 409,
+    text: 'Too many payments match. Choose a shorter period.',
+    extra: { count: z.number().int().describe('The most that one file takes') },
+  },
+
   out_of_stock: {
     status: 409,
     text: 'There are not enough pieces. `fields` names the items, where known.',
