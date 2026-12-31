@@ -191,10 +191,13 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
     return which < 0.8 ? best[0] : best[Math.floor(which * best.length)]
   }
 
-  // Who works on the orders
-  const staff = seedUsers.filter(
-    (user) =>
-      user.isActive && (user.role === 'employee' || user.role === 'manager'),
+  // Who works on the orders, and who settles their payments
+  const active = seedUsers.filter((user) => user.isActive)
+  const staff = active.filter(
+    ({ role }) => role === 'moderator' || role === 'manager',
+  )
+  const cashiers = active.filter(
+    ({ role }) => role === 'accountant' || role === 'manager',
   )
   const events: Array<SeedOrderEvent> = []
 
@@ -319,7 +322,8 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
     const log = (type: OrderEvent, time: number, details: object | null) => {
       const isOwn =
         type === 'created' || (type === 'paid' && paymentMethod === 'card')
-      const user = isOwn ? null : pick(staff)
+      const isMoney = type === 'paid' || type === 'refunded'
+      const user = isOwn ? null : pick(isMoney ? cashiers : staff)
       events.push({
         id: events.length + 1,
         orderId: id,

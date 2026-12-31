@@ -81,7 +81,7 @@ describe('POST /api/auth/demo', () => {
 
   it('stores only a hash of the session token', async () => {
     await createDemoAccounts()
-    const cookie = sessionCookie(await signInAsRole('guest')) ?? ''
+    const cookie = sessionCookie(await signInAsRole('accountant')) ?? ''
     const token = cookie.split('=')[1]
 
     const { results } = await env.DB.prepare('SELECT id FROM sessions').all<{
@@ -94,7 +94,7 @@ describe('POST /api/auth/demo', () => {
 
   it('ends the session this browser had when the role changes', async () => {
     await createDemoAccounts()
-    const asGuest = sessionCookie(await signInAsRole('guest')) ?? ''
+    const asGuest = sessionCookie(await signInAsRole('accountant')) ?? ''
 
     const response = await signInAsRole('manager', { cookie: asGuest })
     expect(response.status).toBe(200)
@@ -106,15 +106,15 @@ describe('POST /api/auth/demo', () => {
 
   it('keeps the sessions of other visitors with the same role', async () => {
     await createDemoAccounts()
-    const first = sessionCookie(await signInAsRole('guest')) ?? ''
-    await signInAsRole('guest')
+    const first = sessionCookie(await signInAsRole('accountant')) ?? ''
+    await signInAsRole('accountant')
 
     expect(await countSessions()).toBe(2)
     expect((await request('/api/auth/me', withCookie(first))).status).toBe(200)
   })
 
   it.each([
-    ['not JSON', 'role=guest'],
+    ['not JSON', 'role=accountant'],
     ['an unknown role', JSON.stringify({ role: 'superuser' })],
     ['no role', JSON.stringify({})],
   ])('answers 400 to %s', async (_case, body) => {
@@ -131,8 +131,8 @@ describe('POST /api/auth/demo', () => {
   it('has no password login', async () => {
     await createDemoAccounts()
     const response = await postJson('/api/auth/login', {
-      email: 'guest@example.com',
-      password: 'Guest@01',
+      email: 'accountant@example.com',
+      password: 'Accountant@01',
     })
     expect(response.status).toBe(404)
   })
@@ -154,7 +154,7 @@ describe('POST /api/auth/demo', () => {
 
 describe('GET /api/auth/me', () => {
   it('returns the signed-in user', async () => {
-    await createUser({ role: 'guest' })
+    await createUser({ role: 'accountant' })
     const cookie = await login('ada@example.com')
 
     const response = await request('/api/auth/me', withCookie(cookie))
@@ -162,8 +162,8 @@ describe('GET /api/auth/me', () => {
     const { user } = await response.json<{ user: Record<string, unknown> }>()
     expect(user).toMatchObject({
       email: 'ada@example.com',
-      role: 'guest',
-      permissions: ROLE_PERMISSIONS.guest,
+      role: 'accountant',
+      permissions: ROLE_PERMISSIONS.accountant,
     })
     expect(user).not.toHaveProperty('passwordHash')
   })

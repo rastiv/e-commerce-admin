@@ -66,6 +66,7 @@ export function OrderScreen() {
   const [isReturning, setIsReturning] = useState(false)
 
   const canEdit = hasPermission(PERMISSIONS.EDIT_ORDER)
+  const canSettle = hasPermission(PERMISSIONS.SETTLE_PAYMENTS)
   const canDelete =
     hasPermission(PERMISSIONS.DELETE_ORDER) &&
     order.status === 'cancelled' &&
@@ -201,48 +202,45 @@ export function OrderScreen() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {canEdit && (
-            <>
-              {nextStatuses.includes('cancelled') && (
-                <Button
-                  variant="outline"
-                  disabled={isPending}
-                  onClick={() => handleStatus('cancelled')}
-                >
-                  {t('next.cancelled')}
-                </Button>
-              )}
-              {canReturn(order.status) && !isOver && (
-                <Button
-                  variant="outline"
-                  disabled={isPending}
-                  onClick={() => setIsReturning(true)}
-                >
-                  {t('next.return')}
-                </Button>
-              )}
-              {order.balance !== 0 && (
-                <Button
-                  variant="outline"
-                  disabled={isPending}
-                  onClick={handleSettle}
-                >
-                  {settleLabel}
-                </Button>
-              )}
-              {nextStatuses
-                .filter((status) => status !== 'cancelled')
-                .map((status) => (
-                  <Button
-                    key={status}
-                    disabled={isPending}
-                    onClick={() => handleStatus(status)}
-                  >
-                    {t(`next.${status}`)}
-                  </Button>
-                ))}
-            </>
+          {canEdit && nextStatuses.includes('cancelled') && (
+            <Button
+              variant="outline"
+              disabled={isPending}
+              onClick={() => handleStatus('cancelled')}
+            >
+              {t('next.cancelled')}
+            </Button>
           )}
+          {canEdit && canReturn(order.status) && !isOver && (
+            <Button
+              variant="outline"
+              disabled={isPending}
+              onClick={() => setIsReturning(true)}
+            >
+              {t('next.return')}
+            </Button>
+          )}
+          {canSettle && order.balance !== 0 && (
+            <Button
+              variant="outline"
+              disabled={isPending}
+              onClick={handleSettle}
+            >
+              {settleLabel}
+            </Button>
+          )}
+          {canEdit &&
+            nextStatuses
+              .filter((status) => status !== 'cancelled')
+              .map((status) => (
+                <Button
+                  key={status}
+                  disabled={isPending}
+                  onClick={() => handleStatus(status)}
+                >
+                  {t(`next.${status}`)}
+                </Button>
+              ))}
           {canDelete && (
             <Button
               variant="destructive"

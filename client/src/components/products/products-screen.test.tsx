@@ -445,7 +445,7 @@ describe('ProductsScreen', () => {
   })
 
   it('has no actions for a role that may not change products', async () => {
-    role = ROLES.GUEST
+    role = ROLES.ACCOUNTANT
     await renderScreen()
     expect(screen.queryByRole('button', { name: 'Create product' })).toBeNull()
     expect(screen.queryByRole('button', { name: /actions for/i })).toBeNull()

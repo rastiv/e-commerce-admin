@@ -103,7 +103,7 @@ describe('the settings', () => {
   })
 
   it('give every role the currency, and nothing else', async () => {
-    const { cookie } = await signInAs(ROLES.GUEST)
+    const { cookie } = await signInAs(ROLES.ACCOUNTANT)
     const response = await send('GET', '/api/settings/currency', {
       cookie,
     })

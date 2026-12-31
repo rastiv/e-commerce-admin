@@ -40,10 +40,18 @@ describe('ROLE_PERMISSIONS', () => {
     )
   })
 
-  it('lets the guest only view', () => {
-    for (const permission of ROLE_PERMISSIONS[ROLES.GUEST]) {
-      expect(permission).toMatch(/^view_/)
-    }
+  it('lets the accountant settle payments, and otherwise only view', () => {
+    const others = ROLE_PERMISSIONS[ROLES.ACCOUNTANT].filter(
+      (permission) => permission !== PERMISSIONS.SETTLE_PAYMENTS,
+    )
+    expect(others).toHaveLength(ROLE_PERMISSIONS[ROLES.ACCOUNTANT].length - 1)
+    for (const permission of others) expect(permission).toMatch(/^view_/)
+  })
+
+  it('keeps the money apart from the returns of the moderator', () => {
+    const permissions = ROLE_PERMISSIONS[ROLES.MODERATOR]
+    expect(permissions).toContain(PERMISSIONS.EDIT_ORDER)
+    expect(permissions).not.toContain(PERMISSIONS.SETTLE_PAYMENTS)
   })
 
   // The product form lists the brands, the categories and the languages
@@ -61,7 +69,7 @@ describe('ROLE_PERMISSIONS', () => {
   })
 
   // Otherwise a manager could create an administrator, or raise their own role
-  it.each([ROLES.MANAGER, ROLES.EMPLOYEE, ROLES.GUEST])(
+  it.each([ROLES.MANAGER, ROLES.MODERATOR, ROLES.ACCOUNTANT])(
     '%s cannot add, edit or delete users',
     (role) => {
       expect(ROLE_PERMISSIONS[role]).not.toContain(PERMISSIONS.ADD_USER)
@@ -84,7 +92,9 @@ describe('role helpers', () => {
   })
 
   it('answers from the role matrix', () => {
-    expect(permissionsFor(ROLES.GUEST)).toBe(ROLE_PERMISSIONS[ROLES.GUEST])
+    expect(permissionsFor(ROLES.ACCOUNTANT)).toBe(
+      ROLE_PERMISSIONS[ROLES.ACCOUNTANT],
+    )
     expect(hasPermission(ROLES.MANAGER, PERMISSIONS.VIEW_USERS)).toBe(true)
     expect(hasPermission(ROLES.MANAGER, PERMISSIONS.EDIT_USER)).toBe(false)
   })

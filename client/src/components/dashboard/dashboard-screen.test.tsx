@@ -259,8 +259,8 @@ describe('DashboardScreen', () => {
     ])
   })
 
-  it('links a guest to no products', async () => {
-    role = ROLES.GUEST
+  it('links an accountant to no products', async () => {
+    role = ROLES.ACCOUNTANT
     tasks.lowStock = null
     renderScreen()
     await screen.findByText('Tempo')

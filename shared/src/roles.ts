@@ -6,8 +6,8 @@
 export const ROLES = {
   ADMINISTRATOR: 'administrator',
   MANAGER: 'manager',
-  EMPLOYEE: 'employee',
-  GUEST: 'guest',
+  MODERATOR: 'moderator',
+  ACCOUNTANT: 'accountant',
 } as const
 
 export type Role = (typeof ROLES)[keyof typeof ROLES]
@@ -17,8 +17,8 @@ export type Role = (typeof ROLES)[keyof typeof ROLES]
 export const ROLE_IDS = [
   ROLES.ADMINISTRATOR,
   ROLES.MANAGER,
-  ROLES.EMPLOYEE,
-  ROLES.GUEST,
+  ROLES.MODERATOR,
+  ROLES.ACCOUNTANT,
 ] as const
 
 export const PERMISSIONS = {
@@ -31,6 +31,8 @@ export const PERMISSIONS = {
   ADD_ORDER: 'add_order',
   EDIT_ORDER: 'edit_order',
   DELETE_ORDER: 'delete_order',
+  // To mark an order as paid, or its money as given back
+  SETTLE_PAYMENTS: 'settle_payments',
   VIEW_USERS: 'view_users',
   ADD_USER: 'add_user',
   EDIT_USER: 'edit_user',
@@ -76,6 +78,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     PERMISSIONS.ADD_ORDER,
     PERMISSIONS.EDIT_ORDER,
     PERMISSIONS.DELETE_ORDER,
+    PERMISSIONS.SETTLE_PAYMENTS,
     PERMISSIONS.VIEW_USERS,
     PERMISSIONS.VIEW_CUSTOMERS,
     PERMISSIONS.ADD_CUSTOMER,
@@ -92,7 +95,9 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     PERMISSIONS.VIEW_SETTINGS,
   ],
 
-  [ROLES.EMPLOYEE]: [
+  // Takes back the items of an order, but not the money: that is for the
+  // accountant, so no one does both alone
+  [ROLES.MODERATOR]: [
     PERMISSIONS.VIEW_DASHBOARD,
     PERMISSIONS.VIEW_PRODUCTS,
     PERMISSIONS.ADD_PRODUCT,
@@ -109,10 +114,13 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     PERMISSIONS.VIEW_LANGUAGES,
   ],
 
-  [ROLES.GUEST]: [
+  [ROLES.ACCOUNTANT]: [
     PERMISSIONS.VIEW_DASHBOARD,
     PERMISSIONS.VIEW_CUSTOMERS,
     PERMISSIONS.VIEW_ORDERS,
+    PERMISSIONS.SETTLE_PAYMENTS,
+    // The VAT and the ways to pay
+    PERMISSIONS.VIEW_SETTINGS,
   ],
 }
 

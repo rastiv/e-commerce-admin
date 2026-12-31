@@ -12,7 +12,7 @@ beforeEach(async () => {
 
 const ROLES = [
   { value: 'manager', label: 'Manager' },
-  { value: 'guest', label: 'Guest' },
+  { value: 'accountant', label: 'Accountant' },
 ]
 
 let formValues: () => { role: string }
@@ -59,8 +59,8 @@ describe('CMSelect', () => {
 
   // Base UI shows the value itself unless it gets the items
   it('shows the label of the chosen value', () => {
-    render(<RoleForm role="guest" />)
-    expect(trigger().textContent).toBe('Guest')
+    render(<RoleForm role="accountant" />)
+    expect(trigger().textContent).toBe('Accountant')
   })
 
   it('sets the form value from the chosen option', async () => {
@@ -75,7 +75,7 @@ describe('CMSelect', () => {
   })
 
   it('stays closed when disabled', () => {
-    render(<RoleForm role="guest" disabled />)
+    render(<RoleForm role="accountant" disabled />)
     fireEvent.click(trigger())
     expect(screen.queryAllByRole('option')).toHaveLength(0)
   })

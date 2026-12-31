@@ -24,7 +24,7 @@ const newUser = {
   lastName: 'User',
   address: '',
   phone: '+359 888 000 111',
-  role: 'employee',
+  role: 'moderator',
   avatar: 'office-man',
   isActive: true,
   password: NEW_PASSWORD,
@@ -106,14 +106,14 @@ describe('GET /api/users', () => {
       email: 'grace@example.com',
       firstName: 'Grace',
       lastName: 'Hopper',
-      role: 'guest',
+      role: 'accountant',
       isActive: false,
     })
     await createUser({
       email: 'percent_100@example.com',
       firstName: 'Per',
       lastName: 'Cent',
-      role: 'employee',
+      role: 'moderator',
     })
     return cookie
   }
@@ -162,7 +162,7 @@ describe('GET /api/users', () => {
   it('filters by role and sorts', async () => {
     const cookie = await seedList()
 
-    const guests = await list(cookie, '?role=guest')
+    const guests = await list(cookie, '?role=accountant')
     expect(guests.total).toBe(1)
     expect(guests.data[0]?.email).toBe('grace@example.com')
 
@@ -228,10 +228,10 @@ describe('POST /api/users', () => {
     const { user } = await response.json<UserBody>()
     expect(user).toMatchObject({
       email: 'new.user@example.com',
-      role: 'employee',
+      role: 'moderator',
       address: null,
       isDefault: false,
-      permissions: ROLE_PERMISSIONS.employee,
+      permissions: ROLE_PERMISSIONS.moderator,
     })
     expect(user).not.toHaveProperty('passwordHash')
     expect(await hasPassword('new.user@example.com', NEW_PASSWORD)).toBe(true)
@@ -312,7 +312,7 @@ describe('PATCH /api/users/:id', () => {
     const { cookie } = await signInAs('administrator')
     const target = await createUser({
       email: 'target@example.com',
-      role: 'guest',
+      role: 'accountant',
     })
     const targetCookie = await login('target@example.com')
 
@@ -332,8 +332,8 @@ describe('PATCH /api/users/:id', () => {
     const setUp = async () => {
       const { cookie } = await signInAs('administrator')
       const demo = await createUser({
-        email: 'guest@example.com',
-        role: 'guest',
+        email: 'accountant@example.com',
+        role: 'accountant',
         isDefault: true,
       })
       return { cookie, demo }
@@ -349,8 +349,8 @@ describe('PATCH /api/users/:id', () => {
           phone: '+359 1',
           avatar: 'office-girl',
           // The form sends these too, unchanged
-          email: 'guest@example.com',
-          role: 'guest',
+          email: 'accountant@example.com',
+          role: 'accountant',
           isActive: true,
         },
       })
@@ -375,7 +375,7 @@ describe('PATCH /api/users/:id', () => {
   describe('your own account', () => {
     it('keeps its role and stays active', async () => {
       const { cookie, user } = await signInAs('administrator')
-      for (const body of [{ role: 'guest' }, { isActive: false }]) {
+      for (const body of [{ role: 'accountant' }, { isActive: false }]) {
         const response = await send('PATCH', `/api/users/${user.id}`, {
           cookie,
           body,
@@ -437,7 +437,7 @@ describe('PUT /api/users/:id/password', () => {
     expect(weak.status).toBe(400)
 
     const demo = await createUser({
-      email: 'guest@example.com',
+      email: 'accountant@example.com',
       isDefault: true,
     })
     const response = await send('PUT', `/api/users/${demo.id}/password`, {
@@ -467,7 +467,7 @@ describe('DELETE /api/users/:id', () => {
   it('refuses a demo account, your own account and an unknown id', async () => {
     const { cookie, user } = await signInAs('administrator')
     const demo = await createUser({
-      email: 'guest@example.com',
+      email: 'accountant@example.com',
       isDefault: true,
     })
 

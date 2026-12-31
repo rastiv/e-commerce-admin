@@ -59,8 +59,8 @@
   "roles": {
     "administrator": "Администратор",
     "manager": "Мениджър",
-    "employee": "Служител",
-    "guest": "Гост"
+    "moderator": "Модератор",
+    "accountant": "Счетоводител"
   },
   "permissions": {
     "view_dashboard": "Преглед на таблото",
@@ -72,6 +72,7 @@
     "add_order": "Добавяне на поръчка",
     "edit_order": "Редактиране на поръчка",
     "delete_order": "Изтриване на поръчка",
+    "settle_payments": "Уреждане на плащания",
     "view_users": "Преглед на потребители",
     "add_user": "Добавяне на потребител",
     "edit_user": "Редактиране на потребител",

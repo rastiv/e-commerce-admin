@@ -89,7 +89,8 @@ const moveTo = async (id: number, ...statuses: Array<string>) => {
 }
 
 beforeEach(async () => {
-  cookie = (await signInAs('employee')).cookie
+  // May do everything with orders
+  cookie = (await signInAs('manager')).cookie
   await createLanguages()
   customerId = (await createCustomer()).id
   await createProduct({
@@ -505,9 +506,9 @@ describe('GET /api/orders', () => {
 
   it('gives the filters to a role without the settings', async () => {
     const { order } = await call('GET', '/1')
-    const { cookie: guest } = await signInAs('guest')
+    const { cookie: moderator } = await signInAs('moderator')
     const response = await send('GET', '/api/orders/filters?lang=en', {
-      cookie: guest,
+      cookie: moderator,
     })
     expect(await response.json()).toEqual({
       // Only what a filter needs
@@ -622,10 +623,27 @@ describe('the history of an order', () => {
     ])
   })
 
+  it('leaves the refund to the accountant', async () => {
+    const { id } = await create()
+    await call('POST', `/${id}/payment`, { action: 'pay' })
+    cookie = (await signInAs('moderator')).cookie
+    await moveTo(id, 'cancelled')
+    const refund = () => call('POST', `/${id}/payment`, { action: 'refund' })
+    expect((await refund()).error).toBe('forbidden')
+
+    cookie = (await signInAs('accountant')).cookie
+    expect(
+      (await call('POST', `/${id}/status`, { status: 'processing' })).error,
+    ).toBe('forbidden')
+    const { status, order } = await refund()
+    expect(status).toBe(200)
+    expect(order.balance).toBe(0)
+  })
+
   it('keeps the name of a deleted user', async () => {
     const { id } = await create()
-    await env.DB.prepare("DELETE FROM users WHERE role = 'employee'").run()
-    cookie = (await signInAs('manager')).cookie
+    await env.DB.prepare("DELETE FROM users WHERE role = 'manager'").run()
+    cookie = (await signInAs('moderator')).cookie
     const { order } = await call('GET', `/${id}`)
     expect(order.events[0].userName).toBe('Ada Lovelace')
   })

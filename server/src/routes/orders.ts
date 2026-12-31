@@ -1073,7 +1073,7 @@ ordersRoutes.post(
 // demo moves no real money.
 ordersRoutes.post(
   '/:id/payment',
-  requirePermission(PERMISSIONS.EDIT_ORDER),
+  requirePermission(PERMISSIONS.SETTLE_PAYMENTS),
   async (c) => {
     const id = readId(c.req.param('id'))
     if (!id) return notFound(c)

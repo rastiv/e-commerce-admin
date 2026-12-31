@@ -6,7 +6,7 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 
 ## Features
 
-- A start page with one button per role: administrator, manager, employee and guest. There is no login form: each button signs you in as that role's demo account, and the server checks every request against the role.
+- A start page with one button per role: administrator, manager, moderator and accountant. There is no login form: each button signs you in as that role's demo account, and the server checks every request against the role.
 - A page for each customer: what they spent, how often they order, their segment (new, regular, VIP or lapsed), orders, addresses and the consent for advertising. Guests, who ordered without an account, are there too.
 - Users, customers and brands of a shop for sports shoes and clothing, each with a list, create and edit pages and delete. Lists can be searched, filtered, sorted and paged, and you can choose which columns to show.
 - Settings: the shop's name, contacts and currency, the catalog's languages, the VAT rate, the payment and shipping methods, and a table of what each role may do.
@@ -89,8 +89,8 @@ Open http://localhost:3000 and choose a role. You are signed in as its demo acco
 | --- | --- |
 | Administrator | `admin@example.com` |
 | Manager | `manager@example.com` |
-| Employee | `employee@example.com` |
-| Guest | `guest@example.com` |
+| Moderator | `moderator@example.com` |
+| Accountant | `accountant@example.com` |
 
 "Change role" in the menu at the top right takes you back to the start page.
 
@@ -102,8 +102,8 @@ What each role can do on the finished screens:
 | --- | --- | --- | --- |
 | Administrator | View, add, edit, delete | View, add, edit, delete | View, add, edit, delete |
 | Manager | View | View, add, edit, delete | View |
-| Employee | – | View | – |
-| Guest | – | View | – |
+| Moderator | – | View | View |
+| Accountant | – | View | – |
 
 The full mapping of roles to permissions is in [`shared/src/roles.ts`](shared/src/roles.ts).
 

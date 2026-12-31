@@ -8,7 +8,7 @@ const NEW_PASSWORD = 'New-Secret-42'
 
 describe('PATCH /api/profile', () => {
   it('lets any role change its own details, but not its role or status', async () => {
-    const { cookie } = await signInAs('guest')
+    const { cookie } = await signInAs('accountant')
 
     const response = await send('PATCH', '/api/profile', {
       cookie,
@@ -27,13 +27,13 @@ describe('PATCH /api/profile', () => {
       firstName: 'Gwen',
       address: 'Sofia',
       avatar: 'office-girl',
-      role: 'guest',
+      role: 'accountant',
       isActive: true,
     })
   })
 
   it('changes the email, unless another user has it', async () => {
-    const { cookie } = await signInAs('guest')
+    const { cookie } = await signInAs('accountant')
     await createUser({ email: 'taken@example.com' })
 
     const taken = await send('PATCH', '/api/profile', {
@@ -51,7 +51,7 @@ describe('PATCH /api/profile', () => {
   })
 
   it('keeps the email of a demo account', async () => {
-    const { cookie } = await signInAs('guest', { isDefault: true })
+    const { cookie } = await signInAs('accountant', { isDefault: true })
 
     const email = await send('PATCH', '/api/profile', {
       cookie,
@@ -62,7 +62,7 @@ describe('PATCH /api/profile', () => {
 
     const name = await send('PATCH', '/api/profile', {
       cookie,
-      body: { email: 'guest@example.com', firstName: 'Gwen' },
+      body: { email: 'accountant@example.com', firstName: 'Gwen' },
     })
     expect(name.status).toBe(200)
   })
@@ -75,7 +75,7 @@ describe('PATCH /api/profile', () => {
 
 describe('PUT /api/profile/password', () => {
   it('needs the current password', async () => {
-    const { cookie } = await signInAs('guest')
+    const { cookie } = await signInAs('accountant')
     const response = await send('PUT', '/api/profile/password', {
       cookie,
       body: { currentPassword: 'wrong', password: NEW_PASSWORD },
@@ -85,8 +85,8 @@ describe('PUT /api/profile/password', () => {
   })
 
   it('sets the password and signs out the other browsers', async () => {
-    const { cookie, user } = await signInAs('guest')
-    const other = await login('guest@example.com')
+    const { cookie, user } = await signInAs('accountant')
+    const other = await login('accountant@example.com')
 
     const response = await send('PUT', '/api/profile/password', {
       cookie,
@@ -105,14 +105,14 @@ describe('PUT /api/profile/password', () => {
       .first<{ n: number }>()
     expect(sessions?.n).toBe(1)
 
-    expect(await hasPassword('guest@example.com', 'Correct-Horse-9')).toBe(
+    expect(await hasPassword('accountant@example.com', 'Correct-Horse-9')).toBe(
       false,
     )
-    expect(await hasPassword('guest@example.com', NEW_PASSWORD)).toBe(true)
+    expect(await hasPassword('accountant@example.com', NEW_PASSWORD)).toBe(true)
   })
 
   it('refuses a weak password and a demo account', async () => {
-    const weak = await signInAs('guest')
+    const weak = await signInAs('accountant')
     const response = await send('PUT', '/api/profile/password', {
       cookie: weak.cookie,
       body: { currentPassword: 'Correct-Horse-9', password: 'weak' },

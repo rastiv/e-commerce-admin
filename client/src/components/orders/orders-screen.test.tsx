@@ -369,8 +369,8 @@ describe('OrdersScreen', () => {
     ).toBe('/orders/7')
   })
 
-  it('is read only for a guest', async () => {
-    role = ROLES.GUEST
+  it('is read only for an accountant', async () => {
+    role = ROLES.ACCOUNTANT
     await renderScreen()
     fireEvent.click(screen.getByRole('button', { name: 'Actions for order 7' }))
     const view = await screen.findByRole('menuitem', { name: 'View' })

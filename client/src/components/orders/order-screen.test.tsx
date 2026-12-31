@@ -391,14 +391,20 @@ describe('OrderScreen', () => {
     expect(api.delete).toHaveBeenCalledWith('/orders/7')
   })
 
-  it('is read only for a guest', async () => {
-    role = ROLES.GUEST
+  it('lets the accountant only settle the payment', async () => {
+    role = ROLES.ACCOUNTANT
     await renderScreen(delivered({ balance: -500, note: 'Call first' }))
-    expect(buttons()).toEqual(['Go back'])
+    expect(buttons()).toEqual(['Go back', 'Refund €5.00'])
     expect(
       screen.getAllByRole('link').map((link) => link.getAttribute('href')),
     ).toEqual(['/customers/3?'])
     expect(screen.getByText('Call first')).toBeTruthy()
+  })
+
+  it('leaves the payment out for a moderator', async () => {
+    role = ROLES.MODERATOR
+    await renderScreen(delivered({ balance: -500 }))
+    expect(buttons()).toEqual(['Go back', 'Return'])
   })
 
   it('offers only what the status allows', async () => {
