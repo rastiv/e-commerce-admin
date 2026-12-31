@@ -1,0 +1,43 @@
+{
+  "title": "Payments",
+  "empty": "No payments found",
+  "export": "Export CSV",
+  "types": {
+    "paid": "Payment",
+    "refunded": "Refund"
+  },
+  "columns": {
+    "order": "Order",
+    "customer": "Customer",
+    "createdAt": "Date",
+    "type": "Type",
+    "paymentMethod": "Payment method",
+    "userName": "Settled by",
+    "vat": "VAT",
+    "vatRate": "VAT %",
+    "amount": "Amount",
+    "currency": "Currency"
+  },
+  "summary": {
+    "received": "Received",
+    "refunded": "Refunded",
+    "net": "Net",
+    "vat": "VAT in the net"
+  },
+  "filters": {
+    "period": "Period",
+    "from": "From",
+    "to": "To"
+  },
+  "periods": {
+    "this_month": "This month",
+    "last_month": "Last month",
+    "this_quarter": "This quarter",
+    "last_quarter": "Last quarter",
+    "this_year": "This year"
+  },
+  "toast": {
+    "loadFailed": "The payments could not be loaded. {{message}}",
+    "exportFailed": "The file was not made. {{message}}"
+  }
+}

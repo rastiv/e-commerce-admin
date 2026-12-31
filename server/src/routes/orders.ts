@@ -1107,8 +1107,8 @@ ordersRoutes.post(
   },
 )
 
-// Only a cancelled order, and only once its money is given back, so no sale
-// disappears from the reports
+// Only a cancelled order that no money was ever paid for: its payments and
+// refunds are in its history, and must stay in the journal of payments
 ordersRoutes.delete(
   '/:id',
   requirePermission(PERMISSIONS.DELETE_ORDER),
@@ -1118,10 +1118,13 @@ ordersRoutes.delete(
     const db = getDb(c.env.DB)
     const order = await db.select().from(orders).where(eq(orders.id, id)).get()
     if (!order) return notFound(c)
-    if (order.status !== 'cancelled' || orderBalance(order) !== 0) {
-      return fail(c, 'order_not_cancelled')
-    }
-    await db.delete(orders).where(eq(orders.id, id))
-    return c.body(null, 204)
+    if (order.status !== 'cancelled') return fail(c, 'order_not_cancelled')
+    if (order.paidTotal > 0) return fail(c, 'has_payments')
+    // Not if it was paid or changed in the meantime
+    const deleted = await db
+      .delete(orders)
+      .where(and(eq(orders.id, id), eq(orders.version, order.version)))
+      .returning({ id: orders.id })
+    return deleted.length ? c.body(null, 204) : fail(c, 'order_changed')
   },
 )

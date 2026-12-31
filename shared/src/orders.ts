@@ -72,6 +72,10 @@ export const ORDER_EVENTS = [
 export type OrderEvent = (typeof ORDER_EVENTS)[number]
 
 // As in the settings, a fixed list
+// The events that move money, which are the journal of payments
+export const PAYMENT_EVENTS = ['paid', 'refunded'] as const
+export type PaymentEvent = (typeof PAYMENT_EVENTS)[number]
+
 export const PAYMENT_METHODS = [
   'cash_on_delivery',
   'bank_transfer',

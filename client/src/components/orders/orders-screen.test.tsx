@@ -341,19 +341,26 @@ describe('OrdersScreen', () => {
   })
 
   it.each([
-    ['is not cancelled', DELIVERED],
-    ['has money to refund', { ...CANCELLED, balance: -500 }],
-  ])('says why an order that %s cannot be deleted', async (_, order) => {
-    orders = [order]
-    await renderScreen()
-    fireEvent.click(screen.getByRole('button', { name: /^Actions/ }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
-    const dialog = within(await screen.findByRole('dialog'))
-    expect(dialog.getByText(/^Only a cancelled order/)).toBeTruthy()
-    fireEvent.click(dialog.getByRole('button', { name: 'OK' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(api.delete).not.toHaveBeenCalled()
-  })
+    ['is not cancelled', DELIVERED, /^Only a cancelled order/],
+    [
+      'was paid once',
+      { ...CANCELLED, paymentStatus: 'refunded' as const },
+      /^Money was paid/,
+    ],
+  ])(
+    'says why an order that %s cannot be deleted',
+    async (_, order, reason) => {
+      orders = [order]
+      await renderScreen()
+      fireEvent.click(screen.getByRole('button', { name: /^Actions/ }))
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+      const dialog = within(await screen.findByRole('dialog'))
+      expect(dialog.getByText(reason)).toBeTruthy()
+      fireEvent.click(dialog.getByRole('button', { name: 'OK' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(api.delete).not.toHaveBeenCalled()
+    },
+  )
 
   it('leads to the customer', async () => {
     await renderScreen()

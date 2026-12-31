@@ -28,7 +28,7 @@ export function useMoney() {
 
 // Money in a currency of its own, such as an order's, which may no longer be
 // the shop's
-export function useMoneyIn(currency: Currency) {
+export function useMoneyIn(currency: Currency | undefined) {
   const language = useLanguage()
   return useMemo(
     () => createMoneyFormat(language, currency),

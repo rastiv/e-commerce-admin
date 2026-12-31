@@ -78,10 +78,16 @@ export function OrdersScreen() {
   const handleDelete = async (order: Order) => {
     // The API refuses it too. A dialog, as the reason needs reading, and there
     // is nothing to confirm.
-    if (order.status !== 'cancelled' || order.balance !== 0) {
+    const isCancelled = order.status === 'cancelled'
+    // A cancelled order is unpaid only if no money ever came in
+    if (!isCancelled || order.paymentStatus !== 'unpaid') {
       await confirm({
         title: t('cannotDelete'),
-        description: t('common:apiErrors.order_not_cancelled'),
+        description: t(
+          isCancelled
+            ? 'common:apiErrors.has_payments'
+            : 'common:apiErrors.order_not_cancelled',
+        ),
         confirmText: t('common:dialog.ok'),
         hideCancel: true,
       })

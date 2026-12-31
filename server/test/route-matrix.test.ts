@@ -84,6 +84,9 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['POST', '/api/orders/:id/payment', 'settle_payments'],
   ['DELETE', '/api/orders/:id', 'delete_order'],
 
+  ['GET', '/api/payments', 'view_payments'],
+  ['GET', '/api/payments/export', 'view_payments'],
+
   ['GET', '/api/languages', 'view_languages'],
   ['GET', '/api/languages/:code', 'view_languages'],
   ['POST', '/api/languages', 'add_language'],

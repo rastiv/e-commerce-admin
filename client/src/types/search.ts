@@ -4,6 +4,7 @@ import type { CustomerSegment, CustomerType } from 'shopdesk-shared/customers'
 import type { DiscountStatus } from 'shopdesk-shared/discounts'
 import type {
   OrderStatusFilter,
+  PaymentEvent,
   PaymentMethod,
   PaymentStatusFilter,
 } from 'shopdesk-shared/orders'
@@ -65,6 +66,16 @@ export type OrdersPageSearchType = BaseSearch & {
   // In whole cents, both included
   minTotal?: number
   maxTotal?: number
+  // Days as 'YYYY-MM-DD' in the browser's time zone, both included
+  from?: string
+  to?: string
+}
+
+export type PaymentsPageSearchType = BaseSearch & {
+  // The number of the order, or a part of the customer's name or email
+  q?: string
+  type?: PaymentEvent
+  paymentMethod?: PaymentMethod
   // Days as 'YYYY-MM-DD' in the browser's time zone, both included
   from?: string
   to?: string

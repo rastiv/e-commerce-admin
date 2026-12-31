@@ -16,8 +16,9 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 - A profile page for the signed-in user.
 - English and Bulgarian. The app follows the browser's language until you pick one in the header. Dates, numbers and the date picker follow the language too.
 - Light and dark themes, and a layout that works on phones.
-- A list of orders, with a search by number, name or email, filters by status, payment, delivery, amount and period, and what is left to pay or to refund. A cancelled order can be deleted.
+- A list of orders, with a search by number, name or email, filters by status, payment, delivery, amount and period, and what is left to pay or to refund. A cancelled order can be deleted, unless money was paid for it.
 - The page of an order: its items, totals and history, and the steps from accepted to delivered, each confirmed first. Some of the items or all of them can be returned, and what is due is paid or refunded.
+- Payments: a journal of what was paid and refunded over all the orders, with the totals and the VAT for a month, a quarter or any period, and a CSV file for the accountant.
 - Discounts: promo codes for a percent or an amount off, for everyone or for chosen customer segments, with a period and limits of use. The list shows how often each code was used and what it brought, and leads to its orders.
 - A dashboard: what waits to be done, the sales of a chosen period, and the best products and customers.
 
