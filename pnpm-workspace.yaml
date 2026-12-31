@@ -29,6 +29,11 @@ overrides:
   # drizzle-kit never starts, but a clean audit keeps real warnings
   # visible. Remove this when a stable drizzle-kit drops @esbuild-kit.
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
+  # miniflare, the local Workers simulator in wrangler and
+  # @cloudflare/vitest-plugin, pins ws to exactly 8.23.1, which has four
+  # denial of service advisories, fixed in 8.23.4 (GHSA-8862-65x6-997w and
+  # others). Remove this when miniflare itself brings ws 8.23.4 or later.
+  'miniflare>ws': ^8.23.4
 
 # pnpm installs only versions published at least a day ago, and checks the
 # lockfile against that too. These were newer than a day when the lockfile
