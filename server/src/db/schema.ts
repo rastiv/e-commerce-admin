@@ -90,8 +90,6 @@ export const sessions = sqliteTable(
   (table) => [index('sessions_user_id_idx').on(table.userId)],
 )
 
-export type SessionRow = typeof sessions.$inferSelect
-
 export const GENDERS = ['male', 'female'] as const
 
 // The shop's customers: who has an account in it, and who ordered as a guest,
@@ -128,8 +126,6 @@ export const customers = sqliteTable(
   ],
 )
 
-export type CustomerRow = typeof customers.$inferSelect
-
 // Where a registered customer gets their orders. A guest has none here: the
 // address of an order is in the order, which copies it.
 export const customerAddresses = sqliteTable(
@@ -161,8 +157,6 @@ export const customerAddresses = sqliteTable(
       .where(sql`${table.isDefault} = 1`),
   ],
 )
-
-export type CustomerAddressRow = typeof customerAddresses.$inferSelect
 
 // The brands of the shop's products. Not translated: a brand has one name.
 export const brands = sqliteTable(
@@ -213,8 +207,6 @@ export const languages = sqliteTable(
   ],
 )
 
-export type LanguageRow = typeof languages.$inferSelect
-
 // The catalog's categories, in two levels: main categories, such as Shoes,
 // and their subcategories, such as Running. Their names and descriptions
 // are in category_translations.
@@ -239,8 +231,6 @@ export const categories = sqliteTable(
     index('categories_parent_position_idx').on(table.parentId, table.position),
   ],
 )
-
-export type CategoryRow = typeof categories.$inferSelect
 
 // A category's name and description in one language, one row per
 // language. The default language is required, which the API checks. Where
@@ -267,8 +257,6 @@ export const categoryTranslations = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.categoryId, table.language] })],
 )
-
-export type CategoryTranslationRow = typeof categoryTranslations.$inferSelect
 
 // The shop's products. Their names and descriptions are in
 // product_translations, and their colors, sizes and stock in
@@ -308,8 +296,6 @@ export const products = sqliteTable(
     check('products_price_check', sql.raw(`${table.price.name} >= 0`)),
   ],
 )
-
-export type ProductRow = typeof products.$inferSelect
 
 // A product's name and description in one language, in the same way as
 // category_translations. Two products may have the same name: the SKU
@@ -385,8 +371,6 @@ export const productVariants = sqliteTable(
     check('product_variants_stock_check', sql.raw(`${table.stock.name} >= 0`)),
   ],
 )
-
-export type ProductVariantRow = typeof productVariants.$inferSelect
 
 // The images of a product, up to 10. The first one stands for the product in
 // the list.

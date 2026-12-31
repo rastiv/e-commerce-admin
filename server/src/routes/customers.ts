@@ -3,7 +3,6 @@ import {
   and,
   asc,
   count,
-  desc,
   eq,
   isNotNull,
   isNull,
@@ -22,23 +21,23 @@ import {
 } from '../customers/fields'
 import { customerStats } from '../customers/stats'
 import { isUniqueViolation } from '../lib/db-errors'
-import { contains, fullName } from '../lib/list'
+import { contains, fullName, pageOf } from '../lib/list'
 import { toSearch } from '../lib/search'
+import {
+  emailTaken,
+  hasOrders,
+  invalidFields,
+  notFound,
+} from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
-import type { Context } from 'hono'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { SQL } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
+import type { Db } from '../db'
 import type { AddressInput } from '../customers/fields'
 import type { AppEnv } from '../types'
 
-type Db = ReturnType<typeof getDb>
 type Statement = BatchItem<'sqlite'>
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const emailTaken = (c: Context) => c.json({ error: 'email_taken' }, 409)
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
 
 const SORT_KEYS = {
   id: true,
@@ -147,7 +146,7 @@ customersRoutes.get(
   async (c) => {
     const query = readQuery(c, listQuery)
     if (query.response) return query.response
-    const { page, limit, sort, order, q, ...filters } = query.data
+    const { sort, q, ...filters } = query.data
 
     const db = getDb(c.env.DB)
     const from = customerStats(db)
@@ -168,11 +167,11 @@ customersRoutes.get(
           : not(from.isGuest)
         : undefined,
       filters.segment ? eq(segment, filters.segment) : undefined,
-      filters.marketingConsent
-        ? filters.marketingConsent === 'true'
+      filters.marketingConsent === undefined
+        ? undefined
+        : filters.marketingConsent
           ? isNotNull(customers.marketingConsentAt)
-          : isNull(customers.marketingConsentAt)
-        : undefined,
+          : isNull(customers.marketingConsentAt),
     )
 
     const sortColumns: Record<
@@ -194,7 +193,7 @@ customersRoutes.get(
       createdAt: [customers.createdAt],
       updatedAt: [customers.updatedAt],
     }
-    const direction = order === 'desc' ? desc : asc
+    const { limit, offset, direction } = pageOf(query.data)
     const totals = db
       .select({ total: count() })
       .from(customers)
@@ -219,7 +218,7 @@ customersRoutes.get(
           direction(customers.id),
         )
         .limit(limit)
-        .offset((page - 1) * limit),
+        .offset(offset),
       totals,
     ])
 
@@ -382,7 +381,7 @@ customersRoutes.delete(
       .select({ total: count() })
       .from(orders)
       .where(eq(orders.customerId, id))
-    if (total > 0) return c.json({ error: 'has_orders', count: total }, 409)
+    if (total > 0) return hasOrders(c, total)
 
     const deleted = await db
       .delete(customers)

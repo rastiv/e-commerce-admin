@@ -9,9 +9,9 @@ import { fromBase64, toBase64 } from '../lib/encoding'
 // CLAUDE.md.
 //
 // A stored hash names its algorithm and iteration count, such as
-// `pbkdf2_sha256$100000$<salt>$<hash>` in base64. verifyPassword() reports
-// when a hash uses other settings, so stronger settings can replace them
-// later without making the stored passwords unusable.
+// `pbkdf2_sha256$100000$<salt>$<hash>` in base64. verifyPassword()
+// takes them from there, so other settings can replace these later without
+// making the stored passwords unusable.
 //
 // The demo has no password login (see src/routes/auth.ts). Passwords are
 // still set and changed in the users screens, as in a real admin panel,
@@ -78,28 +78,18 @@ const parse = (stored: string) => {
   }
 }
 
-export type PasswordCheck = {
-  valid: boolean
-  // The password is right, but the hash uses older settings
-  needsRehash: boolean
-}
-
 export const verifyPassword = async (
   password: string,
   stored: string,
-): Promise<PasswordCheck> => {
+): Promise<boolean> => {
   const parsed = parse(stored)
-  if (!parsed) return { valid: false, needsRehash: false }
+  if (!parsed) return false
 
   const actual = await derive(password, parsed.salt, parsed.iterations)
   // Compares in constant time, so the time taken tells nothing about how
   // much of the hash matched
-  const valid =
+  return (
     actual.length === parsed.hash.length &&
     crypto.subtle.timingSafeEqual(actual, parsed.hash)
-
-  return {
-    valid,
-    needsRehash: valid && parsed.iterations !== PBKDF2_ITERATIONS,
-  }
+  )
 }

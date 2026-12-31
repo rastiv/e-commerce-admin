@@ -2,13 +2,13 @@ import { and, avg, count, eq, isNull, max, sql, sum } from 'drizzle-orm'
 import { LAPSED_DAYS, VIP_SPENT } from 'shopdesk-shared/customers'
 import { SETTINGS_ID, customerAddresses, customers, orders } from '../db/schema'
 import type { CustomerSegment } from 'shopdesk-shared/customers'
-import type { getDb } from '../db'
+import type { Db } from '../db'
 
 const DAY = 24 * 60 * 60 * 1000
 
 // What the customers bought and the segment that follows from it, worked out
 // from the orders on each read, so nothing has to be kept in step.
-export const customerStats = (db: ReturnType<typeof getDb>) => {
+export const customerStats = (db: Db) => {
   // What the customer keeps of an order, as amountDue() in
   // shopdesk-shared/orders. Only in the shop's currency: a sum over several
   // currencies means nothing.

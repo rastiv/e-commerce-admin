@@ -128,7 +128,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
   ],
 }
 
-export const isRole = (value: string): value is Role =>
+const isRole = (value: string): value is Role =>
   (ROLE_IDS as ReadonlyArray<string>).includes(value)
 
 // For a role that comes in as plain text, such as a form value. An unknown

@@ -1,15 +1,12 @@
 import * as z from 'zod'
+import { languageCode } from '../lib/fields'
 
 // The rules for category data that the API accepts. The client's form
 // checks the same rules first. Unknown keys are dropped.
 
-// A BCP 47 language tag, such as 'en', 'bg' or 'pt-BR'. The route checks
-// that the language exists.
-export const languageCode = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
-
 // A category's name and description in one language. An empty or missing
 // description is stored as NULL, and the app shows the default language's.
-export const categoryTranslation = z.object({
+const categoryTranslation = z.object({
   name: z.string().trim().min(2).max(100),
   description: z
     .string()

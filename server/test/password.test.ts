@@ -23,16 +23,13 @@ describe('hashPassword', () => {
 describe('verifyPassword', () => {
   it('accepts the right password', async () => {
     const stored = await hashPassword('secret')
-    expect(await verifyPassword('secret', stored)).toEqual({
-      valid: true,
-      needsRehash: false,
-    })
+    expect(await verifyPassword('secret', stored)).toBe(true)
   })
 
   it('rejects a wrong password, including one that differs only in case', async () => {
     const stored = await hashPassword('secret')
     for (const attempt of ['Secret', 'secret ', '', 'secrets']) {
-      expect((await verifyPassword(attempt, stored)).valid).toBe(false)
+      expect(await verifyPassword(attempt, stored)).toBe(false)
     }
   })
 
@@ -48,32 +45,20 @@ describe('verifyPassword', () => {
     'pbkdf2_sha256$100000$$AAAA',
     'pbkdf2_sha256$100000$AAAA$AAAA$AAAA',
   ])('rejects a stored value it cannot read: %j', async (stored) => {
-    expect(await verifyPassword('secret', stored)).toEqual({
-      valid: false,
-      needsRehash: false,
-    })
+    expect(await verifyPassword('secret', stored)).toBe(false)
   })
 
-  it('asks for a new hash when the stored one uses other settings', async () => {
+  it('accepts a hash that was made with fewer iterations', async () => {
     const stored = await hashWithIterations('secret', 1000)
-    expect(await verifyPassword('secret', stored)).toEqual({
-      valid: true,
-      needsRehash: true,
-    })
-    expect(await verifyPassword('wrong', stored)).toEqual({
-      valid: false,
-      needsRehash: false,
-    })
+    expect(await verifyPassword('secret', stored)).toBe(true)
+    expect(await verifyPassword('wrong', stored)).toBe(false)
   })
 
   // Made with node:crypto, as scripts/seed.ts makes the demo users' hashes
   it('accepts a hash made in Node by the seed script', async () => {
     const madeInNode =
       'pbkdf2_sha256$100000$qa11wTBEBoTYvy1vXM1Mqg==$fYnGKDvBkyKE+vKvNnKfEwa/+0w7DpzleWOm6agNfAM='
-    expect(await verifyPassword('Seed@Check-1', madeInNode)).toEqual({
-      valid: true,
-      needsRehash: false,
-    })
-    expect((await verifyPassword('Seed@Check-2', madeInNode)).valid).toBe(false)
+    expect(await verifyPassword('Seed@Check-1', madeInNode)).toBe(true)
+    expect(await verifyPassword('Seed@Check-2', madeInNode)).toBe(false)
   })
 })

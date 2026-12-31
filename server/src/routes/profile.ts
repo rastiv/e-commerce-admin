@@ -8,6 +8,7 @@ import { hashPassword, verifyPassword } from '../auth/password'
 import { deleteUserSessions } from '../auth/session'
 import { toApiUser } from '../auth/user'
 import { isUniqueViolation } from '../lib/db-errors'
+import { emailTaken } from '../lib/responses'
 import { readJson } from '../lib/validation'
 import { password, userFields } from '../users/fields'
 import type { AppEnv } from '../types'
@@ -59,7 +60,7 @@ profileRoutes.patch('/', requireAuth, async (c) => {
     return c.json({ user: toApiUser(user) })
   } catch (error) {
     if (isUniqueViolation(error, 'users.email')) {
-      return c.json({ error: 'email_taken' }, 409)
+      return emailTaken(c)
     }
     throw error
   }
@@ -79,11 +80,11 @@ profileRoutes.put('/password', requireAuth, async (c) => {
     .from(users)
     .where(eq(users.id, me.id))
     .get()
-  const check = await verifyPassword(
+  const isRight = await verifyPassword(
     body.data.currentPassword,
     row?.passwordHash ?? '',
   )
-  if (!check.valid) return c.json({ error: 'wrong_password' }, 400)
+  if (!isRight) return c.json({ error: 'wrong_password' }, 400)
 
   await db
     .update(users)

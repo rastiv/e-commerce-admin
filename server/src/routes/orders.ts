@@ -3,7 +3,6 @@ import {
   and,
   asc,
   count,
-  desc,
   eq,
   gte,
   isNull,
@@ -26,7 +25,6 @@ import {
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import {
-  SETTINGS_ID,
   customers,
   discounts,
   languages,
@@ -36,15 +34,15 @@ import {
   productTranslations,
   productVariants,
   products,
-  settings,
   shippingMethodTranslations,
   shippingMethods,
 } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import { addUse, findDiscountFor, refusalOf, removeUse } from '../discounts/use'
 import { isCheckViolation } from '../lib/db-errors'
-import { contains } from '../lib/list'
+import { contains, pageOf } from '../lib/list'
 import { toSearch } from '../lib/search'
+import { invalidFields, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import {
   createOrderBody,
@@ -56,6 +54,7 @@ import {
   updateOrderBody,
 } from '../orders/fields'
 import { refundDue } from '../orders/refund-due'
+import { readSettings } from '../settings/read'
 import { findMethods } from './shipping-methods'
 import type { Context } from 'hono'
 import type { BatchItem } from 'drizzle-orm/batch'
@@ -65,6 +64,7 @@ import type {
   OrderStatusFilter,
   PaymentMethod,
 } from 'shopdesk-shared/orders'
+import type { Db } from '../db'
 import type {
   OrderEventDetails,
   OrderItemRow,
@@ -75,7 +75,6 @@ import type { DiscountRefusal } from 'shopdesk-shared/discounts'
 import type { ApiUser } from '../auth/user'
 import type { AppEnv } from '../types'
 
-type Db = ReturnType<typeof getDb>
 type Names = Record<string, string>
 type Statement = BatchItem<'sqlite'>
 type NewItem = { variantId: number; quantity: number }
@@ -84,9 +83,6 @@ const fail = (c: Context, error: string, fields?: Array<string>) =>
   c.json({ error, ...(fields?.length ? { fields } : {}) }, 409)
 const refuseDiscount = (c: Context, reason: DiscountRefusal) =>
   c.json({ error: 'discount_refused', reason }, 409)
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
 
 // The name in the language asked for, or else in the default one, which
 // comes first
@@ -198,16 +194,6 @@ const readOrder = async (db: Db, id: number) => {
     db.select().from(orderItems).where(eq(orderItems.orderId, id)),
   ])
   return (order as OrderRow | undefined) ? { order, items } : null
-}
-
-const readSettings = async (db: Db): Promise<SettingsRow> => {
-  const row = await db
-    .select()
-    .from(settings)
-    .where(eq(settings.id, SETTINGS_ID))
-    .get()
-  if (!row) throw new Error('The settings row is missing')
-  return row
 }
 
 const isPaymentActive = (method: PaymentMethod, shop: SettingsRow) =>
@@ -383,9 +369,10 @@ const insertEvent = (
       sql`SELECT NULL, ${orderId}, ${type}, ${user.id}, ${`${user.firstName} ${user.lastName}`}, ${details ? JSON.stringify(details) : null}, ${new Date().toISOString()} WHERE ${guard}`,
     )
 
-// Changes an order in one transaction, and adds the change to its history.
-// The other statements carry the unchanged() guard and run before the version goes up, so if someone else
-// changed the order in the meantime, nothing happens and this is false.
+// Changes an order in one transaction, and adds the change to its history. The
+// other statements carry the unchanged() guard and run before the version goes
+// up, so if someone else changed the order in the meantime, nothing happens
+// and this is false.
 const changeOrder = async (
   db: Db,
   order: OrderRow,
@@ -437,7 +424,7 @@ const hasStatus = (status: OrderStatusFilter) => {
 ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
   const query = readQuery(c, listQuery)
   if (query.response) return query.response
-  const { page, limit, sort, order, q, ...filters } = query.data
+  const { sort, q, ...filters } = query.data
 
   // q is the number of an order, with or without #, or a part of the name or
   // the email
@@ -478,7 +465,7 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
       : undefined,
   )
 
-  const direction = order === 'desc' ? desc : asc
+  const { limit, offset, direction } = pageOf(query.data)
   const db = getDb(c.env.DB)
   const [rows, [totalRow]] = await db.batch([
     db
@@ -512,7 +499,7 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
       .where(where)
       .orderBy(...sortColumns[sort].map(direction), direction(orders.id))
       .limit(limit)
-      .offset((page - 1) * limit),
+      .offset(offset),
     db.select({ total: count() }).from(orders).where(where),
   ])
   return c.json({

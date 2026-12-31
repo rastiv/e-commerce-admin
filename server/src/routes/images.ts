@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { UPLOAD_PREFIX } from '../lib/images'
+import { notFound } from '../lib/responses'
 import type { AppEnv } from '../types'
 
 export const imagesRoutes = new Hono<AppEnv>()
@@ -9,7 +10,7 @@ export const imagesRoutes = new Hono<AppEnv>()
 // each image. The names are random, so they cannot be guessed.
 imagesRoutes.get('/:file', async (c) => {
   const file = await c.env.UPLOADS.get(`${UPLOAD_PREFIX}${c.req.param('file')}`)
-  if (!file) return c.json({ error: 'not_found' }, 404)
+  if (!file) return notFound(c)
   return c.body(file.body, 200, {
     'content-type':
       file.httpMetadata?.contentType ?? 'application/octet-stream',

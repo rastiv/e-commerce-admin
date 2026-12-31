@@ -5,10 +5,8 @@ import { customers, discounts, orders } from '../db/schema'
 import { isCheckViolation, isNotNullViolation } from '../lib/db-errors'
 import type { DiscountRefusal } from 'shopdesk-shared/discounts'
 import type { SQL } from 'drizzle-orm'
-import type { getDb } from '../db'
+import type { Db } from '../db'
 import type { DiscountRow } from '../db/schema'
-
-type Db = ReturnType<typeof getDb>
 
 // The discount behind a code, or why this order cannot use it. A guest is
 // known by the email, so ordering without an account gives no second first

@@ -5,9 +5,8 @@ import {
   PAYMENT_METHODS,
   PAYMENT_STATUS_FILTERS,
 } from 'shopdesk-shared/orders'
-import { languageCode } from '../categories/fields'
 import { addressFields } from '../customers/fields'
-import { email } from '../lib/fields'
+import { email, languageCode } from '../lib/fields'
 import { pageQuery, sortQuery } from '../lib/list'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -18,7 +17,7 @@ import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 const id = z.number().int().positive()
 const quantity = z.number().int().min(1).max(999)
 
-export const MAX_ORDER_ITEMS = 50
+const MAX_ORDER_ITEMS = 50
 
 // The version of the order the user was looking at. A change is refused once
 // the order has a newer one, as its amounts and items may differ.

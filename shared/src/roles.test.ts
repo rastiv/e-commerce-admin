@@ -5,7 +5,6 @@ import {
   ROLE_IDS,
   ROLE_PERMISSIONS,
   hasPermission,
-  isRole,
   permissionsFor,
 } from './roles'
 
@@ -80,14 +79,9 @@ describe('ROLE_PERMISSIONS', () => {
 })
 
 describe('role helpers', () => {
-  it('recognizes only the four roles', () => {
-    for (const role of ROLE_IDS) expect(isRole(role)).toBe(true)
-    expect(isRole('superuser')).toBe(false)
-    expect(isRole('Administrator')).toBe(false)
-  })
-
   it('gives an unknown role no permissions', () => {
     expect(permissionsFor('superuser')).toEqual([])
+    expect(permissionsFor('Administrator')).toEqual([])
     expect(hasPermission('superuser', PERMISSIONS.VIEW_DASHBOARD)).toBe(false)
   })
 

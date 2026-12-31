@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { languageCode } from '../categories/fields'
+import { languageCode } from '../lib/fields'
 
 // More than the days of any period the client offers
 const MAX_BOUNDS = 40
