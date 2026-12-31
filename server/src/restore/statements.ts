@@ -82,6 +82,7 @@ const ORDER_COLUMNS = [
   'discount_type',
   'discount_value',
   'discount_total',
+  'city_search',
 ]
 export const MOVED_TABLES: Record<string, Array<string>> = {
   customers: [
@@ -97,6 +98,7 @@ export const MOVED_TABLES: Record<string, Array<string>> = {
     'updated_at',
     'registered_at',
     'marketing_consent_at',
+    'search',
   ],
   // Their start and end too, so the same ones are always active
   discounts: [

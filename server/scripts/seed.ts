@@ -23,7 +23,7 @@ import { seedProducts } from '../seed/products.ts'
 import { seedSettings } from '../seed/settings.ts'
 import { seedShippingMethods } from '../seed/shipping-methods.ts'
 import { seedUsers } from '../seed/users.ts'
-import { toSearch } from '../src/lib/search.ts'
+import { personSearch, toSearch } from '../src/lib/search.ts'
 import {
   RESTORED_TABLES,
   restoreStatements,
@@ -87,6 +87,7 @@ const users = insert(
     'is_default',
     'created_at',
     'updated_at',
+    'search',
   ],
   seedUsers.map((user) => [
     user.id,
@@ -102,6 +103,7 @@ const users = insert(
     user.isDefault,
     user.createdAt,
     user.updatedAt,
+    personSearch(user),
   ]),
 )
 

@@ -6,7 +6,7 @@ import {
   waitOnExecutionContext,
 } from 'cloudflare:test'
 import worker from '../src/index'
-import { toSearch } from '../src/lib/search'
+import { personSearch, toSearch } from '../src/lib/search'
 import {
   MOVED_TABLES,
   ORDERS_TODAY,
@@ -164,6 +164,7 @@ const loadSeedCopies = async () => {
         password_hash: 'pbkdf2_sha256$100000$c2FsdA==$aGFzaA==',
         first_name: user.firstName,
         last_name: user.lastName,
+        search: personSearch(user),
         address: user.address,
         phone: user.phone,
         role: user.role,

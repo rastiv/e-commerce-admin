@@ -41,10 +41,6 @@ export const sortQuery = <TKey extends string>(
   z.enum(Object.keys(columns) as [TKey, ...Array<TKey>]).default('id' as TKey)
 
 // Matches the search text anywhere in the value. LIKE ignores case only for
-// ASCII letters. % and _ in the text are matched as themselves.
+// ASCII letters, so names need a search column and toSearch(). % and _ in the text are matched as themselves.
 export const contains = (column: SQL | SQLiteColumn, text: string) =>
   sql`${column} LIKE ${`%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`} ESCAPE '\\'`
-
-// First and last name together, so "Ada Love" finds Ada Lovelace
-export const fullName = (first: SQLiteColumn, last: SQLiteColumn) =>
-  sql`${first} || ' ' || ${last}`

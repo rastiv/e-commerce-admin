@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { discountOn } from 'shopdesk-shared/discounts'
 import { orderItems } from '../db/schema'
-import { toSearch } from '../lib/search'
+import { personSearch, toSearch } from '../lib/search'
 import { sum } from '../lib/sum'
 import { readSettings } from '../settings/read'
 import { openOrder } from './read'
@@ -207,9 +207,10 @@ export const editOrder = async (
         paymentFee,
         discountTotal,
         total: itemsTotal + shippingPrice + paymentFee - discountTotal,
-        search: toSearch(
-          `${values.firstName ?? order.firstName} ${values.lastName ?? order.lastName} ${order.email}`,
-        ),
+        search: personSearch({ ...order, ...values }),
+        ...(values.city !== undefined && {
+          citySearch: toSearch(values.city),
+        }),
       },
       {
         type: 'edited',

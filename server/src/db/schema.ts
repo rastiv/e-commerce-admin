@@ -57,6 +57,9 @@ export const users = sqliteTable(
       .notNull()
       .default(false),
     ...timestamps,
+    // The name and the email in lower case (personSearch in
+    // src/lib/search.ts)
+    search: text('search').notNull(),
   },
   (table) => [
     // Also enforce the roles in the database, not only in TypeScript
@@ -115,6 +118,8 @@ export const customers = sqliteTable(
     registeredAt: text('registered_at'),
     // When they agreed to get advertising, or NULL without a consent
     marketingConsentAt: text('marketing_consent_at'),
+    // The name and the email in lower case, as in users
+    search: text('search').notNull(),
   },
   (table) => [
     check(
@@ -148,6 +153,8 @@ export const customerAddresses = sqliteTable(
     isDefault: integer('is_default', { mode: 'boolean' })
       .notNull()
       .default(false),
+    // The city in lower case, to search the customers by
+    citySearch: text('city_search').notNull(),
   },
   (table) => [
     index('customer_addresses_customer_id_index').on(table.customerId),
@@ -610,6 +617,8 @@ export const orders = sqliteTable(
     discountType: text('discount_type', { enum: DISCOUNT_TYPES }),
     discountValue: integer('discount_value'),
     discountTotal: integer('discount_total').notNull().default(0),
+    // The city in lower case: a guest is searched by that of the last order
+    citySearch: text('city_search').notNull(),
   },
   (table) => [
     index('orders_customer_id_index').on(table.customerId),

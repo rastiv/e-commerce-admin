@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
-import { and, count, eq, or } from 'drizzle-orm'
+import { and, count, eq } from 'drizzle-orm'
 import { PERMISSIONS, ROLE_IDS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { users } from '../db/schema'
@@ -9,12 +9,12 @@ import { hashPassword } from '../auth/password'
 import { deleteUserSessions } from '../auth/session'
 import { toApiUser } from '../auth/user'
 import { isUniqueViolation } from '../lib/db-errors'
-import { contains, fullName, pageOf, pageQuery, sortQuery } from '../lib/list'
+import { contains, pageOf, pageQuery, sortQuery } from '../lib/list'
+import { personSearch, toSearch } from '../lib/search'
 import { emailTaken, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { password, userFields } from '../users/fields'
 import type { Context } from 'hono'
-import type { SQL } from 'drizzle-orm'
 import type { AppEnv } from '../types'
 
 // Rules that no permission lifts:
@@ -57,17 +57,10 @@ usersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_USERS), async (c) => {
   if (query.response) return query.response
   const { sort, q, role } = query.data
 
-  const conditions: Array<SQL | undefined> = []
-  if (q) {
-    conditions.push(
-      or(
-        contains(fullName(users.firstName, users.lastName), q),
-        contains(users.email, q),
-      ),
-    )
-  }
-  if (role) conditions.push(eq(users.role, role))
-  const where = and(...conditions)
+  const where = and(
+    q ? contains(users.search, toSearch(q)) : undefined,
+    role ? eq(users.role, role) : undefined,
+  )
 
   const { limit, offset, direction } = pageOf(query.data)
   const db = getDb(c.env.DB)
@@ -112,7 +105,11 @@ usersRoutes.post('/', requirePermission(PERMISSIONS.ADD_USER), async (c) => {
   try {
     const user = await getDb(c.env.DB)
       .insert(users)
-      .values({ ...values, passwordHash: await hashPassword(newPassword) })
+      .values({
+        ...values,
+        passwordHash: await hashPassword(newPassword),
+        search: personSearch(values),
+      })
       .returning()
       .get()
     return c.json({ user: toApiUser(user) }, 201)
@@ -157,7 +154,7 @@ usersRoutes.patch(
     try {
       const user = await db
         .update(users)
-        .set(changes)
+        .set({ ...changes, search: personSearch({ ...existing, ...changes }) })
         .where(eq(users.id, id))
         .returning()
         .get()

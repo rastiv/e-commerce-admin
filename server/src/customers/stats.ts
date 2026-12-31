@@ -31,16 +31,17 @@ export const customerStats = (db: Db) => {
   const segment = sql<CustomerSegment>`CASE WHEN ${stats.orderCount} IS NULL THEN 'no_orders' WHEN ${stats.lastOrderAt} < ${lapsedBefore} THEN 'lapsed' WHEN ${stats.spent} >= ${VIP_SPENT} THEN 'vip' WHEN ${stats.orderCount} > 1 THEN 'regular' ELSE 'new' END`
 
   // From the default address, or for a guest from the last order
-  const place = (column: 'country' | 'city') =>
+  const place = (column: 'country' | 'city' | 'citySearch') =>
     sql<
       string | null
-    >`coalesce(${customerAddresses[column]}, (SELECT ${sql.identifier(column)} FROM orders AS latest WHERE latest.customer_id = ${customers.id} ORDER BY latest.id DESC LIMIT 1))`
+    >`coalesce(${customerAddresses[column]}, (SELECT ${sql.identifier(orders[column].name)} FROM orders AS latest WHERE latest.customer_id = ${customers.id} ORDER BY latest.id DESC LIMIT 1))`
 
   return {
     stats,
     segment,
     country: place('country'),
     city: place('city'),
+    citySearch: place('citySearch'),
     onStats: eq(stats.customerId, customers.id),
     onDefaultAddress: and(
       eq(customerAddresses.customerId, customers.id),

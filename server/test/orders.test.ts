@@ -181,6 +181,21 @@ describe('POST /api/orders by email', () => {
     }
   })
 
+  it('lets a guest be found by the name and the city, whatever their case', async () => {
+    const find = async (q: string) => {
+      const path = `/api/customers?q=${encodeURIComponent(q)}`
+      const response = await send('GET', path, { cookie })
+      return (await response.json<{ total: number }>()).total
+    }
+    const { id } = await create({ ...guest, firstName: 'Иван', city: 'Ямбол' })
+    expect(await find('иван')).toBe(1)
+    expect(await find('ямбол')).toBe(1)
+
+    await call('PATCH', `/${id}`, { city: 'Шумен' })
+    expect(await find('шумен')).toBe(1)
+    expect(await find('ямбол')).toBe(0)
+  })
+
   it('leaves no guest behind when there is no stock', async () => {
     const response = await send('POST', '/api/orders', {
       cookie,
