@@ -1,15 +1,14 @@
-import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { deleteUser, usersQueryOptions } from '@/api/users'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
+import { useListDelete } from '@/hooks/use-list-delete'
+import { useLoadError } from '@/hooks/use-load-error'
 import { Button } from '../ui/button'
 import { Spinner } from '../common/spinner'
 import { DataTable } from '../common/data-table'
@@ -22,13 +21,10 @@ import type { UsersPageSearchType } from '@/types/search'
 export function UsersScreen() {
   const { t } = useTranslation(['users', 'common'])
   const { hasPermission } = useAuth()
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const apiErrorMessage = useApiErrorMessage()
   const search: UsersPageSearchType = useSearch({ strict: false })
 
   const { dialog: changePasswordDialog, openDialog } = useChangePasswordDialog()
-  const { dialog: confirmDeleteDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDeleteDialog, confirmDelete } = useConfirmDialog()
 
   const { data: users, isLoading, error } = useQuery(usersQueryOptions(search))
 
@@ -37,49 +33,25 @@ export function UsersScreen() {
     'updatedAt',
   ])
 
-  // A 401 signs the user out in lib/api-client.ts
-  useEffect(() => {
-    if (error) {
-      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-    }
-  }, [error])
+  useLoadError(error, (message) => t('toast.loadFailed', { message }))
 
-  const { mutate } = useMutation({
-    mutationFn: deleteUser,
-    onSuccess: () => {
-      toast.success(t('toast.deleted'))
-      // The last user of a page leaves it empty
-      const page = search._page ?? 1
-      if (page > 1 && users?.data.length === 1) {
-        navigate({
-          to: '/users',
-          search: { ...search, _page: page - 1 } as never,
-        })
-      }
-    },
-    onError: (err) => {
-      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
-    },
-    // Also after an error, such as a user that someone else deleted
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
+  const remove = useListDelete({
+    deleteItem: deleteUser,
+    to: '/users',
+    search,
+    rowCount: users?.data.length,
+    refresh: ['users'],
+    deletedText: t('toast.deleted'),
+    toFailedText: (message) => t('toast.deleteFailed', { message }),
   })
 
   const handleDelete = async (userId: number, name: string) => {
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">{name}</strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: name,
     })
-    if (confirmed) {
-      mutate(userId)
-    }
+    if (confirmed) remove(userId)
   }
 
   const handleChangePassword = (userId: number, email: string) => {

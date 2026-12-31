@@ -2,7 +2,7 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PERMISSIONS } from '@/lib/roles'
 import { customerFormSchema } from '@/schemas/customer-form'
@@ -54,6 +54,7 @@ const initialValues = {
 function CustomerCreatePage() {
   const { t } = useTranslation('customers')
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
 
   const form = useForm<CustomerFormType>({
@@ -66,6 +67,8 @@ function CustomerCreatePage() {
   const { mutate, isPending } = useMutation({
     mutationFn: createCustomer,
     onSuccess: (data) => {
+      // Or the list would show without it for a few seconds
+      queryClient.invalidateQueries({ queryKey: ['customers'] })
       form.reset()
       toast.success(t('toast.created'))
       navigate({

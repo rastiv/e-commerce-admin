@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { PERMISSIONS } from '@/lib/roles'
@@ -40,6 +40,7 @@ export const Route = createFileRoute('/_protected/brands/create')({
 function BrandCreatePage() {
   const { t } = useTranslation('brands')
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
 
   const initialValues = {
@@ -56,6 +57,8 @@ function BrandCreatePage() {
   const { mutate, isPending } = useMutation({
     mutationFn: createBrand,
     onSuccess: (data) => {
+      // Or the list would show without it for a few seconds
+      queryClient.invalidateQueries({ queryKey: ['brands'] })
       form.reset()
       toast.success(t('toast.created'))
       navigate({

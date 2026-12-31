@@ -4,7 +4,8 @@ import { categoryLevelQueryOptions } from '@/api/categories'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import { Spinner } from '../common/spinner'
-import { CategoryRow } from './category-row'
+import { useSortableList } from '../common/sortable'
+import { CategoryRow, categoryDragType } from './category-row'
 import { loadedCategories } from './category-tree'
 import type { CategoryMove } from '@/api/categories'
 import type { Category } from '@/types/category'
@@ -39,6 +40,25 @@ export function CategoryLevel({
   const query = useInfiniteQuery(categoryLevelQueryOptions(lang, parentId))
   const categories = loadedCategories(query.data)
   const isMainLevel = parentId === null
+  // A move names the category it goes before or after, as the level may not
+  // be loaded whole
+  const move = (startIndex: number, finishIndex: number) => {
+    // at() would count a negative one from the end
+    if (startIndex === finishIndex || finishIndex < 0) return
+    const moving = categories.at(startIndex)
+    const neighbour = categories.at(finishIndex)
+    if (!moving || !neighbour) return
+    onMove(
+      finishIndex < startIndex
+        ? { id: moving.id, parentId, beforeId: neighbour.id }
+        : { id: moving.id, parentId, afterId: neighbour.id },
+    )
+  }
+  useSortableList(
+    categoryDragType(parentId),
+    categories.map(({ id }) => id),
+    move,
+  )
   // Lined up with the rows of the level
   const padding = isMainLevel ? 'pl-4' : 'pl-11'
 
@@ -75,16 +95,6 @@ export function CategoryLevel({
       {categories.map((category, index) => {
         const isOpen = isMainLevel && expanded.has(category.id)
         const hasChildren = isMainLevel && category.childCount > 0
-        // A move names the neighbour it goes before or after
-        const move = (offset: -1 | 1) => {
-          const neighbour = categories.at(index + offset)
-          if (!neighbour || index + offset < 0) return
-          onMove(
-            offset < 0
-              ? { id: category.id, parentId, beforeId: neighbour.id }
-              : { id: category.id, parentId, afterId: neighbour.id },
-          )
-        }
         return (
           <CategoryRow
             key={category.id}
@@ -96,7 +106,7 @@ export function CategoryLevel({
             isLast={index === categories.length - 1}
             expanded={isOpen}
             onToggle={hasChildren ? () => onToggle(category.id) : undefined}
-            onMove={move}
+            onMove={(offset) => move(index, index + offset)}
             onDelete={() => onDelete(category)}
             {...permissions}
           >

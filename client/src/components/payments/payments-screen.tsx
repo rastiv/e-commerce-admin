@@ -1,12 +1,10 @@
-import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { PAYMENTS_DEFAULT_SORT, paymentsQueryOptions } from '@/api/payments'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { useLoadError } from '@/hooks/use-load-error'
 import { DataTable } from '../common/data-table'
 import { Spinner } from '../common/spinner'
 import { Button } from '../ui/button'
@@ -24,7 +22,6 @@ const TABLE_NAME = 'payments'
 export function PaymentsScreen() {
   const { t } = useTranslation('payments')
   const navigate = useNavigate()
-  const apiErrorMessage = useApiErrorMessage()
   const search: PaymentsPageSearchType = useSearch({ strict: false })
   const {
     data: payments,
@@ -41,12 +38,7 @@ export function PaymentsScreen() {
   const changeSearch = (next: PaymentsPageSearchType) =>
     navigate({ to: '/payments', search: next as never })
 
-  // A 401 signs the user out in lib/api-client.ts
-  useEffect(() => {
-    if (error) {
-      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-    }
-  }, [error])
+  useLoadError(error, (message) => t('toast.loadFailed', { message }))
 
   if (isLoading) return <Spinner />
 

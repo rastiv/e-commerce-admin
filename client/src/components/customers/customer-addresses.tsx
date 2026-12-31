@@ -1,18 +1,13 @@
 import { useState } from 'react'
-import { Ellipsis, Pencil, Plus, Star, Trash } from 'lucide-react'
+import { Pencil, Plus, Star, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { MAX_ADDRESSES } from 'shopdesk-shared/customers'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useLabels } from '@/hooks/use-labels'
+import { RowMenu } from '../common/row-menu'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '../ui/dropdown-menu'
 import { AddressDialog } from './address-dialog'
 import { customerName } from './customer-badges'
 import type { CustomerAddress, CustomerWithAddresses } from '@/types/customers'
@@ -39,7 +34,7 @@ export function CustomerAddresses({
 }: CustomerAddressesProps) {
   const { t } = useTranslation(['customers', 'common'])
   const { countryLabel } = useLabels()
-  const { dialog: confirmDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDialog, confirmDelete } = useConfirmDialog()
   // The dialog keeps its address while it closes, so it can animate out
   const [dialog, setDialog] = useState<{
     open: boolean
@@ -63,16 +58,9 @@ export function CustomerAddresses({
   }
 
   const handleDelete = async ({ id, address, city }: CustomerAddress) => {
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('addresses.deleteTitle'),
-      description: (
-        <strong className="font-semibold">
-          {[address, city].filter(Boolean).join(', ')}
-        </strong>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      name: [address, city].filter(Boolean).join(', '),
     })
     if (confirmed) {
       onSave(withDefault(addresses.filter((other) => other.id !== id)))
@@ -107,54 +95,41 @@ export function CustomerAddresses({
                 )}
               </div>
               {canEdit && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={isPending}
-                        className="data-popup-open:bg-muted text-muted-foreground -mt-1.5 flex size-8 shrink-0"
-                      />
-                    }
+                <RowMenu
+                  label={t('addresses.menu', { city: address.city })}
+                  className="-mt-1.5"
+                  disabled={isPending}
+                >
+                  <DropdownMenuItem
+                    onClick={() => setDialog({ open: true, address })}
                   >
-                    <Ellipsis />
-                    <span className="sr-only">
-                      {t('addresses.menu', { city: address.city })}
-                    </span>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                    <Pencil />
+                    {t('actions.edit')}
+                  </DropdownMenuItem>
+                  {!address.isDefault && (
                     <DropdownMenuItem
-                      onClick={() => setDialog({ open: true, address })}
+                      onClick={() =>
+                        onSave(
+                          addresses.map((other) => ({
+                            ...other,
+                            isDefault: other.id === address.id,
+                          })),
+                        )
+                      }
                     >
-                      <Pencil />
-                      {t('actions.edit')}
+                      <Star />
+                      {t('addresses.makeDefault')}
                     </DropdownMenuItem>
-                    {!address.isDefault && (
-                      <DropdownMenuItem
-                        onClick={() =>
-                          onSave(
-                            addresses.map((other) => ({
-                              ...other,
-                              isDefault: other.id === address.id,
-                            })),
-                          )
-                        }
-                      >
-                        <Star />
-                        {t('addresses.makeDefault')}
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => handleDelete(address)}
-                    >
-                      <Trash />
-                      {t('actions.delete')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => handleDelete(address)}
+                  >
+                    <Trash />
+                    {t('actions.delete')}
+                  </DropdownMenuItem>
+                </RowMenu>
               )}
             </li>
           ))}

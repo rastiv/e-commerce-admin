@@ -10,11 +10,12 @@ import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/clo
 import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index'
 import { GripVertical } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { Edge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/types'
 
-// A short list whose rows are dragged by a handle, such as the languages.
-// Give its rows a menu that moves them too, for the keyboard.
+// A list whose rows are dragged by a handle, such as the languages or a level
+// of the categories. Give its rows a menu that moves them too, for the
+// keyboard.
 
 type Id = string | number
 // The type tells the rows of one list from anything else being dragged
@@ -53,11 +54,14 @@ export function useSortableList(
           }
           const current = latest.current
           const startIndex = current.ids.indexOf(source.data.id)
+          const indexOfTarget = current.ids.indexOf(target.data.id)
+          // A refresh during the drag may have taken a row away
+          if (startIndex === -1 || indexOfTarget === -1) return
           current.onMove(
             startIndex,
             getReorderDestinationIndex({
               startIndex,
-              indexOfTarget: current.ids.indexOf(target.data.id),
+              indexOfTarget,
               closestEdgeOfTarget: extractClosestEdge(target.data),
               axis: 'vertical',
             }),
@@ -68,22 +72,16 @@ export function useSortableList(
   )
 }
 
-type SortableItemProps = {
+type SortableRowOptions = {
   type: string
   id: Id
-  // Only a user who may change the order gets the handle
+  // Only a user who may change the order can drag
   canDrag: boolean
-  handleLabel: string
-  children: ReactNode
 }
 
-export function SortableItem({
-  type,
-  id,
-  canDrag,
-  handleLabel,
-  children,
-}: SortableItemProps) {
+// What a row of its own markup needs to be dragged: put rowRef on the row,
+// handleRef on its DragHandle, and a DropLine in the row
+export function useSortableRow({ type, id, canDrag }: SortableRowOptions) {
   const rowRef = useRef<HTMLLIElement>(null)
   const handleRef = useRef<HTMLButtonElement>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -121,6 +119,69 @@ export function SortableItem({
     )
   }, [canDrag, type, id])
 
+  return { rowRef, handleRef, isDragging, closestEdge }
+}
+
+// Where a dragged row would land
+export function DropLine({ edge }: { edge: Edge | null }) {
+  if (!edge) return null
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'bg-brand absolute inset-x-0 z-10 h-0.5',
+        edge === 'top' ? '-top-px' : '-bottom-px',
+      )}
+    />
+  )
+}
+
+type DragHandleProps = {
+  ref: RefObject<HTMLButtonElement | null>
+  label: string
+  className?: string
+}
+
+export function DragHandle({ ref, label, className }: DragHandleProps) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={cn(
+        'text-muted-foreground hover:text-foreground cursor-grab rounded-sm p-1 active:cursor-grabbing',
+        className,
+      )}
+      aria-label={label}
+      // The menu moves a row with the keyboard
+      tabIndex={-1}
+    >
+      <GripVertical className="size-4" />
+    </button>
+  )
+}
+
+type SortableItemProps = {
+  type: string
+  id: Id
+  // Only a user who may change the order gets the handle
+  canDrag: boolean
+  handleLabel: string
+  children: ReactNode
+}
+
+export function SortableItem({
+  type,
+  id,
+  canDrag,
+  handleLabel,
+  children,
+}: SortableItemProps) {
+  const { rowRef, handleRef, isDragging, closestEdge } = useSortableRow({
+    type,
+    id,
+    canDrag,
+  })
+
   return (
     <li
       ref={rowRef}
@@ -129,27 +190,8 @@ export function SortableItem({
         isDragging && 'opacity-40',
       )}
     >
-      {closestEdge && (
-        <div
-          aria-hidden
-          className={cn(
-            'bg-brand absolute inset-x-0 z-10 h-0.5',
-            closestEdge === 'top' ? '-top-px' : '-bottom-px',
-          )}
-        />
-      )}
-      {canDrag && (
-        <button
-          ref={handleRef}
-          type="button"
-          className="text-muted-foreground hover:text-foreground cursor-grab rounded-sm p-1 active:cursor-grabbing"
-          aria-label={handleLabel}
-          // The menu moves a row with the keyboard
-          tabIndex={-1}
-        >
-          <GripVertical className="size-4" />
-        </button>
-      )}
+      <DropLine edge={closestEdge} />
+      {canDrag && <DragHandle ref={handleRef} label={handleLabel} />}
       {children}
     </li>
   )

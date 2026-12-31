@@ -1,16 +1,13 @@
-import { Ellipsis, Pencil, Trash } from 'lucide-react'
+import { Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
-import { Button } from '../ui/button'
+import { RowMenu } from '../common/row-menu'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -32,49 +29,35 @@ export function useBrandsTableActions(
             const { id, name } = row.original
 
             return (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className="data-popup-open:bg-muted text-muted-foreground flex size-8"
-                      size="icon"
-                    />
-                  }
-                >
-                  <Ellipsis />
-                  <span className="sr-only">{t('common:table.openMenu')}</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {hasPermission(PERMISSIONS.EDIT_BRAND) && (
-                    <>
-                      <DropdownMenuLinkItem
-                        render={
-                          <Link
-                            to="/brands/$brandId"
-                            params={{ brandId: id.toString() }}
-                          />
-                        }
-                      >
-                        <Pencil />
-                        {t('actions.edit')}
-                      </DropdownMenuLinkItem>
-                      {hasPermission(PERMISSIONS.DELETE_BRAND) && (
-                        <DropdownMenuSeparator />
-                      )}
-                    </>
-                  )}
-                  {hasPermission(PERMISSIONS.DELETE_BRAND) && (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => onDelete(id, name)}
+              <RowMenu label={t('common:table.openMenu')}>
+                {hasPermission(PERMISSIONS.EDIT_BRAND) && (
+                  <>
+                    <DropdownMenuLinkItem
+                      render={
+                        <Link
+                          to="/brands/$brandId"
+                          params={{ brandId: id.toString() }}
+                        />
+                      }
                     >
-                      <Trash />
-                      {t('actions.delete')}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      <Pencil />
+                      {t('actions.edit')}
+                    </DropdownMenuLinkItem>
+                    {hasPermission(PERMISSIONS.DELETE_BRAND) && (
+                      <DropdownMenuSeparator />
+                    )}
+                  </>
+                )}
+                {hasPermission(PERMISSIONS.DELETE_BRAND) && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => onDelete(id, name)}
+                  >
+                    <Trash />
+                    {t('actions.delete')}
+                  </DropdownMenuItem>
+                )}
+              </RowMenu>
             )
           },
           meta: {

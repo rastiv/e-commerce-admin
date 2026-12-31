@@ -1,16 +1,13 @@
-import { Ellipsis, KeyRound, Pencil, Trash } from 'lucide-react'
+import { KeyRound, Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { PERMISSIONS } from '@/lib/roles'
-import { Button } from '../ui/button'
+import { RowMenu } from '../common/row-menu'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import type { UsersList } from '@/types/user'
 import type { AppTableFeatures } from '@/lib/table-features'
@@ -40,55 +37,41 @@ export function useUsersTableActions(
               id !== currentUser?.id
 
             return (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className="data-popup-open:bg-muted text-muted-foreground flex size-8"
-                      size="icon"
-                    />
-                  }
-                >
-                  <Ellipsis />
-                  <span className="sr-only">{t('common:table.openMenu')}</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {hasPermission(PERMISSIONS.EDIT_USER) && (
-                    <>
-                      <DropdownMenuLinkItem
-                        render={
-                          <Link
-                            to="/users/$userId"
-                            params={{ userId: id.toString() }}
-                          />
-                        }
-                      >
-                        <Pencil />
-                        {t('actions.edit')}
-                      </DropdownMenuLinkItem>
-                      {canChangePassword && (
-                        <DropdownMenuItem
-                          onClick={() => onChangePassword(id, email)}
-                        >
-                          <KeyRound />
-                          {t('actions.changePassword')}
-                        </DropdownMenuItem>
-                      )}
-                      {canDelete && <DropdownMenuSeparator />}
-                    </>
-                  )}
-                  {canDelete && (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => onDelete(id, `${firstName} ${lastName}`)}
+              <RowMenu label={t('common:table.openMenu')}>
+                {hasPermission(PERMISSIONS.EDIT_USER) && (
+                  <>
+                    <DropdownMenuLinkItem
+                      render={
+                        <Link
+                          to="/users/$userId"
+                          params={{ userId: id.toString() }}
+                        />
+                      }
                     >
-                      <Trash />
-                      {t('actions.delete')}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      <Pencil />
+                      {t('actions.edit')}
+                    </DropdownMenuLinkItem>
+                    {canChangePassword && (
+                      <DropdownMenuItem
+                        onClick={() => onChangePassword(id, email)}
+                      >
+                        <KeyRound />
+                        {t('actions.changePassword')}
+                      </DropdownMenuItem>
+                    )}
+                    {canDelete && <DropdownMenuSeparator />}
+                  </>
+                )}
+                {canDelete && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => onDelete(id, `${firstName} ${lastName}`)}
+                  >
+                    <Trash />
+                    {t('actions.delete')}
+                  </DropdownMenuItem>
+                )}
+              </RowMenu>
             )
           },
           meta: {

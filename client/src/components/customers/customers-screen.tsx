@@ -1,18 +1,17 @@
-import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import {
   CUSTOMERS_DEFAULT_SORT,
   customersQueryOptions,
   deleteCustomer,
 } from '@/api/customers'
 import { useAuth } from '@/context/auth-context'
-import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { useListDelete } from '@/hooks/use-list-delete'
+import { useLoadError } from '@/hooks/use-load-error'
 import { PERMISSIONS } from '@/lib/roles'
 import { DataTable } from '../common/data-table'
 import { Spinner } from '../common/spinner'
@@ -32,11 +31,13 @@ const TABLE_NAME = 'customer-list'
 export function CustomersScreen() {
   const { t } = useTranslation(['customers', 'common'])
   const { hasPermission } = useAuth()
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const apiErrorMessage = useApiErrorMessage()
   const search: CustomersPageSearchType = useSearch({ strict: false })
-  const { dialog: confirmDeleteDialog, confirm } = useConfirmDialog()
+  const {
+    dialog: confirmDeleteDialog,
+    confirmDelete,
+    explain,
+  } = useConfirmDialog()
 
   const {
     data: customers,
@@ -56,57 +57,31 @@ export function CustomersScreen() {
   const changeSearch = (next: CustomersPageSearchType) =>
     navigate({ to: '/customers', search: next as never })
 
-  // A 401 signs the user out in lib/api-client.ts
-  useEffect(() => {
-    if (error) {
-      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-    }
-  }, [error])
+  useLoadError(error, (message) => t('toast.loadFailed', { message }))
 
-  const { mutate } = useMutation({
-    mutationFn: deleteCustomer,
-    onSuccess: () => {
-      toast.success(t('toast.deleted'))
-      // The last customer of a page leaves it empty
-      const page = search._page ?? 1
-      if (page > 1 && customers?.data.length === 1) {
-        changeSearch({ ...search, _page: page - 1 })
-      }
-    },
-    onError: (err) => {
-      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
-    },
-    // Also after an error, such as a customer that someone else deleted
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['customers'] }),
+  const remove = useListDelete({
+    deleteItem: deleteCustomer,
+    to: '/customers',
+    search,
+    rowCount: customers?.data.length,
+    refresh: ['customers'],
+    deletedText: t('toast.deleted'),
+    toFailedText: (message) => t('toast.deleteFailed', { message }),
   })
 
   const handleDelete = async (customer: Customer) => {
     // The API refuses it too, and also when all the orders are cancelled,
     // which do not count here
     if (customer.orderCount > 0) {
-      await confirm({
-        title: t('cannotDelete.title'),
-        description: t('cannotDelete.description'),
-        confirmText: t('common:dialog.ok'),
-        hideCancel: true,
-      })
+      await explain(t('cannotDelete.title'), t('cannotDelete.description'))
       return
     }
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">
-            {customerName(customer)}
-          </strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: customerName(customer),
     })
-    if (confirmed) mutate(customer.id)
+    if (confirmed) remove(customer.id)
   }
 
   const { columns } = useCustomersTableColumns()

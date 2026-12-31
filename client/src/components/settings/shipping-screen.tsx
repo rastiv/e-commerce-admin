@@ -8,7 +8,6 @@ import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder'
 import {
   ArrowDown,
   ArrowUp,
-  Ellipsis,
   Pencil,
   Plus,
   Power,
@@ -31,15 +30,10 @@ import { useMoney } from '@/hooks/use-money'
 import { PERMISSIONS } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { SortableItem, useSortableList } from '../common/sortable'
+import { RowMenu } from '../common/row-menu'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '../ui/dropdown-menu'
 import { ShippingDialog } from './shipping-dialog'
 import type { ShippingMethod } from '@/types/shipping-method'
 
@@ -52,7 +46,7 @@ export function ShippingScreen() {
   const { formatMoney } = useMoney()
   const apiErrorMessage = useApiErrorMessage()
   const queryClient = useQueryClient()
-  const { dialog: confirmDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDialog, confirmDelete } = useConfirmDialog()
   // The dialog keeps its method while it closes, so it can animate out
   const [dialog, setDialog] = useState<{
     open: boolean
@@ -111,12 +105,9 @@ export function ShippingScreen() {
   })
 
   const handleDelete = async ({ id, name }: ShippingMethod) => {
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('shipping.deleteTitle'),
-      description: <strong className="font-semibold">{name}</strong>,
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      name: name,
     })
     if (confirmed) remove(id)
   }
@@ -181,62 +172,46 @@ export function ShippingScreen() {
                 </div>
               </div>
               {canEdit && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        className="data-popup-open:bg-muted text-muted-foreground flex size-8"
-                        size="icon"
-                      />
+                <RowMenu label={t('shipping.menu', { name: method.name })}>
+                  <DropdownMenuItem
+                    onClick={() => setDialog({ open: true, method })}
+                  >
+                    <Pencil />
+                    {t('shipping.actions.edit')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={index === 0}
+                    onClick={() => move(index, index - 1)}
+                  >
+                    <ArrowUp />
+                    {t('shipping.actions.moveUp')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={index === methods.length - 1}
+                    onClick={() => move(index, index + 1)}
+                  >
+                    <ArrowDown />
+                    {t('shipping.actions.moveDown')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      change({ id: method.id, isActive: !method.isActive })
                     }
                   >
-                    <Ellipsis />
-                    <span className="sr-only">
-                      {t('shipping.menu', { name: method.name })}
-                    </span>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() => setDialog({ open: true, method })}
-                    >
-                      <Pencil />
-                      {t('shipping.actions.edit')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={index === 0}
-                      onClick={() => move(index, index - 1)}
-                    >
-                      <ArrowUp />
-                      {t('shipping.actions.moveUp')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={index === methods.length - 1}
-                      onClick={() => move(index, index + 1)}
-                    >
-                      <ArrowDown />
-                      {t('shipping.actions.moveDown')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        change({ id: method.id, isActive: !method.isActive })
-                      }
-                    >
-                      {method.isActive ? <PowerOff /> : <Power />}
-                      {method.isActive
-                        ? t('shipping.actions.deactivate')
-                        : t('shipping.actions.activate')}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => handleDelete(method)}
-                    >
-                      <Trash />
-                      {t('common:dialog.delete')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    {method.isActive ? <PowerOff /> : <Power />}
+                    {method.isActive
+                      ? t('shipping.actions.deactivate')
+                      : t('shipping.actions.activate')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => handleDelete(method)}
+                  >
+                    <Trash />
+                    {t('common:dialog.delete')}
+                  </DropdownMenuItem>
+                </RowMenu>
               )}
             </SortableItem>
           ))}

@@ -6,26 +6,13 @@ import {
 } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge'
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge'
-import {
-  ArrowLeft,
-  ArrowRight,
-  Ellipsis,
-  Pencil,
-  Star,
-  Trash,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pencil, Star, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLabels } from '@/hooks/use-labels'
 import { cn } from '@/lib/utils'
+import { RowMenu } from '../common/row-menu'
 import { Badge } from '../ui/badge'
-import { Button } from '../ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
+import { DropdownMenuItem, DropdownMenuSeparator } from '../ui/dropdown-menu'
 import {
   Select,
   SelectContent,
@@ -147,51 +134,40 @@ export function ProductImageCard({
             {t('images.main')}
           </Badge>
         )}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                className="absolute top-2 right-2 size-7"
-              />
-            }
+        <RowMenu
+          label={t('images.menu', { name })}
+          variant="secondary"
+          className="absolute top-2 right-2 size-7"
+        >
+          <DropdownMenuItem onClick={onEdit}>
+            <Pencil />
+            {t('images.edit')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={index === 0} onClick={() => onMove(0)}>
+            <Star />
+            {t('images.makeMain')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={index === 0}
+            onClick={() => onMove(index - 1)}
           >
-            <Ellipsis />
-            <span className="sr-only">{t('images.menu', { name })}</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={onEdit}>
-              <Pencil />
-              {t('images.edit')}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={index === 0} onClick={() => onMove(0)}>
-              <Star />
-              {t('images.makeMain')}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={index === 0}
-              onClick={() => onMove(index - 1)}
-            >
-              <ArrowLeft />
-              {t('images.moveEarlier')}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={index === count - 1}
-              onClick={() => onMove(index + 1)}
-            >
-              <ArrowRight />
-              {t('images.moveLater')}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={onRemove}>
-              <Trash />
-              {t('images.remove')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <ArrowLeft />
+            {t('images.moveEarlier')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={index === count - 1}
+            onClick={() => onMove(index + 1)}
+          >
+            <ArrowRight />
+            {t('images.moveLater')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onClick={onRemove}>
+            <Trash />
+            {t('images.remove')}
+          </DropdownMenuItem>
+        </RowMenu>
       </div>
       {colors.length > 0 && (
         <Select

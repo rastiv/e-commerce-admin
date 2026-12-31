@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { PERMISSIONS } from '@/lib/roles'
@@ -54,6 +54,7 @@ const initialValues = {
 function UserCreatePage() {
   const { t } = useTranslation('users')
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
 
   const form = useForm<UserCreateFormType>({
@@ -66,6 +67,8 @@ function UserCreatePage() {
   const { mutate, isPending } = useMutation({
     mutationFn: createUser,
     onSuccess: (data) => {
+      // Or the list would show without it for a few seconds
+      queryClient.invalidateQueries({ queryKey: ['users'] })
       form.reset()
       toast.success(t('toast.created'))
       navigate({ to: '/users/$userId', params: { userId: String(data.id) } })

@@ -40,7 +40,7 @@ export function LanguagesScreen() {
   const { languageLabel } = useLabels()
   const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
-  const { dialog: confirmDialog, confirm } = useConfirmDialog()
+  const { dialog: confirmDialog, confirm, confirmDelete } = useConfirmDialog()
   const [dialog, setDialog] = useState<DialogState>({
     open: false,
     mode: 'create',
@@ -124,19 +124,10 @@ export function LanguagesScreen() {
   }
 
   const handleDelete = async (language: CatalogLanguage) => {
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">
-            {languageLabel(language.code)}
-          </strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: languageLabel(language.code),
     })
     if (confirmed) remove(language.code)
   }

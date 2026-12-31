@@ -1,6 +1,5 @@
-import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -14,6 +13,8 @@ import { useAuth } from '@/context/auth-context'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { useListDelete } from '@/hooks/use-list-delete'
+import { useLoadError } from '@/hooks/use-load-error'
 import { ApiError } from '@/lib/api-client'
 import { PERMISSIONS } from '@/lib/roles'
 import { DataTable } from '../common/data-table'
@@ -31,10 +32,9 @@ export function DiscountsScreen() {
   const { t } = useTranslation(['discounts', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
   const apiErrorMessage = useApiErrorMessage()
   const search: DiscountsPageSearchType = useSearch({ strict: false })
-  const { dialog, confirm } = useConfirmDialog()
+  const { dialog, confirmDelete, explain } = useConfirmDialog()
 
   const {
     data: discounts,
@@ -47,15 +47,7 @@ export function DiscountsScreen() {
     'updatedAt',
   ])
 
-  const changeSearch = (next: DiscountsPageSearchType) =>
-    navigate({ to: '/discounts', search: next as never })
-
-  // A 401 signs the user out in lib/api-client.ts
-  useEffect(() => {
-    if (error) {
-      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-    }
-  }, [error])
+  useLoadError(error, (message) => t('toast.loadFailed', { message }))
 
   // Also after an error, such as a discount that someone else deleted
   const refresh = () =>
@@ -72,32 +64,22 @@ export function DiscountsScreen() {
   })
 
   const sayWhyNot = () =>
-    confirm({
-      title: t('cannotDelete.title'),
-      description: t('cannotDelete.description'),
-      confirmText: t('common:dialog.ok'),
-      hideCancel: true,
-    })
+    explain(t('cannotDelete.title'), t('cannotDelete.description'))
 
-  const { mutate: remove } = useMutation({
-    mutationFn: deleteDiscount,
-    onSuccess: () => {
-      toast.success(t('toast.deleted'))
-      // The last discount of a page leaves it empty
-      const page = search._page ?? 1
-      if (page > 1 && discounts?.data.length === 1) {
-        changeSearch({ ...search, _page: page - 1 })
-      }
+  const remove = useListDelete({
+    deleteItem: deleteDiscount,
+    to: '/discounts',
+    search,
+    rowCount: discounts?.data.length,
+    refresh: ['discounts'],
+    deletedText: t('toast.deleted'),
+    toFailedText: (message) => t('toast.deleteFailed', { message }),
+    // Its orders may all be cancelled, which do not count as uses
+    onRefused: (err) => {
+      if (!(err instanceof ApiError) || err.code !== 'has_orders') return false
+      sayWhyNot()
+      return true
     },
-    onError: (err) => {
-      // Its orders may all be cancelled, which do not count as uses
-      if (err instanceof ApiError && err.code === 'has_orders') {
-        sayWhyNot()
-        return
-      }
-      toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
-    },
-    onSettled: refresh,
   })
 
   const handleDelete = async (discount: Discount) => {
@@ -105,17 +87,10 @@ export function DiscountsScreen() {
       await sayWhyNot()
       return
     }
-    const confirmed = await confirm({
+    const confirmed = await confirmDelete({
       title: t('delete.title'),
-      description: (
-        <>
-          {t('delete.description')}
-          <strong className="block font-semibold">{discount.code}</strong>
-        </>
-      ),
-      cancelText: t('common:dialog.cancel'),
-      confirmText: t('common:dialog.delete'),
-      variant: 'destructive',
+      description: t('delete.description'),
+      name: discount.code,
     })
     if (confirmed) remove(discount.id)
   }
