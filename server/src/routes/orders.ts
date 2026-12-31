@@ -2,14 +2,14 @@ import { Hono } from 'hono'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { requirePermission } from '../auth/middleware'
-import { invalidFields, notFound } from '../lib/responses'
+import { langQuery } from '../lib/fields'
+import { notFound, refuse } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { deleteOrder, setStatus, settlePayment } from '../orders/actions'
 import { createOrder } from '../orders/create'
 import { editOrder } from '../orders/edit'
 import {
   createOrderBody,
-  langQuery,
   paymentBody,
   returnBody,
   statusBody,
@@ -18,20 +18,10 @@ import {
 import { listFilters, listOrders, listQuery } from '../orders/list'
 import { orderDetails } from '../orders/read'
 import { returnItems } from '../orders/returns'
-import type { Context } from 'hono'
-import type { OrderRefusal } from '../orders/refusals'
 import type { AppEnv } from '../types'
 
 // Only the requests and the responses. What happens to an order is in
 // src/orders.
-
-const refuse = (c: Context, refusal: OrderRefusal) => {
-  if (refusal.error === 'not_found') return notFound(c)
-  if (refusal.error === 'invalid_request') {
-    return invalidFields(c, refusal.fields)
-  }
-  return c.json(refusal, 409)
-}
 
 export const ordersRoutes = new Hono<AppEnv>()
 

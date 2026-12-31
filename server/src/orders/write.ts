@@ -27,7 +27,7 @@ export const insertItems = (
     const { names, sku, color, size, price } = variants.get(variantId)!
     return { variantId, names, sku, color, size, price, quantity }
   })
-  // The columns in the order of the schema, as in routes/products.ts. ->
+  // The columns in the order of the schema, as in products/write.ts. ->
   // keeps the names JSON.
   return db
     .insert(orderItems)

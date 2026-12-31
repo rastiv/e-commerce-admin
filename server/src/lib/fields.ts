@@ -20,5 +20,9 @@ export const optionalText = z
 // that the language exists.
 export const languageCode = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
 
+// The language the names are shown in. Without one, the default language. One
+// with no translations shows the default too.
+export const langQuery = z.object({ lang: languageCode.optional() })
+
 // Money, in whole cents, up to 100,000.00
 export const cents = z.number().int().min(0).max(10_000_000)

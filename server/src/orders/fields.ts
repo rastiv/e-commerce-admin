@@ -6,7 +6,7 @@ import {
   PAYMENT_STATUS_FILTERS,
 } from 'shopdesk-shared/orders'
 import { addressFields } from '../customers/fields'
-import { email, languageCode } from '../lib/fields'
+import { email } from '../lib/fields'
 import { pageQuery, sortQuery } from '../lib/list'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -145,5 +145,3 @@ export const orderListQuery = <TKey extends string>(
     from: z.iso.datetime().optional(),
     to: z.iso.datetime().optional(),
   })
-
-export const langQuery = z.object({ lang: languageCode.optional() })
