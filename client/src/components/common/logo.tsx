@@ -1,4 +1,8 @@
+import { Link } from '@tanstack/react-router'
+import { useAuth } from '@/context/auth-context'
+import { useChangeRole } from '@/hooks/use-change-role'
 import { cn } from '@/lib/utils'
+import type { MouseEvent } from 'react'
 
 // The tile's orange, the same in both themes. Text in the brand color uses
 // --brand from styles.css instead, which is lighter in the dark theme.
@@ -8,13 +12,33 @@ type LogoProps = {
   className?: string
 }
 
-// The Shopdesk logo: the icon and the name side by side
+// The Shopdesk logo: the icon and the name side by side. It leads to the
+// landing page. That one sends a signed-in visitor back to the dashboard, so
+// for them a click ends the session first, as "Change role" does.
 export function Logo({ className }: LogoProps) {
+  const { currentUser } = useAuth()
+  const { changeRole } = useChangeRole()
+
+  const handleClick = (event: MouseEvent) => {
+    // Opening it in a new tab stays with the browser
+    const isPlain = !event.ctrlKey && !event.metaKey && !event.shiftKey
+    if (!currentUser || !isPlain) return
+    event.preventDefault()
+    changeRole()
+  }
+
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <Link
+      to="/"
+      onClick={handleClick}
+      className={cn(
+        'focus-visible:ring-ring/50 flex w-fit items-center gap-2 rounded-md outline-none focus-visible:ring-[3px]',
+        className,
+      )}
+    >
       <LogoIcon size={32} />
       <LogoText className="text-2xl" />
-    </div>
+    </Link>
   )
 }
 
@@ -25,9 +49,9 @@ type LogoTextProps = {
 // "shop" in the text color and "desk" in the brand color
 export function LogoText({ className }: LogoTextProps) {
   return (
-    <span className={cn('leading-none tracking-tight', className)}>
-      <span className="font-medium">shop</span>
-      <span className="text-brand font-extrabold">desk</span>
+    <span className={cn('leading-none font-medium tracking-tight', className)}>
+      shop
+      <span className="text-brand">desk</span>
     </span>
   )
 }

@@ -21,6 +21,10 @@ import { useProductsTableColumns } from './use-products-table-columns'
 import type { Product } from '@/types/product'
 import type { ProductsPageSearchType } from '@/types/search'
 
+// Another name than before, as the columns changed: a saved choice of the old
+// ones would show the brand to those who never chose it
+const TABLE_NAME = 'products-2'
+
 export function ProductsScreen() {
   const { t } = useTranslation(['products', 'common'])
   const queryClient = useQueryClient()
@@ -37,9 +41,9 @@ export function ProductsScreen() {
     error,
   } = useQuery(productsQueryOptions(search, lang))
 
-  const { get: getExcludedColumns } = useExcludedTableColumns('products', [
+  const { get: getExcludedColumns } = useExcludedTableColumns(TABLE_NAME, [
+    'brand',
     'audience',
-    'variants',
     'createdAt',
     'updatedAt',
   ])
@@ -110,7 +114,7 @@ export function ProductsScreen() {
 
       <DataTable
         data={products?.data ?? []}
-        tableName="products"
+        tableName={TABLE_NAME}
         total={products?.total ?? 0}
         routerKey="/products"
         filterComponent={TableSearch}
@@ -126,7 +130,7 @@ export function ProductsScreen() {
         sortableColumns={{
           id: t('columns.id'),
           name: t('columns.name'),
-          brand: t('filters.brand'),
+          brand: t('columns.brand'),
           price: t('columns.price'),
           stock: t('columns.stock'),
           createdAt: t('columns.createdAt'),

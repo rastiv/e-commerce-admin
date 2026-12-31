@@ -268,5 +268,6 @@
     "status_not_allowed": "The order can no longer be changed to this status.",
     "return_expired": "The time for a return is over.",
     "nothing_due": "There is nothing to pay or to refund."
-  }
+  },
+  "number": "No. {{id}}"
 }

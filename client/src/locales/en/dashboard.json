@@ -40,5 +40,7 @@
     "lowStock": "Low stock"
   },
   "loadFailed": "The sales could not be loaded. {{message}}",
-  "retry": "Try again"
+  "retry": "Try again",
+  "byPieces": "By pieces",
+  "byAmount": "By amount"
 }

@@ -12,6 +12,7 @@
     "createdAt": "Дата",
     "status": "Статус",
     "payment": "Плащане",
+    "paymentMethod": "Начин на плащане",
     "itemCount": "Бройки",
     "total": "Сума",
     "updatedAt": "Обновена"
@@ -87,7 +88,9 @@
     "owed": "За връщане",
     "settled": "Няма суми за уреждане",
     "returnUntil": "Може да се върне до {{date}}",
-    "returnOver": "Срокът за връщане изтече на {{date}}"
+    "returnOver": "Срокът за връщане изтече на {{date}}",
+    "pieces_one": "{{count, number}} брой",
+    "pieces_other": "{{count, number}} броя"
   },
   "next": {
     "processing": "Приеми",

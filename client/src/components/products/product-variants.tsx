@@ -31,68 +31,11 @@ export function ColorSwatch({
   )
 }
 
-// The colors and the sizes a product comes in. One that is sold out is
-// faded, and a size is also crossed out.
-export function ProductOptions({ product }: { product: Product }) {
-  const { t } = useTranslation('products')
-  const { colorLabel } = useLabels()
-  const { colors, sizes, isColorInStock, isSizeInStock } = groupVariants(
-    product.variants,
-  )
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      {colors[0] !== null && (
-        <ul className="flex flex-wrap gap-1.5">
-          {colors.map((color) => {
-            if (!color) return null
-            const label = isColorInStock(color)
-              ? colorLabel(color)
-              : t('soldOutOption', { option: colorLabel(color) })
-            return (
-              <li key={color} title={label} className="flex">
-                <ColorSwatch
-                  color={color}
-                  className={isColorInStock(color) ? '' : 'opacity-30'}
-                />
-                <span className="sr-only">{label}</span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      {sizes[0] !== null && (
-        <ul
-          title={sizes.join(', ')}
-          className="text-xs max-md:whitespace-normal md:max-w-60 md:truncate"
-        >
-          {sizes.map((size) =>
-            isSizeInStock(size) ? (
-              <li key={size} className="mr-1.5 inline-block">
-                {size}
-              </li>
-            ) : (
-              <li
-                key={size}
-                title={t('soldOutOption', { option: size })}
-                className="text-muted-foreground mr-1.5 inline-block line-through opacity-60"
-              >
-                {size}
-                <span className="sr-only"> ({t('stock.soldOut')})</span>
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-      {colors[0] === null && sizes[0] === null && (
-        <span className="text-muted-foreground">–</span>
-      )}
-    </div>
-  )
-}
-
 // The text of a cell that opens more about the variants
-function CellPopoverTrigger({ ...props }: ComponentProps<typeof Button>) {
+function CellPopoverTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof Button>) {
   return (
     <PopoverTrigger
       render={
@@ -100,11 +43,89 @@ function CellPopoverTrigger({ ...props }: ComponentProps<typeof Button>) {
           variant="ghost"
           size="sm"
           // As tall as a line of text, to sit level with the other cells
-          className="-mx-2 h-5 max-w-56 px-2 font-normal underline decoration-dotted underline-offset-4"
+          className={cn(
+            '-mx-2 h-5 max-w-56 px-2 font-normal underline decoration-dotted underline-offset-4',
+            className,
+          )}
           {...props}
         />
       }
     />
+  )
+}
+
+// The colors and the sizes a product comes in, behind a click. One that is sold
+// out is faded, and a size is also crossed out. A product with neither says
+// so.
+export function ProductOptions({ product }: { product: Product }) {
+  const { t } = useTranslation('products')
+  const { colorLabel } = useLabels()
+  const { colors, sizes, isColorInStock, isSizeInStock } = groupVariants(
+    product.variants,
+  )
+  if (colors[0] === null && sizes[0] === null) {
+    return (
+      <span className="text-xs text-red-600 dark:text-red-400">
+        {t('variants.none')}
+      </span>
+    )
+  }
+
+  return (
+    <Popover>
+      <CellPopoverTrigger className="text-muted-foreground text-xs">
+        {t('variants.label')}
+        <span className="sr-only">
+          {t('variants.show', { name: product.name })}
+        </span>
+      </CellPopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="flex w-auto max-w-72 flex-col gap-3 text-sm"
+      >
+        <p className="font-medium">{t('variants.title')}</p>
+        {colors[0] !== null && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {colors.map(
+              (color) =>
+                color && (
+                  <li
+                    key={color}
+                    className={cn(
+                      'flex items-center gap-2',
+                      !isColorInStock(color) && 'opacity-40',
+                    )}
+                  >
+                    <ColorSwatch color={color} />
+                    {colorLabel(color)}
+                    {!isColorInStock(color) && (
+                      <span className="sr-only"> ({t('stock.soldOut')})</span>
+                    )}
+                  </li>
+                ),
+            )}
+          </ul>
+        )}
+        {sizes[0] !== null && (
+          <ul className="flex flex-wrap gap-x-3 gap-y-1">
+            {sizes.map((size) =>
+              isSizeInStock(size) ? (
+                <li key={size}>{size}</li>
+              ) : (
+                <li
+                  key={size}
+                  title={t('stock.soldOut')}
+                  className="text-muted-foreground line-through opacity-60"
+                >
+                  {size}
+                  <span className="sr-only"> ({t('stock.soldOut')})</span>
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+      </PopoverContent>
+    </Popover>
   )
 }
 

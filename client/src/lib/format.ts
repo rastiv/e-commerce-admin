@@ -35,6 +35,7 @@ export function createFormatters(language: Language) {
     year: 'numeric',
   })
   const number = new Intl.NumberFormat(locale)
+  const relative = new Intl.RelativeTimeFormat(locale)
 
   // Show a value that is not a valid date as it is, so one bad record
   // does not break the whole table
@@ -61,6 +62,20 @@ export function createFormatters(language: Language) {
     formatMonth: (value: Date) => month.format(value).slice(0, 3),
     formatMonthYear: (value: Date) => monthYear.format(value),
     formatNumber: (value: number) => number.format(value),
+    // How long ago a moment was, such as "4 days ago", in whole units
+    formatAgo: (value: string, now = new Date()) => {
+      const minutes = Math.max(
+        Math.floor((now.getTime() - new Date(value).getTime()) / 60_000),
+        0,
+      )
+      const days = Math.floor(minutes / 1440)
+      if (days >= 60) return relative.format(-Math.floor(days / 30), 'month')
+      if (days > 0) return relative.format(-days, 'day')
+      if (minutes >= 60) {
+        return relative.format(-Math.floor(minutes / 60), 'hour')
+      }
+      return relative.format(-minutes, 'minute')
+    },
   }
 }
 

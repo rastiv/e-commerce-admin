@@ -80,7 +80,9 @@
     "guestAddress": "A guest has no saved addresses. The delivery address is in each order.",
     "consentSince": "Agreed on {{date}}",
     "noConsent": "Has not agreed to get advertising. Only the customer can agree, in the shop.",
-    "withdraw": "Withdraw consent"
+    "withdraw": "Withdraw consent",
+    "ordersTotal": "{{count, number}} in all",
+    "addressCount": "{{count, number}} of {{max, number}}"
   },
   "withdraw": {
     "title": "Withdraw the consent?",

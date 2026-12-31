@@ -36,9 +36,7 @@
     "updatedAt": "Обновена"
   },
   "filters": {
-    "search": "Код или описание…",
-    "show_one": "Покажи {{count, number}} отстъпка",
-    "show_other": "Покажи {{count, number}} отстъпки"
+    "search": "Код или описание…"
   },
   "fields": {
     "code": "Код",

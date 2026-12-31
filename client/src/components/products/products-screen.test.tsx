@@ -149,12 +149,13 @@ const productRequests = () =>
   api.get.mock.calls.filter(([path]) => path === '/products')
 
 describe('ProductsScreen', () => {
-  it('shows the price in euros, the categories and the status', async () => {
+  it('shows the price in euros, the category and the status', async () => {
     await renderScreen()
     const tempo = rowOf(TEMPO.name)
     expect(tempo.getByText('€129.90')).toBeTruthy()
-    expect(tempo.getByText('Running, Trail running')).toBeTruthy()
-    expect(tempo.getByText('Swiftmark')).toBeTruthy()
+    // Only the main category
+    expect(tempo.getByText('Shoes')).toBeTruthy()
+    expect(tempo.queryByText(/Trail running/)).toBeNull()
     expect(tempo.getByText('Active')).toBeTruthy()
 
     const band = rowOf(BAND.name)
@@ -168,13 +169,15 @@ describe('ProductsScreen', () => {
     const headers = screen
       .getAllByRole('columnheader')
       .map((header) => header.textContent)
-    // After the category, and with the colors and sizes hidden at first
-    expect(headers.slice(0, 5)).toEqual([
+    // The brand, the audience and the dates are hidden at first
+    expect(headers.slice(0, 7)).toEqual([
       'ID',
       'Product',
       'Category',
       'SKU',
       'Price',
+      'Stock',
+      'Status',
     ])
     const trigger = rowOf(TEMPO.name).getByRole('button', {
       name: /show the skus/i,
@@ -196,13 +199,46 @@ describe('ProductsScreen', () => {
     expect(band.queryByRole('button', { name: /show the skus/i })).toBeNull()
   })
 
-  it('lists the colors and sizes, and marks the ones that are sold out', async () => {
-    window.localStorage.setItem('tableColumns', '{"products":[]}')
+  it('has the other columns in their places once they are chosen', async () => {
+    window.localStorage.setItem('tableColumns', '{"products-2":[]}')
     await renderScreen()
-    const items = rowOf(TEMPO.name)
-      .getAllByRole('listitem')
-      .map((item) => item.textContent)
-    expect(items).toEqual(['Red', 'Navy (sold out)', '42', '43 (Sold out)'])
+    expect(
+      screen
+        .getAllByRole('columnheader')
+        .slice(0, 11)
+        .map((header) => header.textContent),
+    ).toEqual([
+      'ID',
+      'Product',
+      'Category',
+      'Brand',
+      'SKU',
+      'For',
+      'Price',
+      'Stock',
+      'Status',
+      'Created at',
+      'Updated at',
+    ])
+    expect(rowOf(TEMPO.name).getByText('Swiftmark')).toBeTruthy()
+  })
+
+  it('lists the colors and sizes on a click, and marks the ones that are sold out', async () => {
+    await renderScreen()
+    fireEvent.click(
+      rowOf(TEMPO.name).getByRole('button', { name: /show the variants/i }),
+    )
+    const popup = (await screen.findByText('Colors and sizes')).parentElement!
+    expect(
+      within(popup)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Red', 'Navy (Sold out)', '42', '43 (Sold out)'])
+    // It comes in no colors and no sizes
+    expect(rowOf(BAND.name).getByText('No variants')).toBeTruthy()
+    expect(
+      rowOf(BAND.name).queryByRole('button', { name: /show the variants/i }),
+    ).toBeNull()
   })
 
   it('opens the stock by color and size', async () => {

@@ -30,8 +30,8 @@ export function useOrdersTableActions(onDelete: (order: Order) => void) {
           render={
             <Button
               variant="ghost"
-              // Level with the first line of the row
-              className="data-popup-open:bg-muted text-muted-foreground -mt-1 flex size-8"
+              // On a phone, level with the first line of the row
+              className="data-popup-open:bg-muted text-muted-foreground flex size-8 max-md:-mt-1"
               size="icon"
             />
           }

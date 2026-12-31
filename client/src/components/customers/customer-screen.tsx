@@ -6,9 +6,21 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { useNavigate, useParams, useRouter } from '@tanstack/react-router'
-import { MapPin, Megaphone, Pencil, ShoppingBag, User } from 'lucide-react'
+import {
+  Ban,
+  Check,
+  MapPin,
+  Megaphone,
+  Pencil,
+  ShoppingBag,
+  User,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { LAPSED_DAYS, VIP_SPENT } from 'shopdesk-shared/customers'
+import {
+  LAPSED_DAYS,
+  MAX_ADDRESSES,
+  VIP_SPENT,
+} from 'shopdesk-shared/customers'
 import { toast } from 'sonner'
 import {
   customerQueryOptions,
@@ -213,11 +225,28 @@ export function CustomerScreen() {
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {canViewOrders && (
-            <SectionCard title={t('columns.orderCount')} icon={ShoppingBag}>
+            <SectionCard
+              title={t('columns.orderCount')}
+              icon={ShoppingBag}
+              aside={
+                orders &&
+                t('page.ordersTotal', { count: orders.pages[0].total })
+              }
+            >
               <CustomerOrders customerId={customer.id} />
             </SectionCard>
           )}
-          <SectionCard title={t('page.addresses')} icon={MapPin}>
+          <SectionCard
+            title={t('page.addresses')}
+            icon={MapPin}
+            aside={
+              registeredAt &&
+              t('page.addressCount', {
+                count: customer.addresses.length,
+                max: MAX_ADDRESSES,
+              })
+            }
+          >
             <CustomerAddresses
               customer={customer}
               canEdit={canEdit}
@@ -230,7 +259,11 @@ export function CustomerScreen() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          <SectionCard title={t('page.details')} icon={User}>
+          <SectionCard
+            title={t('page.details')}
+            icon={User}
+            aside={t('common:number', { id: customer.id })}
+          >
             <dl className="flex flex-col gap-3 text-sm">
               {details.map(({ label, value }) => (
                 <div key={label}>
@@ -240,7 +273,20 @@ export function CustomerScreen() {
               ))}
             </dl>
           </SectionCard>
-          <SectionCard title={t('columns.consent')} icon={Megaphone}>
+          <SectionCard
+            title={t('columns.consent')}
+            icon={Megaphone}
+            aside={
+              <Badge variant="outline" className="text-muted-foreground pl-1">
+                {marketingConsentAt ? (
+                  <Check className="text-green-600 dark:text-green-400" />
+                ) : (
+                  <Ban />
+                )}
+                {t(marketingConsentAt ? 'consent.yes' : 'consent.no')}
+              </Badge>
+            }
+          >
             <div className="flex flex-col items-start gap-3 text-sm">
               {marketingConsentAt ? (
                 <>

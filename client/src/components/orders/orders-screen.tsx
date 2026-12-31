@@ -25,6 +25,10 @@ import {
 import type { Order } from '@/types/order'
 import type { OrdersPageSearchType } from '@/types/search'
 
+// Another name than before the payment method got its own column: a saved
+// choice of the old columns would show it to those who never chose it
+const TABLE_NAME = 'orders-2'
+
 export function OrdersScreen() {
   const { t } = useTranslation(['orders', 'common'])
   const queryClient = useQueryClient()
@@ -39,8 +43,9 @@ export function OrdersScreen() {
     error,
   } = useQuery(ordersQueryOptions(search))
 
-  const { get: getExcludedColumns } = useExcludedTableColumns('orders', [
+  const { get: getExcludedColumns } = useExcludedTableColumns(TABLE_NAME, [
     'updatedAt',
+    'paymentMethod',
   ])
 
   const changeSearch = (next: OrdersPageSearchType) =>
@@ -118,7 +123,7 @@ export function OrdersScreen() {
 
       <DataTable
         data={orders?.data ?? []}
-        tableName="orders"
+        tableName={TABLE_NAME}
         total={orders?.total ?? 0}
         routerKey="/orders"
         filterComponent={TableSearch}

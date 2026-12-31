@@ -4,14 +4,13 @@
   "edit": "Редактиране на продукт",
   "empty": "Няма намерени продукти",
   "moreSkus": "+{{count, number}}",
-  "soldOutOption": "{{option}} (изчерпано)",
   "columns": {
     "id": "ID",
     "name": "Продукт",
     "category": "Категория",
+    "brand": "Марка",
     "sku": "SKU",
     "audience": "За кого",
-    "variants": "Цветове и размери",
     "price": "Цена",
     "stock": "Наличност",
     "status": "Статус",
@@ -25,6 +24,12 @@
     "brand": "Марка",
     "color": "Цвят",
     "categoryHint": "Пишете за подкатегории"
+  },
+  "variants": {
+    "label": "Варианти",
+    "title": "Цветове и размери",
+    "show": "Покажи вариантите на {{name}}",
+    "none": "Без варианти"
   },
   "sku": {
     "title": "SKU по цвят и размер",

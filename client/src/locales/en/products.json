@@ -4,14 +4,13 @@
   "edit": "Edit product",
   "empty": "No products found",
   "moreSkus": "+{{count, number}}",
-  "soldOutOption": "{{option}} (sold out)",
   "columns": {
     "id": "ID",
     "name": "Product",
     "category": "Category",
+    "brand": "Brand",
     "sku": "SKU",
     "audience": "For",
-    "variants": "Colors and sizes",
     "price": "Price",
     "stock": "Stock",
     "status": "Status",
@@ -25,6 +24,12 @@
     "brand": "Brand",
     "color": "Color",
     "categoryHint": "Type to find subcategories"
+  },
+  "variants": {
+    "label": "Variants",
+    "title": "Colors and sizes",
+    "show": "Show the variants of {{name}}",
+    "none": "No variants"
   },
   "sku": {
     "title": "SKU by color and size",

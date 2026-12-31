@@ -42,7 +42,11 @@ export function MobileRow({ name, details, children }: MobileRowProps) {
         <dl className="grid grid-cols-[100px_1fr] items-start gap-x-2 gap-y-1.5 py-2 text-sm whitespace-normal">
           {details.map(({ label, value }) => (
             <div key={label} className="contents">
-              <dt className="text-muted-foreground font-medium">{label}:</dt>
+              {/* Two lines of a long label stay close, and the first one level with
+                  the value */}
+              <dt className="text-muted-foreground pt-0.5 leading-4 font-medium">
+                {label}:
+              </dt>
               <dd>{value}</dd>
             </div>
           ))}

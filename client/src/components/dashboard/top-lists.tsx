@@ -52,7 +52,7 @@ export function TopProducts({ products }: { products: Array<TopProduct> }) {
   const { hasPermission } = useAuth()
   const { formatMoney } = useMoney()
   return (
-    <SectionCard title={t('topProducts')} icon={Trophy}>
+    <SectionCard title={t('topProducts')} icon={Trophy} aside={t('byPieces')}>
       <List>
         {products.map(({ id, name, imageUrl, quantity, sales }) => (
           <Row
@@ -88,7 +88,7 @@ export function TopCustomers({ customers }: { customers: Array<TopCustomer> }) {
   const { hasPermission } = useAuth()
   const { formatMoney } = useMoney()
   return (
-    <SectionCard title={t('topCustomers')} icon={Users}>
+    <SectionCard title={t('topCustomers')} icon={Users} aside={t('byAmount')}>
       <List>
         {customers.map(({ id, firstName, lastName, orderCount, sales }) => {
           const name = `${firstName} ${lastName}`

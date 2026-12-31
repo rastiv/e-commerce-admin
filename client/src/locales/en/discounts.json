@@ -36,9 +36,7 @@
     "updatedAt": "Updated"
   },
   "filters": {
-    "search": "Code or description…",
-    "show_one": "Show {{count, number}} discount",
-    "show_other": "Show {{count, number}} discounts"
+    "search": "Code or description…"
   },
   "fields": {
     "code": "Code",

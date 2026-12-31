@@ -32,6 +32,12 @@ const completedAt = (order: OrderDetails) =>
         .reduce((a, b) => (a > b ? a : b), order.returnUntil)
     : null
 
+// When the last step was
+export const lastStepAt = (order: OrderDetails) =>
+  [...order.events.map(({ createdAt }) => createdAt), completedAt(order)]
+    .filter((at) => at !== null)
+    .reduce((a, b) => (a > b ? a : b), order.createdAt)
+
 function EventDetails({
   event: { type, details },
   order,

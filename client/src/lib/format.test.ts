@@ -80,4 +80,16 @@ describe('the numbers of the dashboard', () => {
     expect(en.formatMonth(september)).toBe('Sep')
     expect(bg.formatMonth(september)).toBe('сеп')
   })
+
+  it('tells how long ago a moment was, in whole units', () => {
+    const { formatAgo } = createFormatters('en')
+    const now = new Date('2026-12-31T12:00:00.000Z')
+    expect(formatAgo('2026-12-31T11:58:30.000Z', now)).toBe('1 minute ago')
+    expect(formatAgo('2026-12-31T06:30:00.000Z', now)).toBe('5 hours ago')
+    expect(formatAgo('2026-12-27T11:48:00.000Z', now)).toBe('4 days ago')
+    expect(formatAgo('2026-09-30T12:00:00.000Z', now)).toBe('3 months ago')
+    expect(
+      createFormatters('bg').formatAgo('2026-12-27T11:48:00.000Z', now),
+    ).toBe('преди 4 дни')
+  })
 })
