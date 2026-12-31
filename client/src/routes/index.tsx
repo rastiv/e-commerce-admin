@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import {
+  BookOpen,
   Briefcase,
   Calculator,
+  CodeXml,
   KeyRound,
   Languages,
   LoaderCircleIcon,
@@ -11,12 +13,13 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { I18nextProvider, useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useLabels } from '@/hooks/use-labels'
+import { englishI18n } from '@/lib/i18n'
 import { PERMISSIONS, ROLE_IDS, ROLE_PERMISSIONS } from '@/lib/roles'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -26,7 +29,6 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Logo } from '@/components/common/logo'
-import { LanguageSwitcher } from '@/components/common/language-switcher'
 import { ThemeSwitcher } from '@/components/common/theme-switcher'
 import type { Role } from '@/lib/roles'
 
@@ -38,21 +40,52 @@ export const Route = createFileRoute('/')({
       throw redirect({ to: '/dashboard' })
     }
   },
-  component: LandingPage,
+  // Only in English, whatever the language of the panel. The provider covers
+  // the shared texts, such as the names of the roles and the error messages.
+  component: () => (
+    <I18nextProvider i18n={englishI18n}>
+      <LandingPage />
+    </I18nextProvider>
+  ),
 })
 
-const ROLE_ICONS: Record<Role, React.ComponentType<{ className?: string }>> = {
-  administrator: ShieldCheck,
-  manager: Briefcase,
-  moderator: Wrench,
-  accountant: Calculator,
+const ROLE_CARDS: Record<
+  Role,
+  { icon: React.ComponentType<{ className?: string }>; text: string }
+> = {
+  administrator: {
+    icon: ShieldCheck,
+    text: 'Full access, including the users, the settings and the languages of the catalog.',
+  },
+  manager: {
+    icon: Briefcase,
+    text: 'Runs the shop: products, orders, payments, customers and discounts. Can view the users and the settings.',
+  },
+  moderator: {
+    icon: Wrench,
+    text: 'Handles products, orders and returns, but not the money. Can view the customers.',
+  },
+  accountant: {
+    icon: Calculator,
+    text: 'Settles payments and refunds, and exports them with the VAT. Can view the orders and the customers.',
+  },
 }
 
 const FEATURES = [
-  { key: 'session', icon: KeyRound },
-  { key: 'permissions', icon: ServerCog },
-  { key: 'languages', icon: Languages },
-] as const
+  { text: 'Real server sessions', icon: KeyRound },
+  { text: 'Permissions checked on every request', icon: ServerCog },
+  { text: 'Panel in English and Bulgarian', icon: Languages },
+]
+
+const LINKS = [
+  // A page of its own, outside the router
+  { text: 'API documentation', href: '/docs', icon: BookOpen },
+  {
+    text: 'Source code',
+    href: 'https://github.com/rastiv/shopdesk',
+    icon: CodeXml,
+  },
+]
 
 const PERMISSION_TOTAL = Object.keys(PERMISSIONS).length
 
@@ -60,11 +93,8 @@ const PERMISSION_TOTAL = Object.keys(PERMISSIONS).length
 // the visitor in as the demo account of one role, and the server then
 // checks every request against that role's permissions.
 function LandingPage() {
-  const { t, i18n } = useTranslation(['auth', 'common'])
+  const { t } = useTranslation()
   const { roleLabel } = useLabels()
-  // A role in the middle of a sentence, such as "Sign in as manager"
-  const roleInText = (role: string) =>
-    roleLabel(role).toLocaleLowerCase(i18n.resolvedLanguage)
   const { signIn } = useAuth()
   const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
@@ -75,7 +105,7 @@ function LandingPage() {
     try {
       await signIn(role)
     } catch (error) {
-      toast(t('common:error.title'), { description: apiErrorMessage(error) })
+      toast(t('error.title'), { description: apiErrorMessage(error) })
       setPendingRole(null)
       return
     }
@@ -85,35 +115,46 @@ function LandingPage() {
   }
 
   return (
-    <div className="bg-muted/50 flex min-h-svh flex-col">
+    <div lang="en" className="bg-muted/50 flex min-h-svh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-6">
         <Logo />
-        <div className="flex items-center gap-1">
-          <LanguageSwitcher />
-          <ThemeSwitcher />
-        </div>
+        <ThemeSwitcher />
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 md:px-6 md:py-16">
         <section className="flex flex-col items-center gap-6 text-center">
           <p className="bg-background text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
             <span aria-hidden="true" className="bg-brand size-2 rounded-full" />
-            {t('landing.badge')}
+            Live demo · no sign-up needed
           </p>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance md:text-5xl">
-            {t('landing.title')}
+            An admin panel for an online shop
           </h1>
           <p className="text-muted-foreground max-w-2xl text-lg text-balance">
-            {t('landing.intro')}
+            The back office of a shop for sports shoes and clothing: the
+            catalog, orders, payments, customers and discounts, with a dashboard
+            of the sales.
           </p>
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm">
-            {FEATURES.map(({ key, icon: Icon }) => (
-              <li key={key} className="flex items-center gap-2">
+            {FEATURES.map(({ text, icon: Icon }) => (
+              <li key={text} className="flex items-center gap-2">
                 <Icon aria-hidden="true" className="text-brand size-4" />
-                {t(`landing.features.${key}`)}
+                {text}
               </li>
             ))}
           </ul>
+          <div className="flex flex-wrap justify-center gap-3">
+            {LINKS.map(({ text, href, icon: Icon }) => (
+              <a
+                key={href}
+                href={href}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                <Icon aria-hidden="true" />
+                {text}
+              </a>
+            ))}
+          </div>
         </section>
 
         <section aria-labelledby="choose-role" className="flex flex-col gap-6">
@@ -122,15 +163,17 @@ function LandingPage() {
               id="choose-role"
               className="text-2xl font-semibold tracking-tight"
             >
-              {t('landing.chooseRole')}
+              Choose a role
             </h2>
             <p className="text-muted-foreground mx-auto max-w-2xl text-balance">
-              {t('landing.rbac')}
+              Each button signs you in as the demo account of that role. The
+              server checks every request against the role's permissions, so
+              each role sees and can do different things.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ROLE_IDS.map((role) => {
-              const Icon = ROLE_ICONS[role]
+              const { icon: Icon, text } = ROLE_CARDS[role]
               const count = ROLE_PERMISSIONS[role].length
               return (
                 <Card key={role} className="transition-shadow hover:shadow-md">
@@ -141,16 +184,11 @@ function LandingPage() {
                       <Icon aria-hidden="true" className="size-5" />
                     </span>
                     <CardTitle className="text-lg">{roleLabel(role)}</CardTitle>
-                    <CardDescription>
-                      {t(`landing.roles.${role}`)}
-                    </CardDescription>
+                    <CardDescription>{text}</CardDescription>
                   </CardHeader>
                   <CardContent className="flex flex-col gap-2">
                     <p className="text-muted-foreground text-sm">
-                      {t('landing.permissionShare', {
-                        granted: count,
-                        total: PERMISSION_TOTAL,
-                      })}
+                      Permissions: {count} of {PERMISSION_TOTAL}
                     </p>
                     <div
                       aria-hidden="true"
@@ -173,7 +211,7 @@ function LandingPage() {
                       {pendingRole === role && (
                         <LoaderCircleIcon className="animate-spin" />
                       )}
-                      {t('landing.signIn', { role: roleInText(role) })}
+                      Sign in as {roleLabel(role).toLowerCase()}
                     </Button>
                   </CardFooter>
                 </Card>
@@ -184,7 +222,9 @@ function LandingPage() {
       </main>
 
       <footer className="text-muted-foreground mx-auto max-w-3xl px-4 pb-8 text-center text-sm text-balance">
-        {t('landing.shared')}
+        All visitors share the demo data, so you may see what others changed. It
+        is put back every night. All names, brands and contact details are made
+        up.
       </footer>
     </div>
   )
