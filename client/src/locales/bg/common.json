@@ -109,7 +109,6 @@
     "sortAscending": "Възходящо сортиране",
     "sortDescending": "Низходящо сортиране",
     "search": "Търсене...",
-    "resetFilters": "Изчисти филтрите",
     "openMenu": "Отвори менюто",
     "items_one": "{{count, number}} запис",
     "items_other": "{{count, number}} записа",

@@ -151,8 +151,11 @@ export function DataTable<TData extends RowData>({
                       key={column.id}
                       checked={column.getIsVisible()}
                       onCheckedChange={(value) => {
-                        setExcludedColumns(column.id, !!value)
-                        column.toggleVisibility(!!value)
+                        const next = { ...columnVisibility, [column.id]: value }
+                        setColumnVisibility(next)
+                        setExcludedColumns(
+                          Object.keys(next).filter((key) => !next[key]),
+                        )
                       }}
                     >
                       {name}

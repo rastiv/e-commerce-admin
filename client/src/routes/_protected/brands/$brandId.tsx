@@ -10,14 +10,18 @@ export const Route = createFileRoute('/_protected/brands/$brandId')({
       throw redirect({ to: '/unauthorized' })
     }
   },
+  // Always loaded anew: the form keeps the values it opens with, and saving
+  // sends them all
+  gcTime: 0,
   loader: async ({ params, context: { queryClient } }) => {
     const { brandId } = params
     if (!brandId) {
       throw redirect({ to: '/brands' })
     }
-    const brand = await queryClient.ensureQueryData(
-      brandQueryOptions(Number(brandId)),
-    )
+    const brand = await queryClient.fetchQuery({
+      ...brandQueryOptions(Number(brandId)),
+      staleTime: 0,
+    })
     return {
       crumbs: [
         {

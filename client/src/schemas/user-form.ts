@@ -1,18 +1,22 @@
 import * as z from 'zod'
 import { translationKey } from '@/lib/i18n'
+import { email, optionalText, personName } from './fields'
 
+// The same rules as the API's, in server/src/users/fields.ts, checked first
+// here to show the messages next to the fields
 export const userBaseSchema = z.object({
-  email: z.email(translationKey('validation.email')),
-  firstName: z.string().min(2, translationKey('validation.nameTooShort')),
-  lastName: z.string().min(2, translationKey('validation.nameTooShort')),
-  address: z.string().optional(),
-  phone: z.string().optional(),
+  email,
+  firstName: personName,
+  lastName: personName,
+  address: optionalText.optional(),
+  phone: optionalText.optional(),
   role: z.string().min(1, translationKey('validation.roleRequired')),
   avatar: z.string().optional(),
   isActive: z.boolean(),
   password: z
     .string()
     .min(8, translationKey('validation.passwordTooShort'))
+    .max(1024, translationKey('validation.tooLong'))
     .refine((password) => /[A-Z]/.test(password), {
       error: translationKey('validation.passwordUppercase'),
     })

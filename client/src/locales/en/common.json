@@ -109,7 +109,6 @@
     "sortAscending": "Sort ascending",
     "sortDescending": "Sort descending",
     "search": "Search...",
-    "resetFilters": "Reset filters",
     "openMenu": "Open menu",
     "items_one": "{{count, number}} item",
     "items_other": "{{count, number}} items",

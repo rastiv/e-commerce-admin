@@ -3,6 +3,9 @@
   "create": "Create user",
   "edit": "Edit user",
   "empty": "No users available",
+  "filters": {
+    "search": "Name or email…"
+  },
   "columns": {
     "id": "ID",
     "name": "Name",
