@@ -107,6 +107,27 @@ describe('AuthProvider', () => {
     })
   })
 
+  it('shows the landing page in English, and leaves the panel in its language', async () => {
+    await i18n.changeLanguage('bg')
+    const router = renderApp()
+
+    const button = await screen.findByRole(
+      'button',
+      { name: 'Sign in as administrator' },
+      FIRST_PAGE,
+    )
+    expect(screen.queryByRole('button', { name: /language|език/i })).toBeNull()
+    expect(document.body.textContent).not.toMatch(/[а-я]/i)
+
+    fireEvent.click(button)
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/dashboard')
+    })
+    // By title, as a search by role is slow in a whole page
+    await screen.findByTitle('Смяна на езика', {}, { timeout: 10000 })
+    expect(i18n.resolvedLanguage).toBe('bg')
+  }, 15000)
+
   it('greets the visitor only until they leave the dashboard', async () => {
     const router = renderApp()
     fireEvent.click(
