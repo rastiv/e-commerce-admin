@@ -8,7 +8,6 @@ import type enCommon from '@/locales/en/common.json'
 import type enUsers from '@/locales/en/users.json'
 
 type RoleKey = `roles.${keyof typeof enUsers.roles}`
-type PermissionKey = `permissions.${keyof typeof enUsers.permissions}`
 type AvatarKey = `avatars.${keyof typeof enCommon.avatars}`
 type AudienceKey = `audiences.${keyof typeof enCommon.audiences}`
 type ColorKey = `colors.${keyof typeof enCommon.colors}`
@@ -88,10 +87,6 @@ export function useLabels() {
   return {
     roleLabel: (role: string) =>
       t(`roles.${role}` as RoleKey, { defaultValue: role }),
-    permissionLabel: (permission: string) =>
-      t(`permissions.${permission}` as PermissionKey, {
-        defaultValue: permission,
-      }),
     avatarLabel: (avatar: string) =>
       t(`common:avatars.${avatar}` as `common:${AvatarKey}`, {
         defaultValue: avatar,

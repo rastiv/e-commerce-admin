@@ -1,15 +1,11 @@
-import { useId } from 'react'
-import { useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { ROLES, permissionsFor } from '@/lib/roles'
+import { ROLES } from '@/lib/roles'
 import { useLabels } from '@/hooks/use-labels'
 import { avatars } from '../common/avatar'
 import { CMInput } from '../common/cm-input'
 import { CMSelect } from '../common/cm-select'
 import { CMAvatarPicker } from '../common/cm-avatar-picker'
 import { CMSwitchBox } from '../common/cm-switch-box'
-import { Badge } from '../ui/badge'
-import type { UserForm } from '@/types/user'
 
 type UserFormProps = {
   isEditMode?: boolean
@@ -27,7 +23,7 @@ export function UserForm({
   isOwnAccount = false,
 }: UserFormProps) {
   const { t } = useTranslation(['users', 'common'])
-  const { roleLabel, permissionLabel, avatarLabel } = useLabels()
+  const { roleLabel, avatarLabel } = useLabels()
 
   const rolesData = Object.values(ROLES).map((value) => ({
     value,
@@ -37,11 +33,6 @@ export function UserForm({
     value,
     label: avatarLabel(value),
   }))
-
-  // Shown, not edited: the API derives the permissions from the role
-  const role = useWatch<UserForm, 'role'>({ name: 'role' })
-  const rolePermissions = permissionsFor(role)
-  const permissionsId = useId()
 
   // The API refuses these changes too (server/src/routes/users.ts)
   const lockRoleAndStatus = isDemoAccount || isOwnAccount
@@ -99,28 +90,6 @@ export function UserForm({
           label={t('common:fields.avatar')}
           data={avatarsData}
         />
-      </div>
-
-      <div className="flex flex-col gap-1.25">
-        <h4 id={permissionsId} className="text-base font-medium">
-          {t('fields.permissions')}
-        </h4>
-        <p className="text-sm text-muted-foreground">
-          {rolePermissions.length
-            ? t('fields.permissionsFromRole')
-            : t('fields.permissionsNoRole')}
-        </p>
-        {rolePermissions.length > 0 && (
-          <ul aria-labelledby={permissionsId} className="flex flex-wrap gap-1">
-            {rolePermissions.map((permission) => (
-              <li key={permission}>
-                <Badge variant="secondary" className="text-sm font-normal">
-                  {permissionLabel(permission)}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
 
       <CMSwitchBox
