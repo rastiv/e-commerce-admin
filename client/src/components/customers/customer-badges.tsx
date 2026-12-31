@@ -1,12 +1,4 @@
-import {
-  CircleDashed,
-  Crown,
-  Hourglass,
-  Repeat,
-  Sparkles,
-  User,
-  UserCheck,
-} from 'lucide-react'
+import { CircleDashed, Crown, Hourglass, Repeat, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '../ui/badge'
 import type { LucideIcon } from 'lucide-react'
@@ -19,11 +11,6 @@ const SEGMENT_ICONS: Record<CustomerSegment, [LucideIcon, string]> = {
   regular: [Repeat, 'text-green-600 dark:text-green-400'],
   vip: [Crown, 'text-amber-600 dark:text-amber-400'],
   lapsed: [Hourglass, 'text-red-600 dark:text-red-400'],
-}
-
-const TYPE_ICONS: Record<CustomerType, LucideIcon> = {
-  registered: UserCheck,
-  guest: User,
 }
 
 export const customerName = ({
@@ -39,11 +26,6 @@ export const customerType = ({
 export function SegmentIcon({ segment }: { segment: CustomerSegment }) {
   const [Icon, color] = SEGMENT_ICONS[segment]
   return <Icon aria-hidden className={color} />
-}
-
-export function TypeIcon({ type }: { type: CustomerType }) {
-  const Icon = TYPE_ICONS[type]
-  return <Icon aria-hidden />
 }
 
 export function SegmentBadge({ segment }: { segment: CustomerSegment }) {

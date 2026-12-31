@@ -50,10 +50,6 @@
     "toHome": "Go to the start page",
     "reload": "Reload page"
   },
-  "underConstruction": {
-    "title": "Under construction",
-    "description": "This page is currently under development."
-  },
   "validation": {
     "email": "Invalid email address",
     "required": "This field is required",
@@ -93,7 +89,6 @@
     "sidebarDescription": "Displays the mobile sidebar.",
     "close": "Close",
     "breadcrumb": "Breadcrumb",
-    "more": "More",
     "showOptions": "Show options"
   },
   "table": {

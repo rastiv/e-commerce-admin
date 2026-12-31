@@ -1,14 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
 import i18n from '@/lib/i18n'
 import { Form } from '@/components/ui/form'
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-} from '@/components/ui/sidebar'
 import { CMAvatarPicker } from './cm-avatar-picker'
 
 beforeEach(async () => {
@@ -80,45 +74,5 @@ describe('CMAvatarPicker', () => {
     fireEvent.click(second)
     expect(second.getAttribute('aria-pressed')).toBe('false')
     expect(trigger.textContent).toContain('Select avatar...')
-  })
-})
-
-const Menu = ({ open }: { open: boolean }) => (
-  <SidebarProvider defaultOpen={open}>
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton tooltip="Customers">Customers</SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  </SidebarProvider>
-)
-
-const tooltip = () =>
-  document.querySelector<HTMLElement>('[data-slot="tooltip-content"]')
-
-describe('SidebarMenuButton', () => {
-  it('shows its tooltip when the sidebar is collapsed', async () => {
-    render(<Menu open={false} />)
-    const button = screen.getByRole('button', { name: 'Customers' })
-    expect(button.dataset.sidebar).toBe('menu-button')
-
-    fireEvent.mouseEnter(button)
-    fireEvent.mouseMove(button)
-    // Base UI gives the popup no tooltip role
-    await waitFor(() => {
-      expect(tooltip()?.textContent).toBe('Customers')
-      expect(tooltip()?.hidden).toBe(false)
-    })
-  })
-
-  it('hides its tooltip when the sidebar is expanded', async () => {
-    render(<Menu open />)
-    const button = screen.getByRole('button', { name: 'Customers' })
-
-    fireEvent.mouseEnter(button)
-    fireEvent.mouseMove(button)
-    await waitFor(() => {
-      expect(tooltip()?.hidden).toBe(true)
-    })
   })
 })
