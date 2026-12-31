@@ -159,6 +159,35 @@ describe('GET /api/users', () => {
     expect(await emails('%')).toEqual([])
   })
 
+  it('finds Cyrillic names whatever their case, also after a change', async () => {
+    const { cookie } = await signInAs('administrator')
+    const find = async (q: string) =>
+      (await list(cookie, `?q=${encodeURIComponent(q)}`)).total
+
+    const added = await send('POST', '/api/users', {
+      cookie,
+      body: { ...newUser, firstName: 'Мария', lastName: 'Йорданова' },
+    })
+    const { user } = await added.json<{ user: { id: number } }>()
+    expect(await find('мария йорд')).toBe(1)
+    expect(await find('МАРИЯ')).toBe(1)
+
+    // Only what is sent changes, and the search follows it
+    await send('PATCH', `/api/users/${user.id}`, {
+      cookie,
+      body: { lastName: 'Щерева' },
+    })
+    expect(await find('мария щерева')).toBe(1)
+    expect(await find('йорданова')).toBe(0)
+
+    // The same for a name changed in the profile
+    await send('PATCH', '/api/profile', {
+      cookie,
+      body: { firstName: 'Ева' },
+    })
+    expect(await find('ева lovelace')).toBe(1)
+  })
+
   it('filters by role and sorts', async () => {
     const cookie = await seedList()
 

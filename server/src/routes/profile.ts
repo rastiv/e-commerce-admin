@@ -9,6 +9,7 @@ import { deleteUserSessions } from '../auth/session'
 import { toApiUser } from '../auth/user'
 import { isUniqueViolation } from '../lib/db-errors'
 import { emailTaken } from '../lib/responses'
+import { personSearch } from '../lib/search'
 import { readJson } from '../lib/validation'
 import { password, userFields } from '../users/fields'
 import type { AppEnv } from '../types'
@@ -53,7 +54,7 @@ profileRoutes.patch('/', requireAuth, async (c) => {
   try {
     const user = await getDb(c.env.DB)
       .update(users)
-      .set(changes)
+      .set({ ...changes, search: personSearch({ ...me, ...changes }) })
       .where(eq(users.id, me.id))
       .returning()
       .get()

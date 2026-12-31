@@ -5,6 +5,7 @@ import {
   returnedTotalOf,
 } from 'shopdesk-shared/discounts'
 import { orderBalance, paymentStatusOf } from 'shopdesk-shared/orders'
+import { toSearch } from '../src/lib/search.ts'
 import { seedCustomers, seedHomes } from './customers.ts'
 import { SEED_TODAY } from './dates.ts'
 import { discountList } from './discounts.ts'
@@ -466,8 +467,8 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
       paymentFee,
       returnDays: seedSettings.returnDays,
       note: null,
-      search:
-        `${customer.firstName} ${customer.lastName} ${customer.email}`.toLowerCase(),
+      search: customer.search,
+      citySearch: toSearch(home.city),
       version: 1,
       createdAt: iso(created),
       updatedAt: iso(updated),

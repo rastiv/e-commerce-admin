@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import { env } from 'cloudflare:workers'
+import { toSearch } from '../src/lib/search'
 import {
   createAddress,
   createCustomer,
@@ -155,6 +156,39 @@ describe('GET /api/customers', () => {
     expect(await emails('malmo')).toEqual(['bo@example.com'])
     // % is matched as itself, not as a wildcard
     expect(await emails('%')).toEqual([])
+  })
+
+  it('finds Cyrillic text whatever its case, also after a change', async () => {
+    const cookie = await signInAsAdmin()
+    const find = async (q: string) =>
+      (await list(cookie, `?q=${encodeURIComponent(q)}`)).total
+
+    const added = await send('POST', '/api/customers', {
+      cookie,
+      body: {
+        ...newCustomer,
+        firstName: 'Иван',
+        lastName: 'Йорданов',
+        addresses: [{ ...newAddress, city: 'София' }],
+      },
+    })
+    const { customer } = await added.json<CustomerBody>()
+    for (const q of ['иван', 'ИВАН ЙОРД', 'софия', 'ОФИ']) {
+      expect(await find(q), q).toBe(1)
+    }
+
+    // Only what is sent changes, and the search follows it
+    const path = `/api/customers/${customer.id}`
+    await send('PATCH', path, { cookie, body: { lastName: 'Щерев' } })
+    expect(await find('иван щерев')).toBe(1)
+    expect(await find('йорданов')).toBe(0)
+    expect(await find('софия')).toBe(1)
+    await send('PATCH', path, {
+      cookie,
+      body: { addresses: [{ ...newAddress, city: 'Ямбол' }] },
+    })
+    expect(await find('ямбол')).toBe(1)
+    expect(await find('софия')).toBe(0)
   })
 
   it('filters by gender', async () => {
@@ -343,8 +377,8 @@ const addOrder = (
   } = {},
 ) =>
   env.DB.prepare(
-    `INSERT INTO orders (customer_id, status, payment_method, email, first_name, last_name, country, city, shipping_names, currency, vat_rate, items_total, shipping_price, payment_fee, total, returned_total, return_days, search, created_at)
-     VALUES (?, ?, 'card', 'a@example.com', 'Al', 'Bo', 'BG', ?, '{}', ?, 2000, 0, 0, 0, ?, ?, 15, '', ?)`,
+    `INSERT INTO orders (customer_id, status, payment_method, email, first_name, last_name, country, city, shipping_names, currency, vat_rate, items_total, shipping_price, payment_fee, total, returned_total, return_days, search, city_search, created_at)
+     VALUES (?, ?, 'card', 'a@example.com', 'Al', 'Bo', 'BG', ?, '{}', ?, 2000, 0, 0, 0, ?, ?, 15, '', ?, ?)`,
   )
     .bind(
       customerId,
@@ -353,6 +387,7 @@ const addOrder = (
       values.currency ?? 'EUR',
       values.total ?? 5000,
       values.returned ?? 0,
+      toSearch(values.city ?? 'Varna'),
       new Date(Date.now() - (values.daysAgo ?? 1) * 86_400_000).toISOString(),
     )
     .run()

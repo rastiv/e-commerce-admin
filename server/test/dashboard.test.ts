@@ -67,6 +67,7 @@ const createOrder = async ({
       lastName: 'Hopper',
       country: 'BG',
       city: 'София',
+      citySearch: 'софия',
       shippingNames: { en: 'Home' },
       currency: 'EUR',
       vatRate: 2000,

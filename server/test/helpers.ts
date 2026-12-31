@@ -15,7 +15,7 @@ import {
   products,
   users,
 } from '../src/db/schema'
-import { toSearch } from '../src/lib/search'
+import { personSearch, toSearch } from '../src/lib/search'
 import { hashPassword, verifyPassword } from '../src/auth/password'
 import { createSession } from '../src/auth/session'
 import { toBase64 } from '../src/lib/encoding'
@@ -52,19 +52,21 @@ export const hashWithIterations = async (
 export const createUser = async ({
   password = PASSWORD,
   ...values
-}: NewUser = {}) =>
-  getDb(env.DB)
+}: NewUser = {}) => {
+  const user = {
+    email: 'ada@example.com',
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    role: 'administrator' as const,
+    passwordHash: await hashPassword(password),
+    ...values,
+  }
+  return getDb(env.DB)
     .insert(users)
-    .values({
-      email: 'ada@example.com',
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      role: 'administrator',
-      passwordHash: await hashPassword(password),
-      ...values,
-    })
+    .values({ ...user, search: personSearch(user) })
     .returning()
     .get()
+}
 
 // Requests go through the Worker's own fetch handler, as in production
 export const request = (path: string, init?: RequestInit) =>
@@ -142,18 +144,20 @@ export const signInAs = async (
 // null makes a guest.
 export const createCustomer = (
   values: Partial<typeof customers.$inferInsert> = {},
-) =>
-  getDb(env.DB)
+) => {
+  const customer = {
+    email: 'grace@example.com',
+    firstName: 'Grace',
+    lastName: 'Hopper',
+    registeredAt: '2026-01-01T00:00:00.000Z',
+    ...values,
+  }
+  return getDb(env.DB)
     .insert(customers)
-    .values({
-      email: 'grace@example.com',
-      firstName: 'Grace',
-      lastName: 'Hopper',
-      registeredAt: '2026-01-01T00:00:00.000Z',
-      ...values,
-    })
+    .values({ ...customer, search: personSearch(customer) })
     .returning()
     .get()
+}
 
 export const createAddress = (
   values: Pick<typeof customerAddresses.$inferInsert, 'customerId'> &
@@ -167,6 +171,7 @@ export const createAddress = (
       country: 'US',
       city: 'New York',
       isDefault: true,
+      citySearch: toSearch(values.city ?? 'New York'),
       ...values,
     })
     .returning()

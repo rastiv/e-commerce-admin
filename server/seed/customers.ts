@@ -4,6 +4,7 @@
 // The names are common first names and surnames, combined at random, so
 // they belong to no one in particular. The emails use example.com, which
 // is reserved for examples and never delivers mail.
+import { personSearch, toSearch } from '../src/lib/search.ts'
 import { SEED_TODAY, SHOP_OPENED } from './dates.ts'
 import { createRandom } from './random.ts'
 
@@ -21,6 +22,7 @@ export type SeedCustomer = {
   // null for a guest
   registeredAt: string | null
   marketingConsentAt: string | null
+  search: string
 }
 
 export type SeedPlace = {
@@ -37,6 +39,7 @@ export type SeedAddress = SeedPlace & {
   lastName: string
   phone: string | null
   isDefault: boolean
+  citySearch: string
 }
 
 export const REGISTERED_COUNT = 150
@@ -329,6 +332,7 @@ export const generateCustomers = (seed = 20261226) => {
       updatedAt: iso(updated),
       registeredAt: isGuest ? null : iso(created),
       marketingConsentAt: chance(isGuest ? 0.25 : 0.6) ? iso(created) : null,
+      search: personSearch({ firstName, lastName, email }),
     })
 
     const home = makePlace(locale)
@@ -347,6 +351,7 @@ export const generateCustomers = (seed = 20261226) => {
         phone: person.phone,
         ...place,
         isDefault,
+        citySearch: toSearch(place.city),
       })
     save({ firstName, lastName, phone }, home, true)
     // Another place, or someone they send presents to

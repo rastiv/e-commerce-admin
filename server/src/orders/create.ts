@@ -2,7 +2,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import { discountOn } from 'shopdesk-shared/discounts'
 import { customers, orders } from '../db/schema'
 import { addUse, findDiscountFor, refusalOf } from '../discounts/use'
-import { toSearch } from '../lib/search'
+import { personSearch, toSearch } from '../lib/search'
 import { sum } from '../lib/sum'
 import { readSettings } from '../settings/read'
 import {
@@ -48,7 +48,13 @@ const addGuest = (
 ) =>
   db
     .insert(customers)
-    .values({ email, firstName, lastName, phone })
+    .values({
+      email,
+      firstName,
+      lastName,
+      phone,
+      search: personSearch({ firstName, lastName, email }),
+    })
     // Another order of the same guest may have just added it
     .onConflictDoNothing({ target: customers.email })
 
@@ -159,9 +165,8 @@ export const createOrder = async (
             discountValue: discount.value,
             discountTotal,
           }),
-          search: toSearch(
-            `${values.firstName} ${values.lastName} ${customerEmail}`,
-          ),
+          search: personSearch({ ...values, email: customerEmail }),
+          citySearch: toSearch(values.city),
         })
         .returning({ id: orders.id }),
       insertItems(db, newId, items, variants),
