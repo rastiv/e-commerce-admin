@@ -1,7 +1,16 @@
+import { keepTyped, typedPattern } from '@/lib/number-input'
 import { cn } from '@/lib/utils'
 import type * as React from 'react'
 
-function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
+type InputProps = React.ComponentProps<'input'> & {
+  // What may be typed in, where it is not what the inputMode says
+  allowed?: RegExp
+}
+
+// With inputMode "numeric" or "decimal" it takes only numbers, which the
+// browser itself does not check: it only opens another keyboard on a phone
+function Input({ className, type, onChange, allowed, ...props }: InputProps) {
+  const pattern = allowed ?? typedPattern(props.inputMode)
   return (
     <input
       type={type}
@@ -13,6 +22,16 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         className,
       )}
       {...props}
+      onChange={(event) => {
+        if (
+          pattern &&
+          props.value !== undefined &&
+          !keepTyped(event.target, String(props.value), pattern)
+        ) {
+          return
+        }
+        onChange?.(event)
+      }}
     />
   )
 }

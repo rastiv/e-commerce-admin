@@ -45,7 +45,7 @@ export function CMAvatarPicker({
       control={form.control}
       name={inputName}
       render={({ field }) => (
-        <FormItem className={cn('flex flex-col w-full', className)}>
+        <FormItem className={cn('w-full', className)}>
           <FormLabel className="text-base">{label}</FormLabel>
           <Popover>
             <FormControl>
@@ -94,7 +94,7 @@ export function CMAvatarPicker({
               </ToggleGroup>
             </PopoverContent>
           </Popover>
-          <FormMessage className="-mt-2" />
+          <FormMessage />
         </FormItem>
       )}
     />

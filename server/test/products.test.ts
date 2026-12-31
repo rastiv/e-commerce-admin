@@ -227,6 +227,11 @@ describe('GET /api/products', () => {
       ['active=true', ['Ridge']],
       ['inStock=true', ['Ridge']],
       ['inStock=false', ['Anvil']],
+      // Both ends are included
+      ['minPrice=9900&maxPrice=13900', ['Ridge', 'Anvil']],
+      ['minPrice=9901', ['Ridge']],
+      ['maxPrice=13899', ['Anvil']],
+      ['maxPrice=0', []],
       [`categoryId=${shoes}&audience=women&inStock=true`, []],
     ] as const) {
       const body = await list(cookie, `?${query}`)
@@ -253,6 +258,8 @@ describe('GET /api/products', () => {
       'audience=dogs',
       'color=mauve',
       'inStock=1',
+      'minPrice=-1',
+      'maxPrice=9.5',
     ]) {
       const response = await send('GET', `/api/products?${query}`, { cookie })
       expect(response.status, query).toBe(400)

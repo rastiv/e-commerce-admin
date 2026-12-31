@@ -53,7 +53,7 @@ export function ProductChoiceField({
       control={form.control}
       name={name}
       render={({ field }) => (
-        <FormItem className="w-full content-start">
+        <FormItem className="w-full">
           <FormLabel className="text-base">{label}</FormLabel>
           <FormControl>
             <Control
@@ -64,7 +64,7 @@ export function ProductChoiceField({
               onBlur={field.onBlur}
             />
           </FormControl>
-          <FormMessage className="-mt-2" />
+          <FormMessage />
         </FormItem>
       )}
     />

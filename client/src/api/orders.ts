@@ -4,7 +4,8 @@ import {
   queryOptions,
 } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
-import { isISODate, parseISODate } from '@/lib/utils'
+import { amountOf } from '@/lib/price'
+import { dayStart } from '@/lib/moments'
 import type { OrderStatus } from 'shopdesk-shared/orders'
 import type { Order, OrderDetails } from '@/types/order'
 import type { OrdersPageSearchType } from '@/types/search'
@@ -13,19 +14,6 @@ type OrdersPage = { data: Array<Order>; total: number }
 
 // The newest orders come first, unless the URL says otherwise
 export const ORDERS_DEFAULT_SORT = { sort: 'createdAt', order: 'desc' } as const
-
-// The moment a day starts in the browser's time zone, or the day so many days
-// later. The URL may hold anything, so a text that is no date is left out.
-const dayStart = (day: string | undefined, daysLater = 0) => {
-  if (!isISODate(day)) return undefined
-  const date = parseISODate(day)
-  date.setDate(date.getDate() + daysLater)
-  return date.toISOString()
-}
-
-// Whole cents, or nothing for a text in the URL that is no amount
-export const amountOf = (value: unknown) =>
-  Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : undefined
 
 // The table keeps its state in the URL as _page, _limit, _sort and _order
 const toListParams = (search: OrdersPageSearchType) => ({
@@ -38,6 +26,7 @@ const toListParams = (search: OrdersPageSearchType) => ({
   paymentStatus: search.paymentStatus,
   paymentMethod: search.paymentMethod,
   shippingMethodId: search.shippingMethodId,
+  discountId: search.discountId,
   minTotal: amountOf(search.minTotal),
   maxTotal: amountOf(search.maxTotal),
   from: dayStart(search.from),
@@ -61,14 +50,15 @@ export const ordersQueryOptions = (search: OrdersPageSearchType) =>
     placeholderData: keepPreviousData,
   })
 
-// What the filters offer: the shipping methods, which not every role that sees
-// the orders can read from the settings, and the highest total in cents
+// What the filters offer: the shipping methods and the discounts, which not
+// every role that sees the orders can read, and the highest total in cents
 export const orderFiltersQueryOptions = (lang: string) =>
   queryOptions({
     queryKey: ['orders', 'filters', { lang }],
     queryFn: async () => {
       const { data } = await apiClient.get<{
         shippingMethods: Array<{ id: number; name: string }>
+        discounts: Array<{ id: number; code: string }>
         maxTotal: number
       }>('/orders/filters', { params: { lang } })
       return data

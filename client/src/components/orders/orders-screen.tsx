@@ -11,6 +11,8 @@ import {
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useExcludedTableColumns } from '@/hooks/use-excluded-table-columns'
+import { ordersOrigin } from '@/lib/orders-origin'
+import { BackToButton } from '../common/back-button'
 import { DataTable } from '../common/data-table'
 import { Spinner } from '../common/spinner'
 import { TableSearch } from '../common/table-search'
@@ -102,8 +104,16 @@ export function OrdersScreen() {
 
   if (isLoading) return <Spinner />
 
+  // Set when a discount opened this list
+  const origin = ordersOrigin(search.discountId)
+
   return (
     <div className="mx-auto max-w-6xl">
+      {origin && (
+        <div className="mb-4">
+          <BackToButton href={origin} />
+        </div>
+      )}
       <h3 className="mb-6 text-2xl font-semibold">{t('title')}</h3>
 
       <DataTable

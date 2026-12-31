@@ -66,7 +66,7 @@ export function ProductSubcategoriesField() {
           getLabel: (option) => option.label,
         })
         return (
-          <FormItem className="w-full content-start">
+          <FormItem className="w-full">
             <FormLabel className="text-base">
               {t('form.subcategories')}
             </FormLabel>
@@ -152,7 +152,7 @@ export function ProductSubcategoriesField() {
                 ))}
               </ul>
             )}
-            <FormMessage className="-mt-2" />
+            <FormMessage />
           </FormItem>
         )
       }}

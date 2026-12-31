@@ -5,8 +5,9 @@ import {
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
 } from 'shopdesk-shared/orders'
-import { amountOf, orderFiltersQueryOptions } from '@/api/orders'
+import { orderFiltersQueryOptions } from '@/api/orders'
 import { useListLanguage } from '@/hooks/use-list-language'
+import { amountOf } from '@/lib/price'
 import { isISODate, parseISODate } from '@/lib/utils'
 import { AmountFilter } from '../common/amount-filter'
 import { DateFilter } from '../common/date-filter'
@@ -24,6 +25,7 @@ const NO_FILTERS = {
   paymentStatus: undefined,
   paymentMethod: undefined,
   shippingMethodId: undefined,
+  discountId: undefined,
   minTotal: undefined,
   maxTotal: undefined,
   from: undefined,
@@ -81,16 +83,6 @@ export function OrdersFilters({
           icon: <PaymentStatusIcon status={status} />,
         }))}
       />
-      <FilterSelect
-        label={t('filters.paymentMethod')}
-        value={search.paymentMethod}
-        onChange={(paymentMethod) => change({ paymentMethod })}
-        options={PAYMENT_METHODS.map((method) => ({
-          value: method,
-          label: t(`paymentMethods.${method}`),
-          icon: <PaymentMethodIcon method={method} />,
-        }))}
-      />
       <LoadedFilters search={search} change={change} />
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t('filters.period')}</span>
@@ -113,7 +105,8 @@ export function OrdersFilters({
   )
 }
 
-// The filters whose choices come from the API, loaded once the panel is open
+// The filters whose choices come from the API, loaded once the panel is open,
+// and the payment method, which shares a line with the shipping method
 function LoadedFilters({
   search,
   change,
@@ -125,13 +118,34 @@ function LoadedFilters({
   const { data } = useQuery(orderFiltersQueryOptions(useListLanguage()))
   return (
     <>
+      <div className="grid grid-cols-2 gap-2">
+        <FilterSelect
+          label={t('filters.paymentMethod')}
+          value={search.paymentMethod}
+          onChange={(paymentMethod) => change({ paymentMethod })}
+          options={PAYMENT_METHODS.map((method) => ({
+            value: method,
+            label: t(`paymentMethods.${method}`),
+            icon: <PaymentMethodIcon method={method} />,
+          }))}
+        />
+        <FilterSelect
+          label={t('filters.shippingMethod')}
+          value={search.shippingMethodId}
+          onChange={(shippingMethodId) => change({ shippingMethodId })}
+          options={(data?.shippingMethods ?? []).map(({ id, name }) => ({
+            value: id,
+            label: name,
+          }))}
+        />
+      </div>
       <FilterSelect
-        label={t('filters.shippingMethod')}
-        value={search.shippingMethodId}
-        onChange={(shippingMethodId) => change({ shippingMethodId })}
-        options={(data?.shippingMethods ?? []).map(({ id, name }) => ({
+        label={t('filters.discount')}
+        value={search.discountId}
+        onChange={(discountId) => change({ discountId })}
+        options={(data?.discounts ?? []).map(({ id, code }) => ({
           value: id,
-          label: name,
+          label: code,
         }))}
       />
       <AmountFilter

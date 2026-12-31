@@ -45,7 +45,8 @@
     "show_other": "Show {{count, number}} orders",
     "paymentMethod": "Payment method",
     "shippingMethod": "Delivery method",
-    "total": "Total"
+    "total": "Total",
+    "discount": "Discount code"
   },
   "actions": {
     "menu": "Actions for order {{id}}",

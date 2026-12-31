@@ -79,7 +79,7 @@ export function useBrandsTableActions(
           },
           meta: {
             headerClassName: 'w-12',
-            cellClassName: 'w-12 align-top pt-2.5',
+            cellClassName: 'w-12 max-md:align-top max-md:pt-2.5',
           },
         }
       : null

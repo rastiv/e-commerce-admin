@@ -171,7 +171,7 @@ export function VariantRowFields({
                 className="uppercase"
               />
             </FormControl>
-            <FormMessage />
+            <FormMessage className="mb-0" />
           </FormItem>
         )}
       />
@@ -191,7 +191,7 @@ export function VariantRowFields({
                 className="text-right tabular-nums"
               />
             </FormControl>
-            <FormMessage />
+            <FormMessage className="mb-0" />
           </FormItem>
         )}
       />

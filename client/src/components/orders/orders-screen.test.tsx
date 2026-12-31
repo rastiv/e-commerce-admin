@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import i18n from '@/lib/i18n'
 import { ApiError } from '@/lib/api-client'
+import { rememberOrdersOrigin } from '@/lib/orders-origin'
 import { ROLES, hasPermission } from '@/lib/roles'
 import { OrdersScreen } from './orders-screen'
 import type { ComponentProps } from 'react'
@@ -25,7 +27,11 @@ vi.mock('@/lib/api-client', async (importOriginal) => ({
 }))
 
 // The URL search, which the screen reads and changes through the router
-const router = vi.hoisted(() => ({ search: {}, navigate: vi.fn() }))
+const router = vi.hoisted(() => ({
+  search: {},
+  navigate: vi.fn(),
+  history: { push: vi.fn() },
+}))
 vi.mock('@tanstack/react-router', () => ({
   // Written as the address it leads to
   Link: ({
@@ -38,6 +44,8 @@ vi.mock('@tanstack/react-router', () => ({
   }) => <a href={to.replace(/\$(\w+)/, (_, key) => params[key])} {...props} />,
   useNavigate: () => router.navigate,
   useSearch: () => router.search,
+  useRouter: () => router,
+  useCanGoBack: () => false,
 }))
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -104,6 +112,7 @@ beforeEach(async () => {
       '/settings/currency': { currency: 'EUR' },
       '/orders/filters': {
         shippingMethods: [{ id: 2, name: 'Home delivery' }],
+        discounts: [{ id: 6, code: 'BLACK20' }],
         maxTotal: 29870,
       },
     }
@@ -220,6 +229,19 @@ describe('OrdersScreen', () => {
     })
   })
 
+  it('filters by a promo code', async () => {
+    await renderScreen({ discountId: 6 })
+    expect(requestParams()).toMatchObject({ discountId: 6 })
+    const panel = await openFilters()
+    const code = panel.getByRole('combobox', { name: 'Discount code' })
+    await waitFor(() => expect(code.textContent).toBe('BLACK20'))
+    await choose(code, 'All')
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: '/orders',
+      search: { _page: 1, discountId: undefined },
+    })
+  })
+
   it('filters by an amount up to the highest one', async () => {
     await renderScreen({ maxTotal: 10000, minTotal: 'x' as never })
     expect(requestParams()).toMatchObject({
@@ -330,5 +352,25 @@ describe('OrdersScreen', () => {
     const view = await screen.findByRole('menuitem', { name: 'View' })
     expect(view.getAttribute('href')).toBe('/orders/7')
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull()
+  })
+
+  it('leads back to the discount that opened its orders', async () => {
+    window.history.replaceState(null, '', '/discounts?_page=2&status=active')
+    rememberOrdersOrigin(6)
+    // Also after the other filters change
+    await renderScreen({ discountId: 6, status: 'new' })
+    fireEvent.click(screen.getByRole('button', { name: 'Go back' }))
+    expect(router.history.push).toHaveBeenCalledWith(
+      '/discounts?_page=2&status=active',
+    )
+  })
+
+  it('has no way back for the orders of another code, or of all', async () => {
+    rememberOrdersOrigin(6)
+    await renderScreen({ discountId: 7 })
+    expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
+    cleanup()
+    await renderScreen()
+    expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
   })
 })

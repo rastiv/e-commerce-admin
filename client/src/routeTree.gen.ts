@@ -26,6 +26,8 @@ import { Route as ProtectedCustomersIndexRouteImport } from './routes/_protected
 import { Route as ProtectedCustomersCustomerIdRouteImport } from './routes/_protected/customers/$customerId'
 import { Route as ProtectedCustomersCreateRouteImport } from './routes/_protected/customers/create'
 import { Route as ProtectedDiscountsIndexRouteImport } from './routes/_protected/discounts/index'
+import { Route as ProtectedDiscountsDiscountIdRouteImport } from './routes/_protected/discounts/$discountId'
+import { Route as ProtectedDiscountsCreateRouteImport } from './routes/_protected/discounts/create'
 import { Route as ProtectedOrdersIndexRouteImport } from './routes/_protected/orders/index'
 import { Route as ProtectedOrdersOrderIdRouteImport } from './routes/_protected/orders/$orderId'
 import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
@@ -131,6 +133,18 @@ const ProtectedDiscountsIndexRoute = ProtectedDiscountsIndexRouteImport.update({
   path: '/discounts/',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedDiscountsDiscountIdRoute =
+  ProtectedDiscountsDiscountIdRouteImport.update({
+    id: '/discounts/$discountId',
+    path: '/discounts/$discountId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedDiscountsCreateRoute =
+  ProtectedDiscountsCreateRouteImport.update({
+    id: '/discounts/create',
+    path: '/discounts/create',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
 const ProtectedOrdersIndexRoute = ProtectedOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -225,6 +239,8 @@ export interface FileRoutesByFullPath {
   '/categories/create': typeof ProtectedCategoriesCreateRoute
   '/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/customers/create': typeof ProtectedCustomersCreateRoute
+  '/discounts/$discountId': typeof ProtectedDiscountsDiscountIdRoute
+  '/discounts/create': typeof ProtectedDiscountsCreateRoute
   '/orders/$orderId': typeof ProtectedOrdersOrderIdRoute
   '/products/$productId': typeof ProtectedProductsProductIdRoute
   '/products/create': typeof ProtectedProductsCreateRoute
@@ -257,6 +273,8 @@ export interface FileRoutesByTo {
   '/categories/create': typeof ProtectedCategoriesCreateRoute
   '/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/customers/create': typeof ProtectedCustomersCreateRoute
+  '/discounts/$discountId': typeof ProtectedDiscountsDiscountIdRoute
+  '/discounts/create': typeof ProtectedDiscountsCreateRoute
   '/orders/$orderId': typeof ProtectedOrdersOrderIdRoute
   '/products/$productId': typeof ProtectedProductsProductIdRoute
   '/products/create': typeof ProtectedProductsCreateRoute
@@ -292,6 +310,8 @@ export interface FileRoutesById {
   '/_protected/categories/create': typeof ProtectedCategoriesCreateRoute
   '/_protected/customers/$customerId': typeof ProtectedCustomersCustomerIdRoute
   '/_protected/customers/create': typeof ProtectedCustomersCreateRoute
+  '/_protected/discounts/$discountId': typeof ProtectedDiscountsDiscountIdRoute
+  '/_protected/discounts/create': typeof ProtectedDiscountsCreateRoute
   '/_protected/orders/$orderId': typeof ProtectedOrdersOrderIdRoute
   '/_protected/products/$productId': typeof ProtectedProductsProductIdRoute
   '/_protected/products/create': typeof ProtectedProductsCreateRoute
@@ -327,6 +347,8 @@ export interface FileRouteTypes {
     | '/categories/create'
     | '/customers/$customerId'
     | '/customers/create'
+    | '/discounts/$discountId'
+    | '/discounts/create'
     | '/orders/$orderId'
     | '/products/$productId'
     | '/products/create'
@@ -359,6 +381,8 @@ export interface FileRouteTypes {
     | '/categories/create'
     | '/customers/$customerId'
     | '/customers/create'
+    | '/discounts/$discountId'
+    | '/discounts/create'
     | '/orders/$orderId'
     | '/products/$productId'
     | '/products/create'
@@ -393,6 +417,8 @@ export interface FileRouteTypes {
     | '/_protected/categories/create'
     | '/_protected/customers/$customerId'
     | '/_protected/customers/create'
+    | '/_protected/discounts/$discountId'
+    | '/_protected/discounts/create'
     | '/_protected/orders/$orderId'
     | '/_protected/products/$productId'
     | '/_protected/products/create'
@@ -538,6 +564,20 @@ declare module '@tanstack/react-router' {
       path: '/discounts'
       fullPath: '/discounts/'
       preLoaderRoute: typeof ProtectedDiscountsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/discounts/$discountId': {
+      id: '/_protected/discounts/$discountId'
+      path: '/discounts/$discountId'
+      fullPath: '/discounts/$discountId'
+      preLoaderRoute: typeof ProtectedDiscountsDiscountIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/discounts/create': {
+      id: '/_protected/discounts/create'
+      path: '/discounts/create'
+      fullPath: '/discounts/create'
+      preLoaderRoute: typeof ProtectedDiscountsCreateRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/orders/': {
@@ -686,6 +726,8 @@ interface ProtectedRouteChildren {
   ProtectedCategoriesCreateRoute: typeof ProtectedCategoriesCreateRoute
   ProtectedCustomersCustomerIdRoute: typeof ProtectedCustomersCustomerIdRoute
   ProtectedCustomersCreateRoute: typeof ProtectedCustomersCreateRoute
+  ProtectedDiscountsDiscountIdRoute: typeof ProtectedDiscountsDiscountIdRoute
+  ProtectedDiscountsCreateRoute: typeof ProtectedDiscountsCreateRoute
   ProtectedOrdersOrderIdRoute: typeof ProtectedOrdersOrderIdRoute
   ProtectedProductsProductIdRoute: typeof ProtectedProductsProductIdRoute
   ProtectedProductsCreateRoute: typeof ProtectedProductsCreateRoute
@@ -712,6 +754,8 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedCategoriesCreateRoute: ProtectedCategoriesCreateRoute,
   ProtectedCustomersCustomerIdRoute: ProtectedCustomersCustomerIdRoute,
   ProtectedCustomersCreateRoute: ProtectedCustomersCreateRoute,
+  ProtectedDiscountsDiscountIdRoute: ProtectedDiscountsDiscountIdRoute,
+  ProtectedDiscountsCreateRoute: ProtectedDiscountsCreateRoute,
   ProtectedOrdersOrderIdRoute: ProtectedOrdersOrderIdRoute,
   ProtectedProductsProductIdRoute: ProtectedProductsProductIdRoute,
   ProtectedProductsCreateRoute: ProtectedProductsCreateRoute,

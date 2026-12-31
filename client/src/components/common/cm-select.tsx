@@ -77,7 +77,7 @@ export function CMSelect({
               ))}
             </SelectContent>
           </Select>
-          <FormMessage className="-mt-2" />
+          <FormMessage />
         </FormItem>
       )}
     />

@@ -515,6 +515,7 @@ describe('GET /api/orders', () => {
         id,
         name: expect.any(String),
       })),
+      discounts: [],
       maxTotal: order.total,
     })
   })

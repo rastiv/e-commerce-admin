@@ -8,8 +8,10 @@ import {
   count,
   desc,
   eq,
+  gte,
   inArray,
   isNotNull,
+  lte,
   ne,
   or,
   sql,
@@ -213,6 +215,8 @@ const sortColumns = {
 const langQuery = { lang: languageCode.optional() }
 
 const queryId = z.coerce.number().int().positive().optional()
+// In cents
+const queryAmount = z.coerce.number().int().min(0).optional()
 const queryFlag = z
   .enum(['true', 'false'])
   .transform((value) => value === 'true')
@@ -233,6 +237,9 @@ const listQuery = z.object({
   inStock: queryFlag,
   // A color that the product comes in
   color: z.enum(COLOR_IDS).optional(),
+  // Both ends are included
+  minPrice: queryAmount,
+  maxPrice: queryAmount,
 })
 
 const findProduct = (db: Db, id: number, lang?: string) =>
@@ -520,6 +527,12 @@ productsRoutes.get(
       filters.color === undefined
         ? undefined
         : sql`EXISTS (SELECT 1 FROM product_variants AS variant WHERE variant.product_id = ${products.id} AND variant.color = ${filters.color})`,
+      filters.minPrice === undefined
+        ? undefined
+        : gte(products.price, filters.minPrice),
+      filters.maxPrice === undefined
+        ? undefined
+        : lte(products.price, filters.maxPrice),
       // The name, or the SKU of any variant
       q
         ? or(

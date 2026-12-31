@@ -80,7 +80,7 @@ export function CMCheckboxGroup({
               }}
             />
           ))}
-          <FormMessage className="-mt-2" />
+          <FormMessage />
         </FormItem>
       )}
     />

@@ -91,18 +91,14 @@ export function GeneralScreen() {
             data={currencyOptions}
             disabled={disabled}
           />
-          <div className="space-y-2">
-            <CMInput
-              inputName="returnDays"
-              label={t('general.returnDays')}
-              inputMode="numeric"
-              autoComplete="off"
-              disabled={disabled}
-            />
-            <p className="text-muted-foreground text-sm">
-              {t('general.returnDaysHint')}
-            </p>
-          </div>
+          <CMInput
+            inputName="returnDays"
+            label={t('general.returnDays')}
+            hint={t('general.returnDaysHint')}
+            inputMode="numeric"
+            autoComplete="off"
+            disabled={disabled}
+          />
           {!disabled && (
             <FormFooter form={form} isLoading={isPending} hideBack />
           )}

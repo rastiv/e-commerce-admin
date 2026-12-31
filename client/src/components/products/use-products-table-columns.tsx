@@ -177,7 +177,7 @@ export function useProductsTableColumns(): {
       enableHiding: false,
       meta: {
         headerClassName: 'w-11',
-        cellClassName: 'w-11 align-top pt-2.5',
+        cellClassName: 'w-11 max-md:align-top max-md:pt-2.5',
         columnName: t('columns.id'),
       },
     },
@@ -202,7 +202,8 @@ export function useProductsTableColumns(): {
       meta: {
         // Takes the width the other columns leave, and no more, so a long
         // name is cut instead of widening the table
-        cellClassName: 'align-top pt-2.5 md:w-full md:max-w-0 md:min-w-56',
+        cellClassName:
+          'max-md:align-top max-md:pt-2.5 md:w-full md:max-w-0 md:min-w-56',
         columnName: t('columns.name'),
       },
     },
@@ -220,7 +221,7 @@ export function useProductsTableColumns(): {
             cell: ({ row }) => cell(row.original),
             meta: {
               headerClassName: className,
-              cellClassName: cn('align-top pt-2.5', className),
+              cellClassName: className,
               columnName: label,
             },
           }),

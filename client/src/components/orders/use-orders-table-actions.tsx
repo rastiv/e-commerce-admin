@@ -66,7 +66,7 @@ export function useOrdersTableActions(onDelete: (order: Order) => void) {
         </DropdownMenuContent>
       </DropdownMenu>
     ),
-    meta: { headerClassName: 'w-12', cellClassName: 'w-12 align-top' },
+    meta: { headerClassName: 'w-12', cellClassName: 'w-12 max-md:align-top' },
   }
 
   return { actions }

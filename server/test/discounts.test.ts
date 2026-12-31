@@ -35,6 +35,7 @@ type Answer = {
   discount: Discount
   order: Order
   data: Array<Discount & { discountCode: string | null }>
+  discounts: Array<{ id: number; code: string }>
   total: number
   error?: string
   reason?: string
@@ -256,6 +257,10 @@ describe('an order with a code', () => {
     await ordered({ discountCode: null })
     const { data } = await call('GET', `/orders?discountId=${discount.id}`)
     expect(data.map(({ discountCode }) => discountCode)).toEqual(['SALE10'])
+    // The choices of the filter in the list of orders
+    expect((await call('GET', '/orders/filters')).discounts).toEqual([
+      { id: discount.id, code: discount.code },
+    ])
   })
 
   it('never takes more than the items cost', async () => {

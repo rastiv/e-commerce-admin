@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
+import { amountOf } from '@/lib/price'
 import type {
   Product,
   ProductBody,
@@ -22,6 +23,8 @@ const toListParams = (search: ProductsPageSearchType, lang: string) => ({
   audience: search.audience,
   color: search.color,
   inStock: search.inStock,
+  minPrice: amountOf(search.minPrice),
+  maxPrice: amountOf(search.maxPrice),
   lang,
 })
 
@@ -44,6 +47,18 @@ export const productsQueryOptions = (
     queryKey: ['products', { search, lang }],
     queryFn: () => getProducts(search, lang),
     placeholderData: keepPreviousData,
+  })
+
+// The highest price in cents, where the filter by price ends
+export const highestPriceQueryOptions = () =>
+  queryOptions({
+    queryKey: ['products', 'highest-price'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<ProductsPage>('/products', {
+        params: { sort: 'price', order: 'desc', limit: 1 },
+      })
+      return data.data.at(0)?.price ?? 0
+    },
   })
 
 // With its names in the language asked for, and all its translations

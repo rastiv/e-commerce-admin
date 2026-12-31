@@ -45,7 +45,8 @@
     "show_other": "Покажи {{count, number}} поръчки",
     "paymentMethod": "Начин на плащане",
     "shippingMethod": "Начин на доставка",
-    "total": "Сума"
+    "total": "Сума",
+    "discount": "Промо код"
   },
   "actions": {
     "menu": "Действия за поръчка {{id}}",

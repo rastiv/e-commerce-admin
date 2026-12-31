@@ -70,6 +70,8 @@ const FormItemContext = React.createContext<FormItemContextValue>(
   {} as FormItemContextValue,
 )
 
+// A column and not a grid, where the negative margin of FormMessage would not
+// take back the gap
 function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
   const id = React.useId()
 
@@ -77,7 +79,7 @@ function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
     <FormItemContext.Provider value={{ id }}>
       <div
         data-slot="form-item"
-        className={cn('grid gap-2', className)}
+        className={cn('flex flex-col gap-1.25', className)}
         {...props}
       />
     </FormItemContext.Provider>
@@ -136,6 +138,10 @@ function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
   )
 }
 
+// The first line lies in the space between the rows of the form: its margins
+// take back its height and the gap of FormItem, so the fields below stay where
+// they are. Only a second line moves them. In rows too close to each other for
+// that, pass mb-0.
 function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
   const { error, formMessageId } = useFormField()
   const { t, i18n } = useTranslation()
@@ -156,7 +162,10 @@ function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn('text-destructive text-sm', className)}
+      className={cn(
+        'text-destructive animate-in fade-in-0 slide-in-from-top-2 -mt-0.5 mb-[-19px] text-[13px] leading-4 duration-200 ease-out motion-reduce:animate-none',
+        className,
+      )}
       {...props}
     >
       {body}

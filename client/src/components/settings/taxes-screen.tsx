@@ -49,23 +49,21 @@ export function TaxesScreen() {
           onSubmit={form.handleSubmit((values) => mutate(toTaxesBody(values)))}
           className="mb-6 space-y-6"
         >
-          <div className="space-y-2">
-            <CMInput
-              inputName="vatRate"
-              label={t('taxes.vatRate')}
-              inputMode="decimal"
-              autoComplete="off"
-              disabled={disabled}
-            />
-            {rate !== null && (
-              <p className="text-muted-foreground text-sm">
-                {t('taxes.example', {
-                  total: formatMoney(EXAMPLE),
-                  vat: formatMoney(includedVat(EXAMPLE, rate)),
-                })}
-              </p>
-            )}
-          </div>
+          <CMInput
+            inputName="vatRate"
+            label={t('taxes.vatRate')}
+            hint={
+              rate === null
+                ? undefined
+                : t('taxes.example', {
+                    total: formatMoney(EXAMPLE),
+                    vat: formatMoney(includedVat(EXAMPLE, rate)),
+                  })
+            }
+            inputMode="decimal"
+            autoComplete="off"
+            disabled={disabled}
+          />
           <CMInput
             inputName="vatNumber"
             label={t('taxes.vatNumber')}

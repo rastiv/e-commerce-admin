@@ -55,7 +55,7 @@ export function LanguageForm(props: LanguageFormProps) {
       {props.mode === 'create' ? (
         <CodeCombobox addedCodes={props.addedCodes} />
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.25">
           <Label htmlFor="language-code" className="text-base">
             {t('fields.code')}
           </Label>

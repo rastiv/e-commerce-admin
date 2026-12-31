@@ -34,7 +34,7 @@ export function CMSwitchBox({
       render={({ field }) => (
         <FormItem
           className={cn(
-            'w-full flex flex-row items-center justify-between rounded-lg border p-3',
+            'w-full flex-row items-center gap-2 justify-between rounded-lg border p-3',
             className,
           )}
         >

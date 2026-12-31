@@ -28,6 +28,7 @@ import { getDb } from '../db'
 import {
   SETTINGS_ID,
   customers,
+  discounts,
   languages,
   orderEvents,
   orderItems,
@@ -526,8 +527,9 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
   })
 })
 
-// What the filters of the list offer: the shipping methods, for a role that
-// sees the orders but not the settings, and the highest total. Before /:id,
+// What the filters of the list offer: the shipping methods and the codes of the
+// discounts, for a role that sees the orders but not the settings or the
+// discounts, and the highest total. Before /:id,
 // which would take it for a number.
 ordersRoutes.get(
   '/filters',
@@ -536,12 +538,17 @@ ordersRoutes.get(
     const query = readQuery(c, langQuery)
     if (query.response) return query.response
     const db = getDb(c.env.DB)
-    const [methods, [highest]] = await Promise.all([
+    const [methods, codes, [highest]] = await Promise.all([
       findMethods(db, query.data.lang),
+      db
+        .select({ id: discounts.id, code: discounts.code })
+        .from(discounts)
+        .orderBy(discounts.code),
       db.select({ total: max(orders.total) }).from(orders),
     ])
     return c.json({
       shippingMethods: methods.map(({ id, name }) => ({ id, name })),
+      discounts: codes,
       maxTotal: highest.total ?? 0,
     })
   },

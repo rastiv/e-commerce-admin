@@ -366,7 +366,7 @@ describe('ProductEditor', () => {
     const onSend = renderEditor(PRODUCT)
     openTab('Variants')
     press('Expand all')
-    type('Stock: Navy, 42', '-1')
+    type('Stock: Navy, 42', '')
     press('Collapse all')
     openTab('Description')
     save()

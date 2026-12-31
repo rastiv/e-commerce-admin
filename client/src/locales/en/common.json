@@ -76,7 +76,15 @@
     "skuTaken": "Another product has this SKU",
     "vatRate": "Enter a rate from 0 to 50, such as 20 or 9.5",
     "iban": "Invalid IBAN",
-    "returnDays": "Enter a number of days from 1 to 365"
+    "returnDays": "Enter a number of days from 1 to 365",
+    "discountCode": "Use 3 to 30 Latin letters, digits, dashes or underscores",
+    "codeTaken": "Another discount has this code",
+    "percent": "Enter a whole percent from 1 to 100",
+    "amount": "Enter an amount such as 5 or 49.90",
+    "maxUses": "Enter a whole number from 1 to 1,000,000",
+    "maxUsesBelow": "It has been used more times already",
+    "endBeforeStart": "The end is before the start",
+    "time": "Enter a time such as 18:30"
   },
   "a11y": {
     "toggleSidebar": "Toggle sidebar",
@@ -198,7 +206,8 @@
     "createCategory": "Create category",
     "editCategory": "Edit category",
     "createProduct": "Create product",
-    "editProduct": "Edit product"
+    "editProduct": "Edit product",
+    "createDiscount": "Create discount"
   },
   "genders": {
     "male": "Male",

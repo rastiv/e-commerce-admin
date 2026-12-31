@@ -58,7 +58,7 @@ export function CMCombobox({
       control={form.control}
       name={inputName}
       render={({ field }) => (
-        <FormItem className={cn('flex flex-col w-full', className)}>
+        <FormItem className={cn('w-full', className)}>
           <FormLabel className="text-base">{label}</FormLabel>
           <Combobox
             items={items}
@@ -96,7 +96,7 @@ export function CMCombobox({
               </ComboboxList>
             </ComboboxContent>
           </Combobox>
-          <FormMessage className="-mt-2" />
+          <FormMessage />
         </FormItem>
       )}
     />

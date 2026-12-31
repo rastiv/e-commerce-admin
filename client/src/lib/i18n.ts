@@ -11,6 +11,7 @@ import enLanguages from '@/locales/en/languages.json'
 import enCategories from '@/locales/en/categories.json'
 import enProducts from '@/locales/en/products.json'
 import enOrders from '@/locales/en/orders.json'
+import enDiscounts from '@/locales/en/discounts.json'
 import enSettings from '@/locales/en/settings.json'
 import bgCommon from '@/locales/bg/common.json'
 import bgAuth from '@/locales/bg/auth.json'
@@ -22,6 +23,7 @@ import bgLanguages from '@/locales/bg/languages.json'
 import bgCategories from '@/locales/bg/categories.json'
 import bgProducts from '@/locales/bg/products.json'
 import bgOrders from '@/locales/bg/orders.json'
+import bgDiscounts from '@/locales/bg/discounts.json'
 import bgSettings from '@/locales/bg/settings.json'
 import type { ParseKeys } from 'i18next'
 
@@ -50,6 +52,7 @@ export const resources = {
     categories: enCategories,
     products: enProducts,
     orders: enOrders,
+    discounts: enDiscounts,
     settings: enSettings,
   },
   bg: {
@@ -63,6 +66,7 @@ export const resources = {
     categories: bgCategories,
     products: bgProducts,
     orders: bgOrders,
+    discounts: bgDiscounts,
     settings: bgSettings,
   },
 } as const

@@ -43,7 +43,7 @@ export function FillStock({ colors, onFill }: FillStockProps) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.25">
       <label htmlFor={id} className="block text-sm font-medium">
         {t('form.fillStock')}
       </label>

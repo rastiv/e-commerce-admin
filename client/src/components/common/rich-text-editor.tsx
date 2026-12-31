@@ -143,7 +143,7 @@ function LinkButton({
           </Button>
         </div>
         {isInvalid && (
-          <p role="alert" className="text-destructive mt-2 text-sm">
+          <p role="alert" className="text-destructive mt-2 text-[13px]">
             {t('editor.linkInvalid')}
           </p>
         )}
