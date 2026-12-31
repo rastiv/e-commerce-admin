@@ -25,6 +25,8 @@ export type Order = {
   // Delivered, paid, and past the time for a return
   isCompleted: boolean
   currency: Currency
+  // The promo code it was made with
+  discountCode: string | null
   // How many pieces, over all the items
   itemCount: number
   createdAt: string // ISO 8601 timestamp
@@ -74,6 +76,8 @@ export type OrderDetails = Omit<Order, 'itemCount'> & {
   itemsTotal: number
   shippingPrice: number
   paymentFee: number
+  // What the code took off the items
+  discountTotal: number
   paidTotal: number
   refundedTotal: number
   returnDays: number

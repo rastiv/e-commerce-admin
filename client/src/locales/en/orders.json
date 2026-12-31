@@ -73,6 +73,7 @@
     "delivery": "Delivery",
     "returned": "Returned: {{count, number}}",
     "itemsTotal": "Items",
+    "discount": "Discount {{code}}",
     "shipping": "Shipping",
     "paymentFee": "Payment fee",
     "total": "Total",

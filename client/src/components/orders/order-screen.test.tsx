@@ -93,6 +93,8 @@ const NEW: OrderDetails = {
   paymentStatus: 'paid',
   shippingName: 'To an address',
   currency: 'EUR',
+  discountCode: null,
+  discountTotal: 0,
   vatRate: 2000,
   itemsTotal: 30000,
   shippingPrice: 590,
@@ -263,6 +265,25 @@ describe('OrderScreen', () => {
     )
     expect(form.getByText('Left for the customer to pay')).toBeTruthy()
     expect(form.getByText('€205.90')).toBeTruthy()
+  })
+
+  it('refunds an item less its share of the discount', async () => {
+    await renderScreen(
+      delivered({
+        discountCode: 'SALE10',
+        discountTotal: 3000,
+        total: 27590,
+        paidTotal: 27590,
+      }),
+    )
+    expect(screen.getByText('Discount SALE10')).toBeTruthy()
+    expect(screen.getByText('-€30.00')).toBeTruthy()
+    click('Return')
+    const form = await dialog()
+    fireEvent.click(
+      form.getByRole('button', { name: 'One more of Tempo shoes, 42' }),
+    )
+    expect(form.getByText('€90.00')).toBeTruthy()
   })
 
   it('refunds what is owed', async () => {

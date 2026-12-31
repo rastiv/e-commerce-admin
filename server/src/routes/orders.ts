@@ -13,6 +13,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm'
+import { discountOn, returnedTotalOf } from 'shopdesk-shared/discounts'
 import {
   NEXT_STATUSES,
   canReturn,
@@ -39,6 +40,7 @@ import {
   shippingMethods,
 } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
+import { addUse, findDiscountFor, refusalOf, removeUse } from '../discounts/use'
 import { isCheckViolation } from '../lib/db-errors'
 import { contains } from '../lib/list'
 import { toSearch } from '../lib/search'
@@ -67,6 +69,7 @@ import type {
   OrderRow,
   SettingsRow,
 } from '../db/schema'
+import type { DiscountRefusal } from 'shopdesk-shared/discounts'
 import type { ApiUser } from '../auth/user'
 import type { AppEnv } from '../types'
 
@@ -77,6 +80,8 @@ type NewItem = { variantId: number; quantity: number }
 
 const fail = (c: Context, error: string, fields?: Array<string>) =>
   c.json({ error, ...(fields?.length ? { fields } : {}) }, 409)
+const refuseDiscount = (c: Context, reason: DiscountRefusal) =>
+  c.json({ error: 'discount_refused', reason }, 409)
 const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
 const invalidFields = (c: Context, fields: Array<string>) =>
   c.json({ error: 'invalid_request', fields }, 400)
@@ -110,6 +115,12 @@ const toApiOrder = (order: OrderRow, lang?: string) => ({
   currency: order.currency,
   vatRate: order.vatRate,
   itemsTotal: order.itemsTotal,
+  // As it was when it was ordered, or null without one
+  discountId: order.discountId,
+  discountCode: order.discountCode,
+  discountType: order.discountType,
+  discountValue: order.discountValue,
+  discountTotal: order.discountTotal,
   shippingPrice: order.shippingPrice,
   paymentFee: order.paymentFee,
   total: order.total,
@@ -441,6 +452,7 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
       ? eq(orders.paymentStatus, filters.paymentStatus)
       : undefined,
     filters.customerId ? eq(orders.customerId, filters.customerId) : undefined,
+    filters.discountId ? eq(orders.discountId, filters.discountId) : undefined,
     filters.paymentMethod
       ? eq(orders.paymentMethod, filters.paymentMethod)
       : undefined,
@@ -482,6 +494,7 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
         returnDays: orders.returnDays,
         deliveredAt: orders.deliveredAt,
         currency: orders.currency,
+        discountCode: orders.discountCode,
         // How many pieces, over all the items. orders.id by name, as Drizzle
         // leaves the table out of a query on one table.
         itemCount:
@@ -555,6 +568,7 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
     customerId,
     email,
     marketingConsent,
+    discountCode,
     shippingMethodId,
     ...values
   } = body.data
@@ -607,8 +621,19 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
   const itemsTotal = sum(
     items.map((item) => variants.get(item.variantId)!.price * item.quantity),
   )
+  const { discount, refusal } =
+    discountCode === null
+      ? {}
+      : await findDiscountFor(db, discountCode, {
+          customerId: known?.id,
+          itemsTotal,
+        })
+  if (refusal) return refuseDiscount(c, refusal)
+  const discountTotal = discount ? discountOn(itemsTotal, discount) : 0
+  // Free from the price of the items, so a code never adds a shipping price
   const shippingPrice = shippingPriceOf(method, itemsTotal)
   const paymentFee = feeOf(values.paymentMethod, shop)
+  const total = itemsTotal + shippingPrice + paymentFee - discountTotal
 
   const customerStatements = [
     ...(known
@@ -658,7 +683,14 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
           itemsTotal,
           shippingPrice,
           paymentFee,
-          total: itemsTotal + shippingPrice + paymentFee,
+          total,
+          ...(discount && {
+            discountId: discount.id,
+            discountCode: discount.code,
+            discountType: discount.type,
+            discountValue: discount.value,
+            discountTotal,
+          }),
           search: toSearch(
             `${values.firstName} ${values.lastName} ${customerEmail}`,
           ),
@@ -669,14 +701,17 @@ ordersRoutes.post('/', requirePermission(PERMISSIONS.ADD_ORDER), async (c) => {
       insertEvent(db, sql`(SELECT max(id) FROM orders)`, {
         type: 'created',
         user: c.get('user'),
-        details: { amount: itemsTotal + shippingPrice + paymentFee },
+        details: { amount: total },
       }),
       ...takeStock(db, items),
+      ...(discount ? [addUse(db, discount.id)] : []),
     ] as unknown as [Statement])) as Array<unknown>
     const [{ id }] = results[customerStatements.length] as [{ id: number }]
     return c.json({ order: await orderDetails(db, id) }, 201)
   } catch (error) {
     if (isOutOfStock(error)) return fail(c, 'out_of_stock')
+    const reason = refusalOf(error)
+    if (reason) return refuseDiscount(c, reason)
     throw error
   }
 })
@@ -771,6 +806,15 @@ ordersRoutes.patch(
       ? feeOf(values.paymentMethod!, shop)
       : order.paymentFee
 
+    // On the terms it was ordered with, whatever the discount is now
+    const discountTotal =
+      order.discountType !== null && order.discountValue !== null
+        ? discountOn(itemsTotal, {
+            type: order.discountType,
+            value: order.discountValue,
+          })
+        : 0
+
     const guard = unchanged(order)
     const quantities = JSON.stringify(
       [...kept].map(([itemId, quantity]) => ({ id: itemId, quantity })),
@@ -787,7 +831,8 @@ ordersRoutes.patch(
           itemsTotal,
           shippingPrice,
           paymentFee,
-          total: itemsTotal + shippingPrice + paymentFee,
+          discountTotal,
+          total: itemsTotal + shippingPrice + paymentFee - discountTotal,
           search: toSearch(
             `${values.firstName ?? order.firstName} ${values.lastName ?? order.lastName} ${order.email}`,
           ),
@@ -898,9 +943,15 @@ ordersRoutes.post(
         ...(status === 'cancelled' && { cancelledAt: now }),
       },
       { type: status, user: c.get('user') },
-      // The items of a cancelled order go back in stock
+      // The items of a cancelled order go back in stock, and its discount
+      // can be used again
       status === 'cancelled'
-        ? takeStock(db, putBack(items), unchanged(order))
+        ? [
+            ...takeStock(db, putBack(items), unchanged(order)),
+            ...(order.discountId === null
+              ? []
+              : [removeUse(db, order.discountId, unchanged(order))]),
+          ]
         : [],
     )
     if (!changed) return fail(c, 'order_changed')
@@ -947,7 +998,16 @@ ordersRoutes.post(
     const keptBefore = sum(
       items.map((item) => item.quantity - item.returnedQuantity),
     )
-    const amount = sum(returned.map((item) => item.price * item.quantity))
+    const back = new Map(returned.map((item) => [item.id, item.quantity]))
+    // Less their share of the discount
+    const returnedTotal = returnedTotalOf(
+      order,
+      items.map((item) => ({
+        price: item.price,
+        returnedQuantity: item.returnedQuantity + (back.get(item.id) ?? 0),
+      })),
+    )
+    const amount = returnedTotal - order.returnedTotal
     const isWhole = sum(returned.map((item) => item.quantity)) === keptBefore
     const now = new Date().toISOString()
     const guard = unchanged(order)
@@ -958,7 +1018,7 @@ ordersRoutes.post(
       order,
       {
         status: isWhole ? 'returned' : 'partially_returned',
-        returnedTotal: order.returnedTotal + amount,
+        returnedTotal,
         returnedAt: now,
         // A customer who kept some of it has received it
         ...(!isWhole && !order.deliveredAt && { deliveredAt: now }),

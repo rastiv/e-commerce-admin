@@ -141,6 +141,20 @@
       "when": 1798664262330,
       "tag": "0019_drop_customer_address_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798667926936,
+      "tag": "0020_create_discounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798667997920,
+      "tag": "0021_create_seed_discounts_copy",
+      "breakpoints": true
     }
   ]
 }

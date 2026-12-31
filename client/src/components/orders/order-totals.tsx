@@ -26,6 +26,14 @@ export function OrderTotals({ order }: { order: OrderDetails }) {
 
   const costs: Array<Row> = [
     { label: t('page.itemsTotal'), amount: order.itemsTotal },
+    ...(order.discountCode !== null
+      ? [
+          {
+            label: t('page.discount', { code: order.discountCode }),
+            amount: -order.discountTotal,
+          },
+        ]
+      : []),
     { label: t('page.shipping'), amount: order.shippingPrice },
     ...(order.paymentFee > 0
       ? [{ label: t('page.paymentFee'), amount: order.paymentFee }]

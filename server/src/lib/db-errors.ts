@@ -14,3 +14,6 @@ export const isUniqueViolation = (error: unknown, column: string) =>
 // The name of a check, such as 'product_variants_stock_check'
 export const isCheckViolation = (error: unknown, check: string) =>
   messagesOf(error).includes(`CHECK constraint failed: ${check}`)
+
+export const isNotNullViolation = (error: unknown, column: string) =>
+  messagesOf(error).includes(`NOT NULL constraint failed: ${column}`)

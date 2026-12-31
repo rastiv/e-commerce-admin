@@ -7,6 +7,7 @@ import { users } from './db/schema'
 import { auth } from './routes/auth'
 import { brandsRoutes } from './routes/brands'
 import { imagesRoutes } from './routes/images'
+import { discountsRoutes } from './routes/discounts'
 import { categoriesRoutes } from './routes/categories'
 import { languagesRoutes } from './routes/languages'
 import { customersRoutes } from './routes/customers'
@@ -48,6 +49,7 @@ app.route('/categories', categoriesRoutes)
 app.route('/images', imagesRoutes)
 app.route('/languages', languagesRoutes)
 app.route('/customers', customersRoutes)
+app.route('/discounts', discountsRoutes)
 app.route('/orders', ordersRoutes)
 app.route('/products', productsRoutes)
 app.route('/profile', profileRoutes)

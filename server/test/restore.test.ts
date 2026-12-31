@@ -19,6 +19,7 @@ import { seedCustomerAddresses, seedCustomers } from '../seed/customers'
 import { SEED_TODAY } from '../seed/dates'
 import { seedLanguages } from '../seed/languages'
 import {
+  seedDiscounts,
   seedOrderEvents,
   seedOrderItems,
   seedOrders,
@@ -105,6 +106,7 @@ const loadSeedCopies = async () => {
   await env.DB.batch([
     insertAll('seed_customers', seedCustomers),
     insertAll('seed_customer_addresses', seedCustomerAddresses),
+    insertAll('seed_discounts', seedDiscounts),
     insertAll('seed_orders', seedOrders),
     insertAll('seed_order_items', seedOrderItems),
     insertAll('seed_order_events', seedOrderEvents),
@@ -310,6 +312,7 @@ describe('restoreDemoData', () => {
         : null
     for (const [table, rows] of [
       ['customers', seedCustomers],
+      ['discounts', seedDiscounts],
       ['orders', seedOrders],
       ['order_events', seedOrderEvents],
     ] as const) {
@@ -361,6 +364,7 @@ describe('restoreDemoData', () => {
       seedProductSubcategories.length +
       seedProductVariants.length +
       seedProductImages.length +
+      seedDiscounts.length +
       seedOrders.length +
       seedOrderItems.length +
       seedOrderEvents.length
@@ -393,6 +397,7 @@ describe('restoreDemoData', () => {
         'seed_product_images',
         'seed_shipping_methods',
         'seed_shipping_method_translations',
+        'seed_discounts',
         'seed_orders',
         'seed_order_items',
         'seed_order_events',

@@ -13,6 +13,7 @@ import { seedCategories } from '../seed/categories.ts'
 import { seedCustomerAddresses, seedCustomers } from '../seed/customers.ts'
 import { seedLanguages } from '../seed/languages.ts'
 import {
+  seedDiscounts,
   seedOrderEvents,
   seedOrderItems,
   seedOrders,
@@ -332,6 +333,7 @@ const customerAddresses = insertRows(
   'seed_customer_addresses',
   seedCustomerAddresses,
 )
+const discounts = insertRows('seed_discounts', seedDiscounts)
 const orders = insertRows('seed_orders', seedOrders)
 const orderItems = insertRows('seed_order_items', seedOrderItems)
 const orderEvents = insertRows('seed_order_events', seedOrderEvents)
@@ -377,6 +379,8 @@ ${productVariants}
 
 ${productImages}
 
+${discounts}
+
 ${orders}
 
 ${orderItems}
@@ -391,5 +395,5 @@ const output = path.join(import.meta.dirname, '..', '.wrangler', 'seed.sql')
 mkdirSync(path.dirname(output), { recursive: true })
 writeFileSync(output, sql)
 console.log(
-  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers with ${seedCustomerAddresses.length} addresses, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories, ${seedProducts.length} products and ${seedOrders.length} orders to ${output}`,
+  `Wrote ${seedUsers.length} users, ${seedCustomers.length} customers with ${seedCustomerAddresses.length} addresses, ${seedBrands.length} brands, ${seedLanguages.length} languages, ${seedCategories.length} categories, ${seedProducts.length} products, ${seedDiscounts.length} discounts and ${seedOrders.length} orders to ${output}`,
 )
