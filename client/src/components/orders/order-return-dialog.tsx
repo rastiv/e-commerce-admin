@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { returnedTotalOf } from 'shopdesk-shared/discounts'
 import { orderBalance } from 'shopdesk-shared/orders'
 import { useMoneyIn } from '@/hooks/use-money'
 import { Button } from '../ui/button'
@@ -48,9 +49,13 @@ function OrderReturn({
   const balance = orderBalance({
     ...order,
     status: isWhole ? 'returned' : 'partially_returned',
-    returnedTotal:
-      order.returnedTotal +
-      items.reduce((sum, item) => sum + item.price * quantityOf(item), 0),
+    returnedTotal: returnedTotalOf(
+      order,
+      order.items.map((item) => ({
+        price: item.price,
+        returnedQuantity: item.returnedQuantity + quantityOf(item),
+      })),
+    ),
   })
 
   return (

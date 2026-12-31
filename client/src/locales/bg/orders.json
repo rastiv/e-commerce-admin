@@ -73,6 +73,7 @@
     "delivery": "Доставка",
     "returned": "Върнати: {{count, number}}",
     "itemsTotal": "Артикули",
+    "discount": "Отстъпка {{code}}",
     "shipping": "Доставка",
     "paymentFee": "Такса плащане",
     "total": "Общо",

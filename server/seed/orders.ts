@@ -1,11 +1,19 @@
+import { LAPSED_DAYS, VIP_SPENT } from 'shopdesk-shared/customers'
+import {
+  discountOn,
+  discountRefusal,
+  returnedTotalOf,
+} from 'shopdesk-shared/discounts'
 import { orderBalance, paymentStatusOf } from 'shopdesk-shared/orders'
 import { seedCustomers, seedHomes } from './customers.ts'
 import { SEED_TODAY } from './dates.ts'
+import { discountList } from './discounts.ts'
 import { seedProducts } from './products.ts'
 import { createRandom } from './random.ts'
 import { seedSettings } from './settings.ts'
 import { seedShippingMethods } from './shipping-methods.ts'
 import { seedUsers } from './users.ts'
+import type { CustomerSegment } from 'shopdesk-shared/customers'
 import type { SeedCustomer } from './customers.ts'
 import type {
   OrderEvent,
@@ -93,6 +101,42 @@ const planVisits = (count: number, random: () => number) => {
   return visits.sort((a, b) => a.time - b.time)
 }
 
+// What is known of an order at any later time
+type Past = {
+  time: number
+  customerId: number
+  total: number
+  returnedTotal: number
+  discountId: number | null
+  cancelledAt: number | null
+  returnedAt: number | null
+  isWhollyReturned: boolean
+}
+const isBefore = (time: number | null, now: number) =>
+  time !== null && time <= now
+
+// The segment a customer was in at that time, by the same rules as
+// src/customers/stats.ts
+const segmentAt = (own: Array<Past>, now: number): CustomerSegment => {
+  const kept = own.filter(
+    (order) =>
+      !isBefore(order.cancelledAt, now) &&
+      !(order.isWhollyReturned && isBefore(order.returnedAt, now)),
+  )
+  if (!kept.length) return 'no_orders'
+  const last = Math.max(...kept.map(({ time }) => time))
+  if (last < now - LAPSED_DAYS * DAY) return 'lapsed'
+  const spent = kept.reduce(
+    (sum, order) =>
+      sum +
+      order.total -
+      (isBefore(order.returnedAt, now) ? order.returnedTotal : 0),
+    0,
+  )
+  if (spent >= VIP_SPENT) return 'vip'
+  return kept.length > 1 ? 'regular' : 'new'
+}
+
 export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
   const random = createRandom(seed)
   const chance = (probability: number) => random() < probability
@@ -101,6 +145,51 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
     items[Math.floor(random() * items.length)]
 
   const visits = planVisits(count, random)
+  const past: Array<Past> = []
+
+  // Who enters a code. With numbers of its own, so a change to the discounts
+  // changes nothing else about the orders.
+  const randomCode = createRandom(seed + 1)
+  const pickDiscount = (
+    customerId: number,
+    itemsTotal: number,
+    time: number,
+  ) => {
+    const own = past.filter((order) => order.customerId === customerId)
+    const segment = segmentAt(own, time)
+    const uses = past.filter((order) => !isBefore(order.cancelledAt, time))
+    const open = discountList.filter(
+      (discount) =>
+        Date.parse(discount.createdAt) <= time &&
+        discountRefusal(
+          {
+            ...discount,
+            usedCount: uses.filter(
+              ({ discountId }) => discountId === discount.id,
+            ).length,
+          },
+          {
+            itemsTotal,
+            segment,
+            hasUsedIt: uses.some(
+              (order) =>
+                order.customerId === customerId &&
+                order.discountId === discount.id,
+            ),
+          },
+          iso(time),
+        ) === null,
+    )
+    // Not everyone knows the code, or enters it. A first draw for each
+    // order, so the draws do not depend on what is open.
+    const [enters, which] = [randomCode(), randomCode()]
+    // The one that takes off the most, for most of them
+    const best = [...open].sort(
+      (a, b) => discountOn(itemsTotal, b) - discountOn(itemsTotal, a),
+    )
+    if (!best.length || enters > 0.4) return null
+    return which < 0.8 ? best[0] : best[Math.floor(which * best.length)]
+  }
 
   // Who works on the orders
   const staff = seedUsers.filter(
@@ -193,9 +282,12 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
     const paymentFee =
       paymentMethod === 'cash_on_delivery' ? seedSettings.cashOnDeliveryFee : 0
 
+    const discount = pickDiscount(customer.id, itemsTotal, created)
+    const discountTotal = discount ? discountOn(itemsTotal, discount) : 0
+
     const order = {
       status: 'new' as OrderStatus,
-      total: itemsTotal + shippingPrice + paymentFee,
+      total: itemsTotal + shippingPrice + paymentFee - discountTotal,
       returnedTotal: 0,
       paidTotal: 0,
       refundedTotal: 0,
@@ -312,8 +404,11 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
           step('returned', time, () => {
             for (const item of back) {
               item.returnedQuantity = item.quantity
-              order.returnedTotal += item.price * item.quantity
             }
+            order.returnedTotal = returnedTotalOf(
+              { itemsTotal, discountTotal },
+              own,
+            )
             order.status =
               back.length === own.length ? 'returned' : 'partially_returned'
             return {
@@ -326,6 +421,16 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
     }
 
     items.push(...own)
+    past.push({
+      time: created,
+      customerId: customer.id,
+      total: order.total,
+      returnedTotal: order.returnedTotal,
+      discountId: discount?.id ?? null,
+      cancelledAt: at.cancelled,
+      returnedAt: at.returned,
+      isWhollyReturned: order.status === 'returned',
+    })
     const time = (name: keyof typeof at) => {
       const value = at[name]
       return value === null ? null : iso(value)
@@ -371,6 +476,11 @@ export const generateOrders = (count = ORDER_COUNT, seed = 20261230) => {
       paidAt: time('paid'),
       refundedAt: time('refunded'),
       postalCode: place === 0 ? home.postalCode : null,
+      discountId: discount?.id ?? null,
+      discountCode: discount?.code ?? null,
+      discountType: discount?.type ?? null,
+      discountValue: discount?.value ?? null,
+      discountTotal,
     }
   })
   return { orders, items, events }
@@ -381,6 +491,19 @@ export const {
   items: seedOrderItems,
   events: seedOrderEvents,
 } = generateOrders()
+
+// In the order of the table's columns
+export const seedDiscounts = discountList.map(
+  ({ createdAt, updatedAt, ...discount }) => ({
+    ...discount,
+    usedCount: seedOrders.filter(
+      (order) =>
+        order.discountId === discount.id && order.status !== 'cancelled',
+    ).length,
+    createdAt,
+    updatedAt,
+  }),
+)
 
 // The rows as the tables name their columns, for the seed script and the
 // tests: customerId is customer_id, and an object is JSON

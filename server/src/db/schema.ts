@@ -11,6 +11,7 @@ import {
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { CURRENCY_CODES, DEFAULT_CURRENCY } from 'shopdesk-shared/currencies'
+import { DISCOUNT_TYPES } from 'shopdesk-shared/discounts'
 import {
   DEFAULT_RETURN_DAYS,
   ORDER_EVENTS,
@@ -19,6 +20,7 @@ import {
   PAYMENT_STATUSES,
 } from 'shopdesk-shared/orders'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
+import type { CustomerSegment } from 'shopdesk-shared/customers'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 // Timestamps are ISO 8601 text, in the same format as
@@ -498,6 +500,58 @@ export const shippingMethodTranslations = sqliteTable(
 const oneOf = (column: AnySQLiteColumn, values: ReadonlyArray<string>) =>
   sql.raw(`${column.name} IN (${values.map((v) => `'${v}'`).join(', ')})`)
 
+// Promo codes. The rules are described in shopdesk-shared/discounts.
+export const discounts = sqliteTable(
+  'discounts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    // In upper case
+    code: text('code').notNull().unique(),
+    // For the staff only: what the campaign is about
+    description: text('description'),
+    type: text('type', { enum: DISCOUNT_TYPES }).notNull(),
+    // A whole percent, or cents
+    value: integer('value').notNull(),
+    // What the items must cost at least, in cents. NULL for no minimum.
+    minTotal: integer('min_total'),
+    // Who may use it. An empty list is everyone.
+    segments: text('segments', { mode: 'json' })
+      .$type<Array<CustomerSegment>>()
+      .notNull()
+      .default([]),
+    // NULL for no limit in each of these
+    startsAt: text('starts_at'),
+    endsAt: text('ends_at'),
+    maxUses: integer('max_uses'),
+    oncePerCustomer: integer('once_per_customer', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+    // How many orders use it, without the cancelled ones. Kept here so the
+    // check below can refuse the last use to the second of two orders, as
+    // with the stock.
+    usedCount: integer('used_count').notNull().default(0),
+    ...timestamps,
+  },
+  (table) => [
+    check('discounts_type_check', oneOf(table.type, DISCOUNT_TYPES)),
+    check(
+      'discounts_value_check',
+      sql.raw(
+        `${table.value.name} > 0 AND (${table.type.name} <> 'percent' OR ${table.value.name} <= 100)`,
+      ),
+    ),
+    check(
+      'discounts_uses_check',
+      sql.raw(
+        `${table.usedCount.name} >= 0 AND (${table.maxUses.name} IS NULL OR ${table.usedCount.name} <= ${table.maxUses.name})`,
+      ),
+    ),
+  ],
+)
+
+export type DiscountRow = typeof discounts.$inferSelect
+
 // An order keeps a copy of what it was made with: the prices, the currency,
 // the VAT rate, the names and the address. A later change of a product, a
 // customer or the settings then changes no old order.
@@ -537,11 +591,12 @@ export const orders = sqliteTable(
     currency: text('currency', { enum: CURRENCY_CODES }).notNull(),
     // In hundredths of a percent, as in the settings
     vatRate: integer('vat_rate').notNull(),
-    // In cents. The total is the sum of the first three.
+    // In cents. The total is the sum of the first three, less discountTotal.
     itemsTotal: integer('items_total').notNull(),
     shippingPrice: integer('shipping_price').notNull(),
     paymentFee: integer('payment_fee').notNull(),
     total: integer('total').notNull(),
+    // What was paid for the returned items, so less their share of the discount
     returnedTotal: integer('returned_total').notNull().default(0),
     paidTotal: integer('paid_total').notNull().default(0),
     refundedTotal: integer('refunded_total').notNull().default(0),
@@ -565,9 +620,19 @@ export const orders = sqliteTable(
     paidAt: text('paid_at'),
     refundedAt: text('refunded_at'),
     postalCode: text('postal_code'),
+    // A discount with orders cannot be deleted. The rest is a copy.
+    discountId: integer('discount_id').references(() => discounts.id),
+    discountCode: text('discount_code'),
+    discountType: text('discount_type', { enum: DISCOUNT_TYPES }),
+    discountValue: integer('discount_value'),
+    discountTotal: integer('discount_total').notNull().default(0),
   },
   (table) => [
     index('orders_customer_id_index').on(table.customerId),
+    // Most orders have none, and those cost no index write
+    index('orders_discount_id_index')
+      .on(table.discountId)
+      .where(sql`discount_id IS NOT NULL`),
     check('orders_status_check', oneOf(table.status, ORDER_STATUSES)),
     check(
       'orders_payment_method_check',

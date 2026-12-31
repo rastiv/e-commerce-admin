@@ -26,6 +26,7 @@ export const RESTORED_TABLES = [
   'product_images',
   'shipping_methods',
   'shipping_method_translations',
+  'discounts',
   'orders',
   'order_items',
   'order_events',
@@ -76,6 +77,11 @@ const ORDER_COLUMNS = [
   'paid_at',
   'refunded_at',
   'postal_code',
+  'discount_id',
+  'discount_code',
+  'discount_type',
+  'discount_value',
+  'discount_total',
 ]
 export const MOVED_TABLES: Record<string, Array<string>> = {
   customers: [
@@ -91,6 +97,24 @@ export const MOVED_TABLES: Record<string, Array<string>> = {
     'updated_at',
     'registered_at',
     'marketing_consent_at',
+  ],
+  // Their start and end too, so the same ones are always active
+  discounts: [
+    'id',
+    'code',
+    'description',
+    'type',
+    'value',
+    'min_total',
+    'segments',
+    'starts_at',
+    'ends_at',
+    'max_uses',
+    'once_per_customer',
+    'is_active',
+    'used_count',
+    'created_at',
+    'updated_at',
   ],
   orders: ORDER_COLUMNS,
   order_events: [

@@ -133,6 +133,7 @@ const orderOf = (id: number) => ({
   total: 5000,
   returnedTotal: 0,
   currency: 'EUR',
+  discountCode: null,
   createdAt: '2026-12-20T10:00:00.000Z',
 })
 

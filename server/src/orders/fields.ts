@@ -61,6 +61,14 @@ export const createOrderBody = z
     ...fields,
     customerId: id.optional(),
     email: email.optional(),
+    // A promo code, which the API may refuse
+    discountCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .max(30)
+      .nullish()
+      .transform((value) => (value ? value : null)),
     // Ticked at the checkout. Leaving it out takes no consent back.
     marketingConsent: z.boolean().default(false),
     items: z
@@ -132,6 +140,7 @@ export const orderListQuery = <TKey extends string>(
     minTotal: z.coerce.number().int().min(0).optional(),
     maxTotal: z.coerce.number().int().min(0).optional(),
     customerId: z.coerce.number().int().positive().optional(),
+    discountId: z.coerce.number().int().positive().optional(),
     // Moments, as the client knows where a day starts for the user. from
     // counts itself in, and to does not.
     from: z.iso.datetime().optional(),

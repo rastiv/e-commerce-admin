@@ -3,12 +3,23 @@ import { MAX_IMAGES } from 'shopdesk-shared/images'
 import * as z from 'zod'
 import { ROLE_IDS } from 'shopdesk-shared/roles'
 import {
+  DISCOUNT_CODE,
+  DISCOUNT_STATUSES,
+  discountOn,
+  discountStatus,
+  returnedTotalOf,
+} from 'shopdesk-shared/discounts'
+import {
   ORDER_STATUSES,
   orderBalance,
   paymentStatusOf,
 } from 'shopdesk-shared/orders'
 import { isLanguageCode } from 'shopdesk-shared/languages'
 import { brandFields } from '../src/brands/fields'
+import {
+  createDiscountBody,
+  wrongDiscountFields,
+} from '../src/discounts/fields'
 import { createCategoryBody } from '../src/categories/fields'
 import { createCustomerBody } from '../src/customers/fields'
 import { createProductBody } from '../src/products/fields'
@@ -28,6 +39,7 @@ import {
 import { SEED_TODAY } from '../seed/dates'
 import {
   generateOrders,
+  seedDiscounts,
   seedOrderEvents,
   seedOrderItems,
   seedOrders,
@@ -410,6 +422,52 @@ describe('seed products', () => {
   })
 })
 
+describe('seed discounts', () => {
+  it('pass the API rules, with one in every status', () => {
+    for (const discount of seedDiscounts) {
+      expect(discount.code).toMatch(DISCOUNT_CODE)
+      expect(createDiscountBody.safeParse(discount).success).toBe(true)
+      expect(wrongDiscountFields(discount)).toEqual([])
+    }
+    const now = new Date(SEED_TODAY).toISOString()
+    expect(
+      new Set(seedDiscounts.map((discount) => discountStatus(discount, now))),
+    ).toEqual(new Set(DISCOUNT_STATUSES))
+  })
+
+  it('are used only by orders that they allow', () => {
+    const used = seedOrders.filter(({ discountId }) => discountId !== null)
+    expect(used.length).toBeGreaterThan(100)
+    for (const order of used) {
+      const discount = seedDiscounts[order.discountId! - 1]
+      expect(order.discountCode).toBe(discount.code)
+      expect(order.discountTotal).toBe(discountOn(order.itemsTotal, discount))
+      expect(order.itemsTotal).toBeGreaterThanOrEqual(discount.minTotal ?? 0)
+      expect(order.createdAt >= (discount.startsAt ?? '')).toBe(true)
+      expect(order.createdAt < (discount.endsAt ?? '9')).toBe(true)
+      if (discount.code === 'WELCOME10') {
+        const kept = seedOrders.filter(
+          (other) =>
+            other.customerId === order.customerId &&
+            other.createdAt < order.createdAt &&
+            !(other.cancelledAt && other.cancelledAt <= order.createdAt) &&
+            other.status !== 'returned',
+        )
+        expect(kept).toEqual([])
+      }
+    }
+    for (const discount of seedDiscounts.filter((d) => d.oncePerCustomer)) {
+      const customers = used
+        .filter(
+          (order) =>
+            order.discountId === discount.id && order.status !== 'cancelled',
+        )
+        .map(({ customerId }) => customerId)
+      expect(new Set(customers).size).toBe(customers.length)
+    }
+  })
+})
+
 describe('seed orders', () => {
   const itemsOf = new Map(
     seedOrders.map(({ id }) => [id, [] as typeof seedOrderItems]),
@@ -431,9 +489,12 @@ describe('seed orders', () => {
       const total = (count: (item: (typeof items)[number]) => number) =>
         items.reduce((sum, item) => sum + item.price * count(item), 0)
       expect(total((item) => item.quantity)).toBe(order.itemsTotal)
-      expect(total((item) => item.returnedQuantity)).toBe(order.returnedTotal)
+      expect(returnedTotalOf(order, items)).toBe(order.returnedTotal)
       expect(order.total).toBe(
-        order.itemsTotal + order.shippingPrice + order.paymentFee,
+        order.itemsTotal +
+          order.shippingPrice +
+          order.paymentFee -
+          order.discountTotal,
       )
       expect(order.paymentStatus).toBe(paymentStatusOf(order))
       const age = Date.parse(SEED_TODAY) - Date.parse(order.updatedAt)

@@ -11,6 +11,7 @@
     "./audiences": "./src/audiences.ts",
     "./colors": "./src/colors.ts",
     "./customers": "./src/customers.ts",
+    "./discounts": "./src/discounts.ts",
     "./countries": "./src/countries.ts",
     "./languages": "./src/languages.ts",
     "./rich-text": "./src/rich-text.ts",
