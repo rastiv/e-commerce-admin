@@ -6,6 +6,7 @@ import {
   CircleDashed,
   Clock,
   CreditCard,
+  HandCoins,
   Landmark,
   Package,
   Sparkles,
@@ -19,7 +20,7 @@ import type { LucideIcon } from 'lucide-react'
 import type {
   OrderStatusFilter,
   PaymentMethod,
-  PaymentStatus,
+  PaymentStatusFilter,
 } from 'shopdesk-shared/orders'
 import type { Order } from '@/types/order'
 
@@ -40,11 +41,12 @@ const STATUS_ICONS: Record<OrderStatusFilter, [LucideIcon, string]> = {
   returned: [Undo2, RED],
 }
 
-const PAYMENT_ICONS: Record<PaymentStatus, [LucideIcon, string]> = {
+const PAYMENT_ICONS: Record<PaymentStatusFilter, [LucideIcon, string]> = {
   unpaid: [CircleDashed, AMBER],
   paid: [Check, GREEN],
   partially_refunded: [Undo2, AMBER],
   refunded: [Undo2, RED],
+  refund_due: [HandCoins, AMBER],
 }
 
 export const METHOD_ICONS: Record<PaymentMethod, LucideIcon> = {
@@ -58,7 +60,7 @@ export function OrderStatusIcon({ status }: { status: OrderStatusFilter }) {
   return <Icon aria-hidden className={color} />
 }
 
-export function PaymentStatusIcon({ status }: { status: PaymentStatus }) {
+export function PaymentStatusIcon({ status }: { status: PaymentStatusFilter }) {
   const [Icon, color] = PAYMENT_ICONS[status]
   return <Icon aria-hidden className={color} />
 }

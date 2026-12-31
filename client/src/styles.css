@@ -75,7 +75,8 @@ code {
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
+  /* The orange of the light theme, as the lighter one glares in a large area */
+  --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
@@ -162,5 +163,22 @@ code {
   }
   .rich-text a {
     @apply text-brand cursor-text underline underline-offset-4;
+  }
+}
+
+/* The ring that spreads from the chosen point of the sales chart */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-pulse {
+    animation: chart-pulse 1.8s ease-out infinite;
+  }
+}
+@keyframes chart-pulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.5);
   }
 }

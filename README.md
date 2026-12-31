@@ -19,8 +19,7 @@ The project is being rebuilt into a full-stack app on Cloudflare, with a Hono AP
 - A list of orders, with a search by number, name or email, filters by status, payment, delivery, amount and period, and what is left to pay or to refund. A cancelled order can be deleted.
 - The page of an order: its items, totals and history, and the steps from accepted to delivered, each confirmed first. Some of the items or all of them can be returned, and what is due is paid or refunded.
 - Discounts: promo codes for a percent or an amount off, for everyone or for chosen customer segments, with a period and limits of use. The list shows how often each code was used and what it brought, and leads to its orders.
-
-The dashboard cards are placeholders for now.
+- A dashboard: what waits to be done, the sales of a chosen period, and the best products and customers.
 
 ## Tech stack
 

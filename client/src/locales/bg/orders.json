@@ -3,6 +3,7 @@
   "name": "Поръчка {{id}}",
   "empty": "Няма намерени поръчки",
   "completed": "Завършена",
+  "refundDue": "За възстановяване",
   "toPay": "За плащане: {{amount}}",
   "toRefund": "За връщане: {{amount}}",
   "columns": {

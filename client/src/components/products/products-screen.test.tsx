@@ -313,6 +313,13 @@ describe('ProductsScreen', () => {
       search: { _page: 1, audience: 'men', color: 'navy' },
     })
 
+    // One dropdown, with a filter of its own for each choice
+    await choose('Stock', 'Low (up to 15)')
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: '/products',
+      search: { _page: 1, audience: 'men', lowStock: true },
+    })
+
     // The first choice removes the filter
     await choose('For', 'All')
     expect(router.navigate).toHaveBeenLastCalledWith({

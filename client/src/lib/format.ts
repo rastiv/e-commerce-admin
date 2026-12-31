@@ -20,6 +20,20 @@ export function createFormatters(language: Language) {
     timeStyle: 'short',
   })
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
+  // Not timeStyle, which adds "ч." in Bulgarian
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const dayMonth = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+  })
+  const month = new Intl.DateTimeFormat(locale, { month: 'long' })
+  const monthYear = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+  })
   const number = new Intl.NumberFormat(locale)
 
   // Show a value that is not a valid date as it is, so one bad record
@@ -40,6 +54,12 @@ export function createFormatters(language: Language) {
     // parseISODate reads it as a local day: new Date() would read it as
     // UTC midnight, which is the previous day west of Greenwich.
     formatISODate: (value: string) => safely(date, parseISODate(value), value),
+    // The short names on the axis of a chart
+    formatTime: (value: Date) => time.format(value).replace(/ ч\.$/, ''),
+    formatDayMonth: (value: Date) => dayMonth.format(value),
+    // Its first three letters, as Bulgarian has only a number for a short month
+    formatMonth: (value: Date) => month.format(value).slice(0, 3),
+    formatMonthYear: (value: Date) => monthYear.format(value),
     formatNumber: (value: number) => number.format(value),
   }
 }
@@ -59,4 +79,27 @@ export function createMoneyFormat(language: Language, currency?: Currency) {
     maximumFractionDigits: 2,
   })
   return (cents: number) => format.format(cents / 100)
+}
+
+// The same money for the axis of a chart: whole, and 20k in place of 20,000
+export function createShortMoneyFormat(
+  language: Language,
+  currency?: Currency,
+) {
+  const options: Intl.NumberFormatOptions = currency
+    ? { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }
+    : {}
+  const locale = intlLocales[language]
+  const whole = new Intl.NumberFormat(locale, {
+    ...options,
+    maximumFractionDigits: 0,
+  })
+  const compact = new Intl.NumberFormat(locale, {
+    ...options,
+    notation: 'compact',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  })
+  return (cents: number) =>
+    (cents < 1_000_000 ? whole : compact).format(cents / 100)
 }

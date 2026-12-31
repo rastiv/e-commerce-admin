@@ -3,7 +3,7 @@ import {
   ORDER_STATUSES,
   ORDER_STATUS_FILTERS,
   PAYMENT_METHODS,
-  PAYMENT_STATUSES,
+  PAYMENT_STATUS_FILTERS,
 } from 'shopdesk-shared/orders'
 import { languageCode } from '../categories/fields'
 import { addressFields } from '../customers/fields'
@@ -133,7 +133,7 @@ export const orderListQuery = <TKey extends string>(
     ...pageQuery,
     sort: sortQuery(sortColumns),
     status: z.enum(ORDER_STATUS_FILTERS).optional(),
-    paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+    paymentStatus: z.enum(PAYMENT_STATUS_FILTERS).optional(),
     paymentMethod: z.enum(PAYMENT_METHODS).optional(),
     shippingMethodId: z.coerce.number().int().positive().optional(),
     // The total in cents, both included

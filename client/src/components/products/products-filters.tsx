@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
+import { LOW_STOCK } from 'shopdesk-shared/stock'
 import { brandOptionQueryOptions, brandOptionsQueryOptions } from '@/api/brands'
 import {
   categoryOptionQueryOptions,
@@ -24,11 +25,25 @@ const NO_FILTERS = {
   audience: undefined,
   color: undefined,
   inStock: undefined,
+  lowStock: undefined,
   minPrice: undefined,
   maxPrice: undefined,
 } satisfies ProductsPageSearchType
 
 const FILTER_KEYS = Object.keys(NO_FILTERS) as Array<keyof typeof NO_FILTERS>
+
+// The choices of one dropdown, each a filter of its own in the URL
+const STOCK_FILTERS = {
+  inStock: { inStock: true, lowStock: undefined },
+  low: { inStock: undefined, lowStock: true },
+  soldOut: { inStock: false, lowStock: undefined },
+} satisfies Record<string, ProductsPageSearchType>
+
+const stockFilterOf = ({ inStock, lowStock }: ProductsPageSearchType) => {
+  if (lowStock) return 'low'
+  if (inStock === undefined) return undefined
+  return inStock ? 'inStock' : 'soldOut'
+}
 
 type ProductsFiltersProps = {
   search: ProductsPageSearchType
@@ -92,18 +107,17 @@ export function ProductsFilters({
         />
         <FilterSelect
           label={t('columns.stock')}
-          value={
-            search.inStock === undefined
-              ? undefined
-              : search.inStock
-                ? 'inStock'
-                : 'soldOut'
-          }
+          value={stockFilterOf(search)}
           onChange={(value) =>
-            change({ inStock: value ? value === 'inStock' : undefined })
+            change(
+              value
+                ? STOCK_FILTERS[value]
+                : { inStock: undefined, lowStock: undefined },
+            )
           }
           options={[
             { value: 'inStock', label: t('stock.inStock') },
+            { value: 'low', label: t('stock.low', { count: LOW_STOCK }) },
             { value: 'soldOut', label: t('stock.soldOut') },
           ]}
         />

@@ -629,6 +629,8 @@ export const orders = sqliteTable(
   },
   (table) => [
     index('orders_customer_id_index').on(table.customerId),
+    // The dashboard reads one period, and the list starts with the newest
+    index('orders_created_at_index').on(table.createdAt),
     // Most orders have none, and those cost no index write
     index('orders_discount_id_index')
       .on(table.discountId)

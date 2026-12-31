@@ -51,6 +51,7 @@ import {
   languageErrors,
 } from '../lib/translations'
 import { readId, readJson, readQuery } from '../lib/validation'
+import { isLowStock, stock } from '../products/stock'
 import type { Context } from 'hono'
 import type { SQL } from 'drizzle-orm'
 import type { Color } from 'shopdesk-shared/colors'
@@ -84,9 +85,6 @@ const categoryFallback = alias(categoryTranslations, 'category_fallback')
 
 const name = sql<string>`coalesce(${asked.name}, ${fallback.name})`
 const search = sql<string>`coalesce(${asked.search}, ${fallback.search})`
-
-// The pieces in stock, over all colors and sizes
-const stock = sql<number>`(SELECT coalesce(sum(variant.stock), 0) FROM product_variants AS variant WHERE variant.product_id = ${products.id})`
 
 // The colors and sizes in their order, as a JSON array
 const variantsJson = sql<string>`(SELECT json_group_array(json_object('id', id, 'color', color, 'size', size, 'sku', sku, 'stock', stock)) FROM (SELECT * FROM product_variants AS variant WHERE variant.product_id = ${products.id} ORDER BY variant.position, variant.id))`
@@ -235,6 +233,8 @@ const listQuery = z.object({
   active: queryFlag,
   // Whether any color and size is in stock
   inStock: queryFlag,
+  // Whether it is about to run out, or already has
+  lowStock: queryFlag,
   // A color that the product comes in
   color: z.enum(COLOR_IDS).optional(),
   // Both ends are included
@@ -524,6 +524,11 @@ productsRoutes.get(
         : filters.inStock
           ? sql`${stock} > 0`
           : sql`${stock} = 0`,
+      filters.lowStock === undefined
+        ? undefined
+        : filters.lowStock
+          ? isLowStock
+          : sql`NOT ${isLowStock}`,
       filters.color === undefined
         ? undefined
         : sql`EXISTS (SELECT 1 FROM product_variants AS variant WHERE variant.product_id = ${products.id} AND variant.color = ${filters.color})`,

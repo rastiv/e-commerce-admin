@@ -1,15 +1,44 @@
 {
   "welcome": "Welcome back,",
-  "salesChart": {
-    "title": "Sales chart",
-    "description": "Sales data will be displayed here."
+  "sales": "Sales",
+  "period": "Period",
+  "periods": {
+    "7d": "7 days",
+    "30d": "30 days",
+    "90d": "90 days",
+    "12m": "12 months",
+    "custom": "From – to"
   },
-  "bestSellingProducts": {
-    "title": "Best selling products",
-    "description": "List of best selling products"
+  "chooseStart": "Choose the first day",
+  "chooseEnd": "Choose the last day",
+  "range": "{{from}} – {{to}}",
+  "chart": {
+    "title": "Sales over time",
+    "hint": "Use the left and right arrow keys to move between the columns",
+    "period": "Period",
+    "orders": "Orders",
+    "empty": "No sales in this period",
+    "average": {
+      "hour": "Average {{value}} per hour",
+      "day": "Average {{value}} per day",
+      "week": "Average {{value}} per week",
+      "month": "Average {{value}} per month"
+    }
   },
-  "bestCustomers": {
-    "title": "Best customers",
-    "description": "List of best customers"
-  }
+  "topProducts": "Best-selling products",
+  "topCustomers": "Best customers",
+  "orders_one": "{{count, number}} order",
+  "orders_other": "{{count, number}} orders",
+  "pieces_one": "{{count, number}} piece",
+  "pieces_other": "{{count, number}} pieces",
+  "tasks": {
+    "title": "To do",
+    "new": "New orders",
+    "processing": "To pack",
+    "packed": "To ship",
+    "refundDue": "To refund",
+    "lowStock": "Low stock"
+  },
+  "loadFailed": "The sales could not be loaded. {{message}}",
+  "retry": "Try again"
 }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { currencyQueryOptions } from '@/api/settings'
-import { createMoneyFormat } from '@/lib/format'
+import { createMoneyFormat, createShortMoneyFormat } from '@/lib/format'
 import { useLanguage } from './use-language'
 import type { Currency } from 'shopdesk-shared/currencies'
 
@@ -15,11 +15,15 @@ export function useMoney() {
     () => createMoneyFormat(language, currency),
     [language, currency],
   )
+  const formatMoneyShort = useMemo(
+    () => createShortMoneyFormat(language, currency),
+    [language, currency],
+  )
   // The label of a field for an amount, such as "Price (EUR)"
   const withCurrency = (label: string) =>
     currency ? `${label} (${currency})` : label
 
-  return { formatMoney, withCurrency }
+  return { formatMoney, formatMoneyShort, withCurrency }
 }
 
 // Money in a currency of its own, such as an order's, which may no longer be

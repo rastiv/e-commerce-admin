@@ -55,6 +55,7 @@ import {
   statusBody,
   updateOrderBody,
 } from '../orders/fields'
+import { refundDue } from '../orders/refund-due'
 import { findMethods } from './shipping-methods'
 import type { Context } from 'hono'
 import type { BatchItem } from 'drizzle-orm/batch'
@@ -449,9 +450,11 @@ ordersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_ORDERS), async (c) => {
         )
       : undefined,
     filters.status ? hasStatus(filters.status) : undefined,
-    filters.paymentStatus
-      ? eq(orders.paymentStatus, filters.paymentStatus)
-      : undefined,
+    filters.paymentStatus === undefined
+      ? undefined
+      : filters.paymentStatus === 'refund_due'
+        ? refundDue
+        : eq(orders.paymentStatus, filters.paymentStatus),
     filters.customerId ? eq(orders.customerId, filters.customerId) : undefined,
     filters.discountId ? eq(orders.discountId, filters.discountId) : undefined,
     filters.paymentMethod

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   RouterProvider,
@@ -36,10 +36,16 @@ vi.mock('@/api/auth', () => ({
   logout: vi.fn(() => Promise.resolve()),
 }))
 
-// The protected layout loads the currency
+// The protected layout loads the currency. The dashboard waits for its
+// numbers.
 vi.mock('@/lib/api-client', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiClient: { get: () => Promise.resolve({ data: { currency: 'EUR' } }) },
+  apiClient: {
+    get: (path: string) =>
+      path.startsWith('/dashboard')
+        ? new Promise(() => {})
+        : Promise.resolve({ data: { currency: 'EUR' } }),
+  },
 }))
 
 beforeEach(async () => {
@@ -99,6 +105,37 @@ describe('AuthProvider', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/dashboard')
     })
+  })
+
+  it('greets the visitor only until they leave the dashboard', async () => {
+    const router = renderApp()
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: 'Sign in as administrator' },
+        FIRST_PAGE,
+      ),
+    )
+    // By text, as a search by role is slow in a whole page
+    await screen.findByText(/^Welcome back/, {}, { timeout: 10000 })
+
+    // Another period is not another visit
+    await act(() =>
+      router.navigate({ to: '/dashboard', search: { period: '7d' } as never }),
+    )
+    expect(screen.getByText(/^Welcome back/)).toBeTruthy()
+
+    await act(() => router.navigate({ to: '/unauthorized' }))
+    await act(() => router.navigate({ to: '/dashboard' }))
+    await screen.findByRole('group', { name: 'Period' }, FIRST_PAGE)
+    expect(screen.queryByText(/Welcome back/)).toBeNull()
+  }, 15000)
+
+  it('does not greet after a reload', async () => {
+    startSignedIn()
+    renderApp('/dashboard')
+    await screen.findByRole('group', { name: 'Period' }, FIRST_PAGE)
+    expect(screen.queryByText(/Welcome back/)).toBeNull()
   })
 
   it('sends a signed-in visitor from the landing page to the dashboard', async () => {

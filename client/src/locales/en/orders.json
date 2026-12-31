@@ -3,6 +3,7 @@
   "name": "Order {{id}}",
   "empty": "No orders found",
   "completed": "Completed",
+  "refundDue": "To refund",
   "toPay": "To pay: {{amount}}",
   "toRefund": "To refund: {{amount}}",
   "columns": {

@@ -5,7 +5,7 @@ import type { DiscountStatus } from 'shopdesk-shared/discounts'
 import type {
   OrderStatusFilter,
   PaymentMethod,
-  PaymentStatus,
+  PaymentStatusFilter,
 } from 'shopdesk-shared/orders'
 
 type BaseSearch = {
@@ -41,6 +41,8 @@ export type ProductsPageSearchType = BaseSearch & {
   audience?: Audience
   color?: Color
   inStock?: boolean
+  // About to run out, or already sold out
+  lowStock?: boolean
   // In cents, both included
   minPrice?: number
   maxPrice?: number
@@ -56,7 +58,7 @@ export type OrdersPageSearchType = BaseSearch & {
   // The number, or a part of the name or the email
   q?: string
   status?: OrderStatusFilter
-  paymentStatus?: PaymentStatus
+  paymentStatus?: PaymentStatusFilter
   paymentMethod?: PaymentMethod
   shippingMethodId?: number
   discountId?: number
