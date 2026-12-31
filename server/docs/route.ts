@@ -12,6 +12,11 @@ export type RouteDoc = {
   // The very schemas that the route reads the request with
   query?: z.ZodObject
   body?: z.ZodType
+  // A body that the API takes as it is, with the demo data. /docs fills it in,
+  // and test/docs-examples.test.ts sends it.
+  example?: unknown
+  // The id or code in the path that the example is for
+  exampleId?: number | string
   // For a request whose body is a file, the types it may have
   bodyTypes?: ReadonlyArray<string>
   // The answer when all goes well. No schema is an answer with no body.

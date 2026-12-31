@@ -18,7 +18,7 @@ import type { AppEnv } from '../types'
 // active status cannot change here. A demo account keeps its email and
 // password (see src/routes/users.ts).
 
-const profileBody = z
+export const profileBody = z
   .object({
     email: userFields.email,
     firstName: userFields.firstName,
@@ -29,7 +29,7 @@ const profileBody = z
   })
   .partial()
 
-const passwordBody = z.object({
+export const passwordBody = z.object({
   currentPassword: z.string().min(1).max(1024),
   password,
 })

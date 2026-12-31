@@ -5,12 +5,17 @@ import { accessOf } from '../src/auth/middleware'
 import { brandDocs } from './brands'
 import { categoryDocs } from './categories'
 import { customerDocs } from './customers'
+import { dashboardDocs } from './dashboard'
 import { discountDocs } from './discounts'
 import { ERRORS, errorSchema } from './errors'
 import { languageDocs } from './languages'
 import { orderDocs } from './orders'
 import { paymentDocs } from './payments'
 import { productDocs } from './products'
+import { sessionDocs } from './session'
+import { settingsDocs } from './settings'
+import { systemDocs } from './system'
+import { userDocs } from './users'
 import type { Access } from '../src/auth/middleware'
 import type { ErrorCode } from './errors'
 import type { RouteDoc, RouteDocs } from './route'
@@ -19,6 +24,7 @@ import type { RouteDoc, RouteDocs } from './route'
 // not part of the Worker: `pnpm run docs` writes it to a static file.
 
 export const DOCS: RouteDocs = {
+  ...sessionDocs,
   ...productDocs,
   ...categoryDocs,
   ...brandDocs,
@@ -27,6 +33,10 @@ export const DOCS: RouteDocs = {
   ...paymentDocs,
   ...customerDocs,
   ...discountDocs,
+  ...dashboardDocs,
+  ...settingsDocs,
+  ...userDocs,
+  ...systemDocs,
 }
 
 // Every route of the API with who may call it, read from its guard
@@ -93,8 +103,8 @@ const convert = (
   }
 }
 
-const jsonContent = (schema: JsonSchema) => ({
-  'application/json': { schema },
+const jsonContent = (schema: JsonSchema, example?: unknown) => ({
+  'application/json': { schema, ...(example ? { example } : {}) },
 })
 
 // A file, sent as it is
@@ -128,6 +138,7 @@ const operationOf = (
       in: 'path',
       required: true,
       schema: { type: name === 'id' ? 'integer' : 'string' },
+      ...(doc.exampleId ? { example: doc.exampleId } : {}),
     })),
     ...Object.entries(query?.properties ?? {}).map(
       ([name, { description, ...schema }]) => ({
@@ -165,7 +176,8 @@ const operationOf = (
 
   const requestContent = doc.bodyTypes
     ? fileContent(doc.bodyTypes)
-    : doc.body && jsonContent(convert(doc.body, 'input', components))
+    : doc.body &&
+      jsonContent(convert(doc.body, 'input', components), doc.example)
   const responseContent = doc.responseTypes
     ? fileContent(doc.responseTypes)
     : doc.response && jsonContent(convert(doc.response, 'output', components))
@@ -201,9 +213,9 @@ const INTRODUCTION = `The API behind the Shopdesk admin panel, a public demo. Al
 
 **Money** is in whole cents, and **moments** are ISO 8601 in UTC.
 
-**Errors** are JSON with a stable code in \`error\`.
+**Errors** are JSON with a stable code in \`error\`. Any route may also answer 500 with \`internal_error\`.
 
-This page is being written: more resources follow.`
+**Examples.** The requests that change something are filled in with an example that fits the demo data. Some work only once, such as adding an item with a unique code.`
 
 export const buildOpenApi = () => {
   const components: Record<string, JsonSchema> = {}

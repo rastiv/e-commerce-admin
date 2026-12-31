@@ -16,8 +16,21 @@ export const ERRORS = {
     extra: { fields: fields.optional() },
   },
   unauthorized: { status: 401, text: 'No one is signed in.' },
-  forbidden: { status: 403, text: 'The role lacks the permission.' },
+  forbidden: {
+    status: 403,
+    text: 'The role lacks the permission, or another site sent the request.',
+  },
   not_found: { status: 404, text: 'There is no such item.' },
+
+  wrong_password: { status: 400, text: 'The current password is wrong.' },
+  demo_account: {
+    status: 403,
+    text: 'A demo account keeps its email, password, role and status, and cannot be deleted.',
+  },
+  own_account: {
+    status: 403,
+    text: 'No one can delete their own account, or change its role or status.',
+  },
 
   name_taken: { status: 409, text: 'Another one has this name.' },
   has_products: {
@@ -71,6 +84,8 @@ export const ERRORS = {
     text: 'Too many payments match. Choose a shorter period.',
     extra: { count: z.number().int().describe('The most that one file takes') },
   },
+
+  method_limit: { status: 409, text: 'There are too many of them already.' },
 
   out_of_stock: {
     status: 409,

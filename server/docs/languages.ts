@@ -50,6 +50,7 @@ export const languageDocs: RouteDocs = {
     summary: 'Add a language',
     description: 'It is never the default. The code cannot change later.',
     body: createLanguageBody,
+    example: { code: 'de', name: 'Deutsch' },
     status: 201,
     response: z.strictObject({ language }),
     errors: ['code_taken'],
@@ -60,6 +61,7 @@ export const languageDocs: RouteDocs = {
     description:
       'Takes the code of every language, each once, and answers with all of them in the new order.',
     body: languageOrderBody,
+    example: { codes: ['bg', 'en'] },
     status: 200,
     response: listOf(language),
   },
@@ -69,6 +71,8 @@ export const languageDocs: RouteDocs = {
     description:
       'Only the sent fields change. The default changes only by making another language the default, which must be active and have every category, product and shipping method translated.',
     body: updateLanguageBody,
+    exampleId: 'bg',
+    example: { isActive: false },
     status: 200,
     response: z.strictObject({ language }),
     errors: ['default_language', 'missing_translations'],

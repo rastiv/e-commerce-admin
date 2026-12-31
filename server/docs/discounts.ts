@@ -61,6 +61,15 @@ export const discountDocs: RouteDocs = {
     description:
       'The code is 3 to 30 Latin letters, digits, `-` and `_`, starts with a letter or a digit, and is unique, whatever its case. A `percent` is from 1 to 100. The end must be after the start.',
     body: createDiscountBody,
+    example: {
+      code: 'SPRING15',
+      description: 'Spring campaign',
+      type: 'percent',
+      value: 15,
+      minTotal: 5000,
+      maxUses: 100,
+      oncePerCustomer: true,
+    },
     status: 201,
     response: answer,
     errors: ['code_taken'],
@@ -71,6 +80,8 @@ export const discountDocs: RouteDocs = {
     description:
       'Only the sent fields change, by the same rules as for a new one. `maxUses` cannot go below the uses it has. The orders that used the code keep its old terms.',
     body: updateDiscountBody,
+    exampleId: 1,
+    example: { isActive: false },
     status: 200,
     response: answer,
     errors: ['code_taken'],

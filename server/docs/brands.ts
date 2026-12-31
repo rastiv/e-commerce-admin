@@ -37,6 +37,11 @@ export const brandDocs: RouteDocs = {
     description:
       'A name is unique, whatever its case. The website is an `http` or `https` link.',
     body: createBody,
+    example: {
+      name: 'Northlane',
+      url: 'https://northlane.example.com',
+      description: 'Running gear for cold days',
+    },
     status: 201,
     response: z.strictObject({ brand }),
     errors: ['name_taken'],
@@ -46,6 +51,8 @@ export const brandDocs: RouteDocs = {
     summary: 'Edit a brand',
     description: 'Only the sent fields change.',
     body: updateBody,
+    exampleId: 1,
+    example: { description: 'Running gear for cold days' },
     status: 200,
     response: z.strictObject({ brand }),
     errors: ['name_taken'],

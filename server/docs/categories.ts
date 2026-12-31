@@ -55,6 +55,13 @@ export const categoryDocs: RouteDocs = {
     description:
       'It goes last in its level. The parent must be a main category, and the translation in the default language is required. A name is unique under its parent in each language, whatever its case.',
     body: createCategoryBody,
+    example: {
+      parentId: 1,
+      translations: {
+        en: { name: 'Orienteering', description: 'Grip for any ground' },
+        bg: { name: 'Ориентиране' },
+      },
+    },
     status: 201,
     response: z.strictObject({ category }),
     errors: ['name_taken'],
@@ -65,6 +72,8 @@ export const categoryDocs: RouteDocs = {
     description:
       'Only the sent fields and languages change. `null` removes a translation, except the one in the default language. With another parent, the category goes last there.',
     body: updateCategoryBody,
+    exampleId: 6,
+    example: { translations: { bg: { name: 'Бягане по шосе' } } },
     status: 200,
     response: z.strictObject({ category }),
     errors: ['name_taken', 'has_children', 'has_products'],
@@ -75,6 +84,8 @@ export const categoryDocs: RouteDocs = {
     description:
       'Just before or just after another category of the same level: send one of the two.',
     body: categoryMoveBody,
+    exampleId: 3,
+    example: { beforeId: 1 },
     status: 204,
   },
   'DELETE /api/categories/:id': {

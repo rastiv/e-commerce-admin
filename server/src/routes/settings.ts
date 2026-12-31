@@ -32,7 +32,7 @@ const toApiSettings = (row: SettingsRow) => ({
   updatedAt: row.updatedAt,
 })
 
-const updateBody = z.object(settingsFields).partial()
+export const updateBody = z.object(settingsFields).partial()
 
 export const settingsRoutes = new Hono<AppEnv>()
 
