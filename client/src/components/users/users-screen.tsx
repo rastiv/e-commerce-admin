@@ -1,7 +1,8 @@
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
-import { Link, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { deleteUser, usersQueryOptions } from '@/api/users'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
@@ -16,13 +17,13 @@ import { useUsersTableColumns } from './use-users-table-columns'
 import { useUsersTableActions } from './use-users-table-actions'
 import { useChangePasswordDialog } from './use-change-password-dialog'
 import { UsersTableFilters } from './users-table-filters'
-import type { UsersList } from '@/types/user'
 import type { UsersPageSearchType } from '@/types/search'
 
 export function UsersScreen() {
   const { t } = useTranslation(['users', 'common'])
   const { hasPermission } = useAuth()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const apiErrorMessage = useApiErrorMessage()
   const search: UsersPageSearchType = useSearch({ strict: false })
 
@@ -37,46 +38,30 @@ export function UsersScreen() {
   ])
 
   // A 401 signs the user out in lib/api-client.ts
-  if (error) {
-    toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
-  }
+  useEffect(() => {
+    if (error) {
+      toast.error(t('toast.loadFailed', { message: apiErrorMessage(error) }))
+    }
+  }, [error])
 
   const { mutate } = useMutation({
     mutationFn: deleteUser,
-    onMutate: async (userId) => {
-      await queryClient.cancelQueries({
-        queryKey: usersQueryOptions(search).queryKey,
-      })
-      const previousUsers = queryClient.getQueryData(
-        usersQueryOptions(search).queryKey,
-      )
-      queryClient.setQueryData(
-        usersQueryOptions(search).queryKey,
-        (old: { data: Array<UsersList>; total: number } | undefined) =>
-          old
-            ? {
-                data: old.data.filter((user) => user.id !== userId),
-                total: old.total - 1,
-              }
-            : undefined,
-      )
-      return { previousUsers }
-    },
     onSuccess: () => {
       toast.success(t('toast.deleted'))
+      // The last user of a page leaves it empty
+      const page = search._page ?? 1
+      if (page > 1 && users?.data.length === 1) {
+        navigate({
+          to: '/users',
+          search: { ...search, _page: page - 1 } as never,
+        })
+      }
     },
-    onError: (err, _variables, context) => {
-      queryClient.setQueryData(
-        usersQueryOptions(search).queryKey,
-        context?.previousUsers,
-      )
+    onError: (err) => {
       toast.error(t('toast.deleteFailed', { message: apiErrorMessage(err) }))
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: usersQueryOptions(search).queryKey,
-      })
-    },
+    // Also after an error, such as a user that someone else deleted
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   })
 
   const handleDelete = async (userId: number, name: string) => {

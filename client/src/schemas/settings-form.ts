@@ -5,12 +5,8 @@ import { MAX_RETURN_DAYS } from 'shopdesk-shared/orders'
 import { MAX_VAT_RATE } from 'shopdesk-shared/vat'
 import { translationKey } from '@/lib/i18n'
 import { parsePrice, toPriceText } from '@/lib/price'
+import { optionalText } from './fields'
 import type { ShopSettings } from '@/types/settings'
-
-const optionalText = z
-  .string()
-  .trim()
-  .max(200, translationKey('validation.tooLong'))
 
 // The same rules as the API's, in server/src/settings/fields.ts, checked
 // first here to show the messages next to the fields

@@ -196,3 +196,38 @@ describe('user schemas', () => {
     ).toEqual({})
   })
 })
+
+describe('the limits of the API', () => {
+  const long = (length: number) => 'x'.repeat(length)
+
+  it.each([
+    ['userCreateFormSchema', userCreateFormSchema, validUser],
+    ['customerFormSchema', customerFormSchema, validCustomer],
+  ])('%s takes no more than the API does', (_name, schema, valid) => {
+    const fits = {
+      ...valid,
+      firstName: long(100),
+      lastName: long(100),
+      phone: long(200),
+      address: long(200),
+    }
+    expect(errorsOf(schema, fits)).toEqual({})
+    const tooLong = {
+      ...fits,
+      firstName: long(101),
+      lastName: long(101),
+      phone: long(201),
+      address: long(201),
+    }
+    expect(errorsOf(schema, tooLong)).toEqual({
+      firstName: ['validation.tooLong'],
+      lastName: ['validation.tooLong'],
+      phone: ['validation.tooLong'],
+      address: ['validation.tooLong'],
+    })
+    // The API trims it before it counts
+    expect(errorsOf(schema, { ...valid, firstName: ' A ' })).toEqual({
+      firstName: ['validation.nameTooShort'],
+    })
+  })
+})

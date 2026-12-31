@@ -11,12 +11,19 @@ export const Route = createFileRoute('/_protected/categories/$categoryId')({
       throw redirect({ to: '/unauthorized' })
     }
   },
-  // The form needs the category and the languages
+  // The form needs the category and the languages. The category is always
+  // loaded anew: the form keeps the values it opens with, and saving sends
+  // them all.
+  gcTime: 0,
   loader: async ({ params: { categoryId }, context: { queryClient } }) => {
     await Promise.all([
-      queryClient.ensureQueryData(
-        categoryQueryOptions(Number(categoryId), i18n.resolvedLanguage ?? 'en'),
-      ),
+      queryClient.fetchQuery({
+        ...categoryQueryOptions(
+          Number(categoryId),
+          i18n.resolvedLanguage ?? 'en',
+        ),
+        staleTime: 0,
+      }),
       queryClient.ensureQueryData(languagesQueryOptions()),
     ])
     return {

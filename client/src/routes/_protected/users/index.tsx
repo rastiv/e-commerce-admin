@@ -11,7 +11,8 @@ export const Route = createFileRoute('/_protected/users/')({
     }
   },
   loader: ({ context: { queryClient }, location: { search } }) => {
-    queryClient.ensureQueryData(usersQueryOptions(search))
+    // Not awaited: the screen shows a spinner, and any error
+    void queryClient.prefetchQuery(usersQueryOptions(search))
     return {
       crumbs: [{ pathname: '/users', labelKey: translationKey('nav.users') }],
     }

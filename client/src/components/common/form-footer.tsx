@@ -73,6 +73,8 @@ export function FormFooter({
     <>
       <div className="flex justify-between items-center mt-8">{buttons}</div>
       <div
+        // Out of reach of the keyboard too while it is above the screen
+        inert={!isChanged}
         className={cn(
           'fixed flex justify-between items-center bg-background left-0 w-full h-15 z-30 shadow-md px-3 transition-all ',
           isChanged

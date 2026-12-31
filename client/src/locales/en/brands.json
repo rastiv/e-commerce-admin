@@ -3,6 +3,9 @@
   "create": "Create brand",
   "edit": "Edit brand",
   "empty": "No brands available",
+  "filters": {
+    "search": "Name or website…"
+  },
   "columns": {
     "id": "ID",
     "name": "Name",

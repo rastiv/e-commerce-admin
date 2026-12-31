@@ -11,7 +11,8 @@ export const Route = createFileRoute('/_protected/discounts/')({
     }
   },
   loader: ({ context: { queryClient }, location: { search } }) => {
-    queryClient.ensureQueryData(discountsQueryOptions(search))
+    // Not awaited: the screen shows a spinner, and any error
+    void queryClient.prefetchQuery(discountsQueryOptions(search))
     return {
       crumbs: [
         { pathname: '/discounts', labelKey: translationKey('nav.discounts') },

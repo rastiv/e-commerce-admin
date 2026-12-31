@@ -10,8 +10,11 @@ export const Route = createFileRoute('/_protected/settings/payments')({
       throw redirect({ to: '/unauthorized' })
     }
   },
+  // Always loaded anew: the form keeps the values it opens with, and saving
+  // sends them all
+  gcTime: 0,
   loader: async ({ context: { queryClient } }) => {
-    await queryClient.ensureQueryData(settingsQueryOptions())
+    await queryClient.fetchQuery({ ...settingsQueryOptions(), staleTime: 0 })
     return {
       crumbs: [
         {

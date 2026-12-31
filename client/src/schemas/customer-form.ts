@@ -1,15 +1,14 @@
 import * as z from 'zod'
 import { translationKey } from '@/lib/i18n'
+import { email, optionalText, personName } from './fields'
 
 // The same rules as the API's, in server/src/customers/fields.ts, checked
 // first here to show the messages next to the fields
-const name = z.string().trim().min(2, translationKey('validation.nameTooShort'))
-
 const details = z.object({
-  email: z.email(translationKey('validation.email')),
-  firstName: name,
-  lastName: name,
-  phone: z.string().optional(),
+  email,
+  firstName: personName,
+  lastName: personName,
+  phone: optionalText.optional(),
   gender: z.enum(['male', 'female']).optional(),
   birthDate: z
     .date()
@@ -34,8 +33,9 @@ const when = () => true
 export const customerFormSchema = details
   .extend({
     country: z.string(),
-    city: z.string(),
-    address: z.string().optional(),
+    // Required only with an address, below
+    city: z.string().trim().max(100, translationKey('validation.tooLong')),
+    address: optionalText.optional(),
   })
   .refine((values) => !hasAddress(values) || Boolean(values.country), {
     path: ['country'],
@@ -50,12 +50,12 @@ export const customerFormSchema = details
 export type CustomerFormType = z.infer<typeof customerFormSchema>
 
 export const addressFormSchema = z.object({
-  firstName: name,
-  lastName: name,
-  phone: z.string(),
+  firstName: personName,
+  lastName: personName,
+  phone: optionalText,
   country: z.string().min(1, translationKey('validation.countryRequired')),
-  city: name,
+  city: personName,
   postalCode: z.string().trim().max(20, translationKey('validation.tooLong')),
-  address: z.string(),
+  address: optionalText,
 })
 export type AddressFormType = z.infer<typeof addressFormSchema>
