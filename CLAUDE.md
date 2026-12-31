@@ -60,7 +60,7 @@ Replace this section when stage 2 changes the setup.
 
 - **Name:** Shopdesk. The GitHub repository, the Worker, the D1 database and the packages (`shopdesk`, `shopdesk-client`, `shopdesk-server`, `shopdesk-shared`) carry it, and so do the logo, the page title and the web app manifest.
 - **Logo and color:** an S drawn as three rows of a table, white on an orange tile (`#ea580c`), next to the name written "shop" plus "desk" in orange (`client/src/components/common/logo.tsx`). The theme stays neutral, and orange is its one accent: `--brand` in `client/src/styles.css`, used as `text-brand` or `bg-brand`, lighter in the dark theme so text in it stays readable. The icons in `client/public` are drawn from the same shape: `favicon.svg`, and `favicon.ico`, `logo192.png` and `logo512.png`, which were drawn with System.Drawing on Windows.
-- **Hosting:** Cloudflare, free plan, on a subdomain of the owner's domain.
+- **Hosting:** Cloudflare, free plan, on `shopdesk.rastiv.bg`, a subdomain of the owner's domain.
 - **Local first:** everything must run locally before anything is deployed.
 - **Backend:** Hono replaces JSON Server.
 - **Database:** Cloudflare D1 (SQLite).
@@ -366,12 +366,11 @@ Steps:
 
 - [ ] Full seed data set and nightly cron in production
 - [ ] Rate limits on signing in (each one writes a session row) and on uploads _(proposed)_
-- [ ] Deploy to the subdomain
+- [ ] Deploy to `shopdesk.rastiv.bg`, then take "which opens with version 1.0.0" out of the README
 - [ ] Tag `v1.0.0`, then set up tag-triggered CI/CD in GitHub
 
 ## Open questions
 
-- Which subdomain will be used? `shopdesk.` or the shorter `shop.` _(proposed)_.
 - When can TypeScript move to 7? typescript-eslint caps TypeScript below 6.1, because TypeScript 7 no longer ships the old compiler API and typescript-eslint has not moved to the new one from 7.1 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). When it supports 7, upgrade and drop this item. Until then, TypeScript 6 errors on every option that 7 removes, which keeps the move small.
 - Should some avatars be replaced? A few show real people or characters owned by others: `donald-trump`, `marilyn-monroe`, `albert-einstein`, `charlie-chaplin`, `batman-comics`, `harley-quinn` and `breaking-bad`. In a public demo, invented characters avoid questions of likeness and copyright. Avatar ids are stored in user records, so replacing one also needs a change to the seed data. The seed users do not use these avatars.
 
