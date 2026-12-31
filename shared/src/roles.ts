@@ -31,6 +31,8 @@ export const PERMISSIONS = {
   ADD_ORDER: 'add_order',
   EDIT_ORDER: 'edit_order',
   DELETE_ORDER: 'delete_order',
+  // The journal of what was paid and given back, over all the orders
+  VIEW_PAYMENTS: 'view_payments',
   // To mark an order as paid, or its money as given back
   SETTLE_PAYMENTS: 'settle_payments',
   VIEW_USERS: 'view_users',
@@ -78,6 +80,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     PERMISSIONS.ADD_ORDER,
     PERMISSIONS.EDIT_ORDER,
     PERMISSIONS.DELETE_ORDER,
+    PERMISSIONS.VIEW_PAYMENTS,
     PERMISSIONS.SETTLE_PAYMENTS,
     PERMISSIONS.VIEW_USERS,
     PERMISSIONS.VIEW_CUSTOMERS,
@@ -118,6 +121,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlyArray<Permission>> = {
     PERMISSIONS.VIEW_DASHBOARD,
     PERMISSIONS.VIEW_CUSTOMERS,
     PERMISSIONS.VIEW_ORDERS,
+    PERMISSIONS.VIEW_PAYMENTS,
     PERMISSIONS.SETTLE_PAYMENTS,
     // The VAT and the ways to pay
     PERMISSIONS.VIEW_SETTINGS,

@@ -1,6 +1,7 @@
 import {
   House,
   ListTree,
+  ReceiptText,
   Settings,
   ShoppingCart,
   SquarePercent,
@@ -73,6 +74,13 @@ export function useSidebarData() {
       titleKey: 'nav.orders',
       to: '/orders',
       icon: ShoppingCart,
+    })
+
+  hasPermission(PERMISSIONS.VIEW_PAYMENTS) &&
+    sidebarData.push({
+      titleKey: 'nav.orderPayments',
+      to: '/payments',
+      icon: ReceiptText,
     })
 
   hasPermission(PERMISSIONS.VIEW_DISCOUNTS) &&

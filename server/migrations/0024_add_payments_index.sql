@@ -1,0 +1,1 @@
+CREATE INDEX `order_events_payments_index` ON `order_events` (`created_at`) WHERE "order_events"."type" IN ('paid', 'refunded');

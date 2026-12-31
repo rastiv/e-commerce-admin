@@ -1,0 +1,43 @@
+{
+  "title": "Плащания",
+  "empty": "Няма намерени плащания",
+  "export": "Експорт в CSV",
+  "types": {
+    "paid": "Плащане",
+    "refunded": "Възстановяване"
+  },
+  "columns": {
+    "order": "Поръчка",
+    "customer": "Клиент",
+    "createdAt": "Дата",
+    "type": "Вид",
+    "paymentMethod": "Начин на плащане",
+    "userName": "Отбелязано от",
+    "vat": "ДДС",
+    "vatRate": "ДДС %",
+    "amount": "Сума",
+    "currency": "Валута"
+  },
+  "summary": {
+    "received": "Получени",
+    "refunded": "Възстановени",
+    "net": "Нето",
+    "vat": "ДДС в нетото"
+  },
+  "filters": {
+    "period": "Период",
+    "from": "От",
+    "to": "До"
+  },
+  "periods": {
+    "this_month": "Този месец",
+    "last_month": "Миналият месец",
+    "this_quarter": "Това тримесечие",
+    "last_quarter": "Миналото тримесечие",
+    "this_year": "Тази година"
+  },
+  "toast": {
+    "loadFailed": "Плащанията не можаха да се заредят. {{message}}",
+    "exportFailed": "Файлът не беше направен. {{message}}"
+  }
+}

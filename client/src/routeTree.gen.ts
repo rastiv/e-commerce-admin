@@ -30,6 +30,7 @@ import { Route as ProtectedDiscountsDiscountIdRouteImport } from './routes/_prot
 import { Route as ProtectedDiscountsCreateRouteImport } from './routes/_protected/discounts/create'
 import { Route as ProtectedOrdersIndexRouteImport } from './routes/_protected/orders/index'
 import { Route as ProtectedOrdersOrderIdRouteImport } from './routes/_protected/orders/$orderId'
+import { Route as ProtectedPaymentsIndexRouteImport } from './routes/_protected/payments/index'
 import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
 import { Route as ProtectedProductsProductIdRouteImport } from './routes/_protected/products/$productId'
 import { Route as ProtectedProductsCreateRouteImport } from './routes/_protected/products/create'
@@ -155,6 +156,11 @@ const ProtectedOrdersOrderIdRoute = ProtectedOrdersOrderIdRouteImport.update({
   path: '/orders/$orderId',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedPaymentsIndexRoute = ProtectedPaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 const ProtectedProductsIndexRoute = ProtectedProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/customers/': typeof ProtectedCustomersIndexRoute
   '/discounts/': typeof ProtectedDiscountsIndexRoute
   '/orders/': typeof ProtectedOrdersIndexRoute
+  '/payments/': typeof ProtectedPaymentsIndexRoute
   '/products/': typeof ProtectedProductsIndexRoute
   '/settings/': typeof ProtectedSettingsIndexRoute
   '/users/': typeof ProtectedUsersIndexRoute
@@ -291,6 +298,7 @@ export interface FileRoutesByTo {
   '/customers': typeof ProtectedCustomersIndexRoute
   '/discounts': typeof ProtectedDiscountsIndexRoute
   '/orders': typeof ProtectedOrdersIndexRoute
+  '/payments': typeof ProtectedPaymentsIndexRoute
   '/products': typeof ProtectedProductsIndexRoute
   '/settings': typeof ProtectedSettingsIndexRoute
   '/users': typeof ProtectedUsersIndexRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/_protected/customers/': typeof ProtectedCustomersIndexRoute
   '/_protected/discounts/': typeof ProtectedDiscountsIndexRoute
   '/_protected/orders/': typeof ProtectedOrdersIndexRoute
+  '/_protected/payments/': typeof ProtectedPaymentsIndexRoute
   '/_protected/products/': typeof ProtectedProductsIndexRoute
   '/_protected/settings/': typeof ProtectedSettingsIndexRoute
   '/_protected/users/': typeof ProtectedUsersIndexRoute
@@ -365,6 +374,7 @@ export interface FileRouteTypes {
     | '/customers/'
     | '/discounts/'
     | '/orders/'
+    | '/payments/'
     | '/products/'
     | '/settings/'
     | '/users/'
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/discounts'
     | '/orders'
+    | '/payments'
     | '/products'
     | '/settings'
     | '/users'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/_protected/customers/'
     | '/_protected/discounts/'
     | '/_protected/orders/'
+    | '/_protected/payments/'
     | '/_protected/products/'
     | '/_protected/settings/'
     | '/_protected/users/'
@@ -594,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedOrdersOrderIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/payments/': {
+      id: '/_protected/payments/'
+      path: '/payments'
+      fullPath: '/payments/'
+      preLoaderRoute: typeof ProtectedPaymentsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/products/': {
       id: '/_protected/products/'
       path: '/products'
@@ -738,6 +757,7 @@ interface ProtectedRouteChildren {
   ProtectedCustomersIndexRoute: typeof ProtectedCustomersIndexRoute
   ProtectedDiscountsIndexRoute: typeof ProtectedDiscountsIndexRoute
   ProtectedOrdersIndexRoute: typeof ProtectedOrdersIndexRoute
+  ProtectedPaymentsIndexRoute: typeof ProtectedPaymentsIndexRoute
   ProtectedProductsIndexRoute: typeof ProtectedProductsIndexRoute
   ProtectedUsersIndexRoute: typeof ProtectedUsersIndexRoute
 }
@@ -766,6 +786,7 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedCustomersIndexRoute: ProtectedCustomersIndexRoute,
   ProtectedDiscountsIndexRoute: ProtectedDiscountsIndexRoute,
   ProtectedOrdersIndexRoute: ProtectedOrdersIndexRoute,
+  ProtectedPaymentsIndexRoute: ProtectedPaymentsIndexRoute,
   ProtectedProductsIndexRoute: ProtectedProductsIndexRoute,
   ProtectedUsersIndexRoute: ProtectedUsersIndexRoute,
 }

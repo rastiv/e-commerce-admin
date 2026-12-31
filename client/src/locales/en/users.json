@@ -72,6 +72,7 @@
     "add_order": "Add order",
     "edit_order": "Edit order",
     "delete_order": "Delete order",
+    "view_payments": "View payments",
     "settle_payments": "Settle payments",
     "view_users": "View users",
     "add_user": "Add user",

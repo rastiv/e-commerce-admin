@@ -14,6 +14,8 @@ const API_ERROR_KEYS = {
   return_expired: 'apiErrors.return_expired',
   nothing_due: 'apiErrors.nothing_due',
   order_not_cancelled: 'apiErrors.order_not_cancelled',
+  has_payments: 'apiErrors.has_payments',
+  export_limit: 'apiErrors.export_limit',
   sku_taken: 'apiErrors.sku_taken',
   code_taken: 'apiErrors.code_taken',
   default_language: 'apiErrors.default_language',

@@ -523,15 +523,22 @@ describe('GET /api/orders', () => {
 })
 
 describe('what an order holds on to', () => {
-  it('is deleted only when it is cancelled and refunded', async () => {
+  it('is deleted only when it is cancelled', async () => {
     const { id } = await create()
-    await call('POST', `/${id}/payment`, { action: 'pay' })
     expect((await call('DELETE', `/${id}`)).error).toBe('order_not_cancelled')
     await moveTo(id, 'cancelled')
-    expect((await call('DELETE', `/${id}`)).error).toBe('order_not_cancelled')
-    await call('POST', `/${id}/payment`, { action: 'refund' })
     expect((await call('DELETE', `/${id}`)).status).toBe(204)
     expect((await call('GET', `/${id}`)).status).toBe(404)
+  })
+
+  it('stays once money was paid for it, also when it is given back', async () => {
+    const { id } = await create()
+    await call('POST', `/${id}/payment`, { action: 'pay' })
+    await moveTo(id, 'cancelled')
+    expect((await call('DELETE', `/${id}`)).error).toBe('has_payments')
+    await call('POST', `/${id}/payment`, { action: 'refund' })
+    expect((await call('DELETE', `/${id}`)).error).toBe('has_payments')
+    expect((await call('GET', `/${id}`)).status).toBe(200)
   })
 
   it('keeps its customer, but not the product', async () => {

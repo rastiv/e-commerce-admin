@@ -20,7 +20,11 @@ export const orderCustomer = ({
 }: Pick<Order, 'firstName' | 'lastName'>) => `${firstName} ${lastName}`
 
 // The name leads to the customer, for a role that may open one
-function OrderCustomer({ order }: { order: Order }) {
+export function OrderCustomer({
+  order,
+}: {
+  order: Pick<Order, 'customerId' | 'firstName' | 'lastName'>
+}) {
   const { hasPermission } = useAuth()
   const name = orderCustomer(order)
   const className = 'max-w-full leading-5 md:truncate'

@@ -13,6 +13,7 @@ import { categoriesRoutes } from './routes/categories'
 import { languagesRoutes } from './routes/languages'
 import { customersRoutes } from './routes/customers'
 import { ordersRoutes } from './routes/orders'
+import { paymentsRoutes } from './routes/payments'
 import { productsRoutes } from './routes/products'
 import { profileRoutes } from './routes/profile'
 import { settingsRoutes } from './routes/settings'
@@ -53,6 +54,7 @@ app.route('/customers', customersRoutes)
 app.route('/dashboard', dashboardRoutes)
 app.route('/discounts', discountsRoutes)
 app.route('/orders', ordersRoutes)
+app.route('/payments', paymentsRoutes)
 app.route('/products', productsRoutes)
 app.route('/profile', profileRoutes)
 app.route('/settings', settingsRoutes)

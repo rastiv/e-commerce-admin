@@ -719,6 +719,11 @@ export const orderEvents = sqliteTable(
   },
   (table) => [
     index('order_events_order_id_index').on(table.orderId),
+    // Only the events that move money, which the journal of payments reads.
+    // SQLite uses it for a query with this very condition (isPayment).
+    index('order_events_payments_index')
+      .on(table.createdAt)
+      .where(sql`${table.type} IN ('paid', 'refunded')`),
     check('order_events_type_check', oneOf(table.type, ORDER_EVENTS)),
   ],
 )
