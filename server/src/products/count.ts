@@ -1,7 +1,5 @@
 import { sql } from 'drizzle-orm'
-import type { getDb } from '../db'
-
-type Db = ReturnType<typeof getDb>
+import type { Db } from '../db'
 
 // How many products are in a category, as their main category or as one of
 // their subcategories. A category is one or the other, so none counts twice.

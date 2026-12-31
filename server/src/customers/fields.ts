@@ -7,7 +7,7 @@ import {
 } from 'shopdesk-shared/customers'
 import { GENDERS } from '../db/schema'
 import { email, optionalText, personName } from '../lib/fields'
-import { pageQuery, sortQuery } from '../lib/list'
+import { pageQuery, queryFlag, sortQuery } from '../lib/list'
 
 // The rules for customer data that the API accepts. The client's forms
 // check the same rules first (client/src/schemas/customer-form.ts).
@@ -46,7 +46,7 @@ export const addressFields = {
   address: optionalText,
 }
 
-export const customerFields = {
+const customerFields = {
   email,
   firstName: personName,
   lastName: personName,
@@ -104,5 +104,5 @@ export const customerListQuery = <TKey extends string>(
     gender: z.enum(GENDERS).optional(),
     type: z.enum(CUSTOMER_TYPES).optional(),
     segment: z.enum(CUSTOMER_SEGMENTS).optional(),
-    marketingConsent: z.enum(['true', 'false']).optional(),
+    marketingConsent: queryFlag,
   })

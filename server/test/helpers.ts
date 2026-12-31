@@ -296,7 +296,5 @@ export const hasPassword = async (email: string, password: string) => {
     .from(users)
     .where(eq(users.email, email))
     .get()
-  return user
-    ? (await verifyPassword(password, user.passwordHash)).valid
-    : false
+  return user ? await verifyPassword(password, user.passwordHash) : false
 }

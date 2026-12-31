@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
-import { and, asc, count, desc, eq, or } from 'drizzle-orm'
+import { and, count, eq, or } from 'drizzle-orm'
 import { PERMISSIONS, ROLE_IDS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { users } from '../db/schema'
@@ -9,7 +9,8 @@ import { hashPassword } from '../auth/password'
 import { deleteUserSessions } from '../auth/session'
 import { toApiUser } from '../auth/user'
 import { isUniqueViolation } from '../lib/db-errors'
-import { contains, fullName, pageQuery, sortQuery } from '../lib/list'
+import { contains, fullName, pageOf, pageQuery, sortQuery } from '../lib/list'
+import { emailTaken, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { password, userFields } from '../users/fields'
 import type { Context } from 'hono'
@@ -27,8 +28,6 @@ import type { AppEnv } from '../types'
 
 const demoAccount = (c: Context) => c.json({ error: 'demo_account' }, 403)
 const ownAccount = (c: Context) => c.json({ error: 'own_account' }, 403)
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const emailTaken = (c: Context) => c.json({ error: 'email_taken' }, 409)
 
 const sortColumns = {
   id: [users.id],
@@ -56,7 +55,7 @@ export const usersRoutes = new Hono<AppEnv>()
 usersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_USERS), async (c) => {
   const query = readQuery(c, listQuery)
   if (query.response) return query.response
-  const { page, limit, sort, order, q, role } = query.data
+  const { sort, q, role } = query.data
 
   const conditions: Array<SQL | undefined> = []
   if (q) {
@@ -70,7 +69,7 @@ usersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_USERS), async (c) => {
   if (role) conditions.push(eq(users.role, role))
   const where = and(...conditions)
 
-  const direction = order === 'desc' ? desc : asc
+  const { limit, offset, direction } = pageOf(query.data)
   const db = getDb(c.env.DB)
   // One round trip for the page and the total
   const [rows, [totalRow]] = await db.batch([
@@ -82,7 +81,7 @@ usersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_USERS), async (c) => {
       // pages
       .orderBy(...sortColumns[sort].map(direction), direction(users.id))
       .limit(limit)
-      .offset((page - 1) * limit),
+      .offset(offset),
     db.select({ total: count() }).from(users).where(where),
   ])
 

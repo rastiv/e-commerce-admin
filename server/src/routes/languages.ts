@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, sql } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { isLanguageCode } from 'shopdesk-shared/languages'
 import { getDb } from '../db'
@@ -20,18 +20,13 @@ import {
   updateLanguageBody,
 } from '../languages/fields'
 import { isUniqueViolation } from '../lib/db-errors'
-import { pageQuery } from '../lib/list'
+import { pageOf, pageQuery, queryFlag } from '../lib/list'
+import { codeTaken, invalidFields, notFound } from '../lib/responses'
 import { readJson, readQuery } from '../lib/validation'
 import type { Context } from 'hono'
+import type { Db } from '../db'
 import type { AppEnv } from '../types'
 
-type Db = ReturnType<typeof getDb>
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-// 400 for a rule that zod cannot check
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
-const codeTaken = (c: Context) => c.json({ error: 'code_taken' }, 409)
 // The default language can be neither deleted nor deactivated, and only an
 // active language can become the default
 const defaultLanguage = (c: Context) =>
@@ -77,10 +72,7 @@ const listQuery = z.object({
     .default('position'),
   // Only the active or only the inactive languages, as the forms list the
   // active ones
-  active: z
-    .enum(['true', 'false'])
-    .transform((value) => value === 'true')
-    .optional(),
+  active: queryFlag,
 })
 
 const findLanguage = (db: Db, code: string) =>
@@ -127,11 +119,11 @@ languagesRoutes.get(
   async (c) => {
     const query = readQuery(c, listQuery)
     if (query.response) return query.response
-    const { page, limit, sort, order, active } = query.data
+    const { sort, active } = query.data
 
     const where =
       active === undefined ? undefined : eq(languages.isActive, active)
-    const direction = order === 'desc' ? desc : asc
+    const { limit, offset, direction } = pageOf(query.data)
     const db = getDb(c.env.DB)
     // One round trip for the page and the total
     const [rows, [totalRow]] = await db.batch([
@@ -142,7 +134,7 @@ languagesRoutes.get(
         // The code last, so rows with equal values keep a stable order
         .orderBy(direction(sortColumns[sort]), direction(languages.code))
         .limit(limit)
-        .offset((page - 1) * limit),
+        .offset(offset),
       db.select({ total: count() }).from(languages).where(where),
     ])
 

@@ -3,8 +3,7 @@ import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { MAX_IMAGES } from 'shopdesk-shared/images'
 import { MAX_DESCRIPTION_LENGTH } from 'shopdesk-shared/rich-text'
-import { cents } from '../lib/fields'
-import { languageCode } from '../categories/fields'
+import { cents, languageCode } from '../lib/fields'
 import { cleanRichText, textOf } from '../lib/rich-text'
 
 // The rules for product data that the API accepts. Unknown keys are

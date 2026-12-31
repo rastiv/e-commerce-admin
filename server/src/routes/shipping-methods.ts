@@ -8,8 +8,14 @@ import {
   shippingMethods,
 } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
-import { applyTranslationChanges, languageErrors } from '../lib/translations'
-import { readJson, readQuery } from '../lib/validation'
+import {
+  applyTranslationChanges,
+  languageErrors,
+  replacedTranslation,
+  translationsOf,
+} from '../lib/translations'
+import { invalidFields, notFound } from '../lib/responses'
+import { readId, readJson, readQuery } from '../lib/validation'
 import {
   MAX_SHIPPING_METHODS,
   createShippingMethodBody,
@@ -18,17 +24,9 @@ import {
   updateShippingMethodBody,
 } from '../shipping/fields'
 import type { SQL } from 'drizzle-orm'
-import type { Context } from 'hono'
+import type { Db } from '../db'
 import type { Translation } from '../lib/translations'
 import type { AppEnv } from '../types'
-
-type Db = ReturnType<typeof getDb>
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
-
-const readId = (text: string) => (/^[1-9]\d{0,14}$/.test(text) ? +text : null)
 
 // Every method in its order, or one. There are at most
 // MAX_SHIPPING_METHODS, so each comes with all its translations, for the
@@ -82,16 +80,22 @@ export const findMethods = async (db: Db, lang?: string, id?: number) => {
 const findMethod = async (db: Db, id: number) =>
   (await findMethods(db, undefined, id)).at(0)
 
-const translationRows = (
+// Adds the translations, or replaces those that are there
+const saveTranslations = (
+  db: Db,
   methodId: number | SQL,
   translations: Record<string, Translation>,
 ) =>
-  Object.entries(translations).map(([language, { name, description }]) => ({
-    methodId,
-    language,
-    name,
-    description,
-  }))
+  db
+    .insert(shippingMethodTranslations)
+    .select(translationsOf(methodId, translations))
+    .onConflictDoUpdate({
+      target: [
+        shippingMethodTranslations.methodId,
+        shippingMethodTranslations.language,
+      ],
+      set: replacedTranslation,
+    })
 
 export const shippingMethodsRoutes = new Hono<AppEnv>()
 
@@ -135,14 +139,11 @@ shippingMethodsRoutes.post(
           position: sql`(SELECT coalesce(max(${shippingMethods.position}), -1) + 1 FROM ${shippingMethods})`,
         })
         .returning({ id: shippingMethods.id }),
-      db
-        .insert(shippingMethodTranslations)
-        .values(
-          translationRows(
-            sql`(SELECT max(${shippingMethods.id}) FROM ${shippingMethods})`,
-            translations,
-          ),
-        ),
+      saveTranslations(
+        db,
+        sql`(SELECT max(${shippingMethods.id}) FROM ${shippingMethods})`,
+        translations,
+      ),
     ])
     return c.json({ shippingMethod: await findMethod(db, id) }, 201)
   },
@@ -213,7 +214,6 @@ shippingMethodsRoutes.patch(
     const errors = await languageErrors(db, translations)
     if (errors.length) return invalidFields(c, errors)
 
-    const rows = translationRows(id, changed)
     // One transaction
     await db.batch([
       db
@@ -232,22 +232,8 @@ shippingMethodsRoutes.patch(
               ),
           ]
         : []),
-      ...(rows.length
-        ? [
-            db
-              .insert(shippingMethodTranslations)
-              .values(rows)
-              .onConflictDoUpdate({
-                target: [
-                  shippingMethodTranslations.methodId,
-                  shippingMethodTranslations.language,
-                ],
-                set: {
-                  name: sql`excluded.name`,
-                  description: sql`excluded.description`,
-                },
-              }),
-          ]
+      ...(Object.keys(changed).length
+        ? [saveTranslations(db, id, changed)]
         : []),
     ])
     return c.json({ shippingMethod: await findMethod(db, id) })

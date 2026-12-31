@@ -44,7 +44,5 @@ export const readQuery = <T extends z.ZodType>(
 
 // A positive whole number in the path, such as /users/12. Anything else
 // is a resource that does not exist.
-export const readId = (text: string) => {
-  const id = Number(text)
-  return Number.isSafeInteger(id) && id > 0 ? id : null
-}
+export const readId = (text: string) =>
+  /^[1-9]\d{0,14}$/.test(text) ? Number(text) : null

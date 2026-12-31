@@ -12,6 +12,7 @@ import {
 import { requireAuth } from '../auth/middleware'
 import { createSession, deleteSession } from '../auth/session'
 import { toApiUser } from '../auth/user'
+import { notFound } from '../lib/responses'
 import { readJson } from '../lib/validation'
 import type { AppEnv } from '../types'
 
@@ -41,7 +42,7 @@ auth.post('/demo', async (c) => {
     .orderBy(asc(users.id))
     .get()
   // The seed has one for each role, and the users routes keep it
-  if (!user) return c.json({ error: 'not_found' }, 404)
+  if (!user) return notFound(c)
 
   // Changing role ends the session this browser had
   const previous = readSessionCookie(c)

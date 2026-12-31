@@ -1,6 +1,5 @@
 import * as z from 'zod'
-import { languageCode } from '../categories/fields'
-import { cents } from '../lib/fields'
+import { cents, languageCode } from '../lib/fields'
 
 // The rules for shipping methods that the API accepts. The client's form
 // checks the same rules first (client/src/schemas/shipping-form.ts).

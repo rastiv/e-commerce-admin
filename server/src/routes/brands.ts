@@ -1,24 +1,18 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
-import { asc, count, desc, eq, or, sql } from 'drizzle-orm'
+import { count, eq, or, sql } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { brands } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
 import { brandFields } from '../brands/fields'
 import { isUniqueViolation } from '../lib/db-errors'
-import { contains, pageQuery, sortQuery } from '../lib/list'
+import { contains, pageOf, pageQuery, sortQuery } from '../lib/list'
+import { hasProducts, nameTaken, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { countProductsOfBrand } from '../products/count'
-import type { Context } from 'hono'
 import type { BrandRow } from '../db/schema'
 import type { AppEnv } from '../types'
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const nameTaken = (c: Context) => c.json({ error: 'name_taken' }, 409)
-// A brand with products cannot be deleted
-const hasProducts = (c: Context, total: number) =>
-  c.json({ error: 'has_products', count: total }, 409)
 
 // The unique index is on the name with COLLATE NOCASE. SQLite still names
 // the column in the error.
@@ -56,13 +50,13 @@ export const brandsRoutes = new Hono<AppEnv>()
 brandsRoutes.get('/', requirePermission(PERMISSIONS.VIEW_BRANDS), async (c) => {
   const query = readQuery(c, listQuery)
   if (query.response) return query.response
-  const { page, limit, sort, order, q } = query.data
+  const { sort, q } = query.data
 
   const where = q
     ? or(contains(brands.name, q), contains(brands.url, q))
     : undefined
 
-  const direction = order === 'desc' ? desc : asc
+  const { limit, offset, direction } = pageOf(query.data)
   const db = getDb(c.env.DB)
   // One round trip for the page and the total
   const [rows, [totalRow]] = await db.batch([
@@ -74,7 +68,7 @@ brandsRoutes.get('/', requirePermission(PERMISSIONS.VIEW_BRANDS), async (c) => {
       // pages
       .orderBy(...sortColumns[sort].map(direction), direction(brands.id))
       .limit(limit)
-      .offset((page - 1) * limit),
+      .offset(offset),
     db.select({ total: count() }).from(brands).where(where),
   ])
 

@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { sql } from 'drizzle-orm'
+import { asc, desc, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
@@ -12,6 +12,27 @@ export const pageQuery = {
   // Free text that a route matches against some of its columns
   q: z.string().trim().max(100).optional(),
 }
+
+// Where a page starts, and asc() or desc() for its sort columns
+export const pageOf = ({
+  page,
+  limit,
+  order,
+}: {
+  page: number
+  limit: number
+  order: 'asc' | 'desc'
+}) => ({
+  limit,
+  offset: (page - 1) * limit,
+  direction: order === 'desc' ? desc : asc,
+})
+
+// A filter that is true or false in the URL
+export const queryFlag = z
+  .enum(['true', 'false'])
+  .transform((value) => value === 'true')
+  .optional()
 
 // The sort parameter: one of the keys of a route's sort columns
 export const sortQuery = <TKey extends string>(

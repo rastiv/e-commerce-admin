@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { and, asc, count, desc, eq, or, sql } from 'drizzle-orm'
+import { and, count, eq, or, sql } from 'drizzle-orm'
 import { discountStatus } from 'shopdesk-shared/discounts'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
@@ -12,19 +12,13 @@ import {
   wrongDiscountFields,
 } from '../discounts/fields'
 import { isCheckViolation, isUniqueViolation } from '../lib/db-errors'
-import { contains } from '../lib/list'
+import { contains, pageOf } from '../lib/list'
+import { codeTaken, hasOrders, invalidFields, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
-import type { Context } from 'hono'
+import type { Db } from '../db'
 import type { DiscountRow } from '../db/schema'
 import type { AppEnv } from '../types'
 
-type Db = ReturnType<typeof getDb>
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
-
-const codeTaken = (c: Context) => c.json({ error: 'code_taken' }, 409)
 const isCodeTaken = (error: unknown) =>
   isUniqueViolation(error, 'discounts.code')
 
@@ -94,7 +88,7 @@ discountsRoutes.get(
   async (c) => {
     const query = readQuery(c, listQuery)
     if (query.response) return query.response
-    const { page, limit, sort, order, q, status } = query.data
+    const { sort, q, status } = query.data
 
     const where = and(
       q
@@ -102,7 +96,7 @@ discountsRoutes.get(
         : undefined,
       status ? eq(statusColumn(), status) : undefined,
     )
-    const direction = order === 'desc' ? desc : asc
+    const { limit, offset, direction } = pageOf(query.data)
     const db = getDb(c.env.DB)
     const [rows, [totalRow]] = await db.batch([
       db
@@ -111,7 +105,7 @@ discountsRoutes.get(
         .where(where)
         .orderBy(direction(sortColumns[sort]), direction(discounts.id))
         .limit(limit)
-        .offset((page - 1) * limit),
+        .offset(offset),
       db.select({ total: count() }).from(discounts).where(where),
     ])
     return c.json({ data: rows.map(toApiDiscount), total: totalRow.total })
@@ -202,7 +196,7 @@ discountsRoutes.delete(
       .select({ total: count() })
       .from(orders)
       .where(eq(orders.discountId, id))
-    if (total > 0) return c.json({ error: 'has_orders', count: total }, 409)
+    if (total > 0) return hasOrders(c, total)
     const deleted = await db
       .delete(discounts)
       .where(eq(discounts.id, id))

@@ -1,18 +1,7 @@
 import { Hono } from 'hono'
 import * as z from 'zod'
 import { alias } from 'drizzle-orm/sqlite-core'
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNull,
-  ne,
-  or,
-  sql,
-} from 'drizzle-orm'
+import { and, count, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { categories, categoryTranslations } from '../db/schema'
@@ -20,38 +9,35 @@ import { requirePermission } from '../auth/middleware'
 import {
   categoryMoveBody,
   createCategoryBody,
-  languageCode,
   updateCategoryBody,
 } from '../categories/fields'
-import { contains, pageQuery } from '../lib/list'
+import { languageCode } from '../lib/fields'
+import { contains, pageOf, pageQuery } from '../lib/list'
 import { toSearch } from '../lib/search'
 import {
   applyTranslationChanges,
   defaultLanguage,
   languageErrors,
+  replacedSearchedTranslation,
+  searchedTranslationsOf,
 } from '../lib/translations'
+import {
+  hasProducts,
+  invalidFields,
+  nameTaken,
+  notFound,
+} from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { countProductsInCategory } from '../products/count'
 import type { Context } from 'hono'
 import type { SQL } from 'drizzle-orm'
+import type { Db } from '../db'
 import type { Translation } from '../lib/translations'
 import type { AppEnv } from '../types'
 
-type Db = ReturnType<typeof getDb>
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-const nameTaken = (c: Context) => c.json({ error: 'name_taken' }, 409)
 // A category with subcategories can be neither deleted nor moved under
 // another one, which would make a third level
 const hasChildren = (c: Context) => c.json({ error: 'has_children' }, 409)
-// Nor can one with products be deleted or change its level, as a product
-// has one main category and any number of subcategories
-const hasProducts = (c: Context, total: number) =>
-  c.json({ error: 'has_products', count: total }, 409)
-// 400 for a rule that zod cannot check, such as a parent that does not
-// exist or a missing default language
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
 
 // The translations in the language asked for, and in the default one. A
 // list shows each value in the language asked for, or else in the default
@@ -263,17 +249,19 @@ const isNameTaken = async (
 const nextPosition = (parentId: number | null) =>
   sql<number>`(SELECT coalesce(max(${categories.position}) + 1, 0) FROM ${categories} WHERE ${categories.parentId} IS ${parentId})`
 
-const translationRows = (
+// Adds the translations, or replaces those that are there
+const saveTranslations = (
+  db: Db,
   categoryId: number | SQL,
   translations: Record<string, Translation>,
 ) =>
-  Object.entries(translations).map(([language, translation]) => ({
-    categoryId,
-    language,
-    name: translation.name,
-    description: translation.description,
-    search: toSearch(translation.name),
-  }))
+  db
+    .insert(categoryTranslations)
+    .select(searchedTranslationsOf(categoryId, translations))
+    .onConflictDoUpdate({
+      target: [categoryTranslations.categoryId, categoryTranslations.language],
+      set: replacedSearchedTranslation,
+    })
 
 export const categoriesRoutes = new Hono<AppEnv>()
 
@@ -283,7 +271,7 @@ categoriesRoutes.get(
   async (c) => {
     const query = readQuery(c, listQuery)
     if (query.response) return query.response
-    const { page, limit, sort, order, q, lang, parentId } = query.data
+    const { sort, q, lang, parentId } = query.data
 
     const where = and(
       parentId === 'none'
@@ -295,7 +283,7 @@ categoriesRoutes.get(
       q ? contains(search, toSearch(q)) : undefined,
     )
 
-    const direction = order === 'desc' ? desc : asc
+    const { limit, offset, direction } = pageOf(query.data)
     const db = getDb(c.env.DB)
     const joins = namesIn(lang ?? defaultLanguage)
     // One round trip for the page and the total
@@ -306,7 +294,7 @@ categoriesRoutes.get(
         // pages
         .orderBy(direction(sortColumns[sort]), direction(categories.id))
         .limit(limit)
-        .offset((page - 1) * limit),
+        .offset(offset),
       // The names, for a search
       db
         .select({ total: count() })
@@ -364,14 +352,11 @@ categoriesRoutes.post(
         // Last in its level
         .values({ parentId, position: nextPosition(parentId) })
         .returning({ id: categories.id }),
-      db
-        .insert(categoryTranslations)
-        .values(
-          translationRows(
-            sql`(SELECT max(${categories.id}) FROM ${categories})`,
-            translations,
-          ),
-        ),
+      saveTranslations(
+        db,
+        sql`(SELECT max(${categories.id}) FROM ${categories})`,
+        translations,
+      ),
     ])
 
     return c.json({ category: await categoryWithTranslations(db, id) }, 201)
@@ -490,6 +475,8 @@ categoriesRoutes.patch(
     if (errors.length) return invalidFields(c, errors)
     // Its subcategories would become a third level
     if (parentId !== null && current.childCount > 0) return hasChildren(c)
+    // A product has one main category and any number of subcategories, so a
+    // category with products keeps its level
     if ((parentId === null) !== (current.parentId === null)) {
       const total = await countProductsInCategory(db, id)
       if (total > 0) return hasProducts(c, total)
@@ -497,7 +484,6 @@ categoriesRoutes.patch(
     // A move or a new name can clash with the names under the parent
     if (await isNameTaken(db, parentId, translations, id)) return nameTaken(c)
 
-    const rows = translationRows(id, changed)
     // One transaction
     await db.batch([
       db
@@ -523,23 +509,8 @@ categoriesRoutes.patch(
               ),
           ]
         : []),
-      ...(rows.length
-        ? [
-            db
-              .insert(categoryTranslations)
-              .values(rows)
-              .onConflictDoUpdate({
-                target: [
-                  categoryTranslations.categoryId,
-                  categoryTranslations.language,
-                ],
-                set: {
-                  name: sql`excluded.name`,
-                  description: sql`excluded.description`,
-                  search: sql`excluded.search`,
-                },
-              }),
-          ]
+      ...(Object.keys(changed).length
+        ? [saveTranslations(db, id, changed)]
         : []),
     ])
 

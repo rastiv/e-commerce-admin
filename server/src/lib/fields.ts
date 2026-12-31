@@ -16,5 +16,9 @@ export const optionalText = z
   .nullish()
   .transform((value) => (value ? value : null))
 
+// A BCP 47 language tag, such as 'en', 'bg' or 'pt-BR'. The route checks
+// that the language exists.
+export const languageCode = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
+
 // Money, in whole cents, up to 100,000.00
 export const cents = z.number().int().min(0).max(10_000_000)

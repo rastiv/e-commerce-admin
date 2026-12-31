@@ -1,11 +1,11 @@
 import { Hono } from 'hono'
-import { and, asc, desc, eq, gte, lt, or, sql } from 'drizzle-orm'
+import { and, eq, gte, lt, or, sql } from 'drizzle-orm'
 import { PERMISSIONS } from 'shopdesk-shared/roles'
 import { includedVat } from 'shopdesk-shared/vat'
 import { getDb } from '../db'
 import { orderEvents, orders } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
-import { contains } from '../lib/list'
+import { contains, pageOf } from '../lib/list'
 import { toSearch } from '../lib/search'
 import { readQuery } from '../lib/validation'
 import { paymentExportQuery, paymentListQuery } from '../payments/fields'
@@ -83,9 +83,9 @@ paymentsRoutes.get(
   async (c) => {
     const query = readQuery(c, paymentListQuery)
     if (query.response) return query.response
-    const { page, limit, sort, order, ...filters } = query.data
+    const { sort, ...filters } = query.data
     const where = matches(filters)
-    const direction = order === 'desc' ? desc : asc
+    const { limit, offset, direction } = pageOf(query.data)
     const sumOf = (type: PaymentEvent, value: typeof vat) =>
       sql<number>`sum(CASE ${orderEvents.type} WHEN ${type} THEN ${value} ELSE 0 END)`
 
@@ -101,7 +101,7 @@ paymentsRoutes.get(
           direction(orderEvents.id),
         )
         .limit(limit)
-        .offset((page - 1) * limit),
+        .offset(offset),
       db
         .select({
           currency: orders.currency,

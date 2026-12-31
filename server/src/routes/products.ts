@@ -4,9 +4,7 @@ import * as z from 'zod'
 import { alias } from 'drizzle-orm/sqlite-core'
 import {
   and,
-  asc,
   count,
-  desc,
   eq,
   gte,
   inArray,
@@ -33,9 +31,9 @@ import {
   uploads,
 } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
-import { languageCode } from '../categories/fields'
 import { createProductBody, updateProductBody } from '../products/fields'
 import { isUniqueViolation } from '../lib/db-errors'
+import { languageCode } from '../lib/fields'
 import {
   EXTENSIONS,
   MAX_UPLOADS_PER_DAY,
@@ -43,23 +41,26 @@ import {
   imageTypeOf,
   imageUrl,
 } from '../lib/images'
-import { contains, pageQuery } from '../lib/list'
+import { contains, pageOf, pageQuery, queryFlag } from '../lib/list'
 import { toSearch } from '../lib/search'
 import {
   applyTranslationChanges,
   defaultLanguage,
   languageErrors,
+  replacedSearchedTranslation,
+  searchedTranslationsOf,
 } from '../lib/translations'
+import { invalidFields, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import { isLowStock, stock } from '../products/stock'
 import type { Context } from 'hono'
 import type { SQL } from 'drizzle-orm'
 import type { Color } from 'shopdesk-shared/colors'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
+import type { Db } from '../db'
 import type { Translation } from '../lib/translations'
 import type { AppEnv } from '../types'
 
-type Db = ReturnType<typeof getDb>
 type Named = { id: number; name: string }
 type Variant = {
   id: number
@@ -70,11 +71,6 @@ type Variant = {
 }
 type Image = { key: string; color: Color | null }
 type VariantInput = z.output<typeof createProductBody>['variants'][number]
-
-const notFound = (c: Context) => c.json({ error: 'not_found' }, 404)
-// 400 for a rule that zod cannot check, such as a brand that does not exist
-const invalidFields = (c: Context, fields: Array<string>) =>
-  c.json({ error: 'invalid_request', fields }, 400)
 
 // The translations in the language asked for, and in the default one, as
 // in the categories routes
@@ -215,10 +211,6 @@ const langQuery = { lang: languageCode.optional() }
 const queryId = z.coerce.number().int().positive().optional()
 // In cents
 const queryAmount = z.coerce.number().int().min(0).optional()
-const queryFlag = z
-  .enum(['true', 'false'])
-  .transform((value) => value === 'true')
-  .optional()
 
 const listQuery = z.object({
   ...pageQuery,
@@ -378,30 +370,19 @@ const skuTaken = async (
 // columns in the order of the schema, and its "WHERE true" keeps SQLite
 // from reading ON CONFLICT as part of a join.
 
-const insertTranslations = (
+// Adds the translations, or replaces those that are there
+const saveTranslations = (
   db: Db,
   productId: number | SQL,
   translations: Record<string, Translation>,
-) => {
-  const rows = Object.entries(translations).map(([language, translation]) => ({
-    language,
-    ...translation,
-    search: toSearch(translation.name),
-  }))
-  return db
+) =>
+  db
     .insert(productTranslations)
-    .select(
-      sql`SELECT ${productId}, value ->> 'language', value ->> 'name', value ->> 'description', value ->> 'search' FROM json_each(${JSON.stringify(rows)}) WHERE true`,
-    )
+    .select(searchedTranslationsOf(productId, translations))
     .onConflictDoUpdate({
       target: [productTranslations.productId, productTranslations.language],
-      set: {
-        name: sql`excluded.name`,
-        description: sql`excluded.description`,
-        search: sql`excluded.search`,
-      },
+      set: replacedSearchedTranslation,
     })
-}
 
 const insertSubcategories = (
   db: Db,
@@ -501,7 +482,7 @@ productsRoutes.get(
   async (c) => {
     const query = readQuery(c, listQuery)
     if (query.response) return query.response
-    const { page, limit, sort, order, q, lang, ...filters } = query.data
+    const { sort, q, lang, ...filters } = query.data
 
     const where = and(
       filters.categoryId === undefined
@@ -547,7 +528,7 @@ productsRoutes.get(
         : undefined,
     )
 
-    const direction = order === 'desc' ? desc : asc
+    const { limit, offset, direction } = pageOf(query.data)
     const db = getDb(c.env.DB)
     const joins = namesIn(lang ?? defaultLanguage)
     // One round trip for the page and the total
@@ -558,7 +539,7 @@ productsRoutes.get(
         // pages
         .orderBy(direction(sortColumns[sort]), direction(products.id))
         .limit(limit)
-        .offset((page - 1) * limit),
+        .offset(offset),
       // The names, for a search
       db
         .select({ total: count() })
@@ -647,7 +628,7 @@ productsRoutes.post(
       // One transaction
       const [[{ id }]] = await db.batch([
         db.insert(products).values(values).returning({ id: products.id }),
-        insertTranslations(db, newId, translations),
+        saveTranslations(db, newId, translations),
         insertSubcategories(db, newId, subcategoryIds),
         saveVariants(db, newId, variants),
         insertImages(db, newId, images),
@@ -728,7 +709,7 @@ productsRoutes.patch(
             ]
           : []),
         ...(Object.keys(changed).length
-          ? [insertTranslations(db, id, changed)]
+          ? [saveTranslations(db, id, changed)]
           : []),
         ...(subcategoryIds
           ? [

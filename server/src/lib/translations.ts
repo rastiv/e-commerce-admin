@@ -1,10 +1,11 @@
 import { sql } from 'drizzle-orm'
 import { languages } from '../db/schema'
-import type { getDb } from '../db'
+import { toSearch } from './search'
+import type { SQL } from 'drizzle-orm'
+import type { Db } from '../db'
 
-// What the translated items of the catalog share: categories and products
-
-type Db = ReturnType<typeof getDb>
+// What the items with translations share: categories, products and shipping
+// methods
 
 export type Translation = { name: string; description: string | null }
 
@@ -51,4 +52,38 @@ export const applyTranslationChanges = (
     }
   }
   return { translations, changed, removed }
+}
+
+// The rows of a translations table, as the SELECT of an INSERT, with the
+// columns in the order of the schema. They are bound as one JSON text, so a
+// statement has the same few parameters however many languages there are, as
+// D1 allows only 100. "WHERE true" keeps SQLite from reading ON CONFLICT as
+// part of a join.
+export const translationsOf = (
+  itemId: number | SQL,
+  translations: Record<string, Translation>,
+) =>
+  sql`SELECT ${itemId}, key, value ->> 'name', value ->> 'description' FROM json_each(${JSON.stringify(translations)}) WHERE true`
+
+// For a table that also has the name in lower case, to search by
+export const searchedTranslationsOf = (
+  itemId: number | SQL,
+  translations: Record<string, Translation>,
+) => {
+  const rows = Object.entries(translations).map(([language, translation]) => ({
+    language,
+    ...translation,
+    search: toSearch(translation.name),
+  }))
+  return sql`SELECT ${itemId}, value ->> 'language', value ->> 'name', value ->> 'description', value ->> 'search' FROM json_each(${JSON.stringify(rows)}) WHERE true`
+}
+
+// What a row that is already there takes from the new one
+export const replacedTranslation = {
+  name: sql`excluded.name`,
+  description: sql`excluded.description`,
+}
+export const replacedSearchedTranslation = {
+  ...replacedTranslation,
+  search: sql`excluded.search`,
 }

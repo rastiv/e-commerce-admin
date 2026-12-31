@@ -128,9 +128,10 @@ export const MOVED_TABLES: Record<string, Array<string>> = {
   ],
 }
 
-// The dates of the orders and of the customers who made them move by the days since ORDERS_TODAY, so the last
-// ones are always from yesterday and the charts never go stale. They move
-// while they are copied, as an UPDATE afterwards would write each row twice.
+// The dates of the orders and of the customers who made them move by the days
+// since ORDERS_TODAY, so the last ones are always from yesterday and the
+// charts never go stale. They move while they are copied, as an UPDATE
+// afterwards would write each row twice.
 const DAYS_SINCE = `CAST(julianday('now', 'start of day') - julianday('${ORDERS_TODAY}') AS INTEGER) || ' days'`
 const copyTable = (table: string) => {
   const columns = table in MOVED_TABLES ? MOVED_TABLES[table] : null
