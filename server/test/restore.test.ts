@@ -57,12 +57,13 @@ const countOf = async (table: string) =>
   )?.n
 
 describe('the seed_ copies', () => {
-  it.each(RESTORED_TABLES)(
-    'have the same columns as %s, in the same order',
-    async (table) => {
-      expect(await columnsOf(`seed_${table}`)).toEqual(await columnsOf(table))
-    },
-  )
+  it('have the same columns as their tables, in the same order', async () => {
+    for (const table of RESTORED_TABLES) {
+      expect
+        .soft(await columnsOf(`seed_${table}`), table)
+        .toEqual(await columnsOf(table))
+    }
+  })
 })
 
 describe('restoreDemoData', () => {
