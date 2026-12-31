@@ -15,7 +15,7 @@ import type { AppEnv } from '../types'
 
 // The most payments one export takes, to stay in the Worker's time. More than
 // that is refused and never cut, as a file with missing rows looks whole.
-const EXPORT_LIMIT = 5000
+export const EXPORT_LIMIT = 5000
 
 // The journal of payments. It has no table of its own: each payment and refund
 // is already an event of its order, added in the same transaction and never

@@ -13,21 +13,14 @@ import { pageQuery, queryFlag, sortQuery } from '../lib/list'
 // check the same rules first (client/src/schemas/customer-form.ts).
 // Unknown keys are dropped.
 
-// A real calendar day as 'YYYY-MM-DD', from 1900 to today. Date.UTC rolls
-// 2026-02-30 over to March, so the round trip catches days that do not
-// exist. "Today" is UTC's, which is at most a day off from the visitor's.
-const birthDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((text) => {
-    const [year, month, day] = text.split('-').map(Number)
-    const date = new Date(Date.UTC(year, month - 1, day))
-    return (
-      date.toISOString().slice(0, 10) === text &&
-      year >= 1900 &&
-      text <= new Date().toISOString().slice(0, 10)
-    )
-  })
+// A real calendar day as 'YYYY-MM-DD', from 1900 to today. "Today" is UTC's,
+// which is at most a day off from the visitor's.
+const birthDate = z.iso
+  .date()
+  .refine(
+    (text) =>
+      text >= '1900-01-01' && text <= new Date().toISOString().slice(0, 10),
+  )
 
 // Who gets an order, and where. An order copies these.
 export const addressFields = {
@@ -55,7 +48,10 @@ const customerFields = {
     .enum(GENDERS)
     .nullish()
     .transform((value) => value ?? null),
-  birthDate: birthDate.nullish().transform((value) => value ?? null),
+  birthDate: birthDate
+    .nullish()
+    .transform((value) => value ?? null)
+    .describe('YYYY-MM-DD, from 1900 to today'),
   isActive: z.boolean(),
 }
 
@@ -82,7 +78,10 @@ export type AddressInput = z.output<typeof addresses>[number]
 
 export const createCustomerBody = z.object({
   ...customerFields,
-  marketingConsent: z.boolean().default(false),
+  marketingConsent: z
+    .boolean()
+    .default(false)
+    .describe('Whether the customer agrees to get advertising'),
   addresses: addresses.default([]),
 })
 
@@ -92,7 +91,10 @@ export const updateCustomerBody = z
   .extend({
     // Only the customer can give a consent, in the shop. The panel may take
     // it back when the customer asks for that.
-    marketingConsent: z.literal(false).optional(),
+    marketingConsent: z
+      .literal(false)
+      .optional()
+      .describe('Takes the consent back'),
   })
 
 export const customerListQuery = <TKey extends string>(

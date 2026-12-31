@@ -5,14 +5,12 @@ import { pageQuery } from '../lib/list'
 const { page, limit, order, q } = pageQuery
 
 const filters = {
-  // The number of the order, or a part of the customer's name or email
   q,
   type: z.enum(PAYMENT_EVENTS).optional(),
   paymentMethod: z.enum(PAYMENT_METHODS).optional(),
-  // Moments, as the client knows where a day starts for the user. from
-  // counts itself in, and to does not.
-  from: z.iso.datetime().optional(),
-  to: z.iso.datetime().optional(),
+  // Moments, as the client knows where a day starts for the user
+  from: z.iso.datetime().optional().describe('A moment, included'),
+  to: z.iso.datetime().optional().describe('A moment, not included'),
 }
 
 export type PaymentFilters = z.output<z.ZodObject<typeof filters>>

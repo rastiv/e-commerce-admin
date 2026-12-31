@@ -78,7 +78,7 @@ const sortColumns = {
   createdAt: discounts.createdAt,
   updatedAt: discounts.updatedAt,
 }
-const listQuery = discountListQuery(sortColumns)
+export const listQuery = discountListQuery(sortColumns)
 
 export const discountsRoutes = new Hono<AppEnv>()
 

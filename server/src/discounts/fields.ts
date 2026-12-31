@@ -22,13 +22,17 @@ const fields = {
   code: z.string().trim().toUpperCase().regex(DISCOUNT_CODE),
   description: optionalText,
   type: z.enum(DISCOUNT_TYPES),
-  value: cents.min(1),
-  minTotal: cents.min(1).nullable(),
+  value: cents.min(1).describe('Percent, or cents for an `amount`'),
+  minTotal: cents
+    .min(1)
+    .nullable()
+    .describe('The least that the items must cost, in cents'),
   segments: z
     .array(z.enum(CUSTOMER_SEGMENTS))
-    .transform((segments) => [...new Set(segments)]),
-  startsAt: moment,
-  endsAt: moment,
+    .transform((segments) => [...new Set(segments)])
+    .describe('Who may use it. Empty for everyone.'),
+  startsAt: moment.describe('A moment, included'),
+  endsAt: moment.describe('A moment, not included'),
   maxUses: z.number().int().min(1).max(1_000_000).nullable(),
   oncePerCustomer: z.boolean(),
   isActive: z.boolean(),
