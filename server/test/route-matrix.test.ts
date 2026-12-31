@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import { ROUTE_ACCESS } from '../docs/openapi'
 import { app } from '../src/app'
 import { send, signInAs } from './helpers'
-import type { Permission, Role } from 'shopdesk-shared/roles'
+import type { Permission } from 'shopdesk-shared/roles'
 
 // Every route of the API, with what it needs. The server enforces
 // permissions, so this list is the contract: a route that is not here
@@ -96,7 +96,10 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['DELETE', '/api/languages/:code', 'delete_language'],
 ]
 
-const PROTECTED = ROUTES.filter(([, , access]) => access !== 'public')
+const PROTECTED = ROUTES.filter(
+  (route): route is [string, string, Exclude<Access, 'public'>] =>
+    route[2] !== 'public',
+)
 
 // An id or a language code that does not exist, so a request that gets in
 // changes nothing.
@@ -137,38 +140,32 @@ describe('the route list', () => {
   })
 })
 
-describe('without a session', () => {
-  it.each(PROTECTED)('%s %s answers 401', async (method, path) => {
-    const response = await requestTo(method, path)
-    expect(response.status).toBe(401)
-    expect(await errorOf(response)).toBe('unauthorized')
+// One test for each role and not for each route: the database is made anew
+// before every test, which takes longer than all the requests of one role.
+// expect.soft goes on after a failure, so every wrong route is named.
+describe('who gets in', () => {
+  it('answers 401 without a session', async () => {
+    for (const [method, path] of PROTECTED) {
+      const response = await requestTo(method, path)
+      expect
+        .soft([response.status, await errorOf(response)], `${method} ${path}`)
+        .toEqual([401, 'unauthorized'])
+    }
   })
-})
 
-describe.each(ROLE_IDS)('as %s', (role: Role) => {
-  let cookie: string
-  beforeEach(async () => {
-    cookie = (await signInAs(role)).cookie
-  })
-
-  const allowed = (access: Access) =>
-    access === 'public' ||
-    access === 'signed_in' ||
-    ROLE_PERMISSIONS[role].includes(access)
-
-  it.each(PROTECTED)(
-    '%s %s lets in exactly the roles with %s',
-    async (method, path, access) => {
+  it.each(ROLE_IDS)('lets %s in exactly where the role may', async (role) => {
+    const { cookie } = await signInAs(role)
+    for (const [method, path, access] of PROTECTED) {
+      const route = `${method} ${path} (${access})`
       const response = await requestTo(method, path, cookie)
       const error = await errorOf(response)
 
-      if (allowed(access)) {
-        expect(response.status).not.toBe(401)
-        expect(error).not.toBe('forbidden')
+      if (access === 'signed_in' || ROLE_PERMISSIONS[role].includes(access)) {
+        expect.soft(response.status, route).not.toBe(401)
+        expect.soft(error, route).not.toBe('forbidden')
       } else {
-        expect(response.status).toBe(403)
-        expect(error).toBe('forbidden')
+        expect.soft([response.status, error], route).toEqual([403, 'forbidden'])
       }
-    },
-  )
+    }
+  })
 })
