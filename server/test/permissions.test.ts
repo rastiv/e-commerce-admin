@@ -64,7 +64,7 @@ describe('permission middleware', () => {
   )
 
   it('follows a role change at once, as the role is read on each request', async () => {
-    await env.DB.prepare("UPDATE users SET role = 'guest' WHERE email = ?")
+    await env.DB.prepare("UPDATE users SET role = 'accountant' WHERE email = ?")
       .bind('administrator@example.com')
       .run()
 

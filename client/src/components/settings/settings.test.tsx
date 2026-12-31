@@ -177,8 +177,14 @@ describe('the settings menu', () => {
       'shipping',
       'roles',
     ])
-    expect(pages(ROLES.EMPLOYEE)).toEqual(['languages'])
-    expect(pages(ROLES.GUEST)).toEqual([])
+    expect(pages(ROLES.MODERATOR)).toEqual(['languages'])
+    expect(pages(ROLES.ACCOUNTANT)).toEqual([
+      'general',
+      'taxes',
+      'payments',
+      'shipping',
+      'roles',
+    ])
   })
 })
 

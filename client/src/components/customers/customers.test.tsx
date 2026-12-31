@@ -267,8 +267,8 @@ describe('CustomersScreen', () => {
     expect(api.delete).not.toHaveBeenCalled()
   })
 
-  it('is read only for a guest', async () => {
-    role = ROLES.GUEST
+  it('is read only for an accountant', async () => {
+    role = ROLES.ACCOUNTANT
     await renderList()
     expect(screen.queryByRole('link', { name: 'Create customer' })).toBeNull()
     click('Actions for Mira Ilieva')
@@ -443,7 +443,7 @@ describe('CustomerScreen', () => {
   })
 
   it('is read only for a role that may not edit', async () => {
-    role = ROLES.EMPLOYEE
+    role = ROLES.MODERATOR
     await renderPage()
     await screen.findByRole('list', { name: 'Orders' })
     expect(

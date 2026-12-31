@@ -13,7 +13,12 @@ const insertUser = (email: string, role: string) =>
 
 describe('users table', () => {
   it('accepts each of the four roles', async () => {
-    for (const role of ['administrator', 'manager', 'employee', 'guest']) {
+    for (const role of [
+      'administrator',
+      'manager',
+      'moderator',
+      'accountant',
+    ]) {
       await insertUser(`${role}@example.com`, role)
     }
     const { results } = await env.DB.prepare(
@@ -22,8 +27,8 @@ describe('users table', () => {
     expect(results.map(({ role }) => role)).toEqual([
       'administrator',
       'manager',
-      'employee',
-      'guest',
+      'moderator',
+      'accountant',
     ])
   })
 
@@ -34,14 +39,14 @@ describe('users table', () => {
   })
 
   it('rejects a second account with the same email', async () => {
-    await insertUser('ada@example.com', 'guest')
-    await expect(insertUser('ada@example.com', 'guest')).rejects.toThrow(
+    await insertUser('ada@example.com', 'accountant')
+    await expect(insertUser('ada@example.com', 'accountant')).rejects.toThrow(
       /UNIQUE constraint failed/,
     )
   })
 
   it('fills in the defaults, with timestamps in toISOString() format', async () => {
-    await insertUser('ada@example.com', 'guest')
+    await insertUser('ada@example.com', 'accountant')
     const user = await env.DB.prepare(
       'SELECT is_active, is_default, created_at, updated_at FROM users',
     ).first<Record<string, unknown>>()

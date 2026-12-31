@@ -315,7 +315,7 @@ describe('GET /api/dashboard/tasks', () => {
   })
 
   it('leaves the stock out for a role that may not see the products', async () => {
-    const guest = (await signInAs('guest')).cookie
+    const guest = (await signInAs('accountant')).cookie
     expect((await get<Tasks>('/dashboard/tasks', guest)).lowStock).toBeNull()
   })
 })

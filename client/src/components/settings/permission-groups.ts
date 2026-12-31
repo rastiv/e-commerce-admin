@@ -69,6 +69,7 @@ export const PERMISSION_GROUPS: Array<PermissionGroup> = [
       delete: P.DELETE_ORDER,
     },
   },
+  { titleKey: 'nav.orderPayments', permissions: { edit: P.SETTLE_PAYMENTS } },
   {
     titleKey: 'nav.discounts',
     permissions: {

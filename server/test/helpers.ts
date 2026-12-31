@@ -130,7 +130,7 @@ export const send = (
 
 // Signs in a new user with the given role and returns the user and the cookie
 export const signInAs = async (
-  role: 'administrator' | 'manager' | 'employee' | 'guest',
+  role: 'administrator' | 'manager' | 'moderator' | 'accountant',
   values: NewUser = {},
 ) => {
   const email = values.email ?? `${role}@example.com`

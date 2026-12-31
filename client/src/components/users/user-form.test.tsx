@@ -32,11 +32,11 @@ describe('UserForm', () => {
   // The API derives the permissions from the role, so the form only shows
   // them, with nothing to remove
   it("lists the role's permissions, read only", () => {
-    render(<Screen role="guest" />)
+    render(<Screen role="accountant" />)
     const list = screen.getByRole('list', { name: 'Permissions' })
 
     expect(within(list).getAllByRole('listitem')).toHaveLength(
-      permissionsFor('guest').length,
+      permissionsFor('accountant').length,
     )
     expect(within(list).getByText('View dashboard')).toBeTruthy()
     expect(within(list).queryAllByRole('button')).toHaveLength(0)

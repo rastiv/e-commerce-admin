@@ -3,7 +3,7 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import {
   Briefcase,
-  Eye,
+  Calculator,
   KeyRound,
   Languages,
   LoaderCircleIcon,
@@ -44,8 +44,8 @@ export const Route = createFileRoute('/')({
 const ROLE_ICONS: Record<Role, React.ComponentType<{ className?: string }>> = {
   administrator: ShieldCheck,
   manager: Briefcase,
-  employee: Wrench,
-  guest: Eye,
+  moderator: Wrench,
+  accountant: Calculator,
 }
 
 const FEATURES = [
@@ -136,7 +136,7 @@ function LandingPage() {
                 <Card key={role} className="transition-shadow hover:shadow-md">
                   {/* The header takes the free space, so the permission bars
                       line up whatever the length of the description */}
-                  <CardHeader className="flex-1 gap-3">
+                  <CardHeader className="flex-1 content-start gap-3">
                     <span className="bg-brand/10 text-brand grid size-10 place-items-center rounded-lg">
                       <Icon aria-hidden="true" className="size-5" />
                     </span>

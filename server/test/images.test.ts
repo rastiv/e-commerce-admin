@@ -34,7 +34,7 @@ const storedFiles = async () => (await env.UPLOADS.list()).objects.length
 
 let cookie: string
 beforeEach(async () => {
-  cookie = (await signInAs('employee')).cookie
+  cookie = (await signInAs('moderator')).cookie
 })
 
 describe('POST /api/products/images', () => {
