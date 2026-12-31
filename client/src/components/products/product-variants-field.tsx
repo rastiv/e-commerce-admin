@@ -229,7 +229,7 @@ export function ProductVariantsField({
         )}
       />
 
-      <div className="space-y-2">
+      <div className="space-y-1.25">
         <span id={colorsId} className="block text-sm font-medium">
           {t('form.colors')}
         </span>
@@ -261,7 +261,7 @@ export function ProductVariantsField({
         <p className="text-muted-foreground text-sm">{t('form.colorsHint')}</p>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.25">
         <label htmlFor={sizesId} className="block text-sm font-medium">
           {t('form.sizes')}
         </label>
@@ -367,7 +367,7 @@ export function ProductVariantsField({
           </div>
         )}
         {listError && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-destructive text-[13px]">
             {t(listError as never)}
           </p>
         )}

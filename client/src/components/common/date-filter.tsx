@@ -15,6 +15,10 @@ type DateFilterProps = {
   onChange: (value: string | undefined) => void
   // The days that cannot be chosen
   disabled?: Matcher | Array<Matcher>
+  // The last month to choose from. Without it the calendar ends with this year.
+  endMonth?: Date
+  // The month to open on while no day is chosen, or this one
+  openOn?: Date
 }
 
 // A filter by a day, which a calendar opens for
@@ -23,6 +27,8 @@ export function DateFilter({
   value,
   onChange,
   disabled,
+  endMonth,
+  openOn,
 }: DateFilterProps) {
   const { t } = useTranslation()
   const { formatISODate } = useFormat()
@@ -58,7 +64,8 @@ export function DateFilter({
           <Calendar
             mode="single"
             required
-            defaultMonth={selected}
+            defaultMonth={selected ?? openOn}
+            endMonth={endMonth}
             selected={selected}
             onSelect={(day) => {
               onChange(toISODate(day))

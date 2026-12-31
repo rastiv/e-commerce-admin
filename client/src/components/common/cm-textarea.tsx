@@ -38,7 +38,7 @@ export function CMTextarea({ label, inputName, ...props }: CMTextareaProps) {
                 )}
               </div>
             </FormControl>
-            <FormMessage className="-mt-2" />
+            <FormMessage />
           </FormItem>
         )
       }}

@@ -105,7 +105,7 @@ export function useUsersTableColumns(): {
       enableHiding: false,
       meta: {
         headerClassName: 'w-11',
-        cellClassName: 'w-11 align-top pt-3.5',
+        cellClassName: 'w-11 max-md:align-top max-md:pt-3.5',
         columnName: t('columns.id'),
       },
     },

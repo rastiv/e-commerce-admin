@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { brandOptionQueryOptions, brandOptionsQueryOptions } from '@/api/brands'
@@ -5,10 +6,13 @@ import {
   categoryOptionQueryOptions,
   categoryOptionsQueryOptions,
 } from '@/api/categories'
+import { highestPriceQueryOptions } from '@/api/products'
 import { useLabels } from '@/hooks/use-labels'
 import { useListLanguage } from '@/hooks/use-list-language'
 import { COLOR_IDS } from '@/lib/colors'
-import { FilterToggles } from '../common/filter-toggles'
+import { amountOf } from '@/lib/price'
+import { AmountFilter } from '../common/amount-filter'
+import { FilterSelect } from '../common/filter-select'
 import { FiltersPanel } from '../common/filters-panel'
 import { RemoteCombobox } from '../common/remote-combobox'
 import { ColorSwatch } from './product-variants'
@@ -20,6 +24,8 @@ const NO_FILTERS = {
   audience: undefined,
   color: undefined,
   inStock: undefined,
+  minPrice: undefined,
+  maxPrice: undefined,
 } satisfies ProductsPageSearchType
 
 const FILTER_KEYS = Object.keys(NO_FILTERS) as Array<keyof typeof NO_FILTERS>
@@ -74,33 +80,35 @@ export function ProductsFilters({
           selectedQuery={brandOptionQueryOptions}
         />
       </div>
-      <FilterToggles
-        label={t('columns.audience')}
-        value={search.audience}
-        onChange={(audience) => change({ audience })}
-        options={AUDIENCE_IDS.map((id) => ({
-          value: id,
-          label: audienceLabel(id),
-        }))}
-      />
-      <FilterToggles
-        label={t('columns.stock')}
-        value={
-          search.inStock === undefined
-            ? undefined
-            : search.inStock
-              ? 'inStock'
-              : 'soldOut'
-        }
-        onChange={(value) =>
-          change({ inStock: value ? value === 'inStock' : undefined })
-        }
-        options={[
-          { value: 'inStock', label: t('stock.inStock') },
-          { value: 'soldOut', label: t('stock.soldOut') },
-        ]}
-      />
-      <FilterToggles
+      <div className="grid grid-cols-2 gap-2">
+        <FilterSelect
+          label={t('columns.audience')}
+          value={search.audience}
+          onChange={(audience) => change({ audience })}
+          options={AUDIENCE_IDS.map((id) => ({
+            value: id,
+            label: audienceLabel(id),
+          }))}
+        />
+        <FilterSelect
+          label={t('columns.stock')}
+          value={
+            search.inStock === undefined
+              ? undefined
+              : search.inStock
+                ? 'inStock'
+                : 'soldOut'
+          }
+          onChange={(value) =>
+            change({ inStock: value ? value === 'inStock' : undefined })
+          }
+          options={[
+            { value: 'inStock', label: t('stock.inStock') },
+            { value: 'soldOut', label: t('stock.soldOut') },
+          ]}
+        />
+      </div>
+      <FilterSelect
         label={t('filters.color')}
         value={search.color}
         onChange={(color) => change({ color })}
@@ -110,6 +118,27 @@ export function ProductsFilters({
           icon: <ColorSwatch color={id} />,
         }))}
       />
+      <PriceFilter search={search} change={change} />
     </FiltersPanel>
+  )
+}
+
+// Its end comes from the API, loaded once the panel is open
+function PriceFilter({
+  search,
+  change,
+}: {
+  search: ProductsPageSearchType
+  change: (changes: ProductsPageSearchType) => void
+}) {
+  const { t } = useTranslation('products')
+  const { data: highest = 0 } = useQuery(highestPriceQueryOptions())
+  return (
+    <AmountFilter
+      label={t('columns.price')}
+      value={{ min: amountOf(search.minPrice), max: amountOf(search.maxPrice) }}
+      highest={highest}
+      onChange={({ min, max }) => change({ minPrice: min, maxPrice: max })}
+    />
   )
 }

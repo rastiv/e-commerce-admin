@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form'
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -12,9 +13,11 @@ import type { InputHTMLAttributes } from 'react'
 type CMInputProps = {
   inputName: string
   label: string
+  // Shown below the input, and above a message
+  hint?: string
 } & InputHTMLAttributes<HTMLInputElement>
 
-export function CMInput({ label, inputName, ...props }: CMInputProps) {
+export function CMInput({ label, inputName, hint, ...props }: CMInputProps) {
   const form = useFormContext()
 
   return (
@@ -29,7 +32,8 @@ export function CMInput({ label, inputName, ...props }: CMInputProps) {
           <FormControl>
             <Input id={inputName} {...props} {...field} />
           </FormControl>
-          <FormMessage className="-mt-2" />
+          {hint && <FormDescription>{hint}</FormDescription>}
+          <FormMessage />
         </FormItem>
       )}
     />

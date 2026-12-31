@@ -134,7 +134,7 @@ export function useOrdersTableColumns(): {
       enableHiding: false,
       meta: {
         headerClassName: 'w-14',
-        cellClassName: 'w-14 align-top pt-2.5',
+        cellClassName: 'w-14 max-md:align-top max-md:pt-2.5',
         columnName: t('columns.id'),
       },
     },
@@ -162,7 +162,8 @@ export function useOrdersTableColumns(): {
       meta: {
         // Takes the width the other columns leave, and no more, so a long
         // email is cut instead of widening the table
-        cellClassName: 'align-top pt-2.5 md:w-full md:max-w-0 md:min-w-44',
+        cellClassName:
+          'max-md:align-top max-md:pt-2.5 md:w-full md:max-w-0 md:min-w-44',
         columnName: t('columns.customer'),
       },
     },
@@ -180,7 +181,7 @@ export function useOrdersTableColumns(): {
             cell: ({ row }) => cell(row.original),
             meta: {
               headerClassName: className,
-              cellClassName: cn('align-top pt-2.5', className),
+              cellClassName: className,
               columnName: label,
             },
           }),

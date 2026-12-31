@@ -41,12 +41,18 @@ export function FilterSelect<TValue extends string | number>({
         value={selected ? String(selected.value) : ALL}
         onValueChange={(key) => onChange(optionOf(key)?.value)}
       >
-        <SelectTrigger aria-labelledby={id} className="w-full">
-          <SelectValue>
+        <SelectTrigger
+          aria-labelledby={id}
+          // Two of these fit on a line of the panel with their choices whole
+          className="w-full gap-1 pr-1.5 pl-2.5"
+        >
+          <SelectValue className="min-w-0 gap-1.5">
             {selected ? (
               <>
                 {selected.icon}
-                {selected.label}
+                <span className="truncate" title={selected.label}>
+                  {selected.label}
+                </span>
               </>
             ) : (
               <span className="text-muted-foreground">{t('table.all')}</span>

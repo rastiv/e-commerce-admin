@@ -79,7 +79,7 @@ export function CategoryParentField({
       control={form.control}
       name="parentId"
       render={({ field }) => (
-        <FormItem className="flex w-full flex-col">
+        <FormItem className="w-full">
           <FormLabel className="text-base">{t('fields.parent')}</FormLabel>
           <Combobox
             items={items}
@@ -122,7 +122,7 @@ export function CategoryParentField({
               </ComboboxList>
             </ComboboxContent>
           </Combobox>
-          <FormMessage className="-mt-2" />
+          <FormMessage />
         </FormItem>
       )}
     />

@@ -101,7 +101,7 @@ export function UserForm({
         />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.25">
         <h4 id={permissionsId} className="text-base font-medium">
           {t('fields.permissions')}
         </h4>

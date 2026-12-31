@@ -1,7 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { PERMISSIONS } from '@/lib/roles'
 import { translationKey } from '@/lib/i18n'
-import { UnderConstruction } from '@/components/common/under-construction'
+import { discountsQueryOptions } from '@/api/discounts'
+import { DiscountsScreen } from '@/components/discounts/discounts-screen'
 
 export const Route = createFileRoute('/_protected/discounts/')({
   beforeLoad: ({ context }) => {
@@ -9,16 +10,13 @@ export const Route = createFileRoute('/_protected/discounts/')({
       throw redirect({ to: '/unauthorized' })
     }
   },
-  loader: () => {
+  loader: ({ context: { queryClient }, location: { search } }) => {
+    queryClient.ensureQueryData(discountsQueryOptions(search))
     return {
       crumbs: [
         { pathname: '/discounts', labelKey: translationKey('nav.discounts') },
       ],
     }
   },
-  component: RouteComponent,
+  component: DiscountsScreen,
 })
-
-function RouteComponent() {
-  return <UnderConstruction titleKey="nav.discounts" />
-}

@@ -16,3 +16,7 @@ export const parsePrice = (text: string): number | null => {
 }
 
 export const toPriceText = (cents: number): string => (cents / 100).toFixed(2)
+
+// Whole cents, or nothing for a text in the URL that is no amount
+export const amountOf = (value: unknown) =>
+  Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : undefined

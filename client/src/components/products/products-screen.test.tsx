@@ -236,6 +236,8 @@ describe('ProductsScreen', () => {
       audience: 'men',
       color: 'red',
       inStock: false,
+      minPrice: 2000,
+      maxPrice: 9000,
       _page: 2,
       _sort: 'price',
       _order: 'desc',
@@ -248,6 +250,8 @@ describe('ProductsScreen', () => {
         audience: 'men',
         color: 'red',
         inStock: false,
+        minPrice: 2000,
+        maxPrice: 9000,
         page: 2,
         limit: undefined,
         sort: 'price',
@@ -257,7 +261,7 @@ describe('ProductsScreen', () => {
     })
     // The button counts the filters, without the search
     expect(screen.getByRole('button', { name: /^Filters/ }).textContent).toBe(
-      'Filters5',
+      'Filters7',
     )
 
     // The URL holds only the ids
@@ -268,10 +272,16 @@ describe('ProductsScreen', () => {
       expect(input('Category').value).toBe('Shoes › Running')
       expect(input('Brand').value).toBe('Swiftmark')
     })
-    const pressed = panel
-      .getAllByRole('button', { pressed: true })
-      .map((button) => button.textContent)
-    expect(pressed).toEqual(['Men', 'Sold out', 'Red'])
+    for (const [name, choice] of [
+      ['For', 'Men'],
+      ['Stock', 'Sold out'],
+      ['Color', 'Red'],
+    ]) {
+      expect(panel.getByRole('combobox', { name }).textContent).toBe(choice)
+    }
+    expect(panel.getByRole('group', { name: 'Price' }).textContent).toContain(
+      '€20.00 – €90.00',
+    )
   })
 
   it('puts a chosen brand and color in the URL, from the first page', async () => {
@@ -290,14 +300,21 @@ describe('ProductsScreen', () => {
       search: { _page: 1, audience: 'men', brandId: 2 },
     })
 
-    fireEvent.click(panel.getByRole('button', { name: 'Navy' }))
+    // Only a choice from the list that the click opened
+    const choose = async (name: string, choice: string) => {
+      fireEvent.click(panel.getByRole('combobox', { name }))
+      const option = await screen.findByRole('option', { name: choice })
+      fireEvent.pointerDown(option)
+      fireEvent.click(option)
+    }
+    await choose('Color', 'Navy')
     expect(router.navigate).toHaveBeenLastCalledWith({
       to: '/products',
       search: { _page: 1, audience: 'men', color: 'navy' },
     })
 
-    // Pressing the chosen one again removes the filter
-    fireEvent.click(panel.getByRole('button', { name: 'Men' }))
+    // The first choice removes the filter
+    await choose('For', 'All')
     expect(router.navigate).toHaveBeenLastCalledWith({
       to: '/products',
       search: { _page: 1, audience: undefined },

@@ -55,7 +55,7 @@ export function CMRichText({ inputName, label, maxLength }: CMRichTextProps) {
             >
               {length} / {maxLength}
             </div>
-            <FormMessage className="-mt-1" />
+            <FormMessage />
           </FormItem>
         )
       }}

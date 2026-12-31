@@ -21,8 +21,8 @@ export function CMSwitch({
   const form = useFormContext()
 
   const itemClassName = ltr
-    ? 'flex flex-row-reverse items-center justify-end w-full'
-    : 'flex flex-row items-center justify-end w-full'
+    ? 'w-full flex-row-reverse items-center justify-end gap-2'
+    : 'w-full flex-row items-center justify-end gap-2'
 
   return (
     <FormField

@@ -1,0 +1,88 @@
+{
+  "title": "Discounts",
+  "create": "Create discount",
+  "edit": "Edit discount",
+  "empty": "No discounts available",
+  "everyone": "Everyone",
+  "oncePerCustomer": "Once per customer",
+  "minTotal": "From {{amount}}",
+  "from": "From {{date}}",
+  "until": "Until {{date}}",
+  "noPeriod": "No end date",
+  "uses": "{{used, number}} of {{max, number}}",
+  "statuses": {
+    "inactive": "Switched off",
+    "expired": "Expired",
+    "used_up": "Used up",
+    "scheduled": "Scheduled",
+    "active": "Active"
+  },
+  "types": {
+    "percent": "Percent",
+    "amount": "Amount"
+  },
+  "columns": {
+    "id": "ID",
+    "code": "Code",
+    "status": "Status",
+    "value": "Discount",
+    "segments": "For whom",
+    "period": "Period",
+    "startsAt": "Start",
+    "endsAt": "End",
+    "usedCount": "Uses",
+    "revenue": "Revenue",
+    "createdAt": "Added",
+    "updatedAt": "Updated"
+  },
+  "filters": {
+    "search": "Code or description…",
+    "show_one": "Show {{count, number}} discount",
+    "show_other": "Show {{count, number}} discounts"
+  },
+  "fields": {
+    "code": "Code",
+    "description": "Description",
+    "type": "Type",
+    "percent": "Percent",
+    "amount": "Amount",
+    "minTotal": "Min. total",
+    "noLimit": "No limit",
+    "segments": "For whom",
+    "segmentsHint": "With none chosen, it is for everyone.",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "maxUses": "Total uses",
+    "oncePerCustomer": "Once per customer",
+    "isActive": "Active",
+    "isActiveHint": "Customers can use the code"
+  },
+  "actions": {
+    "menu": "Actions for {{code}}",
+    "edit": "Edit",
+    "orders": "Orders",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "delete": "Delete"
+  },
+  "delete": {
+    "title": "Delete discount",
+    "description": "Are you sure you want to delete"
+  },
+  "cannotDelete": {
+    "title": "The discount cannot be deleted",
+    "description": "There are orders with this code. Switch it off instead."
+  },
+  "toast": {
+    "created": "Discount added",
+    "createFailed": "Failed to add discount. {{message}}",
+    "updated": "Discount updated",
+    "updateFailed": "Failed to update discount. {{message}}",
+    "deleted": "Discount deleted",
+    "deleteFailed": "Failed to delete discount. {{message}}",
+    "loadFailed": "Something went wrong. {{message}}"
+  }
+}

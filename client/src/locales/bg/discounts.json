@@ -1,0 +1,88 @@
+{
+  "title": "Отстъпки",
+  "create": "Нова отстъпка",
+  "edit": "Редакция на отстъпка",
+  "empty": "Няма отстъпки",
+  "everyone": "Всички",
+  "oncePerCustomer": "Веднъж на клиент",
+  "minTotal": "От {{amount}}",
+  "from": "От {{date}}",
+  "until": "До {{date}}",
+  "noPeriod": "Безсрочна",
+  "uses": "{{used, number}} от {{max, number}}",
+  "statuses": {
+    "inactive": "Изключена",
+    "expired": "Изтекла",
+    "used_up": "Изчерпана",
+    "scheduled": "Предстояща",
+    "active": "Активна"
+  },
+  "types": {
+    "percent": "Процент",
+    "amount": "Сума"
+  },
+  "columns": {
+    "id": "ID",
+    "code": "Код",
+    "status": "Статус",
+    "value": "Отстъпка",
+    "segments": "За кого",
+    "period": "Период",
+    "startsAt": "Начало",
+    "endsAt": "Край",
+    "usedCount": "Използвания",
+    "revenue": "Приходи",
+    "createdAt": "Добавена",
+    "updatedAt": "Обновена"
+  },
+  "filters": {
+    "search": "Код или описание…",
+    "show_one": "Покажи {{count, number}} отстъпка",
+    "show_other": "Покажи {{count, number}} отстъпки"
+  },
+  "fields": {
+    "code": "Код",
+    "description": "Описание",
+    "type": "Вид",
+    "percent": "Процент",
+    "amount": "Сума",
+    "minTotal": "Мин. сума",
+    "noLimit": "Без ограничение",
+    "segments": "За кого",
+    "segmentsHint": "Без избор важи за всички.",
+    "period": "Период",
+    "from": "От",
+    "to": "До",
+    "startTime": "Начален час",
+    "endTime": "Краен час",
+    "maxUses": "Общо използвания",
+    "oncePerCustomer": "Веднъж на клиент",
+    "isActive": "Активна",
+    "isActiveHint": "Клиентите могат да ползват кода"
+  },
+  "actions": {
+    "menu": "Действия за {{code}}",
+    "edit": "Промени",
+    "orders": "Поръчки",
+    "switchOn": "Включи",
+    "switchOff": "Изключи",
+    "delete": "Изтрий"
+  },
+  "delete": {
+    "title": "Изтриване на отстъпка",
+    "description": "Сигурни ли сте, че искате да изтриете"
+  },
+  "cannotDelete": {
+    "title": "Отстъпката не може да се изтрие",
+    "description": "Има поръчки с този код. Вместо това я изключете."
+  },
+  "toast": {
+    "created": "Отстъпката е добавена",
+    "createFailed": "Отстъпката не беше добавена. {{message}}",
+    "updated": "Отстъпката е обновена",
+    "updateFailed": "Отстъпката не беше обновена. {{message}}",
+    "deleted": "Отстъпката е изтрита",
+    "deleteFailed": "Отстъпката не беше изтрита. {{message}}",
+    "loadFailed": "Нещо се обърка. {{message}}"
+  }
+}

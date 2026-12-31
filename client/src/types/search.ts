@@ -1,6 +1,7 @@
 import type { Audience } from 'shopdesk-shared/audiences'
 import type { Color } from 'shopdesk-shared/colors'
 import type { CustomerSegment, CustomerType } from 'shopdesk-shared/customers'
+import type { DiscountStatus } from 'shopdesk-shared/discounts'
 import type {
   OrderStatusFilter,
   PaymentMethod,
@@ -40,6 +41,15 @@ export type ProductsPageSearchType = BaseSearch & {
   audience?: Audience
   color?: Color
   inStock?: boolean
+  // In cents, both included
+  minPrice?: number
+  maxPrice?: number
+}
+
+export type DiscountsPageSearchType = BaseSearch & {
+  // A part of the code or the description
+  q?: string
+  status?: DiscountStatus
 }
 
 export type OrdersPageSearchType = BaseSearch & {
@@ -49,6 +59,7 @@ export type OrdersPageSearchType = BaseSearch & {
   paymentStatus?: PaymentStatus
   paymentMethod?: PaymentMethod
   shippingMethodId?: number
+  discountId?: number
   // In whole cents, both included
   minTotal?: number
   maxTotal?: number
