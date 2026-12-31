@@ -1,13 +1,9 @@
 import { useState } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
-import { History, Package, StickyNote } from 'lucide-react'
+import { History, Package } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  editOrderNote,
-  orderQueryOptions,
-  returnOrderItems,
-} from '@/api/orders'
+import { orderQueryOptions, returnOrderItems } from '@/api/orders'
 import { useAuth } from '@/context/auth-context'
 import { useFormat } from '@/hooks/use-format'
 import { useListLanguage } from '@/hooks/use-list-language'
@@ -23,7 +19,6 @@ import { OrderButtons } from './order-buttons'
 import { OrderCustomerCard, OrderDeliveryCard } from './order-cards'
 import { OrderHistory, lastStepAt } from './order-history'
 import { OrderItems } from './order-items'
-import { OrderNote } from './order-note'
 import { OrderReturnDialog } from './order-return-dialog'
 import { OrderTotals } from './order-totals'
 import { useOrderActions } from './use-order-actions'
@@ -100,16 +95,6 @@ export function OrderScreen() {
             <p className="text-sm">
               {t(`paymentMethods.${order.paymentMethod}`)}
             </p>
-          </SectionCard>
-          <SectionCard title={t('page.note')} icon={StickyNote}>
-            <OrderNote
-              // A saved note, or one that someone else changed
-              key={order.note}
-              note={order.note}
-              canEdit={canEdit}
-              isPending={isPending}
-              onSave={(note) => change(() => editOrderNote(order, note))}
-            />
           </SectionCard>
         </div>
       </div>

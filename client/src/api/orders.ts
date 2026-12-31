@@ -134,10 +134,3 @@ export const settleOrder = async (
 ): Promise<void> => {
   await apiClient.post(`/orders/${id}/payment`, { version, action })
 }
-
-export const editOrderNote = async (
-  { id, version }: Target,
-  note: string,
-): Promise<void> => {
-  await apiClient.patch(`/orders/${id}`, { version, note })
-}

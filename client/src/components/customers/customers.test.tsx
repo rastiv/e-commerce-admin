@@ -196,6 +196,14 @@ const dialog = async () => within(await screen.findByRole('dialog'))
 const noDialog = () =>
   waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
+// Base UI ignores a click on an option that had no pointerdown
+const choose = async (select: HTMLElement, name: string) => {
+  fireEvent.click(select)
+  const option = await screen.findByRole('option', { name })
+  fireEvent.pointerDown(option, { pointerType: 'mouse' })
+  fireEvent.click(option)
+}
+
 describe('CustomersScreen', () => {
   const renderList = async (search: CustomersPageSearchType = {}) => {
     router.search = search
@@ -239,9 +247,14 @@ describe('CustomersScreen', () => {
         to: '/customers',
         search: { _page: 1, ...search },
       })
-    fireEvent.click(panel.getByRole('button', { name: 'Guest' }))
+    await choose(panel.getByRole('combobox', { name: 'Type' }), 'Guest')
     expectSearch({ type: 'guest' })
-    fireEvent.click(panel.getByRole('button', { name: 'Not agreed' }))
+    await choose(panel.getByRole('combobox', { name: 'Gender' }), 'Female')
+    expectSearch({ gender: 'female' })
+    await choose(
+      panel.getByRole('combobox', { name: 'Advertising' }),
+      'Not agreed',
+    )
     expectSearch({ marketingConsent: false })
     expect(panel.getByRole('button', { name: 'Show 2 customers' })).toBeTruthy()
   })

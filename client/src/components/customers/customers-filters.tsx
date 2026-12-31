@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { CUSTOMER_SEGMENTS, CUSTOMER_TYPES } from 'shopdesk-shared/customers'
 import { useLabels } from '@/hooks/use-labels'
 import { FilterSelect } from '../common/filter-select'
-import { FilterToggles } from '../common/filter-toggles'
 import { FiltersPanel } from '../common/filters-panel'
 import { SegmentIcon } from './customer-badges'
 import type { CustomersPageSearchType } from '@/types/search'
@@ -54,16 +53,27 @@ export function CustomersFilters({
           icon: <SegmentIcon segment={segment} />,
         }))}
       />
-      <FilterToggles
-        label={t('columns.type')}
-        value={search.type}
-        onChange={(type) => change({ type })}
-        options={CUSTOMER_TYPES.map((type) => ({
-          value: type,
-          label: t(type),
-        }))}
-      />
-      <FilterToggles
+      <div className="grid grid-cols-2 gap-2">
+        <FilterSelect
+          label={t('columns.type')}
+          value={search.type}
+          onChange={(type) => change({ type })}
+          options={CUSTOMER_TYPES.map((type) => ({
+            value: type,
+            label: t(type),
+          }))}
+        />
+        <FilterSelect
+          label={t('columns.gender')}
+          value={search.gender}
+          onChange={(gender) => change({ gender })}
+          options={GENDERS.map((gender) => ({
+            value: gender,
+            label: genderLabel(gender),
+          }))}
+        />
+      </div>
+      <FilterSelect
         label={t('columns.consent')}
         value={
           marketingConsent === undefined
@@ -78,15 +88,6 @@ export function CustomersFilters({
         options={(['yes', 'no'] as const).map((value) => ({
           value,
           label: t(`consent.${value}`),
-        }))}
-      />
-      <FilterToggles
-        label={t('columns.gender')}
-        value={search.gender}
-        onChange={(gender) => change({ gender })}
-        options={GENDERS.map((gender) => ({
-          value: gender,
-          label: genderLabel(gender),
         }))}
       />
     </FiltersPanel>

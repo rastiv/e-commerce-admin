@@ -357,21 +357,6 @@ describe('OrderScreen', () => {
     expect(screen.queryByRole('button', { name: 'Return' })).toBeNull()
   })
 
-  it('saves the note', async () => {
-    await renderScreen()
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
-      target: { value: 'Call first' },
-    })
-    click('Save')
-    await waitFor(() =>
-      expect(api.patch).toHaveBeenCalledWith('/orders/7', {
-        version: 4,
-        note: 'Call first',
-      }),
-    )
-  })
-
   it('deletes a cancelled order and goes back to the filtered list', async () => {
     rememberList('/orders', { status: 'cancelled' })
     await renderScreen({
@@ -393,12 +378,11 @@ describe('OrderScreen', () => {
 
   it('lets the accountant only settle the payment', async () => {
     role = ROLES.ACCOUNTANT
-    await renderScreen(delivered({ balance: -500, note: 'Call first' }))
+    await renderScreen(delivered({ balance: -500 }))
     expect(buttons()).toEqual(['Go back', 'Refund €5.00'])
     expect(
       screen.getAllByRole('link').map((link) => link.getAttribute('href')),
     ).toEqual(['/customers/3?'])
-    expect(screen.getByText('Call first')).toBeTruthy()
   })
 
   it('leaves the payment out for a moderator', async () => {
