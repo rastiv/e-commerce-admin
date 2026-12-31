@@ -40,15 +40,15 @@ const sortColumns = {
 }
 
 // q matches the name or the email
-const listQuery = z.object({
+export const listQuery = z.object({
   ...pageQuery,
   sort: sortQuery(sortColumns),
   role: z.enum(ROLE_IDS).optional(),
 })
 
-const createBody = z.object({ ...userFields, password })
-const updateBody = z.object(userFields).partial()
-const passwordBody = z.object({ password })
+export const createBody = z.object({ ...userFields, password })
+export const updateBody = z.object(userFields).partial()
+export const passwordBody = z.object({ password })
 
 export const usersRoutes = new Hono<AppEnv>()
 

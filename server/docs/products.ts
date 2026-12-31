@@ -94,6 +94,24 @@ export const productDocs: RouteDocs = {
     description:
       'The translation in the default language is required. Either every variant has a color or none has, and the same goes for sizes. A SKU is unique in the shop, whatever its case. A description keeps only the tags for formatting that the editor offers.',
     body: createProductBody,
+    example: {
+      categoryId: 1,
+      subcategoryIds: [6],
+      brandId: 1,
+      audience: 'unisex',
+      price: 8990,
+      variants: [
+        { color: 'black', size: '42', sku: 'EXAMPLE-BLACK-42', stock: 12 },
+        { color: 'black', size: '43', sku: 'EXAMPLE-BLACK-43', stock: 8 },
+      ],
+      translations: {
+        en: {
+          name: 'Example running shoes',
+          description: '<p>Light, for <strong>every day</strong>.</p>',
+        },
+        bg: { name: 'Примерни обувки за бягане' },
+      },
+    },
     status: 201,
     response: z.strictObject({ product }),
     errors: ['sku_taken'],
@@ -104,6 +122,8 @@ export const productDocs: RouteDocs = {
     description:
       'Only the sent fields and languages change, and `null` removes a translation. The subcategories, the variants and the images are sent whole: a variant with its `id` is changed, one without is new, and one left out is deleted.',
     body: updateProductBody,
+    exampleId: 1,
+    example: { price: 5990 },
     status: 200,
     response: z.strictObject({ product }),
     errors: ['sku_taken'],

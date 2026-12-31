@@ -3,7 +3,7 @@ import { AUDIENCE_IDS } from 'shopdesk-shared/audiences'
 import { COLOR_IDS } from 'shopdesk-shared/colors'
 import { MAX_IMAGES } from 'shopdesk-shared/images'
 import { MAX_DESCRIPTION_LENGTH } from 'shopdesk-shared/rich-text'
-import { cents, languageCode, translationsExample } from '../lib/fields'
+import { cents, languageCode } from '../lib/fields'
 import { cleanRichText, textOf } from '../lib/rich-text'
 
 // The rules for product data that the API accepts. Unknown keys are
@@ -143,9 +143,7 @@ export const createProductBody = z.object({
   subcategoryIds: fields.subcategoryIds.default([]),
   isActive: fields.isActive.default(true),
   images: fields.images.default([]),
-  translations: z
-    .record(languageCode, productTranslation)
-    .meta(translationsExample),
+  translations: z.record(languageCode, productTranslation),
 })
 
 // Only the sent keys change. In translations, a language that is left out
@@ -156,6 +154,5 @@ export const updateProductBody = z.object({
   ...z.object(fields).partial().shape,
   translations: z
     .record(languageCode, productTranslation.nullable())
-    .optional()
-    .meta(translationsExample),
+    .optional(),
 })

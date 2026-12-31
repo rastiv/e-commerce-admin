@@ -178,6 +178,19 @@ export const orderDocs: RouteDocs = {
     description:
       'As a storefront does. Send either a `customerId` or an `email`: an email that no customer has makes a guest. The API works out all the money and takes the stock.',
     body: createOrderBody,
+    example: {
+      email: 'emil.varga@example.com',
+      shippingMethodId: 1,
+      paymentMethod: 'cash_on_delivery',
+      firstName: 'Emil',
+      lastName: 'Varga',
+      phone: '+359 2 555 0142',
+      country: 'BG',
+      city: 'Sofia',
+      postalCode: '1000',
+      address: '12 Example Street',
+      items: [{ variantId: 1, quantity: 1 }],
+    },
     status: 201,
     response: answer,
     errors: ['out_of_stock', 'discount_refused'],
@@ -188,6 +201,8 @@ export const orderDocs: RouteDocs = {
     description:
       'Everything while the order is `new`, and later only the `note`. The items are sent whole: one with its `id` keeps its price, one with a `variantId` is new, and one left out is removed.',
     body: updateOrderBody,
+    exampleId: 1000,
+    example: { note: 'Call before the delivery' },
     status: 200,
     response: answer,
     errors: ['order_changed', 'order_locked', 'out_of_stock'],
@@ -198,6 +213,8 @@ export const orderDocs: RouteDocs = {
     description:
       '`new`, `processing`, `packed`, `shipped`, `delivered`, one step at a time, or `cancelled` before it is shipped, which puts the stock back.',
     body: statusBody,
+    exampleId: 1000,
+    example: { status: 'processing' },
     status: 200,
     response: answer,
     errors: ['order_changed', 'status_not_allowed'],
@@ -208,6 +225,8 @@ export const orderDocs: RouteDocs = {
     description:
       'Some or all pieces of a shipped order, until the time for a return ends. They go back in stock.',
     body: returnBody,
+    exampleId: 985,
+    example: { items: [{ id: 1720, quantity: 1 }] },
     status: 200,
     response: answer,
     errors: ['order_changed', 'status_not_allowed', 'return_expired'],
@@ -218,6 +237,8 @@ export const orderDocs: RouteDocs = {
     description:
       '`pay` takes what is due and `refund` gives back what is owed. The API knows the amount. The permission is apart from editing, so whoever takes the items back does not give the money back.',
     body: paymentBody,
+    exampleId: 1000,
+    example: { action: 'pay' },
     status: 200,
     response: answer,
     errors: ['order_changed', 'nothing_due'],

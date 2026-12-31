@@ -20,12 +20,6 @@ export const optionalText = z
 // that the language exists.
 export const languageCode = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
 
-// For the documentation: without it, the languages would show as made-up
-// keys. Not `examples`, which zod leaves out for fields with a transform.
-export const translationsExample = {
-  example: { en: { name: 'Running', description: 'For the road' } },
-}
-
 // The language the names are shown in. Without one, the default language. One
 // with no translations shows the default too.
 export const langQuery = z.object({

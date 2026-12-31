@@ -3,37 +3,10 @@ import committed from '../../client/public/openapi.json'
 import { DOCS, ROUTE_ACCESS, buildOpenApi } from '../docs/openapi'
 import { documentedProblem } from './documented'
 
-// The routes that /docs does not describe yet. This list only gets shorter: a
-// new route is described when it is added.
-const NOT_YET = [
-  'GET /api/health',
-  'POST /api/auth/demo',
-  'POST /api/auth/logout',
-  'GET /api/auth/me',
-  'PATCH /api/profile',
-  'PUT /api/profile/password',
-  'GET /api/settings',
-  'GET /api/settings/currency',
-  'PATCH /api/settings',
-  'GET /api/shipping-methods',
-  'POST /api/shipping-methods',
-  'PUT /api/shipping-methods/order',
-  'PATCH /api/shipping-methods/:id',
-  'DELETE /api/shipping-methods/:id',
-  'GET /api/users',
-  'GET /api/users/:id',
-  'POST /api/users',
-  'PATCH /api/users/:id',
-  'PUT /api/users/:id/password',
-  'DELETE /api/users/:id',
-  'GET /api/dashboard/sales',
-  'GET /api/dashboard/tasks',
-]
-
 describe('the documentation of the API', () => {
-  it('describes every route, except the ones still listed here', () => {
+  it('describes every route', () => {
     const missing = [...ROUTE_ACCESS.keys()].filter((route) => !(route in DOCS))
-    expect(missing.sort()).toEqual([...NOT_YET].sort())
+    expect(missing).toEqual([])
   })
 
   it('is written to the file that /docs shows', () => {

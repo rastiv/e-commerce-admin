@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { languageCode, translationsExample } from '../lib/fields'
+import { languageCode } from '../lib/fields'
 
 // The rules for category data that the API accepts. The client's form
 // checks the same rules first. Unknown keys are dropped.
@@ -29,9 +29,7 @@ const parentId = z
 // default language is required, which the route checks.
 export const createCategoryBody = z.object({
   parentId,
-  translations: z
-    .record(languageCode, categoryTranslation)
-    .meta(translationsExample),
+  translations: z.record(languageCode, categoryTranslation),
 })
 
 // Where a category moves within its level: just before or just after
@@ -50,6 +48,5 @@ export const updateCategoryBody = z.object({
   parentId: parentId.optional(),
   translations: z
     .record(languageCode, categoryTranslation.nullable())
-    .optional()
-    .meta(translationsExample),
+    .optional(),
 })

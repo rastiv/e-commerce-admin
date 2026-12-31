@@ -3,7 +3,7 @@
   "info": {
     "title": "Shopdesk API",
     "version": "1.0.0",
-    "description": "The API behind the Shopdesk admin panel, a public demo. All its data is made up, and is put back every night.\n\n**Signing in.** The session is a cookie. Open the app and choose a role, and the requests sent from this page are made as that role. They change the demo's data.\n\n**Permissions.** The server checks each request. Every route names the permission it needs and the roles that have it.\n\n**Languages.** The catalog is translated. `lang` chooses the language of the names, and where it has no translation, the default language shows.\n\n**Money** is in whole cents, and **moments** are ISO 8601 in UTC.\n\n**Errors** are JSON with a stable code in `error`.\n\nThis page is being written: more resources follow."
+    "description": "The API behind the Shopdesk admin panel, a public demo. All its data is made up, and is put back every night.\n\n**Signing in.** The session is a cookie. Open the app and choose a role, and the requests sent from this page are made as that role. They change the demo's data.\n\n**Permissions.** The server checks each request. Every route names the permission it needs and the roles that have it.\n\n**Languages.** The catalog is translated. `lang` chooses the language of the names, and where it has no translation, the default language shows.\n\n**Money** is in whole cents, and **moments** are ISO 8601 in UTC.\n\n**Errors** are JSON with a stable code in `error`. Any route may also answer 500 with `internal_error`.\n\n**Examples.** The requests that change something are filled in with an example that fits the demo data. Some work only once, such as adding an item with a unique code."
   },
   "security": [
     {
@@ -11,6 +11,12 @@
     }
   ],
   "tags": [
+    {
+      "name": "Session"
+    },
+    {
+      "name": "Profile"
+    },
     {
       "name": "Products"
     },
@@ -34,9 +40,536 @@
     },
     {
       "name": "Discounts"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Settings"
+    },
+    {
+      "name": "Shipping methods"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "System"
     }
   ],
   "paths": {
+    "/api/auth/demo": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sign in as a role",
+        "description": "Signs in as the demo account of the role and sets the session cookie. A session that the browser had ends. It lasts until 7 days pass without use.\n\nAnyone may call it.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "administrator",
+                      "manager",
+                      "moderator",
+                      "accountant"
+                    ]
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              },
+              "example": {
+                "role": "administrator"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Get the signed-in user",
+        "description": "Needs any signed-in user.",
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sign out",
+        "description": "Works without a session too.\n\nAnyone may call it.",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "Done, with no body."
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "patch": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Edit your own details",
+        "description": "Only the sent fields change. The role and the status cannot change here, and a demo account keeps its email.\n\nNeeds any signed-in user.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "address": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "avatar": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-]{0,50}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "phone": "+359 2 555 0142"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "demo_account"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`email_taken`: Another one has this email.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "email_taken"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/password": {
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Change your own password",
+        "description": "At least 8 characters, with an upper case letter, a lower case letter and a digit. Every other browser with a session of the user is signed out. A demo account keeps its password, so signed in as a role you get `demo_account`.\n\nNeeds any signed-in user.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 1024,
+                    "allOf": [
+                      {
+                        "pattern": "[A-Z]"
+                      },
+                      {
+                        "pattern": "[a-z]"
+                      },
+                      {
+                        "pattern": "[0-9]"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "currentPassword",
+                  "password"
+                ]
+              },
+              "example": {
+                "currentPassword": "Spring-2026",
+                "password": "Autumn-2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done, with no body."
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.\n\n`wrong_password`: The current password is wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "invalid_request"
+                        },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "The paths of the failing fields, such as items.0.quantity"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "wrong_password"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "demo_account"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/products": {
       "get": {
         "tags": [
@@ -309,7 +842,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -525,12 +1058,6 @@
                       "required": [
                         "name"
                       ]
-                    },
-                    "example": {
-                      "en": {
-                        "name": "Running",
-                        "description": "For the road"
-                      }
                     }
                   }
                 },
@@ -542,6 +1069,38 @@
                   "variants",
                   "translations"
                 ]
+              },
+              "example": {
+                "categoryId": 1,
+                "subcategoryIds": [
+                  6
+                ],
+                "brandId": 1,
+                "audience": "unisex",
+                "price": 8990,
+                "variants": [
+                  {
+                    "color": "black",
+                    "size": "42",
+                    "sku": "EXAMPLE-BLACK-42",
+                    "stock": 12
+                  },
+                  {
+                    "color": "black",
+                    "size": "43",
+                    "sku": "EXAMPLE-BLACK-43",
+                    "stock": 8
+                  }
+                ],
+                "translations": {
+                  "en": {
+                    "name": "Example running shoes",
+                    "description": "<p>Light, for <strong>every day</strong>.</p>"
+                  },
+                  "bg": {
+                    "name": "Примерни обувки за бягане"
+                  }
+                }
               }
             }
           }
@@ -611,7 +1170,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -751,7 +1310,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -803,7 +1362,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1
           }
         ],
         "requestBody": {
@@ -967,12 +1527,6 @@
                     }
                   },
                   "translations": {
-                    "example": {
-                      "en": {
-                        "name": "Running",
-                        "description": "For the road"
-                      }
-                    },
                     "type": "object",
                     "propertyNames": {
                       "type": "string",
@@ -1011,6 +1565,9 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "price": 5990
               }
             }
           }
@@ -1080,7 +1637,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1186,7 +1743,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1309,7 +1866,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1623,7 +2180,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1696,18 +2253,24 @@
                       "required": [
                         "name"
                       ]
-                    },
-                    "example": {
-                      "en": {
-                        "name": "Running",
-                        "description": "For the road"
-                      }
                     }
                   }
                 },
                 "required": [
                   "translations"
                 ]
+              },
+              "example": {
+                "parentId": 1,
+                "translations": {
+                  "en": {
+                    "name": "Orienteering",
+                    "description": "Grip for any ground"
+                  },
+                  "bg": {
+                    "name": "Ориентиране"
+                  }
+                }
               }
             }
           }
@@ -1777,7 +2340,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1909,7 +2472,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1961,7 +2524,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 6
           }
         ],
         "requestBody": {
@@ -1983,12 +2547,6 @@
                     ]
                   },
                   "translations": {
-                    "example": {
-                      "en": {
-                        "name": "Running",
-                        "description": "For the road"
-                      }
-                    },
                     "type": "object",
                     "propertyNames": {
                       "type": "string",
@@ -2025,6 +2583,13 @@
                         }
                       ]
                     }
+                  }
+                }
+              },
+              "example": {
+                "translations": {
+                  "bg": {
+                    "name": "Бягане по шосе"
                   }
                 }
               }
@@ -2096,7 +2661,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2227,7 +2792,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2321,7 +2886,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 3
           }
         ],
         "requestBody": {
@@ -2355,6 +2921,9 @@
                     ]
                   }
                 ]
+              },
+              "example": {
+                "beforeId": 1
               }
             }
           }
@@ -2409,7 +2978,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2593,7 +3162,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2657,6 +3226,11 @@
                 "required": [
                   "name"
                 ]
+              },
+              "example": {
+                "name": "Northlane",
+                "url": "https://northlane.example.com",
+                "description": "Running gear for cold days"
               }
             }
           }
@@ -2726,7 +3300,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2822,7 +3396,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2874,7 +3448,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1
           }
         ],
         "requestBody": {
@@ -2912,6 +3487,9 @@
                     ]
                   }
                 }
+              },
+              "example": {
+                "description": "Running gear for cold days"
               }
             }
           }
@@ -2981,7 +3559,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3079,7 +3657,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3289,7 +3867,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3392,6 +3970,10 @@
                   "code",
                   "name"
                 ]
+              },
+              "example": {
+                "code": "de",
+                "name": "Deutsch"
               }
             }
           }
@@ -3461,7 +4043,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3557,7 +4139,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3609,7 +4191,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "bg"
           }
         ],
         "requestBody": {
@@ -3637,6 +4220,9 @@
                     "const": true
                   }
                 }
+              },
+              "example": {
+                "isActive": false
               }
             }
           }
@@ -3706,7 +4292,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3825,7 +4411,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3977,6 +4563,12 @@
                 "required": [
                   "codes"
                 ]
+              },
+              "example": {
+                "codes": [
+                  "bg",
+                  "en"
+                ]
               }
             }
           }
@@ -4055,7 +4647,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4335,7 +4927,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4559,6 +5151,24 @@
                   "city",
                   "items"
                 ]
+              },
+              "example": {
+                "email": "emil.varga@example.com",
+                "shippingMethodId": 1,
+                "paymentMethod": "cash_on_delivery",
+                "firstName": "Emil",
+                "lastName": "Varga",
+                "phone": "+359 2 555 0142",
+                "country": "BG",
+                "city": "Sofia",
+                "postalCode": "1000",
+                "address": "12 Example Street",
+                "items": [
+                  {
+                    "variantId": 1,
+                    "quantity": 1
+                  }
+                ]
               }
             }
           }
@@ -4628,7 +5238,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4829,7 +5439,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4942,7 +5552,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4994,7 +5604,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -5169,6 +5780,9 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "note": "Call before the delivery"
               }
             }
           }
@@ -5238,7 +5852,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5371,7 +5985,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5472,7 +6086,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -5504,6 +6119,9 @@
                 "required": [
                   "status"
                 ]
+              },
+              "example": {
+                "status": "processing"
               }
             }
           }
@@ -5573,7 +6191,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5662,7 +6280,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 985
           }
         ],
         "requestBody": {
@@ -5703,6 +6322,14 @@
                 },
                 "required": [
                   "items"
+                ]
+              },
+              "example": {
+                "items": [
+                  {
+                    "id": 1720,
+                    "quantity": 1
+                  }
                 ]
               }
             }
@@ -5773,7 +6400,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5874,7 +6501,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -5900,6 +6528,9 @@
                 "required": [
                   "action"
                 ]
+              },
+              "example": {
+                "action": "pay"
               }
             }
           }
@@ -5969,7 +6600,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6238,7 +6869,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6391,7 +7022,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6640,7 +7271,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6872,6 +7503,25 @@
                   "lastName",
                   "isActive"
                 ]
+              },
+              "example": {
+                "email": "lena.fischer@example.com",
+                "firstName": "Lena",
+                "lastName": "Fischer",
+                "birthDate": "1992-04-18",
+                "isActive": true,
+                "marketingConsent": true,
+                "addresses": [
+                  {
+                    "firstName": "Lena",
+                    "lastName": "Fischer",
+                    "country": "DE",
+                    "city": "Hamburg",
+                    "postalCode": "20095",
+                    "address": "12 Example Street",
+                    "isDefault": true
+                  }
+                ]
               }
             }
           }
@@ -6941,7 +7591,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7037,7 +7687,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7089,7 +7739,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1
           }
         ],
         "requestBody": {
@@ -7292,6 +7943,9 @@
                     "const": false
                   }
                 }
+              },
+              "example": {
+                "phone": "+359 2 555 0142"
               }
             }
           }
@@ -7361,7 +8015,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7459,7 +8113,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7685,7 +8339,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7825,6 +8479,15 @@
                   "type",
                   "value"
                 ]
+              },
+              "example": {
+                "code": "SPRING15",
+                "description": "Spring campaign",
+                "type": "percent",
+                "value": 15,
+                "minTotal": 5000,
+                "maxUses": 100,
+                "oncePerCustomer": true
               }
             }
           }
@@ -7894,7 +8557,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7990,7 +8653,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8042,7 +8705,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1
           }
         ],
         "requestBody": {
@@ -8150,6 +8814,9 @@
                     "type": "boolean"
                   }
                 }
+              },
+              "example": {
+                "isActive": false
               }
             }
           }
@@ -8219,7 +8886,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8317,7 +8984,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8380,6 +9047,2379 @@
           }
         }
       }
+    },
+    "/api/dashboard/sales": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Get the sales of a period",
+        "description": "What the customers keep: no cancelled or wholly returned orders, less what came back of the rest, and only in the shop’s currency. With the five best products, by pieces, and customers, by money.\n\nNeeds the permission `view_dashboard`: administrator, manager, moderator, accountant.",
+        "parameters": [
+          {
+            "name": "bounds",
+            "in": "query",
+            "description": "The moments between the columns of the chart, with commas, up to 40. The first one starts the period, and the last one ends it and is not included.",
+            "required": true,
+            "schema": {
+              "example": "2026-11-01T00:00:00.000Z,2026-12-01T00:00:00.000Z,2027-01-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of the names, or else the default one",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "sales": {
+                            "type": "integer"
+                          },
+                          "orderCount": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "start",
+                          "sales",
+                          "orderCount"
+                        ]
+                      },
+                      "description": "One from each moment to the next, also without orders"
+                    },
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "imageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "description": "The pieces that were kept"
+                          },
+                          "sales": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "imageUrl",
+                          "quantity",
+                          "sales"
+                        ]
+                      }
+                    },
+                    "customers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastName": {
+                            "type": "string"
+                          },
+                          "orderCount": {
+                            "type": "integer"
+                          },
+                          "sales": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "firstName",
+                          "lastName",
+                          "orderCount",
+                          "sales"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "columns",
+                    "products",
+                    "customers"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/tasks": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Count what waits for someone",
+        "description": "Now, whatever the period.\n\nNeeds the permission `view_dashboard`: administrator, manager, moderator, accountant.",
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orders": {
+                      "type": "object",
+                      "properties": {
+                        "new": {
+                          "type": "integer"
+                        },
+                        "processing": {
+                          "type": "integer",
+                          "description": "To pack"
+                        },
+                        "packed": {
+                          "type": "integer",
+                          "description": "To ship"
+                        },
+                        "refundDue": {
+                          "type": "integer",
+                          "description": "With money to give back"
+                        }
+                      },
+                      "required": [
+                        "new",
+                        "processing",
+                        "packed",
+                        "refundDue"
+                      ],
+                      "description": "How many orders"
+                    },
+                    "lowStock": {
+                      "description": "How many products are about to run out. `null` without `view_products`.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orders",
+                    "lowStock"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get the settings of the shop",
+        "description": "Needs the permission `view_settings`: administrator, manager, accountant.",
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "settings": {
+                      "$ref": "#/components/schemas/Settings"
+                    }
+                  },
+                  "required": [
+                    "settings"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Edit the settings",
+        "description": "Only the sent fields change. Another currency converts nothing: 49.90 stays 49.90. A bank transfer needs both the holder and the IBAN. The orders so far keep the terms they were made with.\n\nNeeds the permission `edit_settings`: administrator.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shopName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": ""
+                          },
+                          {
+                            "type": "string",
+                            "maxLength": 254
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "address": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "EUR",
+                      "USD",
+                      "GBP",
+                      "CHF",
+                      "CAD",
+                      "AUD",
+                      "CZK",
+                      "DKK",
+                      "NOK",
+                      "PLN",
+                      "RON",
+                      "SEK",
+                      "TRY"
+                    ]
+                  },
+                  "vatRate": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "vatNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cashOnDeliveryActive": {
+                    "type": "boolean"
+                  },
+                  "cashOnDeliveryFee": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "bankTransferActive": {
+                    "type": "boolean"
+                  },
+                  "bankHolder": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "iban": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cardActive": {
+                    "type": "boolean"
+                  },
+                  "returnDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                }
+              },
+              "example": {
+                "returnDays": 30
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "settings": {
+                      "$ref": "#/components/schemas/Settings"
+                    }
+                  },
+                  "required": [
+                    "settings"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/currency": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get the currency alone",
+        "description": "For every role, as every role sees prices.\n\nNeeds any signed-in user.",
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "EUR",
+                        "USD",
+                        "GBP",
+                        "CHF",
+                        "CAD",
+                        "AUD",
+                        "CZK",
+                        "DKK",
+                        "NOK",
+                        "PLN",
+                        "RON",
+                        "SEK",
+                        "TRY"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "currency"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shipping-methods": {
+      "get": {
+        "tags": [
+          "Shipping methods"
+        ],
+        "summary": "List shipping methods",
+        "description": "All of them in their order, with no pages, as there are at most 20.\n\nNeeds the permission `view_settings`: administrator, manager, accountant.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "The language of the names, or else the default one",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShippingMethod"
+                      },
+                      "description": "One page"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many match, over all the pages"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "total"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Shipping methods"
+        ],
+        "summary": "Add a shipping method",
+        "description": "It goes last. The translation in the default language is required.\n\nNeeds the permission `edit_settings`: administrator.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "freeFrom": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActive": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "translations": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 100
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "price",
+                  "translations"
+                ]
+              },
+              "example": {
+                "price": 990,
+                "freeFrom": 15000,
+                "translations": {
+                  "en": {
+                    "name": "Express delivery",
+                    "description": "The next working day"
+                  },
+                  "bg": {
+                    "name": "Експресна доставка",
+                    "description": "До 1 работен ден"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "shippingMethod": {
+                      "$ref": "#/components/schemas/ShippingMethod"
+                    }
+                  },
+                  "required": [
+                    "shippingMethod"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`method_limit`: There are too many of them already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "method_limit"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shipping-methods/order": {
+      "put": {
+        "tags": [
+          "Shipping methods"
+        ],
+        "summary": "Set the order of the shipping methods",
+        "description": "Takes the id of every method, each once.\n\nNeeds the permission `edit_settings`: administrator.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              },
+              "example": {
+                "ids": [
+                  2,
+                  1,
+                  3,
+                  4
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done, with no body."
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shipping-methods/{id}": {
+      "patch": {
+        "tags": [
+          "Shipping methods"
+        ],
+        "summary": "Edit a shipping method",
+        "description": "Only the sent fields and languages change. `null` removes a translation, except the one in the default language.\n\nNeeds the permission `edit_settings`: administrator.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "freeFrom": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "translations": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                    },
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 100
+                            },
+                            "description": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "example": {
+                "price": 450
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "shippingMethod": {
+                      "$ref": "#/components/schemas/ShippingMethod"
+                    }
+                  },
+                  "required": [
+                    "shippingMethod"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Shipping methods"
+        ],
+        "summary": "Delete a shipping method",
+        "description": "Orders keep their copy of its name and price.\n\nNeeds the permission `edit_settings`: administrator.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done, with no body."
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "List users",
+        "description": "The people who work with the panel. `q` searches the name and the email.\n\nNeeds the permission `view_users`: administrator, manager.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "From 1",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Free text, matched against some of the columns",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "id",
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "email",
+                "role",
+                "status",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "administrator",
+                "manager",
+                "moderator",
+                "accountant"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      },
+                      "description": "One page"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many match, over all the pages"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "total"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Add a user",
+        "description": "The password has at least 8 characters, with an upper case letter, a lower case letter and a digit. The permissions follow from the role and cannot be sent.\n\nNeeds the permission `add_user`: administrator.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "address": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "administrator",
+                      "manager",
+                      "moderator",
+                      "accountant"
+                    ]
+                  },
+                  "avatar": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-]{0,50}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 1024,
+                    "allOf": [
+                      {
+                        "pattern": "[A-Z]"
+                      },
+                      {
+                        "pattern": "[a-z]"
+                      },
+                      {
+                        "pattern": "[0-9]"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "firstName",
+                  "lastName",
+                  "role",
+                  "isActive",
+                  "password"
+                ]
+              },
+              "example": {
+                "email": "nora.lind@example.com",
+                "firstName": "Nora",
+                "lastName": "Lind",
+                "role": "moderator",
+                "isActive": true,
+                "password": "Spring-2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`email_taken`: Another one has this email.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "email_taken"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get a user",
+        "description": "Needs the permission `view_users`: administrator, manager.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Edit a user",
+        "description": "Only the sent fields change. A demo account keeps its email, role and status, and no one can change their own role or status. A user who is deactivated is signed out.\n\nNeeds the permission `edit_user`: administrator.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "address": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "administrator",
+                      "manager",
+                      "moderator",
+                      "accountant"
+                    ]
+                  },
+                  "avatar": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-]{0,50}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "phone": "+359 2 555 0142"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.\n\n`own_account`: No one can delete their own account, or change its role or status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "forbidden"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "demo_account"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "own_account"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`email_taken`: Another one has this email.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "email_taken"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Delete a user",
+        "description": "Not a demo account, and not your own.\n\nNeeds the permission `delete_user`: administrator.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done, with no body."
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.\n\n`own_account`: No one can delete their own account, or change its role or status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "forbidden"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "demo_account"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "own_account"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{id}/password": {
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Set the password of a user",
+        "description": "By the same rules as for a new user, who is then signed out everywhere. A demo account keeps its password.\n\nNeeds the permission `edit_user`: administrator.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 1024,
+                    "allOf": [
+                      {
+                        "pattern": "[A-Z]"
+                      },
+                      {
+                        "pattern": "[a-z]"
+                      },
+                      {
+                        "pattern": "[0-9]"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              },
+              "example": {
+                "password": "Autumn-2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done, with no body."
+          },
+          "400": {
+            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_request"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The paths of the failing fields, such as items.0.quantity"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: No one is signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "forbidden"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "demo_account"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: There is no such item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Check that the API works",
+        "description": "It runs, and its database answers.\n\nAnyone may call it.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8391,6 +11431,128 @@
       }
     },
     "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "administrator",
+              "manager",
+              "moderator",
+              "accountant"
+            ]
+          },
+          "avatar": {
+            "description": "The id of a picture in the app",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether it is the demo account that a role signs in as"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "view_dashboard",
+                "view_products",
+                "add_product",
+                "edit_product",
+                "delete_product",
+                "view_orders",
+                "add_order",
+                "edit_order",
+                "delete_order",
+                "view_payments",
+                "settle_payments",
+                "view_users",
+                "add_user",
+                "edit_user",
+                "delete_user",
+                "view_customers",
+                "add_customer",
+                "edit_customer",
+                "delete_customer",
+                "view_categories",
+                "add_category",
+                "edit_category",
+                "delete_category",
+                "view_brands",
+                "add_brand",
+                "edit_brand",
+                "delete_brand",
+                "view_languages",
+                "add_language",
+                "edit_language",
+                "delete_language",
+                "view_discounts",
+                "add_discount",
+                "edit_discount",
+                "delete_discount",
+                "view_settings",
+                "edit_settings"
+              ]
+            },
+            "description": "They follow from the role"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "address",
+          "phone",
+          "role",
+          "avatar",
+          "isActive",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "permissions"
+        ]
+      },
       "ProductListItem": {
         "type": "object",
         "properties": {
@@ -10676,6 +13838,184 @@
           "status",
           "usedCount",
           "revenue",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "shopName": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "GBP",
+              "CHF",
+              "CAD",
+              "AUD",
+              "CZK",
+              "DKK",
+              "NOK",
+              "PLN",
+              "RON",
+              "SEK",
+              "TRY"
+            ]
+          },
+          "vatRate": {
+            "type": "integer",
+            "description": "Included in the prices, in hundredths of a percent"
+          },
+          "vatNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cashOnDeliveryActive": {
+            "type": "boolean"
+          },
+          "cashOnDeliveryFee": {
+            "type": "integer"
+          },
+          "bankTransferActive": {
+            "type": "boolean"
+          },
+          "bankHolder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "iban": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cardActive": {
+            "type": "boolean"
+          },
+          "returnDays": {
+            "type": "integer",
+            "description": "How long an order can be returned after its delivery"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "shopName",
+          "email",
+          "phone",
+          "address",
+          "currency",
+          "vatRate",
+          "vatNumber",
+          "cashOnDeliveryActive",
+          "cashOnDeliveryFee",
+          "bankTransferActive",
+          "bankHolder",
+          "iban",
+          "cardActive",
+          "returnDays",
+          "updatedAt"
+        ]
+      },
+      "ShippingMethod": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "type": "integer"
+          },
+          "freeFrom": {
+            "description": "Free for items of this total or more. `null` for never.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "translations": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "description"
+              ]
+            },
+            "description": "All of them, by language code"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "freeFrom",
+          "isActive",
+          "translations",
           "createdAt",
           "updatedAt"
         ]
