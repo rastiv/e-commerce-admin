@@ -5,12 +5,16 @@ import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 // What every list route accepts, besides its own sort columns and filters
 export const pageQuery = {
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).default(1).describe('From 1'),
   // Always paginated, to keep D1 reads low
   limit: z.coerce.number().int().min(1).max(100).default(10),
   order: z.enum(['asc', 'desc']).default('asc'),
-  // Free text that a route matches against some of its columns
-  q: z.string().trim().max(100).optional(),
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .describe('Free text, matched against some of the columns'),
 }
 
 // Where a page starts, and asc() or desc() for its sort columns

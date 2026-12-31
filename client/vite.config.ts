@@ -33,6 +33,8 @@ export default defineConfig({
 
   build: {
     rolldownOptions: {
+      // The app, and the page /docs with the description of the API
+      input: ['index.html', 'docs.html'],
       output: {
         // Keep the libraries loaded at startup out of the app chunk, so a
         // change to the app code does not make browsers download them

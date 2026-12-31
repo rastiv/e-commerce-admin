@@ -18,8 +18,10 @@ catalog:
 # Install scripts of dependencies run only when allowed here, and an
 # install fails on one that is not listed. esbuild and workerd only check
 # their binaries, which come from the platform packages, so they are not
-# needed.
+# needed. @scarf/scarf, which swagger-ui-dist brings in, only reports the
+# install to a statistics service.
 allowBuilds:
+  '@scarf/scarf': false
   esbuild: false
   workerd: false
 

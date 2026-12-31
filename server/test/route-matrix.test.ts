@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
+import { ROUTE_ACCESS } from '../docs/openapi'
 import { app } from '../src/app'
 import { send, signInAs } from './helpers'
 import type { Permission, Role } from 'shopdesk-shared/roles'
@@ -125,6 +126,14 @@ describe('the route list', () => {
 
     expect([...actual].filter((route) => !listed.has(route))).toEqual([])
     expect([...listed].filter((route) => !actual.has(route))).toEqual([])
+  })
+
+  it('says the same as the guards, which the documentation reads', () => {
+    expect(Object.fromEntries(ROUTE_ACCESS)).toEqual(
+      Object.fromEntries(
+        ROUTES.map(([method, path, access]) => [`${method} ${path}`, access]),
+      ),
+    )
   })
 })
 

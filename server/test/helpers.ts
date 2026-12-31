@@ -19,6 +19,7 @@ import { personSearch, toSearch } from '../src/lib/search'
 import { hashPassword, verifyPassword } from '../src/auth/password'
 import { createSession } from '../src/auth/session'
 import { toBase64 } from '../src/lib/encoding'
+import { expectDocumented } from './documented'
 import type { Color } from 'shopdesk-shared/colors'
 
 export const PASSWORD = 'Correct-Horse-9'
@@ -69,8 +70,14 @@ export const createUser = async ({
 }
 
 // Requests go through the Worker's own fetch handler, as in production
-export const request = (path: string, init?: RequestInit) =>
-  worker.default.fetch(new Request(`http://localhost${path}`, init))
+export const request = async (path: string, init?: RequestInit) => {
+  const response = await worker.default.fetch(
+    new Request(`http://localhost${path}`, init),
+  )
+  // So every test of a documented route tests its documentation too
+  await expectDocumented(init?.method ?? 'GET', path, response.clone())
+  return response
+}
 
 export const postJson = (
   path: string,

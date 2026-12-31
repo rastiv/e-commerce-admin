@@ -21,7 +21,12 @@ const MAX_ORDER_ITEMS = 50
 
 // The version of the order the user was looking at. A change is refused once
 // the order has a newer one, as its amounts and items may differ.
-const version = z.number().int().positive().optional()
+const version = z
+  .number()
+  .int()
+  .positive()
+  .optional()
+  .describe('Of the order as you saw it. A newer one refuses the change.')
 
 const fields = {
   shippingMethodId: id,
@@ -60,16 +65,18 @@ export const createOrderBody = z
     ...fields,
     customerId: id.optional(),
     email: email.optional(),
-    // A promo code, which the API may refuse
     discountCode: z
       .string()
       .trim()
       .toUpperCase()
       .max(30)
       .nullish()
-      .transform((value) => (value ? value : null)),
-    // Ticked at the checkout. Leaving it out takes no consent back.
-    marketingConsent: z.boolean().default(false),
+      .transform((value) => (value ? value : null))
+      .describe('A promo code, which the API may refuse'),
+    marketingConsent: z
+      .boolean()
+      .default(false)
+      .describe('Ticked at the checkout. `false` takes no consent back.'),
     items: z
       .array(newItem)
       .min(1)
@@ -135,13 +142,21 @@ export const orderListQuery = <TKey extends string>(
     paymentStatus: z.enum(PAYMENT_STATUS_FILTERS).optional(),
     paymentMethod: z.enum(PAYMENT_METHODS).optional(),
     shippingMethodId: z.coerce.number().int().positive().optional(),
-    // The total in cents, both included
-    minTotal: z.coerce.number().int().min(0).optional(),
-    maxTotal: z.coerce.number().int().min(0).optional(),
+    minTotal: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .describe('In cents, included'),
+    maxTotal: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .describe('In cents, included'),
     customerId: z.coerce.number().int().positive().optional(),
     discountId: z.coerce.number().int().positive().optional(),
-    // Moments, as the client knows where a day starts for the user. from
-    // counts itself in, and to does not.
-    from: z.iso.datetime().optional(),
-    to: z.iso.datetime().optional(),
+    // Moments, as the client knows where a day starts for the user
+    from: z.iso.datetime().optional().describe('A moment, included'),
+    to: z.iso.datetime().optional().describe('A moment, not included'),
   })

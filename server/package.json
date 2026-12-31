@@ -15,6 +15,7 @@
     "test": "vitest run",
     "lint": "eslint",
     "check": "prettier --write . && eslint --fix",
+    "docs": "node scripts/write-docs.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:draw": "node scripts/draw-images.ts",
@@ -39,6 +40,7 @@
     "eslint": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:",
+    "vite": "^8.4.6",
     "vitest": "catalog:",
     "wrangler": "^4.177.0"
   }
