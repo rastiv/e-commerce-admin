@@ -40,10 +40,13 @@ const sortColumns = {
 }
 
 // q matches the name or the website
-const listQuery = z.object({ ...pageQuery, sort: sortQuery(sortColumns) })
+export const listQuery = z.object({
+  ...pageQuery,
+  sort: sortQuery(sortColumns),
+})
 
-const createBody = z.object(brandFields)
-const updateBody = z.object(brandFields).partial()
+export const createBody = z.object(brandFields)
+export const updateBody = z.object(brandFields).partial()
 
 export const brandsRoutes = new Hono<AppEnv>()
 

@@ -59,7 +59,7 @@ pnpm dev
 
 This runs the Worker on http://localhost:8787 and the app on http://localhost:3000. To start only one part, run `pnpm dev` in its folder.
 
-Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health.
+Requests to `/api` go to the Worker through the Vite dev server, so in development the app and the API share one origin, as they will in production. To check the new API, open http://localhost:3000/api/health. Its documentation is at http://localhost:3000/docs. It covers the brands and the orders so far, and can send requests as the role you are signed in with.
 
 Every night at 00:05 UTC the Worker puts the demo data back, so what visitors changed goes away and everyone is signed out. To run this restore now, while `pnpm dev` runs:
 
