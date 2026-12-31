@@ -69,9 +69,6 @@
   },
   "page": {
     "items": "Артикули",
-    "note": "Бележка",
-    "noNote": "Няма бележка",
-    "saveNote": "Запази",
     "history": "История",
     "delivery": "Доставка",
     "returned": "Върнати: {{count, number}}",

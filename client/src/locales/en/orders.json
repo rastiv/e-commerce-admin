@@ -69,9 +69,6 @@
   },
   "page": {
     "items": "Items",
-    "note": "Note",
-    "noNote": "No note",
-    "saveNote": "Save",
     "history": "History",
     "delivery": "Delivery",
     "returned": "Returned: {{count, number}}",
