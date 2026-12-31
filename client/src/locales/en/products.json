@@ -32,6 +32,7 @@
   },
   "stock": {
     "inStock": "In stock",
+    "low": "Low (up to {{count, number}})",
     "soldOut": "Sold out",
     "title": "Stock by color and size",
     "show": "Show the stock of {{name}}"

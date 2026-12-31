@@ -1,9 +1,9 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { salesQueryOptions, tasksQueryOptions } from '@/api/dashboard'
+import { DashboardScreen } from '@/components/dashboard/dashboard-screen'
+import i18n from '@/lib/i18n'
 import { PERMISSIONS } from '@/lib/roles'
-import { DashboardMessage } from '@/components/dashboard/welcome-message'
-import { SalesChard } from '@/components/dashboard/sales-chart'
-import { BestCustomers } from '@/components/dashboard/best-customers'
-import { BestSellingProducts } from '@/components/dashboard/best-selling-products'
+import { toSalesPeriod } from '@/lib/sales-period'
 
 export const Route = createFileRoute('/_protected/dashboard')({
   beforeLoad: ({ context: { auth } }) => {
@@ -11,20 +11,13 @@ export const Route = createFileRoute('/_protected/dashboard')({
       throw redirect({ to: '/unauthorized' })
     }
   },
-  component: DashboardPage,
+  loader: ({ context: { queryClient }, location: { search } }) => {
+    // Not awaited: the screen shows a spinner, and any error
+    void queryClient.prefetchQuery(
+      salesQueryOptions(toSalesPeriod(search), i18n.resolvedLanguage ?? 'en'),
+    )
+    void queryClient.prefetchQuery(tasksQueryOptions())
+  },
+  onLeave: ({ context }) => context.auth.endWelcome(),
+  component: DashboardScreen,
 })
-
-function DashboardPage() {
-  return (
-    <div className="flex flex-col gap-12">
-      <DashboardMessage />
-      <div className="flex flex-col gap-4 md:gap-6">
-        <SalesChard />
-        <div className="flex flex-col md:flex-row gap-4 md:gap-6">
-          <BestSellingProducts />
-          <BestCustomers />
-        </div>
-      </div>
-    </div>
-  )
-}

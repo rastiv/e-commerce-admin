@@ -23,6 +23,7 @@ const toListParams = (search: ProductsPageSearchType, lang: string) => ({
   audience: search.audience,
   color: search.color,
   inStock: search.inStock,
+  lowStock: search.lowStock,
   minPrice: amountOf(search.minPrice),
   maxPrice: amountOf(search.maxPrice),
   lang,

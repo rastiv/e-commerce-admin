@@ -18,6 +18,10 @@ export type AuthContextType = {
   // Only hides what the user may not do: the API checks every request
   hasPermission: (permission: string) => boolean
   updateCurrentUser: (user: User) => void
+  // From signing in with a role button until the visitor leaves the dashboard,
+  // which greets them. Not after a reload.
+  isWelcome: boolean
+  endWelcome: () => void
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -25,6 +29,7 @@ const AuthContext = createContext<AuthContextType | null>(null)
 export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   const queryClient = useQueryClient()
   const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const [isWelcome, setIsWelcome] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -54,7 +59,10 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     // Rendered at once, so the router's context has the user before the
     // caller navigates: otherwise the protected layout still sees no user
     // and sends the visitor back to the landing page
-    flushSync(() => setCurrentUser(user))
+    flushSync(() => {
+      setCurrentUser(user)
+      setIsWelcome(true)
+    })
     return user
   }
 
@@ -89,6 +97,8 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
         logout,
         hasPermission,
         updateCurrentUser: setCurrentUser,
+        isWelcome,
+        endWelcome: () => setIsWelcome(false),
       }}
     >
       {children}

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Ban, Check, Image } from 'lucide-react'
+import { Ban, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
 import { useFormat } from '@/hooks/use-format'
@@ -11,29 +11,12 @@ import { AMOUNT_COLUMN, TABLE_LINK } from '@/lib/table-features'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/badge'
 import { MobileRow } from '../common/mobile-row'
+import { Thumbnail } from '../common/thumbnail'
 import { ProductOptions, ProductSku, ProductStock } from './product-variants'
 import type { ReactNode } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '@/lib/table-features'
 import type { Product } from '@/types/product'
-
-// The main image. The name next to it says what it shows, so it is not read
-// out.
-function ProductThumbnail({ product }: { product: Product }) {
-  const image = product.images.at(0)
-  return image ? (
-    <img
-      src={image.url}
-      alt=""
-      loading="lazy"
-      className="bg-muted size-10 shrink-0 rounded-md border object-contain"
-    />
-  ) : (
-    <span className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-md border">
-      <Image aria-hidden className="size-4 opacity-50" />
-    </span>
-  )
-}
 
 // In the table each text keeps to one line, and its title shows the whole of
 // it. A phone has no pointer to show a title with, so there it wraps. The name
@@ -43,7 +26,7 @@ function ProductName({ product }: { product: Product }) {
   const className = 'max-w-full leading-5 md:truncate'
   return (
     <div className="flex min-w-0 items-start gap-3">
-      <ProductThumbnail product={product} />
+      <Thumbnail url={product.images.at(0)?.url} />
       <div className="flex min-w-0 flex-col items-start gap-1 whitespace-normal">
         {hasPermission(PERMISSIONS.EDIT_PRODUCT) ? (
           <Link

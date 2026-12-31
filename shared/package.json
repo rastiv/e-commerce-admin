@@ -20,6 +20,7 @@
     "./currencies": "./src/currencies.ts",
     "./iban": "./src/iban.ts",
     "./orders": "./src/orders.ts",
+    "./stock": "./src/stock.ts",
     "./vat": "./src/vat.ts"
   },
   "scripts": {

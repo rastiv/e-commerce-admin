@@ -1,15 +1,44 @@
 {
   "welcome": "Добре дошли отново,",
-  "salesChart": {
-    "title": "Продажби",
-    "description": "Тук ще се показват данните за продажбите."
+  "sales": "Продажби",
+  "period": "Период",
+  "periods": {
+    "7d": "7 дни",
+    "30d": "30 дни",
+    "90d": "90 дни",
+    "12m": "12 месеца",
+    "custom": "От – до"
   },
-  "bestSellingProducts": {
-    "title": "Най-продавани продукти",
-    "description": "Списък с най-продаваните продукти"
+  "chooseStart": "Избери първия ден",
+  "chooseEnd": "Избери последния ден",
+  "range": "{{from}} – {{to}}",
+  "chart": {
+    "title": "Продажби във времето",
+    "hint": "Със стрелките наляво и надясно се минава през колоните",
+    "period": "Период",
+    "orders": "Поръчки",
+    "empty": "Няма продажби за периода",
+    "average": {
+      "hour": "Средно {{value}} на час",
+      "day": "Средно {{value}} на ден",
+      "week": "Средно {{value}} на седмица",
+      "month": "Средно {{value}} на месец"
+    }
   },
-  "bestCustomers": {
-    "title": "Най-добри клиенти",
-    "description": "Списък с най-добрите клиенти"
-  }
+  "topProducts": "Най-продавани продукти",
+  "topCustomers": "Най-добри клиенти",
+  "orders_one": "{{count, number}} поръчка",
+  "orders_other": "{{count, number}} поръчки",
+  "pieces_one": "{{count, number}} брой",
+  "pieces_other": "{{count, number}} броя",
+  "tasks": {
+    "title": "За действие",
+    "new": "Нови поръчки",
+    "processing": "За опаковане",
+    "packed": "За изпращане",
+    "refundDue": "За възстановяване",
+    "lowStock": "Малка наличност"
+  },
+  "loadFailed": "Продажбите не можаха да се заредят. {{message}}",
+  "retry": "Опитай отново"
 }

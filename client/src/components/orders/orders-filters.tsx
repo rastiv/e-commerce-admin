@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ORDER_STATUS_FILTERS,
   PAYMENT_METHODS,
-  PAYMENT_STATUSES,
+  PAYMENT_STATUS_FILTERS,
 } from 'shopdesk-shared/orders'
 import { orderFiltersQueryOptions } from '@/api/orders'
 import { useListLanguage } from '@/hooks/use-list-language'
@@ -77,9 +77,12 @@ export function OrdersFilters({
         label={t('columns.payment')}
         value={search.paymentStatus}
         onChange={(paymentStatus) => change({ paymentStatus })}
-        options={PAYMENT_STATUSES.map((status) => ({
+        options={PAYMENT_STATUS_FILTERS.map((status) => ({
           value: status,
-          label: t(`paymentStatuses.${status}`),
+          label:
+            status === 'refund_due'
+              ? t('refundDue')
+              : t(`paymentStatuses.${status}`),
           icon: <PaymentStatusIcon status={status} />,
         }))}
       />

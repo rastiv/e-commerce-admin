@@ -87,6 +87,15 @@ export const PAYMENT_STATUSES = [
 ] as const
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
 
+// What a list of orders filters by: the statuses, and the orders that the shop
+// still owes money for, such as after a return. Those keep their status, so
+// they are also among the paid ones.
+export const PAYMENT_STATUS_FILTERS = [
+  ...PAYMENT_STATUSES,
+  'refund_due',
+] as const
+export type PaymentStatusFilter = (typeof PAYMENT_STATUS_FILTERS)[number]
+
 // All in whole cents
 export type OrderMoney = {
   status: OrderStatus

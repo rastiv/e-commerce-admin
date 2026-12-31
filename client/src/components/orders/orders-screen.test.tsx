@@ -229,6 +229,15 @@ describe('OrdersScreen', () => {
     })
   })
 
+  it('filters by the orders with money to refund', async () => {
+    await renderScreen({ paymentStatus: 'refund_due' })
+    expect(requestParams()).toMatchObject({ paymentStatus: 'refund_due' })
+    const panel = await openFilters()
+    expect(panel.getByRole('combobox', { name: 'Payment' }).textContent).toBe(
+      'To refund',
+    )
+  })
+
   it('filters by a promo code', async () => {
     await renderScreen({ discountId: 6 })
     expect(requestParams()).toMatchObject({ discountId: 6 })

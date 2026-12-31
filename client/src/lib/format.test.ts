@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { createFormatters, createMoneyFormat } from './format'
+import {
+  createFormatters,
+  createMoneyFormat,
+  createShortMoneyFormat,
+} from './format'
 
 const en = createFormatters('en')
 const bg = createFormatters('bg')
@@ -51,5 +55,29 @@ describe('createMoneyFormat', () => {
 
   it('shows a plain amount while the currency is not known', () => {
     expect(createMoneyFormat('en')(4990)).toBe('49.90')
+  })
+})
+
+describe('the numbers of the dashboard', () => {
+  it('shortens the money on an axis', () => {
+    const short = createShortMoneyFormat('en', 'EUR')
+    expect(short(25000)).toBe('€250')
+    expect(short(1000000)).toBe('€10k')
+    expect(short(1250000)).toBe('€12.5k')
+    expect(plain(createShortMoneyFormat('bg', 'EUR')(1000000))).toBe(
+      '10 хил. €',
+    )
+  })
+
+  it('shows only the time', () => {
+    const evening = new Date(2026, 8, 1, 21, 5)
+    expect(en.formatTime(evening)).toBe('21:05')
+    expect(bg.formatTime(evening)).toBe('21:05')
+  })
+
+  it('names a month in three letters', () => {
+    const september = new Date(2026, 8, 1)
+    expect(en.formatMonth(september)).toBe('Sep')
+    expect(bg.formatMonth(september)).toBe('сеп')
   })
 })
