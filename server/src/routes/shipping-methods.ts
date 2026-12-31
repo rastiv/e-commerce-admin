@@ -10,12 +10,12 @@ import {
   replacedTranslation,
   translationsOf,
 } from '../lib/translations'
+import { langQuery } from '../lib/fields'
 import { invalidFields, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
 import {
   MAX_SHIPPING_METHODS,
   createShippingMethodBody,
-  shippingListQuery,
   shippingOrderBody,
   updateShippingMethodBody,
 } from '../shipping/fields'
@@ -48,7 +48,7 @@ shippingMethodsRoutes.get(
   '/',
   requirePermission(PERMISSIONS.VIEW_SETTINGS),
   async (c) => {
-    const query = readQuery(c, shippingListQuery)
+    const query = readQuery(c, langQuery)
     if (query.response) return query.response
     const data = await findMethods(getDb(c.env.DB), query.data.lang)
     return c.json({ data, total: data.length })

@@ -19,3 +19,14 @@ export const hasProducts = (c: Context, total: number) =>
   c.json({ error: 'has_products', count: total }, 409)
 export const hasOrders = (c: Context, total: number) =>
   c.json({ error: 'has_orders', count: total }, 409)
+
+// Turns the reason why something cannot be done, such as an OrderRefusal, into
+// its response, with what comes with it, such as the fields
+export const refuse = (
+  c: Context,
+  refusal: { error: string; fields?: Array<string> },
+) => {
+  if (refusal.error === 'not_found') return notFound(c)
+  if (refusal.error === 'invalid_request') return c.json(refusal, 400)
+  return c.json(refusal, 409)
+}

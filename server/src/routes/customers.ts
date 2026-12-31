@@ -129,7 +129,7 @@ const insertAddresses = (
 ): Array<Statement> =>
   addresses.length
     ? [
-        // The columns in the order of the schema, as in routes/products.ts
+        // The columns in the order of the schema, as in products/write.ts
         db
           .insert(customerAddresses)
           .select(

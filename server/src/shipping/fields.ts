@@ -49,5 +49,3 @@ export const shippingOrderBody = z.object({
     .min(1)
     .refine((ids) => new Set(ids).size === ids.length),
 })
-
-export const shippingListQuery = z.object({ lang: languageCode.optional() })
