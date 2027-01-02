@@ -243,6 +243,7 @@
     "payload_too_large": "The file is too large.",
     "unsupported_image": "It is not a JPEG, PNG or WebP image.",
     "upload_limit": "The demo has reached its limit of images for today. Try again tomorrow.",
+    "too_many_requests": "Too many attempts. Wait a minute and try again.",
     "network": "The server could not be reached.",
     "unknown": "Something went wrong on the server.",
     "method_limit": "There are too many shipping methods. Delete one first.",

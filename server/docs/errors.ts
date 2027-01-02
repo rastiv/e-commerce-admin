@@ -22,6 +22,11 @@ export const ERRORS = {
   },
   not_found: { status: 404, text: 'There is no such item.' },
 
+  too_many_requests: {
+    status: 429,
+    text: 'Too many requests from this address. Try again in a minute.',
+  },
+
   demo_account: {
     status: 403,
     text: 'A demo account keeps its email, role and status, and cannot be deleted.',
