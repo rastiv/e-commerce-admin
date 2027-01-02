@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import {
+  ArrowDown,
   BookOpen,
   Briefcase,
   Calculator,
@@ -14,7 +15,10 @@ import {
   Wrench,
 } from 'lucide-react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
+import dashboardDark from '@/assets/dashboard-dark.webp'
+import dashboardLight from '@/assets/dashboard-light.webp'
 import { useAuth } from '@/context/auth-context'
+import { useTheme } from '@/context/theme-context'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
 import { useLabels } from '@/hooks/use-labels'
 import { englishI18n } from '@/lib/i18n'
@@ -96,6 +100,7 @@ function LandingPage() {
   const { t } = useTranslation()
   const { roleLabel } = useLabels()
   const { signIn } = useAuth()
+  const { resolvedTheme } = useTheme()
   const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
   const [pendingRole, setPendingRole] = useState<Role | null>(null)
@@ -121,7 +126,7 @@ function LandingPage() {
         <ThemeSwitcher />
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 md:px-6 md:py-16">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 pt-4 pb-8 md:px-6 md:pb-16">
         <section className="flex flex-col items-center gap-6 text-center">
           <p className="bg-background text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
             <span aria-hidden="true" className="bg-brand size-2 rounded-full" />
@@ -144,6 +149,14 @@ function LandingPage() {
             ))}
           </ul>
           <div className="flex flex-wrap justify-center gap-3">
+            {/* The roles are below the picture, out of sight on a laptop. On a
+                phone this is a line of its own, under the other two. */}
+            <div className="max-sm:order-last max-sm:w-full">
+              <a href="#choose-role" className={buttonVariants()}>
+                <ArrowDown aria-hidden="true" />
+                Try the demo
+              </a>
+            </div>
             {LINKS.map(({ text, href, icon: Icon }) => (
               <a
                 key={href}
@@ -157,11 +170,20 @@ function LandingPage() {
           </div>
         </section>
 
+        {/* Only the picture of the current theme loads */}
+        <img
+          src={resolvedTheme === 'dark' ? dashboardDark : dashboardLight}
+          alt="The dashboard of the panel: what there is to do, and a chart of the sales of the last 30 days"
+          width={1920}
+          height={1086}
+          className="h-auto w-full rounded-xl border shadow-lg"
+        />
+
         <section aria-labelledby="choose-role" className="flex flex-col gap-6">
           <div className="flex flex-col gap-2 text-center">
             <h2
               id="choose-role"
-              className="text-2xl font-semibold tracking-tight"
+              className="scroll-mt-6 text-2xl font-semibold tracking-tight"
             >
               Choose a role
             </h2>
