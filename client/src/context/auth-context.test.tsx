@@ -118,6 +118,13 @@ describe('AuthProvider', () => {
     )
     expect(screen.queryByRole('button', { name: /language|език/i })).toBeNull()
     expect(document.body.textContent).not.toMatch(/[а-я]/i)
+    expect(
+      screen.getByRole('img', { name: /^The dashboard/ }).getAttribute('src'),
+    ).toContain('dashboard-light')
+    const target = screen
+      .getByRole('link', { name: 'Try the demo' })
+      .getAttribute('href')
+    expect(document.querySelector(target!)?.textContent).toBe('Choose a role')
 
     fireEvent.click(button)
     await waitFor(() => {

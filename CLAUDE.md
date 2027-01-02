@@ -230,6 +230,7 @@ Sources: [Workers limits](https://developers.cloudflare.com/workers/platform/lim
 - With year and month dropdowns, react-day-picker ends with the current year. Give a date in the future an `endMonth`, as `DateFilter` takes.
 - The date picker (`components/ui/calendar.tsx`) takes its react-day-picker locale from the active language: `enGB` or `bg`. That locale also translates its hidden texts.
 - A first-time visitor gets Bulgarian if the browser prefers it, otherwise English. Only a language the user picks is saved (`localStorage` key `language`). A detected one is not saved, so the app follows the browser until the user makes a choice. Change the language with `setLanguage`, not `i18n.changeLanguage`, or the choice is not saved.
+- The landing page shows the dashboard in a picture, one for each theme: `client/src/assets/dashboard-light.webp` and `dashboard-dark.webp`, 1280 × 724 px at a scale of 1.5, in English, taken from a build with freshly seeded data, with the pointer on a day of the chart. Take both again when the dashboard changes its look.
 - The language switcher sits in the header of the panel, not on the landing page. Languages are named in themselves (English, Български), and those names are not translated.
 
 ### Catalog content
