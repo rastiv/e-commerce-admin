@@ -31,6 +31,7 @@ const API_ERROR_KEYS = {
   unsupported_image: 'apiErrors.unsupported_image',
   method_limit: 'apiErrors.method_limit',
   upload_limit: 'apiErrors.upload_limit',
+  too_many_requests: 'apiErrors.too_many_requests',
   network: 'apiErrors.network',
 } as const
 

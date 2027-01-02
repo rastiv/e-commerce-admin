@@ -2,6 +2,7 @@ import * as z from 'zod'
 import { ROLE_IDS, hasPermission } from 'shopdesk-shared/roles'
 import { app } from '../src/app'
 import { accessOf } from '../src/auth/middleware'
+import { rateLimitOf } from '../src/lib/rate-limit'
 import { brandDocs } from './brands'
 import { categoryDocs } from './categories'
 import { customerDocs } from './customers'
@@ -59,6 +60,8 @@ export const errorCodesOf = (route: string, doc: RouteDoc) => {
   if (access !== 'public') codes.push('unauthorized')
   if (access !== 'public' && access !== 'signed_in') codes.push('forbidden')
   if (route.includes('/:')) codes.push('not_found')
+  const [method, path] = route.split(' ')
+  if (rateLimitOf(method, path)) codes.push('too_many_requests')
   return [...codes, ...(doc.errors ?? [])]
 }
 

@@ -50,6 +50,23 @@
     },
   ],
 
+  // How many times a minute one address may sign in, and change something
+  // (src/lib/rate-limit.ts). The period can be only 10 or 60 seconds. The
+  // ids are unique in the Cloudflare account: a Worker with the same one
+  // would share the counts.
+  "ratelimits": [
+    {
+      "name": "SIGN_IN_LIMIT",
+      "namespace_id": "8701",
+      "simple": { "limit": 10, "period": 60 },
+    },
+    {
+      "name": "CHANGE_LIMIT",
+      "namespace_id": "8702",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+
   // Puts the demo data back every night at 00:05 UTC, just after D1's daily
   // limits reset (src/restore/restore.ts). Locally, `pnpm run restore` runs
   // it on the running `wrangler dev`.

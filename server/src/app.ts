@@ -4,6 +4,7 @@ import { HTTPException } from 'hono/http-exception'
 import { count } from 'drizzle-orm'
 import { getDb } from './db'
 import { users } from './db/schema'
+import { rateLimit } from './lib/rate-limit'
 import { auth } from './routes/auth'
 import { brandsRoutes } from './routes/brands'
 import { imagesRoutes } from './routes/images'
@@ -37,6 +38,9 @@ export const app = new Hono<AppEnv>().basePath('/api')
 // localhost:8787 while Origin says localhost:3000, so in development only
 // Sec-Fetch-Site lets it through.
 app.use(csrf())
+
+// Before the session is read, so a refused request costs no database query
+app.use(rateLimit)
 
 // Shows that the Worker runs and that the database has its migrations
 app.get('/health', async (c) => {

@@ -175,6 +175,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -423,6 +442,25 @@
                     "error": {
                       "type": "string",
                       "const": "email_taken"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
@@ -1079,6 +1117,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -1565,6 +1622,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -1636,6 +1712,25 @@
                     "error": {
                       "type": "string",
                       "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
@@ -1788,19 +1883,35 @@
             }
           },
           "429": {
-            "description": "`upload_limit`: The uploads for today are used up, for all visitors together.",
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.\n\n`upload_limit`: The uploads for today are used up, for all visitors together.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "upload_limit"
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "too_many_requests"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "upload_limit"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
                     }
-                  },
-                  "required": [
-                    "error"
                   ]
                 }
               }
@@ -2241,6 +2352,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -2614,6 +2744,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -2729,6 +2878,25 @@
                         "count"
                       ]
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -2871,6 +3039,25 @@
                     "error": {
                       "type": "string",
                       "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
@@ -3201,6 +3388,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -3479,6 +3685,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -3578,6 +3803,25 @@
                   "required": [
                     "error",
                     "count"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -3944,6 +4188,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -4233,6 +4496,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -4348,6 +4630,25 @@
                         "count"
                       ]
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -4521,6 +4822,25 @@
                     "error": {
                       "type": "string",
                       "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
@@ -5175,6 +5495,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -5807,6 +6146,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -5929,6 +6287,25 @@
                         "error"
                       ]
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -6123,6 +6500,25 @@
                         "error"
                       ]
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -6348,6 +6744,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -6532,6 +6947,25 @@
                         "error"
                       ]
                     }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -7492,6 +7926,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -7935,6 +8388,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -8034,6 +8506,25 @@
                   "required": [
                     "error",
                     "count"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -8458,6 +8949,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -8806,6 +9316,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -8905,6 +9434,25 @@
                   "required": [
                     "error",
                     "count"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }
@@ -9501,6 +10049,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -9870,6 +10437,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -9971,6 +10557,25 @@
                     "error": {
                       "type": "string",
                       "const": "forbidden"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
@@ -10175,6 +10780,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -10246,6 +10870,25 @@
                     "error": {
                       "type": "string",
                       "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
@@ -10630,6 +11273,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -10968,6 +11630,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -11067,6 +11748,25 @@
                     "error": {
                       "type": "string",
                       "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_requests`: Too many requests from this address. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "too_many_requests"
                     }
                   },
                   "required": [
