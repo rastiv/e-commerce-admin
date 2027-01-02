@@ -1,6 +1,6 @@
 import * as z from 'zod'
 import { demoBody } from '../src/routes/auth'
-import { passwordBody, profileBody } from '../src/routes/profile'
+import { profileBody } from '../src/routes/profile'
 import { user } from './users'
 import type { RouteDocs } from './route'
 
@@ -41,15 +41,5 @@ export const sessionDocs: RouteDocs = {
     status: 200,
     response: answer,
     errors: ['demo_account', 'email_taken'],
-  },
-  'PUT /api/profile/password': {
-    tag: 'Profile',
-    summary: 'Change your own password',
-    description:
-      'At least 8 characters, with an upper case letter, a lower case letter and a digit. Every other browser with a session of the user is signed out. A demo account keeps its password, so signed in as a role you get `demo_account`.',
-    body: passwordBody,
-    example: { currentPassword: 'Spring-2026', password: 'Autumn-2026' },
-    status: 204,
-    errors: ['wrong_password', 'demo_account'],
   },
 }

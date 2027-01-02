@@ -395,7 +395,7 @@
             }
           },
           "403": {
-            "description": "`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.",
+            "description": "`demo_account`: A demo account keeps its email, role and status, and cannot be deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -423,141 +423,6 @@
                     "error": {
                       "type": "string",
                       "const": "email_taken"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/profile/password": {
-      "put": {
-        "tags": [
-          "Profile"
-        ],
-        "summary": "Change your own password",
-        "description": "At least 8 characters, with an upper case letter, a lower case letter and a digit. Every other browser with a session of the user is signed out. A demo account keeps its password, so signed in as a role you get `demo_account`.\n\nNeeds any signed-in user.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "currentPassword": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1024
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 8,
-                    "maxLength": 1024,
-                    "allOf": [
-                      {
-                        "pattern": "[A-Z]"
-                      },
-                      {
-                        "pattern": "[a-z]"
-                      },
-                      {
-                        "pattern": "[0-9]"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "currentPassword",
-                  "password"
-                ]
-              },
-              "example": {
-                "currentPassword": "Spring-2026",
-                "password": "Autumn-2026"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Done, with no body."
-          },
-          "400": {
-            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.\n\n`wrong_password`: The current password is wrong.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "error": {
-                          "type": "string",
-                          "const": "invalid_request"
-                        },
-                        "fields": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          },
-                          "description": "The paths of the failing fields, such as items.0.quantity"
-                        }
-                      },
-                      "required": [
-                        "error"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "error": {
-                          "type": "string",
-                          "const": "wrong_password"
-                        }
-                      },
-                      "required": [
-                        "error"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: No one is signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "unauthorized"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "demo_account"
                     }
                   },
                   "required": [
@@ -10578,7 +10443,7 @@
           "Users"
         ],
         "summary": "Add a user",
-        "description": "The password has at least 8 characters, with an upper case letter, a lower case letter and a digit. The permissions follow from the role and cannot be sent.\n\nNeeds the permission `add_user`: administrator.",
+        "description": "The permissions follow from the role and cannot be sent.\n\nNeeds the permission `add_user`: administrator.",
         "requestBody": {
           "required": true,
           "content": {
@@ -10644,22 +10509,6 @@
                   },
                   "isActive": {
                     "type": "boolean"
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 8,
-                    "maxLength": 1024,
-                    "allOf": [
-                      {
-                        "pattern": "[A-Z]"
-                      },
-                      {
-                        "pattern": "[a-z]"
-                      },
-                      {
-                        "pattern": "[0-9]"
-                      }
-                    ]
                   }
                 },
                 "required": [
@@ -10667,8 +10516,7 @@
                   "firstName",
                   "lastName",
                   "role",
-                  "isActive",
-                  "password"
+                  "isActive"
                 ]
               },
               "example": {
@@ -10676,8 +10524,7 @@
                 "firstName": "Nora",
                 "lastName": "Lind",
                 "role": "moderator",
-                "isActive": true,
-                "password": "Spring-2026"
+                "isActive": true
               }
             }
           }
@@ -11038,7 +10885,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.\n\n`own_account`: No one can delete their own account, or change its role or status.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, role and status, and cannot be deleted.\n\n`own_account`: No one can delete their own account, or change its role or status.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11164,7 +11011,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.\n\n`own_account`: No one can delete their own account, or change its role or status.",
+            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, role and status, and cannot be deleted.\n\n`own_account`: No one can delete their own account, or change its role or status.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11199,164 +11046,6 @@
                         "error": {
                           "type": "string",
                           "const": "own_account"
-                        }
-                      },
-                      "required": [
-                        "error"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`not_found`: There is no such item.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "not_found"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/users/{id}/password": {
-      "put": {
-        "tags": [
-          "Users"
-        ],
-        "summary": "Set the password of a user",
-        "description": "By the same rules as for a new user, who is then signed out everywhere. A demo account keeps its password.\n\nNeeds the permission `edit_user`: administrator.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            },
-            "example": 5
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "password": {
-                    "type": "string",
-                    "minLength": 8,
-                    "maxLength": 1024,
-                    "allOf": [
-                      {
-                        "pattern": "[A-Z]"
-                      },
-                      {
-                        "pattern": "[a-z]"
-                      },
-                      {
-                        "pattern": "[0-9]"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "password"
-                ]
-              },
-              "example": {
-                "password": "Autumn-2026"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Done, with no body."
-          },
-          "400": {
-            "description": "`invalid_request`: The request breaks a rule. Without `fields`, the body is not JSON.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "invalid_request"
-                    },
-                    "fields": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "The paths of the failing fields, such as items.0.quantity"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "`unauthorized`: No one is signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "unauthorized"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`forbidden`: The role lacks the permission, or another site sent the request.\n\n`demo_account`: A demo account keeps its email, password, role and status, and cannot be deleted.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "error": {
-                          "type": "string",
-                          "const": "forbidden"
-                        }
-                      },
-                      "required": [
-                        "error"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "error": {
-                          "type": "string",
-                          "const": "demo_account"
                         }
                       },
                       "required": [

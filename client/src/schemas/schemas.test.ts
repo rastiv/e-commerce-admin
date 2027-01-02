@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brandFormSchema } from './brand-form'
 import { customerFormSchema } from './customer-form'
-import {
-  changePasswordFormSchema,
-  profileFormSchema,
-  userCreateFormSchema,
-} from './user-form'
+import { profileFormSchema, userFormSchema } from './user-form'
 import type { ZodType } from 'zod'
 
 // The forms show these messages to the user, so the tests check them
@@ -20,8 +16,6 @@ function errorsOf(schema: ZodType, value: unknown) {
   }
   return errors
 }
-
-const validPassword = 'Secret123'
 
 const validCustomer = {
   email: 'jane@example.com',
@@ -39,8 +33,6 @@ const validUser = {
   role: 'administrator',
   permissions: ['view_users'],
   isActive: true,
-  password: validPassword,
-  confirmPassword: validPassword,
 }
 
 describe('brandFormSchema', () => {
@@ -74,7 +66,7 @@ describe('brandFormSchema', () => {
 })
 
 describe('customerFormSchema', () => {
-  it('accepts a valid customer, without a password', () => {
+  it('accepts a valid customer', () => {
     expect(errorsOf(customerFormSchema, validCustomer)).toEqual({})
   })
 
@@ -124,44 +116,18 @@ describe('customerFormSchema', () => {
 
 describe('user schemas', () => {
   it('accept a valid user', () => {
-    expect(errorsOf(userCreateFormSchema, validUser)).toEqual({})
+    expect(errorsOf(userFormSchema, validUser)).toEqual({})
   })
 
   it('need a role', () => {
-    expect(errorsOf(userCreateFormSchema, { ...validUser, role: '' })).toEqual({
+    expect(errorsOf(userFormSchema, { ...validUser, role: '' })).toEqual({
       role: ['validation.roleRequired'],
     })
   })
 
-  it('check the password mismatch when changing the password', () => {
-    expect(
-      errorsOf(changePasswordFormSchema, {
-        password: validPassword,
-        confirmPassword: 'Other1234',
-        sendEmail: true,
-        isOwnPassword: false,
-        currentPassword: '',
-      }),
-    ).toEqual({ confirmPassword: ['validation.passwordsDoNotMatch'] })
-  })
-
-  it('need the current password only for your own password', () => {
-    const values = {
-      password: validPassword,
-      confirmPassword: validPassword,
-      currentPassword: '',
-    }
-    expect(
-      errorsOf(changePasswordFormSchema, { ...values, isOwnPassword: true }),
-    ).toEqual({ currentPassword: ['validation.required'] })
-    expect(
-      errorsOf(changePasswordFormSchema, { ...values, isOwnPassword: false }),
-    ).toEqual({})
-  })
-
   it('report each invalid field with its translation key', () => {
     expect(
-      errorsOf(userCreateFormSchema, {
+      errorsOf(userFormSchema, {
         ...validUser,
         email: 'ann',
         lastName: 'S',
@@ -172,21 +138,7 @@ describe('user schemas', () => {
     })
   })
 
-  it.each([
-    ['short', 'Ab1', 'validation.passwordTooShort'],
-    ['no upper case', 'secret123', 'validation.passwordUppercase'],
-    ['no lower case', 'SECRET123', 'validation.passwordLowercase'],
-    ['no digit', 'SecretPass', 'validation.passwordDigit'],
-  ])('reject a password with %s', (_case, password, key) => {
-    const errors = errorsOf(userCreateFormSchema, {
-      ...validUser,
-      password,
-      confirmPassword: password,
-    })
-    expect(errors.password).toContain(key)
-  })
-
-  it('leave role, permissions and password out of the profile', () => {
+  it('leave role and permissions out of the profile', () => {
     expect(
       errorsOf(profileFormSchema, {
         email: 'ann@example.com',
@@ -201,7 +153,7 @@ describe('the limits of the API', () => {
   const long = (length: number) => 'x'.repeat(length)
 
   it.each([
-    ['userCreateFormSchema', userCreateFormSchema, validUser],
+    ['userFormSchema', userFormSchema, validUser],
     ['customerFormSchema', customerFormSchema, validCustomer],
   ])('%s takes no more than the API does', (_name, schema, valid) => {
     const fits = {

@@ -43,7 +43,6 @@ export const users = sqliteTable(
     // Stored in lower case. The API lowercases it before every write and
     // lookup, so the unique index also ignores case.
     email: text('email').notNull().unique(),
-    passwordHash: text('password_hash').notNull(),
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
     address: text('address'),

@@ -1,4 +1,4 @@
-import { KeyRound, Pencil, Trash } from 'lucide-react'
+import { Pencil, Trash } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/context/auth-context'
@@ -14,7 +14,6 @@ import type { AppTableFeatures } from '@/lib/table-features'
 import type { ColumnDef } from '@tanstack/react-table'
 
 export function useUsersTableActions(
-  onChangePassword: (userId: number, email: string) => void,
   onDelete: (userId: number, name: string) => void,
 ) {
   const { t } = useTranslation(['users', 'common'])
@@ -27,10 +26,9 @@ export function useUsersTableActions(
           id: 'actions',
           enableHiding: false,
           cell: ({ row }) => {
-            const { id, email, isDefault, firstName, lastName } = row.original
-            // A demo account keeps its password and cannot be deleted, and
-            // no one deletes their own account (the API refuses both)
-            const canChangePassword = !isDefault
+            const { id, isDefault, firstName, lastName } = row.original
+            // No one deletes a demo account or their own (the API refuses
+            // both)
             const canDelete =
               hasPermission(PERMISSIONS.DELETE_USER) &&
               !isDefault &&
@@ -51,14 +49,6 @@ export function useUsersTableActions(
                       <Pencil />
                       {t('actions.edit')}
                     </DropdownMenuLinkItem>
-                    {canChangePassword && (
-                      <DropdownMenuItem
-                        onClick={() => onChangePassword(id, email)}
-                      >
-                        <KeyRound />
-                        {t('actions.changePassword')}
-                      </DropdownMenuItem>
-                    )}
                     {canDelete && <DropdownMenuSeparator />}
                   </>
                 )}

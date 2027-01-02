@@ -1,11 +1,6 @@
 import * as z from 'zod'
 import { PERMISSIONS, ROLE_IDS } from 'shopdesk-shared/roles'
-import {
-  createBody,
-  listQuery,
-  passwordBody,
-  updateBody,
-} from '../src/routes/users'
+import { createBody, listQuery, updateBody } from '../src/routes/users'
 import { id, listOf, moment } from './schemas'
 import type { RouteDocs } from './route'
 
@@ -53,8 +48,7 @@ export const userDocs: RouteDocs = {
   'POST /api/users': {
     tag,
     summary: 'Add a user',
-    description:
-      'The password has at least 8 characters, with an upper case letter, a lower case letter and a digit. The permissions follow from the role and cannot be sent.',
+    description: 'The permissions follow from the role and cannot be sent.',
     body: createBody,
     example: {
       email: 'nora.lind@example.com',
@@ -62,7 +56,6 @@ export const userDocs: RouteDocs = {
       lastName: 'Lind',
       role: 'moderator',
       isActive: true,
-      password: 'Spring-2026',
     },
     status: 201,
     response: answer,
@@ -79,17 +72,6 @@ export const userDocs: RouteDocs = {
     status: 200,
     response: answer,
     errors: ['demo_account', 'own_account', 'email_taken'],
-  },
-  'PUT /api/users/:id/password': {
-    tag,
-    summary: 'Set the password of a user',
-    description:
-      'By the same rules as for a new user, who is then signed out everywhere. A demo account keeps its password.',
-    body: passwordBody,
-    exampleId: 5,
-    example: { password: 'Autumn-2026' },
-    status: 204,
-    errors: ['demo_account'],
   },
   'DELETE /api/users/:id': {
     tag,

@@ -12,7 +12,6 @@ import type { Role } from 'shopdesk-shared/roles'
 export type SeedUser = {
   id: number
   email: string
-  password: string
   firstName: string
   lastName: string
   address: string | null
@@ -29,7 +28,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 1,
     email: 'admin@example.com',
-    password: 'Admin@01',
     firstName: 'Elena',
     lastName: 'Petrova',
     address: 'Sofia, Bulgaria',
@@ -44,7 +42,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 2,
     email: 'manager@example.com',
-    password: 'Manager@01',
     firstName: 'Martin',
     lastName: 'Hale',
     address: 'Bristol, United Kingdom',
@@ -59,7 +56,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 3,
     email: 'moderator@example.com',
-    password: 'Moderator@01',
     firstName: 'Sofia',
     lastName: 'Dimitrova',
     address: 'Plovdiv, Bulgaria',
@@ -74,7 +70,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 4,
     email: 'accountant@example.com',
-    password: 'Accountant@01',
     firstName: 'Oliver',
     lastName: 'Grant',
     address: null,
@@ -89,7 +84,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 5,
     email: 'georgi.stoyanov@example.com',
-    password: 'Admin@02',
     firstName: 'Georgi',
     lastName: 'Stoyanov',
     address: 'Varna, Bulgaria',
@@ -104,7 +98,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 6,
     email: 'clara.bennett@example.com',
-    password: 'Manager@02',
     firstName: 'Clara',
     lastName: 'Bennett',
     address: 'Leeds, United Kingdom',
@@ -119,7 +112,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 7,
     email: 'nikolay.kolev@example.com',
-    password: 'Moderator@02',
     firstName: 'Nikolay',
     lastName: 'Kolev',
     address: null,
@@ -135,7 +127,6 @@ export const seedUsers: Array<SeedUser> = [
   {
     id: 8,
     email: 'maya.hristova@example.com',
-    password: 'Accountant@02',
     firstName: 'Maya',
     lastName: 'Hristova',
     address: 'Burgas, Bulgaria',

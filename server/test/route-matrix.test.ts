@@ -19,7 +19,6 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['GET', '/api/auth/me', 'signed_in'],
 
   ['PATCH', '/api/profile', 'signed_in'],
-  ['PUT', '/api/profile/password', 'signed_in'],
 
   ['GET', '/api/settings', 'view_settings'],
   ['GET', '/api/settings/currency', 'signed_in'],
@@ -35,7 +34,6 @@ const ROUTES: Array<[method: string, path: string, access: Access]> = [
   ['GET', '/api/users/:id', 'view_users'],
   ['POST', '/api/users', 'add_user'],
   ['PATCH', '/api/users/:id', 'edit_user'],
-  ['PUT', '/api/users/:id/password', 'edit_user'],
   ['DELETE', '/api/users/:id', 'delete_user'],
 
   ['GET', '/api/customers', 'view_customers'],

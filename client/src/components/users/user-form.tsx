@@ -8,7 +8,6 @@ import { CMAvatarPicker } from '../common/cm-avatar-picker'
 import { CMSwitchBox } from '../common/cm-switch-box'
 
 type UserFormProps = {
-  isEditMode?: boolean
   userIsActive: boolean
   // A demo account keeps its email, role and status
   isDemoAccount?: boolean
@@ -17,7 +16,6 @@ type UserFormProps = {
 }
 
 export function UserForm({
-  isEditMode = false,
   userIsActive,
   isDemoAccount = false,
   isOwnAccount = false,
@@ -61,21 +59,6 @@ export function UserForm({
       <CMInput inputName="address" label={t('common:fields.address')} />
 
       <CMInput inputName="phone" label={t('common:fields.phone')} />
-
-      {!isEditMode && (
-        <div className="flex items-start gap-3 sm:gap-6">
-          <CMInput
-            inputName="password"
-            label={t('common:fields.newPassword')}
-            type="password"
-          />
-          <CMInput
-            inputName="confirmPassword"
-            label={t('common:fields.confirmPassword')}
-            type="password"
-          />
-        </div>
-      )}
 
       <div className="flex items-start gap-3 sm:gap-6">
         <CMSelect

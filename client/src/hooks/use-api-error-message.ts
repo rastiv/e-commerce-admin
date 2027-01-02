@@ -23,7 +23,6 @@ const API_ERROR_KEYS = {
   missing_translations: 'apiErrors.missing_translations',
   demo_account: 'apiErrors.demo_account',
   own_account: 'apiErrors.own_account',
-  wrong_password: 'apiErrors.wrong_password',
   forbidden: 'apiErrors.forbidden',
   unauthorized: 'apiErrors.unauthorized',
   not_found: 'apiErrors.not_found',

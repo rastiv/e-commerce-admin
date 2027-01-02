@@ -19,7 +19,7 @@ import type { AppEnv } from '../types'
 // The demo has no login form. The landing page offers one button per role,
 // and each signs the visitor in as that role's demo account (isDefault).
 // The session is a real one, in the same cookie, so the API checks every
-// request against the role, as it would after a password login.
+// request against the role.
 export const demoBody = z.object({ role: z.enum(ROLE_IDS) })
 
 export const auth = new Hono<AppEnv>()

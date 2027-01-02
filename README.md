@@ -178,7 +178,7 @@ Open http://localhost:3000 and choose a role. You are signed in as its demo acco
 
 "Change role" in the menu at the top right takes you back to the start page.
 
-These four accounts stay usable for every visitor: you can change their name, address, phone and avatar, but not their email, password, role or status, and you cannot delete them. The other users are free to edit or delete. No one can delete their own account, deactivate it or change its role.
+These four accounts stay usable for every visitor: you can change their name, address, phone and avatar, but not their email, role or status, and you cannot delete them. The other users are free to edit or delete. No one can delete their own account, deactivate it or change its role.
 
 What each role can do on the finished screens:
 

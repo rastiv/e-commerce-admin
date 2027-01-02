@@ -22,10 +22,9 @@ export const ERRORS = {
   },
   not_found: { status: 404, text: 'There is no such item.' },
 
-  wrong_password: { status: 400, text: 'The current password is wrong.' },
   demo_account: {
     status: 403,
-    text: 'A demo account keeps its email, password, role and status, and cannot be deleted.',
+    text: 'A demo account keeps its email, role and status, and cannot be deleted.',
   },
   own_account: {
     status: 403,
