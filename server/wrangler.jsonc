@@ -6,6 +6,17 @@
   // wrangler is upgraded, and check the compatibility flags it changes.
   "compatibility_date": "2026-12-17",
 
+  // The only address of the app: no workers.dev one next to it. The first
+  // deploy adds the DNS record and the certificate.
+  "routes": [{ "pattern": "shopdesk.rastiv.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Keeps the logs, with the CPU time of each request and restore
+  "observability": {
+    "enabled": true,
+  },
+
   // One Worker serves the API and the built React app, on one origin, so
   // there is no CORS. Requests to /api/* reach the Worker. Other paths are
   // static files, and an unknown path gets index.html, so client-side
@@ -21,6 +32,10 @@
     {
       "binding": "DB",
       "database_name": "shopdesk",
+      "database_id": "1233c2c1-2d10-4c5a-acb8-41e55227d966",
+      // The name of the local database. Without it the id above would name
+      // it, and the data on each computer would seem gone.
+      "preview_database_id": "DB",
       "migrations_dir": "migrations",
     },
   ],

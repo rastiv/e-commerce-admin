@@ -60,7 +60,7 @@ Replace this section when stage 2 changes the setup.
 
 - **Name:** Shopdesk. The GitHub repository, the Worker, the D1 database and the packages (`shopdesk`, `shopdesk-client`, `shopdesk-server`, `shopdesk-shared`) carry it, and so do the logo, the page title and the web app manifest.
 - **Logo and color:** an S drawn as three rows of a table, white on an orange tile (`#ea580c`), next to the name written "shop" plus "desk" in orange (`client/src/components/common/logo.tsx`). The theme stays neutral, and orange is its one accent: `--brand` in `client/src/styles.css`, used as `text-brand` or `bg-brand`, lighter in the dark theme so text in it stays readable. The icons in `client/public` are drawn from the same shape: `favicon.svg`, and `favicon.ico`, `logo192.png` and `logo512.png`, which were drawn with System.Drawing on Windows.
-- **Hosting:** Cloudflare, free plan, on `shopdesk.rastiv.bg`, a subdomain of the owner's domain.
+- **Hosting:** Cloudflare, free plan, on `shopdesk.rastiv.dev`, a subdomain of the owner's domain.
 - **Local first:** everything must run locally before anything is deployed.
 - **Backend:** Hono replaces JSON Server.
 - **Database:** Cloudflare D1 (SQLite).
@@ -365,7 +365,7 @@ Steps:
 - [x] Remove the passwords of the users, with their routes, fields, dialog and the `password_hash` column, so the demo fits the free plan (`refactor/remove-passwords`)
 - [ ] Full seed data set and nightly cron in production
 - [ ] Rate limits on signing in (each one writes a session row) and on uploads _(proposed)_
-- [ ] Deploy to `shopdesk.rastiv.bg`, then take "which opens with version 1.0.0" out of the README
+- [ ] Deploy to `shopdesk.rastiv.dev`, then take "which opens with version 1.0.0" out of the README
 - [ ] Tag `v1.0.0`, then set up tag-triggered CI/CD in GitHub
 
 ## Open questions
