@@ -2,7 +2,7 @@
 
 Shopdesk, an e-commerce admin panel, being refactored from a React app on top of JSON Server into a full-stack app on Cloudflare. It is a public demo with two goals: show how an e-commerce admin panel works, and show how authentication with role-based access control (RBAC) is done properly.
 
-**Status:** stages 3 and 4 (catalog) are done, and stage 5 (sales) has the settings, the orders, the customers with their segments, the discounts and the dashboard, so it is done. Stage 2 is done except its trial deploy, which the owner postponed. Update the checkboxes under [Stages](#stages) as work lands.
+**Status:** stages 3 and 4 (catalog) are done, and stage 5 (sales) has the settings, the orders, the customers with their segments, the discounts and the dashboard, so it is done. Stage 2 is done except for measuring the nightly restore in production. Update the checkboxes under [Stages](#stages) as work lands.
 
 Items marked _(proposed)_ are suggestions the owner has not explicitly confirmed. Confirm them before building on them, then remove the mark.
 
@@ -60,7 +60,7 @@ Replace this section when stage 2 changes the setup.
 
 - **Name:** Shopdesk. The GitHub repository, the Worker, the D1 database and the packages (`shopdesk`, `shopdesk-client`, `shopdesk-server`, `shopdesk-shared`) carry it, and so do the logo, the page title and the web app manifest.
 - **Logo and color:** an S drawn as three rows of a table, white on an orange tile (`#ea580c`), next to the name written "shop" plus "desk" in orange (`client/src/components/common/logo.tsx`). The theme stays neutral, and orange is its one accent: `--brand` in `client/src/styles.css`, used as `text-brand` or `bg-brand`, lighter in the dark theme so text in it stays readable. The icons in `client/public` are drawn from the same shape: `favicon.svg`, and `favicon.ico`, `logo192.png` and `logo512.png`, which were drawn with System.Drawing on Windows.
-- **Hosting:** Cloudflare, free plan, on `shopdesk.rastiv.bg`, a subdomain of the owner's domain.
+- **Hosting:** Cloudflare, free plan, on `shopdesk.rastiv.dev`, a subdomain of the owner's domain.
 - **Local first:** everything must run locally before anything is deployed.
 - **Backend:** Hono replaces JSON Server.
 - **Database:** Cloudflare D1 (SQLite).
@@ -74,7 +74,7 @@ Replace this section when stage 2 changes the setup.
 - **Public demo:** visitors can change data. A cron job restores the initial state.
 - **Languages:** English (default) and Bulgarian, supported from the start, in the interface and in the catalog content. The interface's languages are fixed, in the client's translation files. The catalog's languages are data, in the `languages` table, which the Languages page manages: a language added there translates the catalog, and the interface shows it in English until it gets files of its own.
 - **Orders come from the storefront:** the panel has no form for a new order or for editing one. The owner dropped it, as a real shop gets its orders from its customers and the demo has 1,000 of them. The API still creates and edits orders, as a storefront would need.
-- **Releases:** no elaborate deploy process before 1.0.0. After that, CI/CD through GitHub, triggered by a tag.
+- **Releases:** only a tag such as `v1.0.0` deploys, through GitHub Actions (`.github/workflows/deploy.yml`), 1.0.0 included. A merge into `main` deploys nothing. The workflow checks the three packages side by side, refuses a tag that is not on `main`, then builds, applies the new migrations and deploys. Its secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, are in the GitHub environment `production`. It does not load the demo data: after a change in `server/seed/`, load the copies by hand (see [Demo data and restore](#demo-data-and-restore)). The old Worker runs for a moment on the new database, so drop a column one release after the code stops using it.
 
 ## Target architecture
 
@@ -300,7 +300,7 @@ Do the steps in this order, each in its own branch and pull request (branch name
 - [x] Remove `legacy-server/`, with JSON Server and `db.json`, and what the client kept for it: `axios-instance.ts`, the placeholder `api/products.ts` with its type, and `VITE_API_URL`. `pnpm audit` is now clean (`chore/remove-legacy-server`)
 - [x] Rename the project from `e-commerce-admin` to Shopdesk, before anything is created on Cloudflare. The logo said DEVCOM, a name real organizations use, and the page title and manifest still came from the app template (`chore/rename-project`)
 - [x] The Shopdesk logo and icons, and a new landing page: a short label, three highlights, and the four roles side by side, each with how many of the permissions it has, and a theme switch next to the language switch, there and in the header, in place of the item in the user menu. A role button now opens the dashboard at once: it used to stop on the landing page (`feature/landing-page-design`)
-- [ ] Trial deploy to Cloudflare to measure the CPU time of signing in and of the restore _(proposed)_. Postponed: the owner wants Base UI, the catalog and sales first, and to check them by hand locally
+- [ ] Trial deploy to Cloudflare to measure the CPU time of signing in and of the restore. Deployed by hand on 2 January 2027: signing in takes 2 ms and the lists up to 5 ms, of the 10 ms allowed. The restore is still to be read from the logs of its first night (`chore/deploy-setup`)
 
 ### 3. Base UI
 
@@ -365,8 +365,9 @@ Steps:
 - [x] Remove the passwords of the users, with their routes, fields, dialog and the `password_hash` column, so the demo fits the free plan (`refactor/remove-passwords`)
 - [ ] Full seed data set and nightly cron in production
 - [ ] Rate limits on signing in (each one writes a session row) and on uploads _(proposed)_
-- [ ] Deploy to `shopdesk.rastiv.bg`, then take "which opens with version 1.0.0" out of the README
-- [ ] Tag `v1.0.0`, then set up tag-triggered CI/CD in GitHub
+- [ ] Deploy to `shopdesk.rastiv.dev`, then take "which opens with version 1.0.0" out of the README
+- [x] Deploy through GitHub Actions when a tag is pushed (`chore/deploy-setup`)
+- [ ] Tag `v1.0.0`
 
 ## Open questions
 
@@ -377,7 +378,7 @@ Steps:
 
 - Branch from `main`, named `<type>/<short-description>`, for example `feature/products-crud`. Types: `feature`, `bugfix`, `test`, `doc`, `refactor`, `chore`.
 - Keep a branch to one step of a stage, and merge it through a pull request. Small pull requests are slower but easier to follow and to revert.
-- Before 1.0.0, deploy by hand with Wrangler. Do not add deploy pipelines.
+- Deploy only by pushing a tag, never by hand with `wrangler deploy`.
 - Never commit secrets. Local ones go in `.dev.vars` (add it to `.gitignore`), production ones in `wrangler secret`.
 - Change the database only through migrations, never by editing one that has been applied. Change a `seed_` copy together with its table.
 - Do not edit `client/src/routeTree.gen.ts`, it is generated.

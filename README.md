@@ -2,7 +2,7 @@
 
 Shopdesk is an example admin panel for an online shop, built with React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui and the TanStack libraries (Router, Query and Table). Visitors pick one of four roles on the start page, and each role sees and can do different things.
 
-**Live demo:** https://shopdesk.rastiv.bg, which opens with version 1.0.0. Until then, [run it on your computer](#getting-started).
+**Live demo:** https://shopdesk.rastiv.dev, which opens with version 1.0.0. Until then, [run it on your computer](#getting-started).
 
 It is a full-stack app for Cloudflare: a Hono API on Workers, a D1 database and R2 for uploads.
 
@@ -164,6 +164,10 @@ Run these in the root, for all parts at once, or in `client/` or `server/`, for 
 | `pnpm run build` | Type-checks, then builds the app to `client/dist/` |
 
 `pnpm run serve` in `client/` serves the built app, to check the production build.
+
+## Releases
+
+Pushing a tag such as `v1.0.0` on `main` runs the checks, applies the new migrations and deploys to Cloudflare ([deploy.yml](.github/workflows/deploy.yml)). A merge into `main` deploys nothing.
 
 ## Roles and demo accounts
 
