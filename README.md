@@ -165,6 +165,10 @@ Run these in the root, for all parts at once, or in `client/` or `server/`, for 
 
 `pnpm run serve` in `client/` serves the built app, to check the production build.
 
+## Releases
+
+Pushing a tag such as `v1.0.0` on `main` runs the checks, applies the new migrations and deploys to Cloudflare ([deploy.yml](.github/workflows/deploy.yml)). A merge into `main` deploys nothing.
+
 ## Roles and demo accounts
 
 Open http://localhost:3000 and choose a role. You are signed in as its demo account:
