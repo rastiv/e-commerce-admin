@@ -2,8 +2,7 @@ import { permissionsFor } from 'shopdesk-shared/roles'
 import type { UserRow } from '../db/schema'
 
 // What the API sends about a user, in every response that has one. Fields are
-// listed one by one, so the password hash, or a column added later, is never
-// sent by accident. Permissions are derived from the role here, never stored.
+// listed one by one, so a column added later is never sent by accident. Permissions are derived from the role here, never stored.
 export const toApiUser = (user: UserRow) => ({
   id: user.id,
   email: user.email,

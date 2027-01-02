@@ -5,7 +5,6 @@
 //
 // Runs in Node, which strips the TypeScript types, so imports name their
 // .ts files.
-import { pbkdf2Sync, randomBytes } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { seedBrands } from '../seed/brands.ts'
@@ -28,20 +27,6 @@ import {
   RESTORED_TABLES,
   restoreStatements,
 } from '../src/restore/statements.ts'
-
-// The same format as hashPassword() in src/auth/password.ts, which uses Web
-// Crypto in the Worker. PBKDF2 gives the same bytes in both, and
-// test/password.test.ts checks a hash made here.
-const hashPasswordInNode = (password: string) => {
-  const salt = randomBytes(16)
-  const hash = pbkdf2Sync(password, salt, 100_000, 32, 'sha256')
-  return [
-    'pbkdf2_sha256',
-    100_000,
-    salt.toString('base64'),
-    hash.toString('base64'),
-  ].join('$')
-}
 
 type Value = string | number | boolean | null
 
@@ -76,7 +61,6 @@ const users = insert(
   [
     'id',
     'email',
-    'password_hash',
     'first_name',
     'last_name',
     'address',
@@ -92,7 +76,6 @@ const users = insert(
   seedUsers.map((user) => [
     user.id,
     user.email,
-    hashPasswordInNode(user.password),
     user.firstName,
     user.lastName,
     user.address,

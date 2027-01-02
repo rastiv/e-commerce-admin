@@ -1,4 +1,4 @@
-import { and, eq, lte, ne } from 'drizzle-orm'
+import { and, eq, lte } from 'drizzle-orm'
 import { sessions, users } from '../db/schema'
 import { toBase64Url, toHex } from '../lib/encoding'
 import type { Db } from '../db'
@@ -88,19 +88,7 @@ export const deleteSession = async (db: Db, token: string) => {
   await db.delete(sessions).where(eq(sessions.id, await hashToken(token)))
 }
 
-// Signs a user out everywhere, for example after a new password or when the
-// account is deactivated. exceptId keeps one session, so a user who changes
-// their own password stays signed in where they did it.
-export const deleteUserSessions = async (
-  db: Db,
-  userId: number,
-  exceptId?: string,
-) => {
-  await db
-    .delete(sessions)
-    .where(
-      exceptId
-        ? and(eq(sessions.userId, userId), ne(sessions.id, exceptId))
-        : eq(sessions.userId, userId),
-    )
+// Signs a user out everywhere, when the account is deactivated
+export const deleteUserSessions = async (db: Db, userId: number) => {
+  await db.delete(sessions).where(eq(sessions.userId, userId))
 }

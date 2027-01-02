@@ -5,7 +5,6 @@ import { PERMISSIONS, ROLE_IDS } from 'shopdesk-shared/roles'
 import { getDb } from '../db'
 import { users } from '../db/schema'
 import { requirePermission } from '../auth/middleware'
-import { hashPassword } from '../auth/password'
 import { deleteUserSessions } from '../auth/session'
 import { toApiUser } from '../auth/user'
 import { isUniqueViolation } from '../lib/db-errors'
@@ -13,14 +12,13 @@ import { contains, pageOf, pageQuery, sortQuery } from '../lib/list'
 import { personSearch, toSearch } from '../lib/search'
 import { emailTaken, notFound } from '../lib/responses'
 import { readId, readJson, readQuery } from '../lib/validation'
-import { password, userFields } from '../users/fields'
+import { userFields } from '../users/fields'
 import type { Context } from 'hono'
 import type { AppEnv } from '../types'
 
 // Rules that no permission lifts:
-// - A demo account (isDefault) keeps what one needs to sign in: its email,
-//   password, role and active status cannot change, and it cannot be
-//   deleted. Visitors share these accounts, so one visitor could otherwise
+// - A demo account (isDefault) keeps its email, role and active status, and it
+//   cannot be deleted. Visitors share these accounts, so one visitor could otherwise
 //   lock everyone out until the nightly restore. Its name, address, phone
 //   and avatar may change.
 // - No one can delete their own account, deactivate it or change its role,
@@ -46,10 +44,8 @@ export const listQuery = z.object({
   role: z.enum(ROLE_IDS).optional(),
 })
 
-export const createBody = z.object({ ...userFields, password })
+export const createBody = z.object(userFields)
 export const updateBody = z.object(userFields).partial()
-export const passwordBody = z.object({ password })
-
 export const usersRoutes = new Hono<AppEnv>()
 
 usersRoutes.get('/', requirePermission(PERMISSIONS.VIEW_USERS), async (c) => {
@@ -100,14 +96,13 @@ usersRoutes.get(
 usersRoutes.post('/', requirePermission(PERMISSIONS.ADD_USER), async (c) => {
   const body = await readJson(c, createBody)
   if (body.response) return body.response
-  const { password: newPassword, ...values } = body.data
+  const values = body.data
 
   try {
     const user = await getDb(c.env.DB)
       .insert(users)
       .values({
         ...values,
-        passwordHash: await hashPassword(newPassword),
         search: personSearch(values),
       })
       .returning()
@@ -165,32 +160,6 @@ usersRoutes.patch(
       if (isUniqueViolation(error, 'users.email')) return emailTaken(c)
       throw error
     }
-  },
-)
-
-usersRoutes.put(
-  '/:id/password',
-  requirePermission(PERMISSIONS.EDIT_USER),
-  async (c) => {
-    const id = readId(c.req.param('id'))
-    if (!id) return notFound(c)
-    const body = await readJson(c, passwordBody)
-    if (body.response) return body.response
-
-    const db = getDb(c.env.DB)
-    const existing = await db.select().from(users).where(eq(users.id, id)).get()
-    if (!existing) return notFound(c)
-    if (existing.isDefault) return demoAccount(c)
-
-    await db
-      .update(users)
-      .set({ passwordHash: await hashPassword(body.data.password) })
-      .where(eq(users.id, id))
-    // Whoever knew the old password is signed out. An administrator who sets
-    // their own password stays signed in here.
-    const isSelf = id === c.get('user').id
-    await deleteUserSessions(db, id, isSelf ? c.get('sessionId') : undefined)
-    return c.body(null, 204)
   },
 )
 

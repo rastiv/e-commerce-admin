@@ -7,9 +7,6 @@ import { login, send } from './helpers'
 
 // /docs fills the requests in with these, so each must work as it is
 
-// A role signs in as a demo account, which keeps its password
-const REFUSED: Record<string, number> = { 'PUT /api/profile/password': 403 }
-
 const withBody = Object.entries(DOCS).filter(([, doc]) => doc.body)
 
 it.each(withBody)('%s has an example that says what it means', (_, doc) => {
@@ -34,7 +31,7 @@ it('the API takes every example with the demo data', async () => {
     )
     expect([route, response.status, await response.text()]).toEqual([
       route,
-      REFUSED[route] ?? doc.status,
+      doc.status,
       expect.anything(),
     ])
   }

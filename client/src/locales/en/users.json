@@ -31,13 +31,7 @@
   },
   "actions": {
     "edit": "Edit",
-    "changePassword": "Change password",
     "delete": "Delete"
-  },
-  "changePassword": {
-    "title": "Change password",
-    "description": "Change the password of user",
-    "sendEmailDescription": "Send the user's new password by email"
   },
   "delete": {
     "title": "Delete user",
@@ -50,8 +44,6 @@
     "updateFailed": "Failed to update user. {{message}}",
     "deleted": "User deleted successfully",
     "deleteFailed": "Failed to delete user. {{message}}",
-    "passwordChanged": "Password changed successfully",
-    "passwordChangeFailed": "Failed to change password. {{message}}",
     "profileUpdated": "Profile updated successfully",
     "profileUpdateFailed": "Failed to update profile. {{message}}",
     "loadFailed": "Something went wrong. {{message}}"

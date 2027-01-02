@@ -1,12 +1,7 @@
 // Byte encodings with the APIs that both the Workers runtime and browsers
 // have, so no Node Buffer
 
-export const toBase64 = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-
-// Throws on text that is not valid base64
-export const fromBase64 = (text: string) =>
-  Uint8Array.from(atob(text), (char) => char.charCodeAt(0))
+const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
 
 // URL and cookie safe: no `+`, `/` or `=` padding
 export const toBase64Url = (bytes: Uint8Array) =>

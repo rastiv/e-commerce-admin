@@ -10,12 +10,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { editUser, userQueryOptions } from '@/api/users'
 import { UserForm } from '@/components/users/user-form'
-import { userEditFormSchema } from '@/schemas/user-form'
+import { userFormSchema } from '@/schemas/user-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { useAuth } from '@/context/auth-context'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
-import type { UserEditFormType } from '@/schemas/user-form'
+import type { UserFormType } from '@/schemas/user-form'
 
 export function UserScreen() {
   const { t } = useTranslation('users')
@@ -26,8 +26,8 @@ export function UserScreen() {
   const userQuery = useSuspenseQuery(userQueryOptions(Number(userId)))
   const { data: user } = userQuery
 
-  const form = useForm<UserEditFormType>({
-    resolver: zodResolver(userEditFormSchema),
+  const form = useForm<UserFormType>({
+    resolver: zodResolver(userFormSchema),
     defaultValues: user,
   })
 
@@ -57,7 +57,7 @@ export function UserScreen() {
     },
   })
 
-  const handleSubmit = form.handleSubmit((values: UserEditFormType) => {
+  const handleSubmit = form.handleSubmit((values: UserFormType) => {
     mutate({ ...values, id: Number(userId) })
   })
 
@@ -67,7 +67,6 @@ export function UserScreen() {
       <Form {...form}>
         <form onSubmit={handleSubmit} className="space-y-6 mb-6">
           <UserForm
-            isEditMode={true}
             userIsActive={userIsActive}
             isDemoAccount={user.isDefault}
             isOwnAccount={user.id === currentUser?.id}

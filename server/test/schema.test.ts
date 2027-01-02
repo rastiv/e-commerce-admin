@@ -5,8 +5,8 @@ import { env } from 'cloudflare:workers'
 // query that does not go through the typed Drizzle schema
 const insertUser = (email: string, role: string) =>
   env.DB.prepare(
-    `INSERT INTO users (email, password_hash, first_name, last_name, role)
-     VALUES (?, 'hash', 'Ada', 'Lovelace', ?)`,
+    `INSERT INTO users (email, first_name, last_name, role)
+     VALUES (?, 'Ada', 'Lovelace', ?)`,
   )
     .bind(email, role)
     .run()

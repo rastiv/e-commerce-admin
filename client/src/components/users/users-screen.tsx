@@ -14,7 +14,6 @@ import { Spinner } from '../common/spinner'
 import { DataTable } from '../common/data-table'
 import { useUsersTableColumns } from './use-users-table-columns'
 import { useUsersTableActions } from './use-users-table-actions'
-import { useChangePasswordDialog } from './use-change-password-dialog'
 import { UsersTableFilters } from './users-table-filters'
 import type { UsersPageSearchType } from '@/types/search'
 
@@ -23,7 +22,6 @@ export function UsersScreen() {
   const { hasPermission } = useAuth()
   const search: UsersPageSearchType = useSearch({ strict: false })
 
-  const { dialog: changePasswordDialog, openDialog } = useChangePasswordDialog()
   const { dialog: confirmDeleteDialog, confirmDelete } = useConfirmDialog()
 
   const { data: users, isLoading, error } = useQuery(usersQueryOptions(search))
@@ -54,12 +52,8 @@ export function UsersScreen() {
     if (confirmed) remove(userId)
   }
 
-  const handleChangePassword = (userId: number, email: string) => {
-    openDialog({ userId, email })
-  }
-
   const { columns } = useUsersTableColumns()
-  const { actions } = useUsersTableActions(handleChangePassword, handleDelete)
+  const { actions } = useUsersTableActions(handleDelete)
   const allColumns = actions ? [...columns, actions] : columns
 
   if (isLoading) {
@@ -99,7 +93,6 @@ export function UsersScreen() {
         filterComponent={UsersTableFilters}
       />
 
-      {changePasswordDialog}
       {confirmDeleteDialog}
     </div>
   )

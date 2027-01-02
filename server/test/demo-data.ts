@@ -48,7 +48,7 @@ export const seedProductImages = seedProducts.flatMap((product) =>
 )
 
 // Loads the real demo data into the seed_ copies, as `pnpm run db:seed`
-// does. The password hash only has to be text here.
+// does.
 export const loadSeedCopies = async () => {
   const insert = (table: string, row: Record<string, unknown>) => {
     const columns = Object.keys(row)
@@ -126,7 +126,6 @@ export const loadSeedCopies = async () => {
       insert('seed_users', {
         id: user.id,
         email: user.email,
-        password_hash: 'pbkdf2_sha256$100000$c2FsdA==$aGFzaA==',
         first_name: user.firstName,
         last_name: user.lastName,
         search: personSearch(user),

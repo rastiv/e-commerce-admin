@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { env } from 'cloudflare:workers'
 import { ROLE_IDS, ROLE_PERMISSIONS } from 'shopdesk-shared/roles'
 import {
-  PASSWORD,
   countSessions,
   createUser,
-  hasPassword,
   login,
   request,
   send,
@@ -16,8 +14,6 @@ import type { Role } from 'shopdesk-shared/roles'
 type UserBody = { user: Record<string, unknown> & { id: number } }
 type ListBody = { data: Array<Record<string, unknown>>; total: number }
 
-const NEW_PASSWORD = 'New-Secret-42'
-
 const newUser = {
   email: 'new.user@example.com',
   firstName: 'New',
@@ -27,7 +23,6 @@ const newUser = {
   role: 'moderator',
   avatar: 'office-man',
   isActive: true,
-  password: NEW_PASSWORD,
 }
 
 const sessionsOf = async (userId: number) =>
@@ -51,12 +46,6 @@ describe('users routes, by role', () => {
       ['view_users', 'GET', `/api/users/${target.id}`],
       ['add_user', 'POST', '/api/users', newUser],
       ['edit_user', 'PATCH', `/api/users/${target.id}`, { firstName: 'Tess' }],
-      [
-        'edit_user',
-        'PUT',
-        `/api/users/${target.id}/password`,
-        { password: NEW_PASSWORD },
-      ],
       ['delete_user', 'DELETE', `/api/users/${target.id}`],
     ]
 
@@ -78,7 +67,6 @@ describe('users routes, by role', () => {
       ['GET', '/api/users/1'],
       ['POST', '/api/users'],
       ['PATCH', '/api/users/1'],
-      ['PUT', '/api/users/1/password'],
       ['DELETE', '/api/users/1'],
     ] as const) {
       const response = await send(method, path, {
@@ -124,14 +112,12 @@ describe('GET /api/users', () => {
     return response.json<ListBody>()
   }
 
-  it('returns a page of users and the total, without password hashes', async () => {
+  it('returns a page of users and the total', async () => {
     const cookie = await seedList()
     const body = await list(cookie)
 
     expect(body.total).toBe(4)
     expect(body.data.map((user) => user.id)).toEqual([1, 2, 3, 4])
-    expect(JSON.stringify(body)).not.toContain('passwordHash')
-    expect(JSON.stringify(body)).not.toContain('pbkdf2')
   })
 
   it('pages', async () => {
@@ -240,7 +226,7 @@ describe('GET /api/users/:id', () => {
 })
 
 describe('POST /api/users', () => {
-  it('creates a user who can sign in with the password', async () => {
+  it('creates a user, with the permissions of the role', async () => {
     const { cookie } = await signInAs('administrator')
 
     const response = await send('POST', '/api/users', {
@@ -262,8 +248,6 @@ describe('POST /api/users', () => {
       isDefault: false,
       permissions: ROLE_PERMISSIONS.moderator,
     })
-    expect(user).not.toHaveProperty('passwordHash')
-    expect(await hasPassword('new.user@example.com', NEW_PASSWORD)).toBe(true)
   })
 
   it('refuses an email that is taken, in any case', async () => {
@@ -283,14 +267,13 @@ describe('POST /api/users', () => {
       body: {
         ...newUser,
         email: 'not-an-email',
-        password: 'short',
         role: 'root',
       },
     })
     expect(response.status).toBe(400)
     const body = await response.json<{ error: string; fields: Array<string> }>()
     expect(body.error).toBe('invalid_request')
-    expect(body.fields.sort()).toEqual(['email', 'password', 'role'])
+    expect(body.fields.sort()).toEqual(['email', 'role'])
   })
 })
 
@@ -422,59 +405,6 @@ describe('PATCH /api/users/:id', () => {
       })
       expect(response.status).toBe(200)
     })
-  })
-})
-
-describe('PUT /api/users/:id/password', () => {
-  it('sets the password and signs the user out everywhere', async () => {
-    const { cookie } = await signInAs('administrator')
-    const target = await createUser({ email: 'target@example.com' })
-    await login('target@example.com')
-
-    const response = await send('PUT', `/api/users/${target.id}/password`, {
-      cookie,
-      body: { password: NEW_PASSWORD },
-    })
-
-    expect(response.status).toBe(204)
-    expect(await sessionsOf(target.id)).toBe(0)
-    expect(await hasPassword('target@example.com', PASSWORD)).toBe(false)
-    expect(await hasPassword('target@example.com', NEW_PASSWORD)).toBe(true)
-  })
-
-  it('keeps the current session when you set your own', async () => {
-    const { cookie, user } = await signInAs('administrator')
-    await login('administrator@example.com')
-    expect(await sessionsOf(user.id)).toBe(2)
-
-    await send('PUT', `/api/users/${user.id}/password`, {
-      cookie,
-      body: { password: NEW_PASSWORD },
-    })
-
-    expect(await sessionsOf(user.id)).toBe(1)
-    expect((await send('GET', '/api/auth/me', { cookie })).status).toBe(200)
-  })
-
-  it('refuses a weak password and a demo account', async () => {
-    const { cookie } = await signInAs('administrator')
-    const target = await createUser({ email: 'target@example.com' })
-    const weak = await send('PUT', `/api/users/${target.id}/password`, {
-      cookie,
-      body: { password: 'password' },
-    })
-    expect(weak.status).toBe(400)
-
-    const demo = await createUser({
-      email: 'accountant@example.com',
-      isDefault: true,
-    })
-    const response = await send('PUT', `/api/users/${demo.id}/password`, {
-      cookie,
-      body: { password: NEW_PASSWORD },
-    })
-    expect(response.status).toBe(403)
-    expect(await response.json()).toEqual({ error: 'demo_account' })
   })
 })
 

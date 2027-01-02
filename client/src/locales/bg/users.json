@@ -31,13 +31,7 @@
   },
   "actions": {
     "edit": "Промени",
-    "changePassword": "Смени паролата",
     "delete": "Изтрий"
-  },
-  "changePassword": {
-    "title": "Смяна на паролата",
-    "description": "Смяна на паролата на потребител",
-    "sendEmailDescription": "Изпраща новата парола на потребителя по имейл"
   },
   "delete": {
     "title": "Изтриване на потребител",
@@ -50,8 +44,6 @@
     "updateFailed": "Потребителят не беше обновен. {{message}}",
     "deleted": "Потребителят е изтрит",
     "deleteFailed": "Потребителят не беше изтрит. {{message}}",
-    "passwordChanged": "Паролата е сменена",
-    "passwordChangeFailed": "Паролата не беше сменена. {{message}}",
     "profileUpdated": "Профилът е обновен",
     "profileUpdateFailed": "Профилът не беше обновен. {{message}}",
     "loadFailed": "Нещо се обърка. {{message}}"

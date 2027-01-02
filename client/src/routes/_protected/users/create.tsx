@@ -7,13 +7,12 @@ import { useTranslation } from 'react-i18next'
 import { PERMISSIONS } from '@/lib/roles'
 import { UserForm } from '@/components/users/user-form'
 import { createUser } from '@/api/users'
-import { userCreateFormSchema } from '@/schemas/user-form'
-import { removeKeys } from '@/lib/utils'
+import { userFormSchema } from '@/schemas/user-form'
 import { Form } from '@/components/ui/form'
 import { FormFooter } from '@/components/common/form-footer'
 import { translationKey } from '@/lib/i18n'
 import { useApiErrorMessage } from '@/hooks/use-api-error-message'
-import type { UserCreateFormType } from '@/schemas/user-form'
+import type { UserFormType } from '@/schemas/user-form'
 
 export const Route = createFileRoute('/_protected/users/create')({
   beforeLoad: ({ context }) => {
@@ -47,8 +46,6 @@ const initialValues = {
   role: '',
   avatar: '',
   isActive: true,
-  password: '',
-  confirmPassword: '',
 }
 
 function UserCreatePage() {
@@ -57,8 +54,8 @@ function UserCreatePage() {
   const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
 
-  const form = useForm<UserCreateFormType>({
-    resolver: zodResolver(userCreateFormSchema),
+  const form = useForm<UserFormType>({
+    resolver: zodResolver(userFormSchema),
     defaultValues: initialValues,
   })
 
@@ -78,10 +75,7 @@ function UserCreatePage() {
     },
   })
 
-  const handleSubmit = form.handleSubmit((values: UserCreateFormType) => {
-    const userData = removeKeys(values, ['confirmPassword'])
-    mutate(userData)
-  })
+  const handleSubmit = form.handleSubmit((values) => mutate(values))
 
   return (
     <div className="max-w-md mx-auto flex flex-col gap-4">

@@ -22,13 +22,3 @@ export const userFields = {
     .transform((value) => (value ? value : null)),
   isActive: z.boolean(),
 }
-
-// At least 8 characters, with an upper case letter, a lower case letter and
-// a digit. The upper limit keeps hashing cheap.
-export const password = z
-  .string()
-  .min(8)
-  .max(1024)
-  .regex(/[A-Z]/)
-  .regex(/[a-z]/)
-  .regex(/[0-9]/)

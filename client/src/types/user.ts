@@ -1,6 +1,6 @@
 // A user as the app uses it. The API sends null for an empty address,
 // phone or avatar, and fromApiUser() in api/users.ts turns that into '',
-// which form inputs need. The API never sends the password or its hash.
+// which form inputs need.
 export type User = {
   id: number
   firstName: string
@@ -14,7 +14,7 @@ export type User = {
   avatar: string
   createdAt: string // ISO 8601 timestamp
   updatedAt: string // ISO 8601 timestamp
-  // A demo account, which keeps its email, password, role and status
+  // A demo account, which keeps its email, role and status
   isDefault: boolean
   isActive: boolean
 }

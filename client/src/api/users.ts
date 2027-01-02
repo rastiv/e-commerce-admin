@@ -85,13 +85,11 @@ export const userQueryOptions = (userId: number) =>
     queryFn: () => getUser(userId),
   })
 
-export const createUser = async (
-  values: UserForm & { password: string },
-): Promise<User> => {
-  const { data } = await apiClient.post<{ user: ApiUser }>('/users', {
-    ...toApiBody(values),
-    password: values.password,
-  })
+export const createUser = async (values: UserForm): Promise<User> => {
+  const { data } = await apiClient.post<{ user: ApiUser }>(
+    '/users',
+    toApiBody(values),
+  )
   return fromApiUser(data.user)
 }
 
@@ -103,24 +101,6 @@ export const editUser = async (
     toApiBody(values),
   )
   return fromApiUser(data.user)
-}
-
-// Sets another user's password. Signs that user out everywhere.
-export const changeUserPassword = async (params: {
-  id: number
-  password: string
-}): Promise<void> => {
-  await apiClient.put(`/users/${params.id}/password`, {
-    password: params.password,
-  })
-}
-
-// Sets the signed-in user's own password, which needs the current one
-export const changeOwnPassword = async (params: {
-  currentPassword: string
-  password: string
-}): Promise<void> => {
-  await apiClient.put('/profile/password', params)
 }
 
 export const editProfile = async (values: ProfileForm): Promise<User> => {

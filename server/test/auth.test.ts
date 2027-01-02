@@ -41,7 +41,6 @@ describe('POST /api/auth/demo', () => {
         isDefault: true,
         permissions: ROLE_PERMISSIONS[role],
       })
-      expect(user).not.toHaveProperty('passwordHash')
       expect(JSON.stringify(user)).not.toContain('pbkdf2')
 
       const cookie = sessionSetCookie(response)
@@ -165,7 +164,6 @@ describe('GET /api/auth/me', () => {
       role: 'accountant',
       permissions: ROLE_PERMISSIONS.accountant,
     })
-    expect(user).not.toHaveProperty('passwordHash')
   })
 
   it('answers 401 without a session cookie', async () => {

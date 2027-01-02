@@ -16,50 +16,18 @@ import {
   users,
 } from '../src/db/schema'
 import { personSearch, toSearch } from '../src/lib/search'
-import { hashPassword, verifyPassword } from '../src/auth/password'
 import { createSession } from '../src/auth/session'
-import { toBase64 } from '../src/lib/encoding'
 import { expectDocumented } from './documented'
 import type { Color } from 'shopdesk-shared/colors'
 
-export const PASSWORD = 'Correct-Horse-9'
+type NewUser = Partial<typeof users.$inferInsert>
 
-type NewUser = Partial<typeof users.$inferInsert> & { password?: string }
-
-// A hash made with other settings, as an older version of the API might
-// have stored it
-export const hashWithIterations = async (
-  password: string,
-  iterations: number,
-) => {
-  const salt = crypto.getRandomValues(new Uint8Array(16))
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits'],
-  )
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
-    key,
-    256,
-  )
-  const hash = toBase64(new Uint8Array(bits))
-  return ['pbkdf2_sha256', iterations, toBase64(salt), hash].join('$')
-}
-
-// A user with a real password hash, so the tests can sign in
-export const createUser = async ({
-  password = PASSWORD,
-  ...values
-}: NewUser = {}) => {
+export const createUser = async (values: NewUser = {}) => {
   const user = {
     email: 'ada@example.com',
     firstName: 'Ada',
     lastName: 'Lovelace',
     role: 'administrator' as const,
-    passwordHash: await hashPassword(password),
     ...values,
   }
   return getDb(env.DB)
@@ -101,7 +69,7 @@ export const sessionCookie = (response: Response) =>
   sessionSetCookie(response)?.split(';')[0]
 
 // Signs the user in and returns the cookie, as `__Host-session=<token>`.
-// The demo has no password login, so this opens the session directly, as
+// The demo has no login form, so this opens the session directly, as
 // POST /api/auth/demo does for a demo account.
 export const login = async (email: string) => {
   const db = getDb(env.DB)
@@ -298,15 +266,4 @@ export const createProduct = async ({
       .run()
   }
   return product
-}
-
-// Whether the user's stored hash matches the password. The demo has no
-// password login, so tests check a password set through the API this way.
-export const hasPassword = async (email: string, password: string) => {
-  const user = await getDb(env.DB)
-    .select()
-    .from(users)
-    .where(eq(users.email, email))
-    .get()
-  return user ? await verifyPassword(password, user.passwordHash) : false
 }
